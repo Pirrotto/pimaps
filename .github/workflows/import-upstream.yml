@@ -1,0 +1,42 @@
+name: Import CoMaps upstream
+
+# Copies the latest CoMaps source from Codeberg into the "upstream" branch.
+# Run manually from the Actions tab (or via API) whenever we want to sync.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "CoMaps branch or tag to import"
+        required: false
+        default: "main"
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Clone CoMaps from Codeberg
+        run: |
+          git clone --depth 1 --branch "${{ inputs.ref }}" https://codeberg.org/comaps/comaps.git upstream-src
+          cd upstream-src
+          echo "UPSTREAM_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "UPSTREAM_DATE=$(git log -1 --format=%cI)" >> "$GITHUB_ENV"
+
+      - name: Check for files over GitHub's 100 MB limit
+        run: |
+          cd upstream-src
+          big=$(git ls-files -s | awk '$1!="160000"{print $4}' | xargs -d '\n' -I{} sh -c 'test -f "{}" && [ $(stat -c%s "{}") -gt 99000000 ] && echo "{}"' || true)
+          if [ -n "$big" ]; then echo "Files too large:"; echo "$big"; exit 1; fi
+
+      - name: Push snapshot to the upstream branch
+        run: |
+          cd upstream-src
+          git config user.name "pimaps-bot"
+          git config user.email "pimaps-bot@users.noreply.github.com"
+          git checkout --orphan snapshot
+          git commit -q -m "CoMaps upstream snapshot ${UPSTREAM_SHA} (${UPSTREAM_DATE})"
+          git remote add pimaps "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push --force pimaps snapshot:upstream
