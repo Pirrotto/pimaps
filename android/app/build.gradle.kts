@@ -210,7 +210,7 @@ android {
         getByName("debug") {
             storeFile = project.projectDir.resolve(File(comapsDebugKeystorePath))
             storePassword = "12345678"
-            keyAlias = "$appName Debug"
+            keyAlias = "CoMaps Debug" // alias inside the bundled upstream debug keystore
             keyPassword = "12345678"
         }
         create("test") {
