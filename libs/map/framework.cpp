@@ -1884,6 +1884,7 @@ void Framework::SetMapStyle(MapStyle mapStyle, bool const forceRerendering)
   MarkMapStyle(mapStyle);
   if (m_drapeEngine != nullptr)
     m_drapeEngine->UpdateMapStyle(forceRerendering);
+  m_trafficManager.OnMapStyleChanged();  // PiMaps
   InvalidateUserMarks();
   UpdateBookmarkLabels();
   UpdateMinBuildingsTapZoom();

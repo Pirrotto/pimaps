@@ -100,6 +100,9 @@ public:
   void OnRecoverSurface();
   void OnMwmDeregistered(platform::LocalCountryFile const & countryFile);
 
+  /** PiMaps: re-send colourings shortly after the map style changes (e.g. entering navigation). */
+  void OnMapStyleChanged();
+
   void OnEnterForeground();
   void OnEnterBackground();
 

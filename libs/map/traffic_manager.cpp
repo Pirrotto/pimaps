@@ -600,6 +600,14 @@ void TrafficManager::ChangeState(TrafficState newState)
   });
 }
 
+void TrafficManager::OnMapStyleChanged()
+{
+  if (!IsEnabled())
+    return;
+  // Let drape re-read the tiles with the new style first.
+  GetPlatform().RunDelayedTask(Platform::Thread::Background, seconds(2), [this]() { WakeUp(); });
+}
+
 void TrafficManager::OnEnterForeground()
 {
   Resume();
@@ -621,6 +629,7 @@ void TrafficManager::Resume()
     return;
 
   m_isPaused = false;
+  WakeUp();
 }
 
 void TrafficManager::SetSimplifiedColorScheme(bool simplified)
