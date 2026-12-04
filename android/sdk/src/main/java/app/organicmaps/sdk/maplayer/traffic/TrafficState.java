@@ -98,4 +98,10 @@ enum TrafficState {
   static native void nativeDisable();
 
   static native boolean nativeIsEnabled();
+
+  /** PiMaps: TomTom API key for real-time traffic (stored by the core in its settings). */
+  static native void nativeSetApiKey(@NonNull String key);
+
+  @NonNull
+  static native String nativeGetApiKey();
 }

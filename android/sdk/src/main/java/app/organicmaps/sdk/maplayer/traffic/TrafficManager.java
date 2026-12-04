@@ -61,6 +61,23 @@ public enum TrafficManager {
     return TrafficState.nativeIsEnabled();
   }
 
+  /** PiMaps: TomTom API key used for real-time traffic. An empty key turns downloads off. */
+  public void setApiKey(@NonNull String key)
+  {
+    TrafficState.nativeSetApiKey(key.trim());
+  }
+
+  @NonNull
+  public String getApiKey()
+  {
+    return TrafficState.nativeGetApiKey();
+  }
+
+  public boolean hasApiKey()
+  {
+    return !getApiKey().isEmpty();
+  }
+
   public void attach(@NonNull TrafficCallback callback)
   {
     checkInitialization();

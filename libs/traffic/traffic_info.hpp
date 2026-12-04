@@ -98,6 +98,9 @@ public:
 
   TrafficInfo(MwmSet::MwmId const & mwmId, int64_t currentDataVersion);
 
+  /** PiMaps: traffic info with a coloring computed on the device (e.g. from TomTom flow tiles). */
+  TrafficInfo(MwmSet::MwmId const & mwmId, int64_t currentDataVersion, Coloring && coloring);
+
   /**
    * @brief Returns a `TrafficInfo` instance with pre-populated traffic information.
    * @param coloring The traffic information (road segments and their speed group)

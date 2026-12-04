@@ -46,6 +46,14 @@
     android:widgetLayout="@layout/preference_switch"
     app:icon="@drawable/ic_speed"
     app:singleLineTitle="true" />
+  <EditTextPreference
+    android:key="@string/pref_tomtom_api_key"
+    android:persistent="false"
+    android:title="@string/pimaps_traffic_key_title"
+    android:dialogTitle="@string/pimaps_traffic_key_title"
+    android:dialogMessage="@string/pimaps_traffic_key_dialog"
+    app:icon="@drawable/ic_layers_traffic"
+    app:singleLineTitle="false" />
   <Preference
     android:key="@string/pref_android_auto_support"
     android:persistent="false"

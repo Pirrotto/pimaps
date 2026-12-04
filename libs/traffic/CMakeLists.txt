@@ -1,6 +1,8 @@
 project(traffic)
 
 set(SRC
+  mvt_reader.cpp
+  mvt_reader.hpp
   speed_groups.cpp
   speed_groups.hpp
   traffic_cache.cpp

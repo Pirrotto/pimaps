@@ -61,6 +61,8 @@ set(SRC
   track_statistics.hpp
   track_mark.cpp
   track_mark.hpp
+  tomtom_traffic.cpp
+  tomtom_traffic.hpp
   traffic_manager.cpp
   traffic_manager.hpp
   transit/transit_display.cpp

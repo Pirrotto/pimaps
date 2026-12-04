@@ -334,7 +334,8 @@ Framework::Framework(FrameworkParams const & params, bool loadMaps)
                                                [this]() -> StringsBundle const &
 { return m_stringsBundle; }, [this]() -> power_management::PowerManager const & { return m_powerManager; }),
                      static_cast<RoutingManager::Delegate &>(*this))
-  , m_trafficManager(bind(&Framework::GetMwmsByRect, this, _1, false /* rough */), kMaxTrafficCacheSizeBytes,
+  , m_trafficManager(m_featuresFetcher.GetDataSource(), bind(&Framework::GetMwmsByRect, this, _1, false /* rough */),
+                     kMaxTrafficCacheSizeBytes,
                      m_routingManager.RoutingSession())
   , m_lastReportedCountry(kInvalidCountryId)
   , m_popularityLoader(m_featuresFetcher.GetDataSource(), POPULARITY_RANKS_FILE_TAG)
@@ -2796,7 +2797,9 @@ MapMode Framework::CurrentMapMode()
 
 bool Framework::CurrentMapModeHasTraffic()
 {
-  return CurrentMapMode() == MapMode::Driving && DrivingMapModeHasTraffic();
+  // PiMaps: show real-time traffic in the default map mode too, not only in the driving one.
+  auto const mode = CurrentMapMode();
+  return (mode == MapMode::Driving || mode == MapMode::Default) && DrivingMapModeHasTraffic();
 }
 
 bool Framework::CurrentMapModeHasTransitLines()

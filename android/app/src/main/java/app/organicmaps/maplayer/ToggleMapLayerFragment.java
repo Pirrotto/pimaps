@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import app.organicmaps.MwmApplication;
 import app.organicmaps.R;
 import app.organicmaps.sdk.maplayer.Mode;
+import app.organicmaps.sdk.maplayer.traffic.TrafficManager;
 import app.organicmaps.sdk.util.SharedPropertiesUtils;
 import app.organicmaps.util.ThemeSwitcher;
 import app.organicmaps.util.Utils;
@@ -78,7 +79,9 @@ public class ToggleMapLayerFragment extends Fragment
       ThemeSwitcher.INSTANCE.restart(true);
     mAdapter.notifyDataSetChanged();
     mMapButtonsController.updateLayerButton();
-    if (MwmApplication.from(context).getIsolinesManager().shouldShowNotification())
+    if (mode == Mode.TRAFFIC && mode.isEnabled(context) && !TrafficManager.INSTANCE.hasApiKey())
+      Utils.showSnackbar(context, v.getRootView(), R.string.pimaps_traffic_need_key);
+    else if (MwmApplication.from(context).getIsolinesManager().shouldShowNotification())
       Utils.showSnackbar(context, v.getRootView(), R.string.isolines_toast_zooms_1_10);
   }
 

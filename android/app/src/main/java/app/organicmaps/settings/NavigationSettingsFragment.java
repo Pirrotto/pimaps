@@ -5,11 +5,14 @@ import android.view.View;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import android.text.InputType;
+import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.TwoStatePreference;
 import app.organicmaps.R;
 import app.organicmaps.sdk.Framework;
+import app.organicmaps.sdk.maplayer.traffic.TrafficManager;
 import app.organicmaps.sdk.routing.RoutingController;
 import app.organicmaps.sdk.routing.RoutingOptions;
 import app.organicmaps.sdk.settings.UnitLocale;
@@ -35,6 +38,31 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
     initAutoZoomPrefsCallbacks();
     initAndroidAutoSupportPrefsCallback();
     initAutoRerouteCallback();
+    initTrafficApiKeyPref();
+  }
+
+  // PiMaps: TomTom key for real-time traffic. Kept only on the device (core settings), never in the APK.
+  private void initTrafficApiKeyPref()
+  {
+    final EditTextPreference pref = getPreference(getString(R.string.pref_tomtom_api_key));
+    pref.setOnBindEditTextListener(editText -> {
+      editText.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+      editText.setSingleLine(true);
+      editText.setText(TrafficManager.INSTANCE.getApiKey());
+      editText.setSelection(editText.getText().length());
+    });
+    updateTrafficApiKeySummary(pref);
+    pref.setOnPreferenceChangeListener((preference, newValue) -> {
+      TrafficManager.INSTANCE.setApiKey(newValue == null ? "" : newValue.toString());
+      updateTrafficApiKeySummary(pref);
+      return false; // Not persisted in SharedPreferences.
+    });
+  }
+
+  private void updateTrafficApiKeySummary(@NonNull Preference pref)
+  {
+    pref.setSummary(TrafficManager.INSTANCE.hasApiKey() ? R.string.pimaps_traffic_key_set
+                                                        : R.string.pimaps_traffic_key_missing);
   }
 
   @Override

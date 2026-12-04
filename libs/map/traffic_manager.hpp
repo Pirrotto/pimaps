@@ -2,6 +2,8 @@
 
 #include "traffic/traffic_info.hpp"
 
+#include "map/tomtom_traffic.hpp"
+
 #include "drape_frontend/drape_engine_safe_ptr.hpp"
 
 #include "drape/pointers.hpp"
@@ -26,6 +28,8 @@
 #include <string>
 #include <utility>
 #include <vector>
+
+class DataSource;
 
 namespace df
 {
@@ -70,7 +74,7 @@ public:
   using TrafficStateChangedFn = std::function<void(TrafficState)>;
   using GetMwmsByRectFn = std::function<std::vector<MwmSet::MwmId>(m2::RectD const &)>;
 
-  TrafficManager(GetMwmsByRectFn const & getMwmsByRectFn, size_t maxCacheSizeBytes,
+  TrafficManager(DataSource const & dataSource, GetMwmsByRectFn const & getMwmsByRectFn, size_t maxCacheSizeBytes,
                  traffic::TrafficObserver & observer);
   ~TrafficManager();
 
@@ -102,13 +106,22 @@ public:
   void SetSimplifiedColorScheme(bool simplified);
   bool HasSimplifiedColorScheme() const { return m_hasSimplifiedColorScheme; }
 
+  /** PiMaps: TomTom API key used for real-time traffic. Empty disables downloads. */
+  void SetApiKey(std::string const & apiKey);
+  std::string GetApiKey() const;
+
 private:
-
-
-
-
+  struct CachedTile
+  {
+    std::chrono::steady_clock::time_point m_fetchedAt;
+    tomtom_traffic::ColoringByMwm m_coloring;
+  };
 
   void ThreadRoutine();
+  /** Downloads/matches what is needed for the current viewport and position, then pushes colorings. */
+  void UpdateTraffic(std::string const & apiKey, std::vector<m2::RectD> const & rects);
+  void PushColorings(tomtom_traffic::ColoringByMwm && colorings);
+  void WakeUp();
 
 
   void UpdateActiveMwms(m2::RectD const & rect, std::vector<MwmSet::MwmId> & lastMwmsByRect,
@@ -134,7 +147,20 @@ private:
     std::for_each(activeMwms.begin(), activeMwms.end(), std::forward<F>(f));
   }
 
+  DataSource const & m_dataSource;
   GetMwmsByRectFn m_getMwmsByRectFn;
+  traffic::TrafficObserver & m_observer;
+
+  std::string m_apiKey;
+  bool m_wakeUp = false;
+  std::chrono::steady_clock::time_point m_lastPositionUpdate;
+  std::chrono::steady_clock::time_point m_backoffUntil;
+
+  // Accessed only from the traffic thread.
+  std::map<tomtom_traffic::TileId, CachedTile> m_tileCache;
+  std::set<MwmSet::MwmId> m_pushedMwms;
+  /** Last coloring given to routing per mwm: unchanged data must not trigger a route rebuild. */
+  std::map<MwmSet::MwmId, traffic::TrafficInfo::Coloring> m_routingColorings;
 
   df::DrapeEngineSafePtr m_drapeEngine;
   std::atomic<int64_t> m_currentDataVersion;
@@ -153,6 +179,7 @@ private:
   std::condition_variable m_condition;
 
   std::vector<MwmSet::MwmId> m_lastDrapeMwmsByRect;
+  std::vector<MwmSet::MwmId> m_lastRoutingMwmsByRect;
   std::set<MwmSet::MwmId> m_activeDrapeMwms;
   std::set<MwmSet::MwmId> m_activeRoutingMwms;
 

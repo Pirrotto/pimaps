@@ -55,6 +55,13 @@ TrafficInfo::TrafficInfo(MwmSet::MwmId const & mwmId, int64_t currentDataVersion
   m_availability = Availability::IsAvailable;
 }
 
+TrafficInfo::TrafficInfo(MwmSet::MwmId const & mwmId, int64_t currentDataVersion, Coloring && coloring)
+  : m_coloring(std::move(coloring))
+  , m_mwmId(mwmId)
+  , m_availability(Availability::IsAvailable)
+  , m_currentDataVersion(currentDataVersion)
+{}
+
 // static
 TrafficInfo TrafficInfo::BuildForTesting(Coloring && coloring)
 {
