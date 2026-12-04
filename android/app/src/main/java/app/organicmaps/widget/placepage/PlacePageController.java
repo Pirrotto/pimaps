@@ -515,6 +515,8 @@ public class PlacePageController
     case ROUTE_AVOID_TOLL -> onAvoidTollBtnClicked();
     case ROUTE_AVOID_UNPAVED -> onAvoidUnpavedBtnClicked();
     case ROUTE_AVOID_FERRY -> onAvoidFerryBtnClicked();
+    case SET_HOME -> onSetHomeWorkClicked(app.organicmaps.util.HomeWork.HOME);
+    case SET_WORK -> onSetHomeWorkClicked(app.organicmaps.util.HomeWork.WORK);
     }
   }
 
@@ -611,6 +613,20 @@ public class PlacePageController
     }
     else
       ((MwmActivity) requireActivity()).startLocationToPoint(mMapObject);
+  }
+
+  // PiMaps: remember this place as home/work (stored only on the device).
+  private void onSetHomeWorkClicked(@NonNull String type)
+  {
+    if (mMapObject == null)
+      return;
+    app.organicmaps.util.HomeWork.save(requireContext(), type, mMapObject);
+    android.widget.Toast
+        .makeText(requireContext(),
+                  app.organicmaps.util.HomeWork.HOME.equals(type) ? R.string.pimaps_home_saved
+                                                                  : R.string.pimaps_work_saved,
+                  android.widget.Toast.LENGTH_SHORT)
+        .show();
   }
 
   private void onRouteAddBtnClicked()
@@ -723,6 +739,13 @@ public class PlacePageController
         if (RoutingController.get().isStopPointAllowed())
           buttons.add(mapObject.isBookmark() ? PlacePageButtons.ButtonType.BOOKMARK_DELETE
                                              : PlacePageButtons.ButtonType.BOOKMARK_SAVE);
+      }
+
+      // PiMaps: shown in the "more" menu when there is no room.
+      if (!mapObject.isTrack())
+      {
+        buttons.add(PlacePageButtons.ButtonType.SET_HOME);
+        buttons.add(PlacePageButtons.ButtonType.SET_WORK);
       }
     }
     mViewModel.setCurrentButtons(buttons);

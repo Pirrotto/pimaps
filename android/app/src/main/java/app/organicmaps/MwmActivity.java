@@ -155,6 +155,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
   public static final String EXTRA_BOOKMARK_ID = "bookmark_id";
   public static final String EXTRA_TRACK_ID = "track_id";
   public static final String EXTRA_UPDATE_THEME = "update_theme";
+  // PiMaps: "home" or "work" to start a route there from the current position.
+  public static final String EXTRA_PIMAPS_ROUTE_TO = "pimaps_route_to";
   private static final String EXTRA_CONSUMED = "mwm.extra.intent.processed";
   private boolean mPreciseLocationDialogShown = false;
 
@@ -313,6 +315,15 @@ public class MwmActivity extends BaseMwmFragmentActivity
     if (intent == null || intent.getBooleanExtra(EXTRA_CONSUMED, false))
       return;
     intent.putExtra(EXTRA_CONSUMED, true);
+
+    final String routeTo = intent.getStringExtra(EXTRA_PIMAPS_ROUTE_TO);
+    if (routeTo != null)
+    {
+      final MapObject place = app.organicmaps.util.HomeWork.get(this, routeTo);
+      if (place != null)
+        startLocationToPoint(place);
+      return;
+    }
 
     final long categoryId = intent.getLongExtra(EXTRA_CATEGORY_ID, -1);
     final long bookmarkId = intent.getLongExtra(EXTRA_BOOKMARK_ID, -1);

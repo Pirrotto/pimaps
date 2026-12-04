@@ -40,6 +40,7 @@ public class MapScreen extends BaseMapScreen
     final ActionStrip.Builder builder = new ActionStrip.Builder();
     builder.addAction(createIconAction(R.drawable.ic_bookmarks, this::openBookmarks));
     builder.addAction(createIconAction(R.drawable.ic_search, this::openSearch));
+    builder.addAction(createIconAction(R.drawable.ic_pimaps_home_car, this::openHomeWork)); // PiMaps
     builder.addAction(UiHelpers.createSettingsAction(this, getSurfaceRenderer()));
     return builder.build();
   }
@@ -60,6 +61,13 @@ public class MapScreen extends BaseMapScreen
     if (getScreenManager().getTop() != this)
       return;
     getScreenManager().push(new SearchScreen.Builder(getCarContext(), getSurfaceRenderer()).build());
+  }
+
+  private void openHomeWork()
+  {
+    if (getScreenManager().getTop() != this)
+      return;
+    getScreenManager().push(new HomeWorkScreen(getCarContext(), getSurfaceRenderer()));
   }
 
   private void openBookmarks()

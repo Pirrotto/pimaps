@@ -165,6 +165,21 @@
         tools:text="----"/>
 
     </LinearLayout>
+
+    <!-- PiMaps: minutes lost to traffic on the rest of the route -->
+    <com.google.android.material.textview.MaterialTextView
+      android:id="@+id/traffic_delay"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="2dp"
+      android:background="@drawable/bg_traffic_delay"
+      android:paddingHorizontal="8dp"
+      android:paddingVertical="2dp"
+      android:lines="1"
+      android:textColor="@color/pimaps_delay_text"
+      android:textSize="12sp"
+      android:visibility="gone"
+      tools:text="+4 min"/>
   </LinearLayout>
 
   <Space

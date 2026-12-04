@@ -277,6 +277,40 @@ bool RoutingSession::GetPointAheadOnRoute(double distanceM, m2::PointD & point, 
   return true;
 }
 
+double RoutingSession::GetRemainingTrafficDelaySec() const
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (!m_route || !m_route->IsValid())
+    return 0.0;
+
+  double const passedM = m_route->GetCurrentDistanceFromBeginMeters();
+  double delay = 0.0;
+  double prevTime = 0.0;
+  double prevDist = 0.0;
+  for (auto const & s : m_route->GetRouteSegments())
+  {
+    double const segTime = s.GetTimeFromBeginningSec() - prevTime;
+    double const segEnd = s.GetDistFromBeginningMeters();
+    double const segLen = segEnd - prevDist;
+    prevTime = s.GetTimeFromBeginningSec();
+    prevDist = segEnd;
+    if (segEnd <= passedM || segTime <= 0.0)
+      continue;
+    auto const group = s.GetTraffic();
+    if (group == traffic::SpeedGroup::Unknown || group == traffic::SpeedGroup::G5 ||
+        group == traffic::SpeedGroup::TempBlock)
+      continue;
+    // Edge estimator: time = freeFlowTime / (upper bound of the group's speed ratio).
+    double const ratio = 0.01 * traffic::kSpeedGroupThresholdPercentage[static_cast<size_t>(group)];
+    double segDelay = segTime * (1.0 - ratio);
+    // Only the part of the current segment that is still ahead.
+    if (segLen > 0.0 && passedM > prevDist - segLen)
+      segDelay *= (segEnd - passedM) / segLen;
+    delay += segDelay;
+  }
+  return delay;
+}
+
 bool RoutingSession::IsFollowing() const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());

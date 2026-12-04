@@ -74,6 +74,16 @@ public class PlacePageButtonFactory
         titleId = R.string.avoid_ferry;
         yield R.drawable.ic_avoid_ferry;
       }
+      case SET_HOME ->
+      {
+        titleId = R.string.pimaps_set_home;
+        yield R.drawable.ic_pimaps_home;
+      }
+      case SET_WORK ->
+      {
+        titleId = R.string.pimaps_set_work;
+        yield R.drawable.ic_pimaps_work;
+      }
       case MORE ->
       {
         titleId = R.string.placepage_more_button;

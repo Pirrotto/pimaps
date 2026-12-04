@@ -353,6 +353,9 @@ public class Framework
   // Navigation.
   public static native boolean nativeIsRouteFinished();
 
+  /** PiMaps: seconds lost to traffic on the rest of the active route. */
+  public static native int nativeGetTrafficDelaySeconds();
+
   /** PiMaps (tunnels): {lat, lon, bearing} |distance| metres ahead on the followed route, or null. */
   @Nullable
   public static native double[] nativePredictPositionOnRoute(double distance);

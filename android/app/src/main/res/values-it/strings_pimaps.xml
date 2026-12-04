@@ -7,4 +7,14 @@
   <string name="pimaps_traffic_need_key">Imposta la chiave TomTom in Impostazioni › Navigazione per vedere il traffico in tempo reale</string>
   <string name="pimaps_traffic_status_title">Stato traffico (tocca per aggiornare)</string>
   <string name="pimaps_credits">PiMaps è basata su CoMaps, Organic Maps e MAPS.ME (licenza Apache 2.0). Non è affiliata né approvata dal progetto CoMaps. Dati della mappa © contributori di OpenStreetMap (ODbL). Traffico in tempo reale © TomTom.</string>
+  <string name="pimaps_traffic_delay">+%1$d min traffico</string>
+  <string name="pimaps_home">Casa</string>
+  <string name="pimaps_work">Lavoro</string>
+  <string name="pimaps_set_home">Imposta come Casa</string>
+  <string name="pimaps_set_work">Imposta come Lavoro</string>
+  <string name="pimaps_home_saved">Indirizzo di casa salvato</string>
+  <string name="pimaps_work_saved">Indirizzo di lavoro salvato</string>
+  <string name="pimaps_home_not_set">Casa non è ancora impostata: apri un luogo e scegli “Imposta come Casa” (sotto ⋯)</string>
+  <string name="pimaps_work_not_set">Lavoro non è ancora impostato: apri un luogo e scegli “Imposta come Lavoro” (sotto ⋯)</string>
+  <string name="pimaps_home_work">Casa e lavoro</string>
 </resources>

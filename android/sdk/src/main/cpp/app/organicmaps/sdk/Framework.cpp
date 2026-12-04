@@ -1860,6 +1860,12 @@ JNIEXPORT jboolean JNICALL Java_app_organicmaps_sdk_Framework_nativeIsRouteFinis
   return frm()->GetRoutingManager().IsRouteFinished();
 }
 
+// PiMaps: seconds lost to traffic on the rest of the active route.
+JNIEXPORT jint JNICALL Java_app_organicmaps_sdk_Framework_nativeGetTrafficDelaySeconds(JNIEnv * env, jclass)
+{
+  return static_cast<jint>(frm()->GetRoutingManager().RoutingSession().GetRemainingTrafficDelaySec() + 0.5);
+}
+
 // PiMaps (tunnels): {lat, lon, bearing} |distance| metres ahead on the followed route, or null.
 JNIEXPORT jdoubleArray JNICALL Java_app_organicmaps_sdk_Framework_nativePredictPositionOnRoute(JNIEnv * env, jclass,
                                                                                               jdouble distance)

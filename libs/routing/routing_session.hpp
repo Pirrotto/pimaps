@@ -165,6 +165,9 @@ public:
    */
   bool GetPointAheadOnRoute(double distanceM, m2::PointD & point, double & bearingDeg) const;
 
+  /** PiMaps: seconds lost to traffic on the rest of the route (time with traffic minus free-flow time). */
+  double GetRemainingTrafficDelaySec() const;
+
   bool IsFollowing() const;
   void Reset();
 

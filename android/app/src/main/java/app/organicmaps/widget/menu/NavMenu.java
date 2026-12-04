@@ -65,6 +65,8 @@ public class NavMenu
   private final ShapeableImageView mDotsSwitch;
   private final RouteProgressBar mRouteProgress;
   private final MaterialTextView mRoutingState;
+  // PiMaps: minutes lost to traffic.
+  private final MaterialTextView mTrafficDelay;
   private final CircularProgressIndicator mRebuildingRouteProgressBar;
   private final MaterialButton mRebuildRouteButton;
 
@@ -150,6 +152,7 @@ public class NavMenu
     mRouteProgress = bottomFrame.findViewById(R.id.navigation_progress);
     mRouteProgress.setOnClickListener(view -> toggleInfoDisplay());
     mRoutingState = bottomFrame.findViewById(R.id.routing_state);
+    mTrafficDelay = bottomFrame.findViewById(R.id.traffic_delay);
     mRebuildingRouteProgressBar = bottomFrame.findViewById(R.id.rebuilding_route_progress_bar);
     mRebuildRouteButton = bottomFrame.findViewById(R.id.rebuild_route);
     mRebuildRouteButton.setOnClickListener(view -> Framework.nativeAutoReroute());
@@ -320,6 +323,18 @@ public class NavMenu
   {
     updateTimeLeft(timeInSeconds);
     updateTimeEstimate(timeInSeconds);
+    updateTrafficDelay();
+  }
+
+  private void updateTrafficDelay()
+  {
+    final int delayMin = Math.round(app.organicmaps.sdk.Framework.nativeGetTrafficDelaySeconds() / 60f);
+    if (delayMin < 1)
+    {
+      UiUtils.hide(mTrafficDelay);
+      return;
+    }
+    UiUtils.setTextAndShow(mTrafficDelay, mActivity.getString(R.string.pimaps_traffic_delay, delayMin));
   }
 
   private void updateTimeLeft(int timeInSeconds)

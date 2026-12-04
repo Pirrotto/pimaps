@@ -301,6 +301,10 @@ public class SearchFragment extends BaseMwmFragment implements SearchListener, C
                                                    updateResultsPlaceholder();
                                                  }
                                                });
+    // PiMaps: home/work shortcuts.
+    root.findViewById(R.id.btn_home).setOnClickListener(v -> onHomeWorkClicked(app.organicmaps.util.HomeWork.HOME));
+    root.findViewById(R.id.btn_work).setOnClickListener(v -> onHomeWorkClicked(app.organicmaps.util.HomeWork.WORK));
+
     mShowOnMapFab = root.findViewById(R.id.show_on_map_fab);
     mShowOnMapFab.setOnClickListener(v -> showAllResultsOnMap());
     mOpenContactPicker = root.findViewById(R.id.open_contact_picker);
@@ -456,6 +460,44 @@ public class SearchFragment extends BaseMwmFragment implements SearchListener, C
 
     if (requireActivity() instanceof SearchActivity)
       Utils.navigateToParent(requireActivity());
+  }
+
+  // PiMaps: route from the current position to home/work (or use it as the picked point while planning).
+  private void onHomeWorkClicked(@NonNull String type)
+  {
+    final MapObject place = app.organicmaps.util.HomeWork.get(requireContext(), type);
+    if (place == null)
+    {
+      android.widget.Toast
+          .makeText(requireContext(),
+                    app.organicmaps.util.HomeWork.HOME.equals(type) ? R.string.pimaps_home_not_set
+                                                                    : R.string.pimaps_work_not_set,
+                    android.widget.Toast.LENGTH_LONG)
+          .show();
+      return;
+    }
+
+    final Activity activity = requireActivity();
+    mToolbarController.deactivate();
+    if (RoutingController.get().isWaitingPoiPick())
+    {
+      RoutingController.get().onPoiSelected(place);
+      if (activity instanceof SearchActivity)
+        Utils.navigateToParent(activity);
+      return;
+    }
+
+    if (activity instanceof MwmActivity)
+    {
+      ((MwmActivity) activity).startLocationToPoint(place);
+      return;
+    }
+
+    final Intent intent = new Intent(activity, MwmActivity.class)
+                              .putExtra(MwmActivity.EXTRA_PIMAPS_ROUTE_TO, type)
+                              .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+    activity.startActivity(intent);
+    activity.finish();
   }
 
   void showAllResultsOnMap()

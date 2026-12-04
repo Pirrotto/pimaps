@@ -65,4 +65,7 @@
   <color name="tourism">#6E4426</color>
   <color name="transport">#2F6499</color>
   <color name="water">#0A6074</color>
+  <!-- PiMaps traffic delay chip -->
+  <color name="pimaps_delay_bg">#501313</color>
+  <color name="pimaps_delay_text">#F7C1C1</color>
 </resources>

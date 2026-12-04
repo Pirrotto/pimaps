@@ -8,4 +8,14 @@
   <string name="pimaps_traffic_need_key">Set your TomTom key in Settings › Navigation to see real-time traffic</string>
   <string name="pimaps_traffic_status_title">Traffic status (tap to refresh)</string>
   <string name="pimaps_credits">PiMaps is based on CoMaps, Organic Maps and MAPS.ME (Apache License 2.0). It is not affiliated with or endorsed by the CoMaps project. Map data © OpenStreetMap contributors (ODbL). Real-time traffic © TomTom.</string>
+  <string name="pimaps_traffic_delay">+%1$d min traffic</string>
+  <string name="pimaps_home">Home</string>
+  <string name="pimaps_work">Work</string>
+  <string name="pimaps_set_home">Set as home</string>
+  <string name="pimaps_set_work">Set as work</string>
+  <string name="pimaps_home_saved">Home address saved</string>
+  <string name="pimaps_work_saved">Work address saved</string>
+  <string name="pimaps_home_not_set">Home is not set yet: open a place and choose “Set as home” (under ⋯)</string>
+  <string name="pimaps_work_not_set">Work is not set yet: open a place and choose “Set as work” (under ⋯)</string>
+  <string name="pimaps_home_work">Home and work</string>
 </resources>

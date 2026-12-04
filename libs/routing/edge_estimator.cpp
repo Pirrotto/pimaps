@@ -803,14 +803,8 @@ double CarEstimator::CalcSegmentWeight(Segment const & segment, RoadGeometry con
     ASSERT_LESS(speedGroup, SpeedGroup::Count, ());
     double const trafficFactor = CalcTrafficFactor(speedGroup);
     result *= trafficFactor;
-    if (speedGroup != SpeedGroup::Unknown && speedGroup != SpeedGroup::G5)
-    {
-      // Current time estimation are too optimistic.
-      // Need more accurate tuning: traffic lights, traffic jams, road models and so on.
-      // Add some penalty to make estimation more realistic.
-      /// @todo Make accurate tuning, remove penalty.
-      result *= 1.8;
-    }
+    // PiMaps: no extra 1.8x penalty. It compensated for coarse MAPS.ME traffic data; TomTom flow is measured
+    // speed, so the speed-group factor alone gives realistic times (and a delay that can be shown to the user).
   }
 
   return result;
