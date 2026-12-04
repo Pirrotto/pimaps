@@ -15,6 +15,7 @@
 #include "base/logging.hpp"
 
 #include <algorithm>
+#include <ctime>
 
 using namespace std::chrono;
 
@@ -123,6 +124,25 @@ void TrafficManager::SetApiKey(std::string const & apiKey)
   }
   settings::Set(kApiKeySetting, apiKey);
   WakeUp();
+}
+
+std::string TrafficManager::GetDiagnostics() const
+{
+  std::lock_guard<std::mutex> lock(const_cast<std::mutex &>(m_mutex));
+  if (m_state == TrafficState::Disabled)
+    return "Traffic layer off";
+  return m_diagnostics.empty() ? std::string("Waiting for the first update") : m_diagnostics;
+}
+
+void TrafficManager::SetDiagnostics(std::string const & text)
+{
+  auto const now = std::time(nullptr);
+  std::tm tm{};
+  localtime_r(&now, &tm);
+  char buf[16];
+  std::strftime(buf, sizeof(buf), "%H:%M:%S", &tm);
+  std::lock_guard<std::mutex> lock(m_mutex);
+  m_diagnostics = std::string(buf) + " " + text;
 }
 
 std::string TrafficManager::GetApiKey() const
@@ -275,11 +295,15 @@ void TrafficManager::ThreadRoutine()
 
     if (apiKey.empty())
     {
+      SetDiagnostics("no TomTom key");
       ChangeState(TrafficState::NoData);
       continue;
     }
     if (rects.empty())
+    {
+      SetDiagnostics("nothing to update: zoom in on the map or start moving");
       continue;
+    }
 
     UpdateTraffic(apiKey, rects);
   }
@@ -303,12 +327,18 @@ void TrafficManager::UpdateTraffic(std::string const & apiKey, std::vector<m2::R
   auto const now = steady_clock::now();
   bool anyFetched = false;
   bool networkError = false;
+  size_t tilesOk = 0, tilesEmpty = 0, tilesFailed = 0, linesTotal = 0, cachedUsed = 0;
+  tomtom_traffic::FetchInfo lastInfo;
+  std::string error;
 
   for (auto const & tile : tiles)
   {
     auto const it = m_tileCache.find(tile);
     if (it != m_tileCache.end() && now - it->second.m_fetchedAt < kTileRefreshInterval)
+    {
+      ++cachedUsed;
       continue;
+    }
 
     {
       std::lock_guard<std::mutex> lock(m_mutex);
@@ -320,12 +350,14 @@ void TrafficManager::UpdateTraffic(std::string const & apiKey, std::vector<m2::R
       ChangeState(TrafficState::WaitingData);
 
     std::vector<tomtom_traffic::FlowLine> lines;
-    auto const result = tomtom_traffic::FetchFlowTile(apiKey, tile, lines);
+    auto const result = tomtom_traffic::FetchFlowTile(apiKey, tile, lines, lastInfo);
     anyFetched = true;
 
     if (result == FetchResult::Unauthorized)
     {
       LOG(LWARNING, ("TomTom traffic: API key rejected"));
+      SetDiagnostics("TomTom rejected the key (HTTP " + std::to_string(lastInfo.m_httpCode) +
+                     "): check it and that Traffic API is enabled for it. Retry in 30 min or after changing the key");
       ChangeState(TrafficState::NetworkError);
       std::lock_guard<std::mutex> lock(m_mutex);
       m_backoffUntil = now + kQuotaBackoff;
@@ -334,6 +366,7 @@ void TrafficManager::UpdateTraffic(std::string const & apiKey, std::vector<m2::R
     if (result == FetchResult::QuotaExceeded)
     {
       LOG(LWARNING, ("TomTom traffic: quota exceeded, pausing downloads"));
+      error = "quota exceeded (HTTP 429), paused 30 min";
       std::lock_guard<std::mutex> lock(m_mutex);
       m_backoffUntil = now + kQuotaBackoff;
       break;
@@ -341,13 +374,26 @@ void TrafficManager::UpdateTraffic(std::string const & apiKey, std::vector<m2::R
     if (result == FetchResult::NetworkError)
     {
       networkError = true;
+      ++tilesFailed;
+      error = lastInfo.m_httpCode == 0 ? std::string("no connection")
+              : lastInfo.m_httpCode == 200
+                  ? "unreadable tile (" + std::to_string(lastInfo.m_bytes) + " bytes)"
+                  : "HTTP " + std::to_string(lastInfo.m_httpCode);
       continue;
     }
 
     CachedTile cached;
     cached.m_fetchedAt = now;
     if (result == FetchResult::Ok)
+    {
+      ++tilesOk;
+      linesTotal += lines.size();
       tomtom_traffic::MatchFlowLines(m_dataSource, tomtom_traffic::TileRect(tile), lines, cached.m_coloring);
+    }
+    else
+    {
+      ++tilesEmpty;
+    }
     m_tileCache[tile] = std::move(cached);
   }
 
@@ -379,7 +425,21 @@ void TrafficManager::UpdateTraffic(std::string const & apiKey, std::vector<m2::R
     }
   }
 
+  size_t segments = 0;
+  for (auto const & kv : merged)
+    segments += kv.second.size();
+
   PushColorings(std::move(merged));
+
+  std::string diag = std::string(lastInfo.m_legacyApi ? "API v4" : "API Orbis");
+  if (lastInfo.m_httpCode != 0)
+    diag += " HTTP " + std::to_string(lastInfo.m_httpCode);
+  diag += " | tiles: " + std::to_string(tilesOk) + " ok, " + std::to_string(tilesEmpty) + " empty, " +
+          std::to_string(tilesFailed) + " failed, " + std::to_string(cachedUsed) + " cached | " +
+          std::to_string(linesTotal) + " TomTom lines | " + std::to_string(segments) + " road segments coloured";
+  if (!error.empty())
+    diag += " | error: " + error;
+  SetDiagnostics(diag);
 
   if (networkError && m_tileCache.empty())
     ChangeState(TrafficState::NetworkError);

@@ -104,4 +104,7 @@ enum TrafficState {
 
   @NonNull
   static native String nativeGetApiKey();
+
+  @NonNull
+  static native String nativeGetDiagnostics();
 }

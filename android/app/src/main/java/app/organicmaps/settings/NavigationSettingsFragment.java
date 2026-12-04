@@ -55,8 +55,22 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
     pref.setOnPreferenceChangeListener((preference, newValue) -> {
       TrafficManager.INSTANCE.setApiKey(newValue == null ? "" : newValue.toString());
       updateTrafficApiKeySummary(pref);
+      updateTrafficStatus();
       return false; // Not persisted in SharedPreferences.
     });
+
+    final Preference status = getPreference(getString(R.string.pref_traffic_status));
+    status.setOnPreferenceClickListener(p -> {
+      updateTrafficStatus();
+      return true;
+    });
+    updateTrafficStatus();
+  }
+
+  private void updateTrafficStatus()
+  {
+    final Preference status = getPreference(getString(R.string.pref_traffic_status));
+    status.setSummary(TrafficManager.INSTANCE.getDiagnostics());
   }
 
   private void updateTrafficApiKeySummary(@NonNull Preference pref)
@@ -71,6 +85,7 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
     super.onResume();
     updateVoiceInstructionsPrefsSummary();
     updateRoutingSettingsPrefsSummary();
+    updateTrafficStatus();
   }
 
   @Override

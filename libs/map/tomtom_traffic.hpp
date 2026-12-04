@@ -48,6 +48,16 @@ struct FlowLine
 {
   std::vector<m2::PointD> m_points;
   traffic::SpeedGroup m_group = traffic::SpeedGroup::Unknown;
+  /** Legacy API "full" coverage: the value applies to both directions and the geometry order is arbitrary. */
+  bool m_bothDirections = false;
+};
+
+/** Details of one download, for the diagnostics line in settings. */
+struct FetchInfo
+{
+  int m_httpCode = 0;
+  bool m_legacyApi = false;
+  size_t m_bytes = 0;
 };
 
 using ColoringByMwm = std::map<MwmSet::MwmId, traffic::TrafficInfo::Coloring>;
@@ -77,12 +87,14 @@ enum class FetchResult
 };
 
 /** Downloads and decodes one flow tile. Blocking; call from a worker thread. */
-FetchResult FetchFlowTile(std::string const & apiKey, TileId const & tile, std::vector<FlowLine> & out);
+FetchResult FetchFlowTile(std::string const & apiKey, TileId const & tile, std::vector<FlowLine> & out,
+                          FetchInfo & info);
 
 /**
  * Assigns speed groups to local road segments inside |rect| that lie along |lines|.
  * Results are merged into |out| (one coloring per mwm).
  */
-void MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, std::vector<FlowLine> const & lines,
-                    ColoringByMwm & out);
+/** @return number of road segment directions that got a colour. */
+size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, std::vector<FlowLine> const & lines,
+                      ColoringByMwm & out);
 }  // namespace tomtom_traffic

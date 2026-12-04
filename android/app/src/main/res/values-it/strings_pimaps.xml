@@ -5,4 +5,5 @@
   <string name="pimaps_traffic_key_set">Chiave impostata: il traffico viene scaricato da TomTom</string>
   <string name="pimaps_traffic_key_missing">Nessuna chiave: traffico in tempo reale disattivato</string>
   <string name="pimaps_traffic_need_key">Imposta la chiave TomTom in Impostazioni › Navigazione per vedere il traffico in tempo reale</string>
+  <string name="pimaps_traffic_status_title">Stato traffico (tocca per aggiornare)</string>
 </resources>

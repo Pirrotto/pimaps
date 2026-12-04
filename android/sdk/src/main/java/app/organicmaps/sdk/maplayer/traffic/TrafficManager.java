@@ -73,6 +73,13 @@ public enum TrafficManager {
     return TrafficState.nativeGetApiKey();
   }
 
+  /** PiMaps: status of the last real-time traffic update, for display in settings. */
+  @NonNull
+  public String getDiagnostics()
+  {
+    return TrafficState.nativeGetDiagnostics();
+  }
+
   public boolean hasApiKey()
   {
     return !getApiKey().isEmpty();

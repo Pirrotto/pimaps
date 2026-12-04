@@ -61,4 +61,10 @@ JNIEXPORT jstring JNICALL Java_app_organicmaps_sdk_maplayer_traffic_TrafficState
   CHECK(g_framework, ("Framework isn't created yet!"));
   return jni::ToJavaString(env, g_framework->NativeFramework()->GetTrafficManager().GetApiKey());
 }
+JNIEXPORT jstring JNICALL Java_app_organicmaps_sdk_maplayer_traffic_TrafficState_nativeGetDiagnostics(JNIEnv * env,
+                                                                                                      jclass clazz)
+{
+  CHECK(g_framework, ("Framework isn't created yet!"));
+  return jni::ToJavaString(env, g_framework->NativeFramework()->GetTrafficManager().GetDiagnostics());
+}
 }  // extern "C"

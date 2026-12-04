@@ -109,6 +109,8 @@ public:
   /** PiMaps: TomTom API key used for real-time traffic. Empty disables downloads. */
   void SetApiKey(std::string const & apiKey);
   std::string GetApiKey() const;
+  /** PiMaps: one-line, human-readable status of the last traffic update (for the settings screen). */
+  std::string GetDiagnostics() const;
 
 private:
   struct CachedTile
@@ -122,6 +124,7 @@ private:
   void UpdateTraffic(std::string const & apiKey, std::vector<m2::RectD> const & rects);
   void PushColorings(tomtom_traffic::ColoringByMwm && colorings);
   void WakeUp();
+  void SetDiagnostics(std::string const & text);
 
 
   void UpdateActiveMwms(m2::RectD const & rect, std::vector<MwmSet::MwmId> & lastMwmsByRect,
@@ -152,6 +155,7 @@ private:
   traffic::TrafficObserver & m_observer;
 
   std::string m_apiKey;
+  std::string m_diagnostics;
   bool m_wakeUp = false;
   std::chrono::steady_clock::time_point m_lastPositionUpdate;
   std::chrono::steady_clock::time_point m_backoffUntil;

@@ -6,4 +6,5 @@
   <string name="pimaps_traffic_key_set">Key set: traffic is downloaded from TomTom</string>
   <string name="pimaps_traffic_key_missing">No key: real-time traffic is off</string>
   <string name="pimaps_traffic_need_key">Set your TomTom key in Settings › Navigation to see real-time traffic</string>
+  <string name="pimaps_traffic_status_title">Traffic status (tap to refresh)</string>
 </resources>

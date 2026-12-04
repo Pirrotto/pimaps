@@ -53,6 +53,7 @@
   <string name="pref_nav_menu_final_destination" translatable="false">pref_nav_menu_final_destination</string>
   <string name="pref_android_auto_support" translatable="false">pref_android_auto_support</string>
   <string name="pref_tomtom_api_key" translatable="false">pref_tomtom_api_key</string>
+  <string name="pref_traffic_status" translatable="false">pref_traffic_status</string>
 
   <string name="notification_ticker_ltr" translatable="false">%1$s: %2$s</string>
   <string name="notification_ticker_rtl" translatable="false">%2$s :%1$s</string>

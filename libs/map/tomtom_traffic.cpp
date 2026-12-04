@@ -10,12 +10,16 @@
 
 #include "platform/http_client.hpp"
 
+#include "coding/zlib.hpp"
+
 #include "geometry/mercator.hpp"
 
 #include "base/logging.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
+#include <iterator>
 #include <limits>
 #include <unordered_map>
 
@@ -25,6 +29,11 @@ namespace
 {
 std::string_view constexpr kFlowLayer = "Traffic flow";
 std::string_view constexpr kUrlPrefix = "https://api.tomtom.com/maps/orbis/traffic/flow/vector/tile/";
+// Older "TomTom Maps" Traffic API v4, used when the key is not enabled for Orbis.
+std::string_view constexpr kLegacyUrlPrefix = "https://api.tomtom.com/traffic/map/4/tile/flow/relative/";
+
+/** Set once the Orbis endpoint refused the key and the legacy one accepted it. */
+std::atomic<bool> g_useLegacyApi{false};
 
 /** Max distance between a local road segment and a TomTom flow line to be considered the same road. */
 double constexpr kMatchDistanceMeters = 22.0;
@@ -103,11 +112,12 @@ public:
     m2::PointD m_b;
     m2::PointD m_dir;  // Unit vector a -> b.
     traffic::SpeedGroup m_group;
+    bool m_bothDirections;
   };
 
   explicit SegmentGrid(double cellSize) : m_cellSize(cellSize) {}
 
-  void Add(m2::PointD const & a, m2::PointD const & b, traffic::SpeedGroup group, double margin)
+  void Add(m2::PointD const & a, m2::PointD const & b, traffic::SpeedGroup group, bool bothDirections, double margin)
   {
     m2::PointD d = b - a;
     double const len = d.Length();
@@ -115,7 +125,7 @@ public:
       return;
     d = d / len;
     size_t const idx = m_segs.size();
-    m_segs.push_back({a, b, d, group});
+    m_segs.push_back({a, b, d, group, bothDirections});
 
     int const x0 = Cell(std::min(a.x, b.x) - margin);
     int const x1 = Cell(std::max(a.x, b.x) + margin);
@@ -214,17 +224,22 @@ std::optional<std::vector<FlowLine>> DecodeFlowTile(TileId const & tile, std::st
     {
       if (f.m_type != traffic::mvt::Feature::GeomType::LineString)
         continue;
-      auto const rel = f.GetNumber("relative_speed");
+      // Orbis: relative_speed. Legacy v4 "relative" style: traffic_level (also 0..1).
+      auto rel = f.GetNumber("relative_speed");
+      if (!rel)
+        rel = f.GetNumber("traffic_level");
       bool const closed = f.GetBool("road_closure");
       if (!rel && !closed)
         continue;
       auto const group = ToSpeedGroup(rel.value_or(0.0), closed);
+      bool const bothDirections = f.GetString("traffic_road_coverage") == "full";
       for (auto const & part : f.m_parts)
       {
         if (part.size() < 2)
           continue;
         FlowLine line;
         line.m_group = group;
+        line.m_bothDirections = bothDirections;
         line.m_points.reserve(part.size());
         for (auto const & p : part)
           line.m_points.push_back(TileLocalToMercator(tile, p.x, p.y, extent));
@@ -235,21 +250,33 @@ std::optional<std::vector<FlowLine>> DecodeFlowTile(TileId const & tile, std::st
   return lines;
 }
 
-FetchResult FetchFlowTile(std::string const & apiKey, TileId const & tile, std::vector<FlowLine> & out)
+namespace
 {
-  std::string url(kUrlPrefix);
+FetchResult FetchOnce(std::string const & apiKey, TileId const & tile, bool legacy, std::vector<FlowLine> & out,
+                      FetchInfo & info)
+{
+  std::string url(legacy ? kLegacyUrlPrefix : kUrlPrefix);
   url += std::to_string(tile.m_zoom) + "/" + std::to_string(tile.m_x) + "/" + std::to_string(tile.m_y);
-  url += "?apiVersion=2";
+  if (legacy)
+    url += ".pbf?key=" + apiKey;
+  else
+    url += "?apiVersion=2";
 
   platform::HttpClient request(url);
-  request.SetRawHeader("TomTom-Api-Key", apiKey);
-  request.SetRawHeader("TomTom-Api-Version", "2");
+  if (!legacy)
+  {
+    request.SetRawHeader("TomTom-Api-Key", apiKey);
+    request.SetRawHeader("TomTom-Api-Version", "2");
+  }
   request.SetTimeout(20.0);
 
+  info = {};
+  info.m_legacyApi = legacy;
   if (!request.RunHttpRequest())
     return FetchResult::NetworkError;
 
   int const code = request.ErrorCode();
+  info.m_httpCode = code;
   if (code == 401 || code == 403)
     return FetchResult::Unauthorized;
   if (code == 429)
@@ -258,32 +285,68 @@ FetchResult FetchFlowTile(std::string const & apiKey, TileId const & tile, std::
     return FetchResult::NoData;
   if (code != 200)
   {
-    LOG(LWARNING, ("TomTom traffic: HTTP", code, "for tile", tile.m_zoom, tile.m_x, tile.m_y));
+    LOG(LWARNING, ("TomTom traffic: HTTP", code, "for tile", tile.m_zoom, tile.m_x, tile.m_y, "legacy", legacy));
     return FetchResult::NetworkError;
   }
 
-  auto decoded = DecodeFlowTile(tile, request.ServerResponse());
+  std::string body = request.ServerResponse();
+  info.m_bytes = body.size();
+  // Some CDNs return gzip without Content-Encoding, so the HTTP stack does not unpack it.
+  if (body.size() > 2 && static_cast<uint8_t>(body[0]) == 0x1f && static_cast<uint8_t>(body[1]) == 0x8b)
+  {
+    std::string inflated;
+    coding::ZLib::Inflate inflate(coding::ZLib::Inflate::Format::GZip);
+    if (inflate(body, std::back_inserter(inflated)))
+      body = std::move(inflated);
+  }
+
+  auto decoded = DecodeFlowTile(tile, body);
   if (!decoded)
   {
-    LOG(LWARNING, ("TomTom traffic: malformed tile", tile.m_zoom, tile.m_x, tile.m_y));
+    LOG(LWARNING, ("TomTom traffic: malformed tile", tile.m_zoom, tile.m_x, tile.m_y, "bytes", body.size()));
     return FetchResult::NetworkError;
   }
   out = std::move(*decoded);
   return out.empty() ? FetchResult::NoData : FetchResult::Ok;
 }
+}  // namespace
 
-void MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, std::vector<FlowLine> const & lines,
-                    ColoringByMwm & out)
+FetchResult FetchFlowTile(std::string const & apiKey, TileId const & tile, std::vector<FlowLine> & out,
+                          FetchInfo & info)
 {
+  if (g_useLegacyApi)
+    return FetchOnce(apiKey, tile, true /* legacy */, out, info);
+
+  auto const result = FetchOnce(apiKey, tile, false /* legacy */, out, info);
+  if (result != FetchResult::Unauthorized && !(result == FetchResult::NetworkError && info.m_httpCode == 400))
+    return result;
+
+  // The key may only be enabled for the older TomTom Maps products.
+  FetchInfo legacyInfo;
+  auto const legacyResult = FetchOnce(apiKey, tile, true /* legacy */, out, legacyInfo);
+  if (legacyResult == FetchResult::Ok || legacyResult == FetchResult::NoData)
+  {
+    LOG(LINFO, ("TomTom traffic: using the legacy v4 flow API"));
+    g_useLegacyApi = true;
+    info = legacyInfo;
+    return legacyResult;
+  }
+  return result;
+}
+
+size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, std::vector<FlowLine> const & lines,
+                      ColoringByMwm & out)
+{
+  size_t matched = 0;
   if (lines.empty())
-    return;
+    return matched;
 
   // Mercator is conformal, so one scale factor per tile is enough for both axes.
   m2::PointD const c = rect.Center();
   double constexpr kProbe = 1e-3;
   double const metersPerUnit = mercator::DistanceOnEarth(c, c + m2::PointD(kProbe, 0.0)) / kProbe;
   if (metersPerUnit <= 0.0)
-    return;
+    return matched;
   double const radius = kMatchDistanceMeters / metersPerUnit;
   double const radiusSq = radius * radius;
 
@@ -293,10 +356,10 @@ void MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, std::
     if (line.m_group == traffic::SpeedGroup::Unknown)
       continue;
     for (size_t i = 0; i + 1 < line.m_points.size(); ++i)
-      grid.Add(line.m_points[i], line.m_points[i + 1], line.m_group, radius);
+      grid.Add(line.m_points[i], line.m_points[i + 1], line.m_group, line.m_bothDirections, radius);
   }
   if (grid.Empty())
-    return;
+    return matched;
 
   auto const & oneWayChecker = ftypes::IsOneWayChecker::Instance();
 
@@ -344,12 +407,17 @@ void MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, std::
         if (d2 > radiusSq)
           return;
         double const cosAngle = m2::DotProduct(dir, s.m_dir);
-        if (cosAngle >= kMinBearingCos && d2 < bestFwd)
+        bool const forward = cosAngle >= kMinBearingCos;
+        bool const reverse = cosAngle <= -kMinBearingCos;
+        if (!forward && !reverse)
+          return;
+        // A "both directions" line colours the road whichever way its geometry runs.
+        if ((forward || s.m_bothDirections) && d2 < bestFwd)
         {
           bestFwd = d2;
           groupFwd = s.m_group;
         }
-        else if (cosAngle <= -kMinBearingCos && d2 < bestRev)
+        if ((reverse || s.m_bothDirections) && d2 < bestRev)
         {
           bestRev = d2;
           groupRev = s.m_group;
@@ -359,10 +427,17 @@ void MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, std::
       auto const idx = static_cast<uint16_t>(i);
       using Id = traffic::TrafficInfo::RoadSegmentId;
       if (groupFwd != traffic::SpeedGroup::Unknown)
+      {
         coloring[Id(fid.m_index, idx, Id::kForwardDirection)] = groupFwd;
+        ++matched;
+      }
       if (!oneWay && groupRev != traffic::SpeedGroup::Unknown)
+      {
         coloring[Id(fid.m_index, idx, Id::kReverseDirection)] = groupRev;
+        ++matched;
+      }
     }
   }, rect, scales::GetUpperScale());
+  return matched;
 }
 }  // namespace tomtom_traffic
