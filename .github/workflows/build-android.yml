@@ -53,6 +53,32 @@ jobs:
           git submodule sync --recursive
           git submodule update --depth 1 --init --recursive --jobs 8
 
+      - name: Map symbols cache
+        id: symcache
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/symbols/*/light/symbols.*
+            data/symbols/*/dark/symbols.*
+            data/symbols/*/design
+          key: symbols-v1-${{ hashFiles('data/styles/*/*/symbols/**', 'data/styles/*/*/*dpi/**', 'data/styles/*/*/6plus/**', 'tools/unix/generate_symbols.sh', 'tools/skin_generator/**') }}
+
+      - name: Generate map symbols (icons on the map)
+        if: steps.symcache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qt6-base-dev qt6-svg-dev qt6-positioning-dev libicu-dev libfreetype-dev \
+            libharfbuzz-dev libgl-dev libglvnd-dev optipng ninja-build >/dev/null
+          if [ ! -d 3party/boost/boost ]; then (cd 3party/boost && ./bootstrap.sh >/dev/null && ./b2 headers >/dev/null); fi
+          bash ./tools/unix/generate_symbols.sh
+
+      - name: Verify map symbols
+        run: |
+          for r in mdpi hdpi xhdpi xxhdpi xxxhdpi 6plus; do for s in light dark; do
+            test -s data/symbols/$r/$s/symbols.png && test -s data/symbols/$r/$s/symbols.sdf || { echo "missing $r/$s"; exit 1; }
+          done; done
+          ls -l data/symbols/xxhdpi/light/
+
       - name: Java 21
         uses: actions/setup-java@v4
         with:

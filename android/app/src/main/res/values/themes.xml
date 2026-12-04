@@ -19,7 +19,9 @@
     <item name="android:colorBackgroundCacheHint">@null</item>
     <item name="android:windowActionBarOverlay">true</item>
     <item name="clickableBackground">?selectableItemBackground</item>
-    <item name="android:statusBarColor">?colorPrimary</item>
+    <item name="android:statusBarColor">?colorSurface</item>
+    <!-- PiMaps: light toolbars, so dark status bar icons by day -->
+    <item name="android:windowLightStatusBar">true</item>
     <item name="alertDialogTheme">@style/MwmTheme.M3.AlertDialog</item>
     <item name="materialAlertDialogTheme">@style/MwmTheme.M3.AlertDialog</item>
     <item name="windowBackgroundForced">@color/bg_window</item>
@@ -167,6 +169,7 @@
     <item name="android:textColorPrimary">@color/white_primary</item>
     <item name="android:navigationBarColor">@color/bg_primary</item>
     <item name="android:statusBarColor">@color/bg_primary</item>
+    <item name="android:windowLightStatusBar">false</item>
   </style>
 
   <!-- Theme is overridden in v27 folder to handle cutouts -->

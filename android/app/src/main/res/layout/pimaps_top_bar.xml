@@ -95,19 +95,19 @@
         android:id="@+id/pimaps_chip_fuel"
         style="@style/PiMaps.TopChip"
         android:text="@string/category_fuel"
-        app:chipIcon="@drawable/ic_category_fuel" />
+        app:chipIcon="@drawable/ic_pimaps_fuel" />
 
       <com.google.android.material.chip.Chip
         android:id="@+id/pimaps_chip_parking"
         style="@style/PiMaps.TopChip"
         android:text="@string/category_parking"
-        app:chipIcon="@drawable/ic_category_parking" />
+        app:chipIcon="@drawable/ic_pimaps_parking" />
 
       <com.google.android.material.chip.Chip
         android:id="@+id/pimaps_chip_eat"
         style="@style/PiMaps.TopChip"
         android:text="@string/pimaps_chip_eat"
-        app:chipIcon="@drawable/ic_category_eat" />
+        app:chipIcon="@drawable/ic_pimaps_eat" />
     </LinearLayout>
   </HorizontalScrollView>
 </LinearLayout>

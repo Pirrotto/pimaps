@@ -13,8 +13,8 @@
 
     <com.google.android.material.appbar.MaterialToolbar
       android:id="@+id/toolbar"
-      style="@style/MwmWidget.ToolbarStyle"
-      android:theme="@style/MwmWidget.ToolbarTheme"
+      style="@style/MwmWidget.ToolbarStyle.Primary"
+      android:theme="@style/MwmWidget.ToolbarTheme.Primary"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
       android:elevation="0dp">

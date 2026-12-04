@@ -95,7 +95,8 @@
   </style>
 
   <style name="MwmTextAppearance.Toolbar.Search">
-    <item name="android:textColorHint">@color/text_light_hint</item>
+    <item name="android:textColor">?colorOnSurface</item>
+    <item name="android:textColorHint">?colorOnSurfaceVariant</item>
   </style>
 
   <style name="MwmTextAppearance.NavMenu">

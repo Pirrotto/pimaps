@@ -280,7 +280,11 @@ public class MapButtonsController extends Fragment
       final TextView leftLabel = mFrame.findViewById(R.id.left_button_label);
       if (leftLabel != null)
       {
-        leftLabel.setText(mLeftButton.getPrefsName());
+        // PiMaps: tab labels must fit a quarter of the bar ("Informazioni e aiuto" -> "Informazioni").
+        String label = String.valueOf(mLeftButton.getPrefsName()).trim();
+        if (label.length() > 12 && label.indexOf(' ') > 0)
+          label = label.substring(0, label.indexOf(' '));
+        leftLabel.setText(label);
         UiUtils.show(leftLabel);
       }
       leftButtonView.setOnClickListener((v) -> mLeftButton.onClick(leftButtonView));

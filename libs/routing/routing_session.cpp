@@ -151,6 +151,12 @@ void RoutingSession::RebuildRouteOnTrafficUpdate()
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   m2::PointD startPoint;
 
+  // PiMaps: traffic updates now arrive at any time (also right after arrival or while the route is
+  // being reset). Rebuilding needs a router and at least one checkpoint still ahead, otherwise
+  // Checkpoints::GetPointFrom() aborts with CHECK(!IsFinished()).
+  if (!m_router || m_checkpoints.GetPoints().size() < 2 || m_checkpoints.IsFinished())
+    return;
+
   {
     startPoint = m_lastGoodPosition;
 

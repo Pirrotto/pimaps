@@ -31,7 +31,7 @@
         tools:visibility="gone" />
 
       <com.google.android.material.imageview.ShapeableImageView
-        app:tint="@color/image_view"
+        app:tint="@color/pimaps_toolbar_icon"
         android:id="@+id/save"
         android:layout_width="?actionBarSize"
         android:layout_height="?actionBarSize"

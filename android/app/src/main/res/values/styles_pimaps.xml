@@ -41,4 +41,9 @@
     <item name="fabCustomSize">44dp</item>
     <item name="maxImageSize">24dp</item>
   </style>
+  <!-- PiMaps: larger, calmer toolbar titles -->
+  <style name="PiMaps.ToolbarTitle" parent="TextAppearance.Material3.TitleLarge">
+    <item name="android:textSize">22sp</item>
+    <item name="android:textColor">?colorOnSurface</item>
+  </style>
 </resources>

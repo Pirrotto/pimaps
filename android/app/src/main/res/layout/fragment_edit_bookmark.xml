@@ -13,7 +13,7 @@
     android:theme="@style/MwmWidget.ToolbarTheme">
 
       <com.google.android.material.imageview.ShapeableImageView
-        app:tint="@color/image_view"
+        app:tint="@color/pimaps_toolbar_icon"
         android:id="@+id/save"
         app:srcCompat="@drawable/ic_done"
         android:layout_width="?actionBarSize"

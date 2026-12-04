@@ -44,6 +44,9 @@ abstract class BaseXmlSettingsFragment extends PreferenceFragmentCompat
     super.onViewCreated(view, savedInstanceState);
     RecyclerView recyclerView = getListView();
     ViewCompat.setOnApplyWindowInsetsListener(recyclerView, new ScrollableContentInsetsListener(recyclerView));
+    // PiMaps: rounded cards per group instead of flat rows with dividers.
+    setDivider(null);
+    recyclerView.addItemDecoration(new PiMapsPreferenceCards(requireContext()));
   }
 
   protected SettingsActivity getSettingsActivity()

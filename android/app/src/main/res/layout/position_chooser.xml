@@ -8,11 +8,11 @@
 
   <com.google.android.material.appbar.MaterialToolbar
     android:id="@+id/toolbar_point_chooser"
-    style="@style/MwmWidget.ToolbarStyle"
+    style="@style/MwmWidget.ToolbarStyle.Primary"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="end|center_vertical"
-    android:theme="@style/MwmWidget.ToolbarTheme"
+    android:theme="@style/MwmWidget.ToolbarTheme.Primary"
     app:layout_constraintEnd_toEndOf="parent"
     app:layout_constraintStart_toStartOf="parent"
     app:layout_constraintTop_toTopOf="parent"

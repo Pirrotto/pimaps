@@ -130,19 +130,39 @@
     <item name="cornerSize">50%</item>
   </style>
 
+  <!-- PiMaps: modern flat toolbars on the surface colour (dark text and icons in day, light at night). -->
   <style name="MwmWidget.ToolbarStyle" parent="Widget.Material3.Toolbar">
-    <item name="android:background">?colorPrimary</item>
+    <item name="android:background">?colorSurface</item>
     <item name="android:displayOptions">homeAsUp|showTitle</item>
     <item name="contentInsetStart">0dp</item>
-    <item name="titleTextColor">@color/text_light</item>
+    <item name="titleTextColor">?colorOnSurface</item>
+    <item name="titleTextAppearance">@style/PiMaps.ToolbarTitle</item>
+    <item name="navigationIconTint">?colorOnSurface</item>
     <item name="buttonGravity">center_vertical</item>
+    <item name="android:elevation">0dp</item>
   </style>
 
   <style name="MwmWidget.ToolbarStyle.NoElevation">
     <item name="android:elevation">0dp</item>
   </style>
 
-  <style name="MwmWidget.ToolbarTheme" parent="ThemeOverlay.Material3.Dark.ActionBar">
+  <style name="MwmWidget.ToolbarTheme" parent="">
+    <item name="android:gravity">center_vertical</item>
+    <item name="colorControlNormal">?colorOnSurface</item>
+    <item name="android:textColorPrimary">?colorOnSurface</item>
+    <item name="android:textColorSecondary">?colorOnSurfaceVariant</item>
+    <item name="actionMenuTextColor">?colorPrimary</item>
+    <item name="iconTint">?colorOnSurfaceVariant</item>
+  </style>
+
+  <!-- Coloured toolbars kept for the route planner and the map overlays, whose contents are white. -->
+  <style name="MwmWidget.ToolbarStyle.Primary">
+    <item name="android:background">?colorPrimary</item>
+    <item name="titleTextColor">@color/text_light</item>
+    <item name="navigationIconTint">@color/white_primary</item>
+  </style>
+
+  <style name="MwmWidget.ToolbarTheme.Primary" parent="ThemeOverlay.Material3.Dark.ActionBar">
     <item name="android:gravity">center_vertical</item>
     <item name="colorAccent">@android:color/white</item>
     <item name="colorPrimary">@color/bg_primary</item>
