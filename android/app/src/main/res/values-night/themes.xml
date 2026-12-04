@@ -104,6 +104,8 @@
 
     <!-- M3 colors -->
     <item name="colorPrimary">@color/bg_primary</item>
+    <!-- PiMaps: readable switches at night (light track, dark thumb) -->
+    <item name="materialSwitchStyle">@style/PiMaps.Switch.Night</item>
     <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
     <item name="colorPrimaryContainer">@color/md_theme_primaryContainer</item>
     <item name="colorOnPrimaryContainer">@color/md_theme_onPrimaryContainer</item>

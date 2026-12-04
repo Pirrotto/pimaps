@@ -67,6 +67,7 @@ public class MapButtonsController extends Fragment
   private TextView mRoutePreviewPosition;
   @Nullable
   private View mBottomButtonsFrame;
+  private int mPimapsBarBasePadding = -1;
   @Nullable
   private LayersButton mToggleMapLayerButton;
   @Nullable
@@ -534,15 +535,26 @@ public class MapButtonsController extends Fragment
     mSearchWheel.onResume();
     updateMenuBadge();
     updateLayerButton();
-    final WindowInsetUtils.PaddingInsetsListener insetsListener =
-        new WindowInsetUtils.PaddingInsetsListener.Builder()
-            .setInsetsTypeMask(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout())
-            .setAllSides()
-            .build();
-    ViewCompat.setOnApplyWindowInsetsListener(mFrame, insetsListener);
-    // Fixes insets on older Androids and with a search opened via API on all Androids.
-    if (mFrame.hasWindowFocus())
-      ViewCompat.requestApplyInsets(mFrame);
+    final View pimapsBar = mFrame.findViewById(R.id.pimaps_tab_cell_search) != null ? mBottomButtonsFrame : null;
+    if (pimapsBar != null && mPimapsBarBasePadding < 0)
+      mPimapsBarBasePadding = pimapsBar.getPaddingBottom();
+    ViewCompat.setOnApplyWindowInsetsListener(mFrame, (v, windowInsets) -> {
+      final androidx.core.graphics.Insets in = windowInsets.getInsets(
+          WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+      if (pimapsBar != null)
+      {
+        // PiMaps: the bottom bar runs under the gesture/navigation bar and keeps its labels above it.
+        v.setPadding(in.left, in.top, in.right, 0);
+        pimapsBar.setPadding(pimapsBar.getPaddingLeft(), pimapsBar.getPaddingTop(), pimapsBar.getPaddingRight(),
+                             mPimapsBarBasePadding + in.bottom);
+      }
+      else
+        v.setPadding(in.left, in.top, in.right, in.bottom);
+      return windowInsets;
+    });
+    // Always ask again: after a theme change the activity is recreated and the first dispatch can be missed.
+    ViewCompat.requestApplyInsets(mFrame);
+    mFrame.post(() -> ViewCompat.requestApplyInsets(mFrame));
   }
 
   @Override

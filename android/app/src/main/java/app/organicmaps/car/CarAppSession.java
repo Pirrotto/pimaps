@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.car.app.CarContext;
 import androidx.car.app.Screen;
 import androidx.car.app.ScreenManager;
 import androidx.car.app.Session;
@@ -100,7 +101,16 @@ public final class CarAppSession extends Session implements DefaultLifecycleObse
     Logger.i(TAG, "Host info: " + getCarContext().getHostInfo());
     Logger.i(TAG, "Car configuration: " + getCarContext().getResources().getConfiguration());
 
-    return prepareScreens();
+    final Screen root = prepareScreens();
+    // PiMaps: when Android Auto starts us with a destination ("navigate to ...", an address tapped in a
+    // message), handle it once the first screens are in place instead of dropping it.
+    if (!mInitFailed && CarContext.ACTION_NAVIGATE.equals(intent.getAction()))
+    {
+      Logger.i(TAG, "Start intent: " + intent);
+      new android.os.Handler(android.os.Looper.getMainLooper())
+          .postDelayed(() -> IntentUtils.processIntent(getCarContext(), mSurfaceRenderer, intent), 700);
+    }
+    return root;
   }
 
   @Override

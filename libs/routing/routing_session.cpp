@@ -312,8 +312,10 @@ double RoutingSession::GetRemainingTrafficDelaySec() const
     if (segEnd <= passedM || segTime <= 0.0)
       continue;
     auto const group = s.GetTraffic();
-    if (group == traffic::SpeedGroup::Unknown || group == traffic::SpeedGroup::G5 ||
-        group == traffic::SpeedGroup::TempBlock)
+    // PiMaps: count only the slowdowns that are also drawn on the route line (G0..G3), so a red ETA
+    // always has a visible coloured stretch behind it.
+    if (group == traffic::SpeedGroup::Unknown || group == traffic::SpeedGroup::G4 ||
+        group == traffic::SpeedGroup::G5 || group == traffic::SpeedGroup::TempBlock)
       continue;
     // Edge estimator: time = freeFlowTime / (upper bound of the group's speed ratio).
     double const ratio = 0.01 * traffic::kSpeedGroupThresholdPercentage[static_cast<size_t>(group)];
@@ -1133,8 +1135,39 @@ void RoutingSession::OnTrafficInfoAdded(TrafficInfo && info)
   GetPlatform().RunTask(Platform::Thread::Gui, [this, mwmId, coloring]()
   {
     Set(mwmId, coloring);
+    if (RecolorRoute(mwmId, *coloring) && m_routeTrafficChangedFn)
+      m_routeTrafficChangedFn();
     RebuildRouteOnTrafficUpdate();
   });
+}
+
+bool RoutingSession::RecolorRoute(MwmSet::MwmId const & mwmId, TrafficInfo::Coloring const & coloring)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (!m_route || !m_route->IsValid() || !m_numMwmIds || !mwmId.IsAlive())
+    return false;
+  auto const & countryFile = mwmId.GetInfo()->GetLocalFile().GetCountryFile();
+  if (!m_numMwmIds->ContainsFile(countryFile))
+    return false;
+  NumMwmId const numId = m_numMwmIds->GetId(countryFile);
+
+  bool changed = false;
+  for (auto & s : m_route->GetRouteSegments())
+  {
+    Segment const & seg = s.GetSegment();
+    if (seg.GetMwmId() != numId || seg.GetSegmentIdx() > std::numeric_limits<uint16_t>::max())
+      continue;
+    auto const it = coloring.find(TrafficInfo::RoadSegmentId(
+        seg.GetFeatureId(), static_cast<uint16_t>(seg.GetSegmentIdx()),
+        seg.IsForward() ? TrafficInfo::RoadSegmentId::kForwardDirection : TrafficInfo::RoadSegmentId::kReverseDirection));
+    SpeedGroup const group = it == coloring.cend() ? SpeedGroup::Unknown : it->second;
+    if (s.GetTraffic() != group)
+    {
+      s.SetTraffic(group);
+      changed = true;
+    }
+  }
+  return changed;
 }
 
 void RoutingSession::OnTrafficInfoRemoved(MwmSet::MwmId const & mwmId)

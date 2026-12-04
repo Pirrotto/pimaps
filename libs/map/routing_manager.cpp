@@ -616,6 +616,21 @@ RouterType routing::GetLastUsedRouter()
 void RoutingManager::Init(std::shared_ptr<routing::NumMwmIds> ptr)
 {
   m_numMwmIDs = std::move(ptr);
+  // PiMaps: redraw the route when live traffic recolours it (no rebuild, the path stays the same).
+  m_routingSession.SetNumMwmIds(m_numMwmIDs);
+  m_routingSession.SetRouteTrafficChangedListener([this]()
+  {
+    if (m_currentRouterType != RouterType::Vehicle || !IsRoutingActive())
+      return;
+    m_routingSession.RouteCall([this](Route const & route)
+    {
+      if (!route.IsValid())
+        return;
+      InsertRoute(route);
+      if (m_routePolylineFn)
+        m_routePolylineFn(std::vector<m2::PointD>(route.GetPoly().GetPoints()));
+    });
+  });
   m_numMwmTree = MakeNumMwmTree(*m_numMwmIDs, m_callbacks.m_countryInfoGetter());
 
   SetRouterImpl(GetLastUsedRouter());

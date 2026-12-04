@@ -61,6 +61,7 @@ public final class IntentUtils
     final Uri uri = intent.getData();
     if (uri == null)
       return;
+    Logger.i(TAG, "Navigation intent: " + uri);
 
     final ScreenManager screenManager = carContext.getCarService(ScreenManager.class);
     switch (Framework.nativeParseAndSetApiUrl(uri.toString()))

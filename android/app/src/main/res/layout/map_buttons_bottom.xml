@@ -8,6 +8,8 @@
   android:layout_height="wrap_content"
   android:background="@drawable/pimaps_bottom_bar_bg"
   android:elevation="8dp"
+  android:clipChildren="false"
+  android:clipToPadding="false"
   android:orientation="horizontal"
   android:paddingTop="4dp"
   android:paddingBottom="6dp">

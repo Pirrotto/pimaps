@@ -18,6 +18,8 @@
 
   <!-- PiMaps: icon + label cells of the bottom bar -->
   <style name="PiMaps.BottomTab">
+    <item name="android:clipChildren">false</item>
+    <item name="android:clipToPadding">false</item>
     <item name="android:layout_width">0dp</item>
     <item name="android:layout_height">wrap_content</item>
     <item name="android:layout_weight">1</item>
@@ -45,5 +47,14 @@
   <style name="PiMaps.ToolbarTitle" parent="TextAppearance.Material3.TitleLarge">
     <item name="android:textSize">22sp</item>
     <item name="android:textColor">?colorOnSurface</item>
+  </style>
+  <style name="PiMaps.Switch.Night" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+    <item name="materialThemeOverlay">@style/PiMaps.Switch.Night.Overlay</item>
+  </style>
+  <style name="PiMaps.Switch.Night.Overlay" parent="">
+    <item name="colorPrimary">@color/md_theme_primary</item>
+    <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
+    <item name="colorPrimaryContainer">@color/md_theme_primaryContainer</item>
+    <item name="colorOnPrimaryContainer">@color/md_theme_onPrimaryContainer</item>
   </style>
 </resources>

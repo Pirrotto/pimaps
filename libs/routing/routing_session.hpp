@@ -11,6 +11,8 @@
 #include "routing/speed_camera_manager.hpp"
 #include "routing/turns_notification_manager.hpp"
 
+#include "routing_common/num_mwm_id.hpp"
+
 #include "traffic/speed_groups.hpp"
 #include "traffic/traffic_cache.hpp"
 #include "traffic/traffic_info.hpp"
@@ -176,6 +178,11 @@ public:
    */
   bool GetNextTrafficJam(double & distanceM, double & delaySec, double & startFromBeginM) const;
 
+  /// PiMaps: fresh traffic is written onto the current route's segments without rebuilding it, so the
+  /// route line colours follow the live flow. |fn| is called (gui thread) when the colours changed.
+  void SetNumMwmIds(std::shared_ptr<NumMwmIds> numMwmIds) { m_numMwmIds = std::move(numMwmIds); }
+  void SetRouteTrafficChangedListener(std::function<void()> const & fn) { m_routeTrafficChangedFn = fn; }
+
   bool IsFollowing() const;
   void Reset();
 
@@ -316,6 +323,9 @@ private:
   std::shared_ptr<Route> m_route;
   /** PiMaps: last rebuild caused by a traffic update while driving (throttled). */
   std::chrono::steady_clock::time_point m_lastTrafficRebuild;
+  std::shared_ptr<NumMwmIds> m_numMwmIds;
+  std::function<void()> m_routeTrafficChangedFn;
+  bool RecolorRoute(MwmSet::MwmId const & mwmId, traffic::TrafficInfo::Coloring const & coloring);
   SessionState m_state;
   bool m_isFollowing;
   Checkpoints m_checkpoints;
