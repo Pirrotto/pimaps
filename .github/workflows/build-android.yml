@@ -48,6 +48,8 @@ jobs:
 
       - name: Update submodules
         run: |
+          # Some upstream submodules use URLs relative to the CoMaps repo on Codeberg.
+          sed -i 's#url = \.\./#url = https://codeberg.org/comaps/#' .gitmodules
           git submodule sync --recursive
           git submodule update --depth 1 --init --recursive --jobs 8
 
