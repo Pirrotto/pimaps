@@ -37,14 +37,10 @@
   <string name="pimaps_theme_title">Theme (light / dark)</string>
   <string name="pimaps_theme_light">Light</string>
   <string name="pimaps_theme_dark">Dark</string>
-  <string name="pimaps_theme_sun">Automatic (sunrise and sunset)</string>
-  <string name="pimaps_theme_nav">Automatic only while navigating</string>
-  <string name="pimaps_theme_system">Same as the phone</string>
+  <string name="pimaps_theme_system">Automatic (same as the phone)</string>
   <string-array name="pimaps_theme_entries">
     <item>@string/pimaps_theme_light</item>
     <item>@string/pimaps_theme_dark</item>
-    <item>@string/pimaps_theme_sun</item>
-    <item>@string/pimaps_theme_nav</item>
     <item>@string/pimaps_theme_system</item>
   </string-array>
 </resources>

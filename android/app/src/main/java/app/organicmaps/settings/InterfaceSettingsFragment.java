@@ -98,8 +98,7 @@ public class InterfaceSettingsFragment extends BaseXmlSettingsFragment implement
   private void initMapStylePrefsCallbacks()
   {
     final ListPreference pref = getPreference(getString(R.string.pref_map_style));
-    pref.setEntryValues(new CharSequence[] {Config.UiTheme.DEFAULT, Config.UiTheme.NIGHT, Config.UiTheme.AUTO,
-                                            Config.UiTheme.NAV_AUTO, Config.UiTheme.SYSTEM});
+    pref.setEntryValues(new CharSequence[] {Config.UiTheme.DEFAULT, Config.UiTheme.NIGHT, Config.UiTheme.SYSTEM});
     pref.setValue(Config.UiTheme.getUiThemeSettings());
     pref.setSummary(pref.getEntry());
     pref.setOnPreferenceChangeListener((preference, newValue) -> {
@@ -172,8 +171,6 @@ public class InterfaceSettingsFragment extends BaseXmlSettingsFragment implement
   {
     DEFAULT(Config.UiTheme.DEFAULT),
     NIGHT(Config.UiTheme.NIGHT),
-    AUTO(Config.UiTheme.AUTO),
-    NAV_AUTO(Config.UiTheme.NAV_AUTO),
     SYSTEM(Config.UiTheme.SYSTEM);
 
     @NonNull
@@ -192,7 +189,7 @@ public class InterfaceSettingsFragment extends BaseXmlSettingsFragment implement
         if (each.mMode.equals(src))
           return each;
       }
-      return AUTO;
+      return SYSTEM;
     }
   }
 }

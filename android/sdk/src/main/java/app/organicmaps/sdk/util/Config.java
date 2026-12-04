@@ -313,7 +313,9 @@ public final class Config
     public static String getUiThemeSettings()
     {
       final String res = getString(KEY_UI_THEME_SETTINGS, SYSTEM);
-      if (isValid(res) || isAuto(res) || isNavAuto(res) || isSystem(res))
+      // PiMaps: the phone offers only Light, Dark and Automatic (= same as the phone). Old sun-based
+      // choices are read as Automatic.
+      if (isValid(res) || isSystem(res))
         return res;
 
       return SYSTEM;

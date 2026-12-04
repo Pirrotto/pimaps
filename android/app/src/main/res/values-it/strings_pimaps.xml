@@ -37,7 +37,5 @@
   <string name="pimaps_theme_title">Tema (chiaro / scuro)</string>
   <string name="pimaps_theme_light">Chiaro</string>
   <string name="pimaps_theme_dark">Scuro</string>
-  <string name="pimaps_theme_sun">Automatico (alba e tramonto)</string>
-  <string name="pimaps_theme_nav">Automatico solo in navigazione</string>
-  <string name="pimaps_theme_system">Come il telefono</string>
+  <string name="pimaps_theme_system">Automatico (come il telefono)</string>
 </resources>
