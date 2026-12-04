@@ -163,7 +163,7 @@ public final class PiMapsIncidents
     mLastFetchCenter = new Location(location);
     final double lat = location.getLatitude();
     final double lon = location.getLongitude();
-    final String lang = Locale.getDefault().toLanguageTag();
+    final String lang = tomTomLanguage(Locale.getDefault());
     mExecutor.execute(() -> {
       final List<Incident> result = fetchTomTom(key, lat, lon, lang);
       mMain.post(() -> {
@@ -190,6 +190,17 @@ public final class PiMapsIncidents
   @Nullable
   private static List<Incident> fetchTomTom(@NonNull String key, double lat, double lon, @NonNull String lang)
   {
+    // Classic Traffic API first, then the Orbis one (some newer keys only allow Orbis).
+    List<Incident> r = fetchTomTom(key, lat, lon, lang, "https://api.tomtom.com/traffic/services/5/incidentDetails?");
+    if (r == null)
+      r = fetchTomTom(key, lat, lon, lang, "https://api.tomtom.com/maps/orbis/traffic/incidentDetails?apiVersion=1&");
+    return r;
+  }
+
+  @Nullable
+  private static List<Incident> fetchTomTom(@NonNull String key, double lat, double lon, @NonNull String lang,
+                                            @NonNull String base)
+  {
     final double halfLon = HALF_LAT_DEG / Math.max(0.2, Math.cos(Math.toRadians(lat)));
     final String bbox = String.format(Locale.US, "%.5f,%.5f,%.5f,%.5f", lon - halfLon, lat - HALF_LAT_DEG,
                                       lon + halfLon, lat + HALF_LAT_DEG);
@@ -198,7 +209,7 @@ public final class PiMapsIncidents
     HttpURLConnection conn = null;
     try
     {
-      final String url = "https://api.tomtom.com/traffic/services/5/incidentDetails?key="
+      final String url = base + "key="
                        + URLEncoder.encode(key, "UTF-8") + "&bbox=" + bbox
                        + "&fields=" + URLEncoder.encode(fields, "UTF-8") + "&language=" + URLEncoder.encode(lang, "UTF-8")
                        + "&timeValidityFilter=present";
@@ -208,7 +219,14 @@ public final class PiMapsIncidents
       final int code = conn.getResponseCode();
       if (code != 200)
       {
-        Logger.w(TAG, "TomTom incidents HTTP " + code);
+        String err = "";
+        try
+        {
+          if (conn.getErrorStream() != null)
+            err = readAll(conn.getErrorStream());
+        }
+        catch (Exception ignored) {}
+        Logger.w(TAG, "TomTom incidents HTTP " + code + " " + err.substring(0, Math.min(300, err.length())));
         return null;
       }
       final String body = readAll(conn.getInputStream());
@@ -251,6 +269,21 @@ public final class PiMapsIncidents
       if (conn != null)
         conn.disconnect();
     }
+  }
+
+  /** TomTom accepts only its own list of language tags (e.g. "it-IT", not "it-CH"). */
+  @NonNull
+  private static String tomTomLanguage(@NonNull Locale locale)
+  {
+    final String l = locale.getLanguage();
+    final String[][] map = {{"it", "it-IT"}, {"de", "de-DE"}, {"fr", "fr-FR"}, {"es", "es-ES"}, {"pt", "pt-PT"},
+                            {"nl", "nl-NL"}, {"pl", "pl-PL"}, {"cs", "cs-CZ"}, {"sk", "sk-SK"}, {"hu", "hu-HU"},
+                            {"ro", "ro-RO"}, {"ru", "ru-RU"}, {"tr", "tr-TR"}, {"sv", "sv-SE"}, {"da", "da-DK"},
+                            {"fi", "fi-FI"}, {"nb", "nb-NO"}, {"el", "el-GR"}};
+    for (String[] m : map)
+      if (m[0].equals(l))
+        return m[1];
+    return "en-GB";
   }
 
   /** TomTom iconCategory -> our kind, or -1 to skip (jams are already drawn as traffic colours). */

@@ -670,6 +670,7 @@ void Framework::FillUserMarkInfo(UserMark const * mark, place_page::Info & outIn
     break;
   }
 
+  case UserMark::Type::PIMAPS_INCIDENT: break;  // PiMaps: no details, never crash on a tap.
   default: CHECK(false, ("Unexpected user mark type", mark->GetMarkType()));
   }
 
@@ -2290,6 +2291,9 @@ place_page::Info Framework::BuildPlacePageInfo(place_page::BuildInfo const & bui
       mark = bm.IsBookmark(buildInfo.m_userMarkId) ? bm.GetBookmark(buildInfo.m_userMarkId)
                                                    : bm.GetUserMark(buildInfo.m_userMarkId);
       ASSERT(mark, ("There is no user mark with id", buildInfo.m_userMarkId));
+      // PiMaps: incident pins have no place card; a tap on them selects what is underneath.
+      if (mark && mark->GetMarkType() == UserMark::Type::PIMAPS_INCIDENT)
+        mark = nullptr;
     }
 
     if (!mark)
