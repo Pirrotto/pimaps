@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- PiMaps: bottom bar with labelled tabs. View ids are unchanged, so MapButtonsController and SearchWheel
      keep working (btn_search, btn_bookmarks, left_button, menu_button). -->
+<!-- PiMaps: bottom sheet of the main screen, like Google Maps: "Nearby" categories and the navigation bar.
+     View ids used by MapButtonsController and SearchWheel are unchanged (btn_search, btn_bookmarks, left_button,
+     menu_button). The configurable left button is kept but hidden: its tab is "Report" now. -->
 <LinearLayout
   xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
   android:id="@+id/map_buttons_bottom"
   android:layout_width="match_parent"
   android:layout_height="wrap_content"
@@ -10,55 +14,175 @@
   android:elevation="8dp"
   android:clipChildren="false"
   android:clipToPadding="false"
-  android:orientation="horizontal"
-  android:paddingTop="4dp"
-  android:paddingBottom="6dp">
+  android:orientation="vertical"
+  android:paddingTop="8dp"
+  android:paddingBottom="4dp">
+
+  <View
+    android:layout_width="36dp"
+    android:layout_height="4dp"
+    android:layout_gravity="center_horizontal"
+    android:background="@drawable/pimaps_sheet_handle" />
 
   <LinearLayout
-    android:id="@+id/pimaps_tab_cell_search"
-    style="@style/PiMaps.BottomTab"
-    android:background="?selectableItemBackgroundBorderless">
-    <include
-      android:id="@+id/btn_search"
-      layout="@layout/pimaps_tab_search" />
+    android:id="@+id/pimaps_nearby"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="10dp">
     <TextView
-      style="@style/PiMaps.BottomTabLabel"
-      android:text="@string/pimaps_tab_search" />
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:text="@string/pimaps_nearby"
+      android:textColor="?colorOnSurface"
+      android:textSize="17sp"
+      android:fontFamily="sans-serif-medium" />
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="10dp"
+      android:orientation="horizontal">
+      <LinearLayout
+        android:id="@+id/pimaps_near_eat"
+        style="@style/PiMaps.NearbyButton">
+        <ImageView
+          android:layout_width="22dp"
+          android:layout_height="22dp"
+          android:contentDescription="@null"
+          android:src="@drawable/ic_pimaps_eat"
+          app:tint="#E8710A" />
+        <TextView
+          style="@style/PiMaps.NearbyLabel"
+          android:text="@string/pimaps_cat_restaurants" />
+      </LinearLayout>
+      <LinearLayout
+        android:id="@+id/pimaps_near_food"
+        style="@style/PiMaps.NearbyButton">
+        <ImageView
+          android:layout_width="22dp"
+          android:layout_height="22dp"
+          android:contentDescription="@null"
+          android:src="@drawable/ic_pimaps_cart"
+          app:tint="#1A73E8" />
+        <TextView
+          style="@style/PiMaps.NearbyLabel"
+          android:text="@string/pimaps_cat_groceries" />
+      </LinearLayout>
+      <LinearLayout
+        android:id="@+id/pimaps_near_fuel"
+        style="@style/PiMaps.NearbyButton">
+        <ImageView
+          android:layout_width="22dp"
+          android:layout_height="22dp"
+          android:contentDescription="@null"
+          android:src="@drawable/ic_pimaps_fuel"
+          app:tint="#188038" />
+        <TextView
+          style="@style/PiMaps.NearbyLabel"
+          android:text="@string/category_fuel" />
+      </LinearLayout>
+      <LinearLayout
+        android:id="@+id/pimaps_near_pharmacy"
+        style="@style/PiMaps.NearbyButton">
+        <ImageView
+          android:layout_width="22dp"
+          android:layout_height="22dp"
+          android:contentDescription="@null"
+          android:src="@drawable/ic_pimaps_pharmacy"
+          app:tint="#D93025" />
+        <TextView
+          style="@style/PiMaps.NearbyLabel"
+          android:text="@string/category_pharmacy" />
+      </LinearLayout>
+    </LinearLayout>
   </LinearLayout>
 
   <LinearLayout
-    android:id="@+id/pimaps_tab_cell_bookmarks"
-    style="@style/PiMaps.BottomTab"
-    android:background="?selectableItemBackgroundBorderless">
-    <include
-      android:id="@+id/btn_bookmarks"
-      layout="@layout/pimaps_tab_bookmarks" />
-    <TextView
-      style="@style/PiMaps.BottomTabLabel"
-      android:text="@string/pimaps_tab_saved" />
-  </LinearLayout>
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:orientation="horizontal">
 
-  <LinearLayout
-    android:id="@+id/pimaps_tab_cell_left"
-    style="@style/PiMaps.BottomTab"
-    android:background="?selectableItemBackgroundBorderless">
-    <include
-      android:id="@+id/left_button"
-      layout="@layout/pimaps_tab_left" />
-    <TextView
-      android:id="@+id/left_button_label"
-      style="@style/PiMaps.BottomTabLabel" />
-  </LinearLayout>
+    <LinearLayout
+      android:id="@+id/pimaps_tab_cell_search"
+      style="@style/PiMaps.BottomTab"
+      android:background="?selectableItemBackgroundBorderless">
+      <FrameLayout
+        android:layout_width="64dp"
+        android:layout_height="32dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/pimaps_tab_indicator"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+        <include
+          android:id="@+id/btn_search"
+          layout="@layout/pimaps_tab_search"
+          android:layout_width="44dp"
+          android:layout_height="44dp"
+          android:layout_gravity="center" />
+      </FrameLayout>
+      <TextView
+        style="@style/PiMaps.BottomTabLabel"
+        android:textColor="?colorOnSurface"
+        android:fontFamily="sans-serif-medium"
+        android:text="@string/pimaps_tab_search" />
+    </LinearLayout>
 
-  <LinearLayout
-    android:id="@+id/pimaps_tab_cell_menu"
-    style="@style/PiMaps.BottomTab"
-    android:background="?selectableItemBackgroundBorderless">
-    <include
-      android:id="@+id/menu_button"
-      layout="@layout/pimaps_tab_menu" />
-    <TextView
-      style="@style/PiMaps.BottomTabLabel"
-      android:text="@string/pimaps_tab_more" />
+    <LinearLayout
+      android:id="@+id/pimaps_tab_cell_bookmarks"
+      style="@style/PiMaps.BottomTab"
+      android:background="?selectableItemBackgroundBorderless">
+      <include
+        android:id="@+id/btn_bookmarks"
+        layout="@layout/pimaps_tab_bookmarks" />
+      <TextView
+        style="@style/PiMaps.BottomTabLabel"
+        android:text="@string/pimaps_tab_saved" />
+    </LinearLayout>
+
+    <LinearLayout
+      android:id="@+id/pimaps_tab_cell_left"
+      style="@style/PiMaps.BottomTab"
+      android:visibility="gone"
+      android:background="?selectableItemBackgroundBorderless">
+      <include
+        android:id="@+id/left_button"
+        layout="@layout/pimaps_tab_left" />
+      <TextView
+        android:id="@+id/left_button_label"
+        style="@style/PiMaps.BottomTabLabel" />
+    </LinearLayout>
+
+    <LinearLayout
+      android:id="@+id/pimaps_tab_cell_report"
+      style="@style/PiMaps.BottomTab"
+      android:background="?selectableItemBackgroundBorderless">
+      <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/pimaps_tab_report"
+        style="@style/PiMaps.TabFab"
+        android:contentDescription="@string/pimaps_report"
+        android:tint="?iconTint"
+        app:srcCompat="@drawable/ic_pimaps_report_outline" />
+      <TextView
+        style="@style/PiMaps.BottomTabLabel"
+        android:text="@string/pimaps_report" />
+    </LinearLayout>
+
+    <LinearLayout
+      android:id="@+id/pimaps_tab_cell_menu"
+      style="@style/PiMaps.BottomTab"
+      android:background="?selectableItemBackgroundBorderless">
+      <include
+        android:id="@+id/menu_button"
+        layout="@layout/pimaps_tab_menu" />
+      <TextView
+        style="@style/PiMaps.BottomTabLabel"
+        android:text="@string/pimaps_tab_more" />
+    </LinearLayout>
   </LinearLayout>
 </LinearLayout>

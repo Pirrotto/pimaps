@@ -21,7 +21,7 @@
   <string name="pimaps_search_here">Search here</string>
   <string name="pimaps_chip_eat">Restaurants</string>
   <string name="pimaps_go">Go</string>
-  <string name="pimaps_tab_search">Search</string>
+  <string name="pimaps_tab_search">Explore</string>
   <string name="pimaps_tab_saved">Saved</string>
   <string name="pimaps_tab_more">More</string>
   <string name="pimaps_jam_alert_m">Traffic jam in %1$d metres, about %2$s of delay</string>
@@ -60,4 +60,10 @@
   <string name="pimaps_report_still_there">Still there</string>
   <string name="pimaps_report_gone">Gone</string>
   <string name="pimaps_report_mine">Your report</string>
+  <string name="pimaps_audio">Audio</string>
+  <string name="pimaps_dictate">Dictate destination</string>
+  <string name="pimaps_nearby">Nearby</string>
+  <string name="pimaps_cat_restaurants">Restaurants</string>
+  <string name="pimaps_cat_groceries">Groceries</string>
+  <string name="pimaps_cat_saved">Saved</string>
 </resources>

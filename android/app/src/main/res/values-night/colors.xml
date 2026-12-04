@@ -68,4 +68,5 @@
   <!-- PiMaps traffic delay chip -->
   <color name="pimaps_delay_bg">#501313</color>
   <color name="pimaps_delay_text">#F7C1C1</color>
+  <color name="pimaps_nav_green">#0D6A50</color> <!-- PiMaps: navigation banner -->
 </resources>

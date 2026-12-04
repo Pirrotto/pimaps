@@ -166,6 +166,24 @@ public class NavMenu
     MaterialButton stop = bottomFrame.findViewById(R.id.stop);
     stop.setOnClickListener(v -> onStopClicked());
     mTrackRecording.setOnClickListener(v -> onTrackRecordingClicked());
+
+    // PiMaps: quick actions row (search along the way, add a stop, voice on/off, more).
+    final View navSearch = bottomFrame.findViewById(R.id.pimaps_nav_search);
+    final View navAddStop = bottomFrame.findViewById(R.id.pimaps_nav_add_stop);
+    final View navAudio = bottomFrame.findViewById(R.id.pimaps_nav_audio);
+    final View navMore = bottomFrame.findViewById(R.id.pimaps_nav_more);
+    final View.OnClickListener openSearch = v -> {
+      if (mActivity instanceof app.organicmaps.MwmActivity)
+        ((app.organicmaps.MwmActivity) mActivity).pimapsShowSearch("");
+    };
+    if (navSearch != null)
+      navSearch.setOnClickListener(openSearch);
+    if (navAddStop != null)
+      navAddStop.setOnClickListener(openSearch);
+    if (navAudio != null)
+      navAudio.setOnClickListener(v -> onTtsClicked());
+    if (navMore != null)
+      navMore.setOnClickListener(v -> toggleNavMenu());
     new ViewModelProvider(mActivity)
             .get(MapButtonsViewModel.class)
             .getTrackRecorderState()

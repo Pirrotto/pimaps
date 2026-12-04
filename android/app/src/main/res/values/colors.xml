@@ -61,11 +61,11 @@
 
   <!-- Backgrounds -->
   <color name="bg_window">#FFEEEEEE</color>
-  <color name="bg_primary">#0C447C</color> <!-- deep olive green - primary -->
+  <color name="bg_primary">#1B66C9</color> <!-- PiMaps: primary blue -->
   <color name="bg_cards">@android:color/white</color>
   <color name="bg_panel">@color/bg_window</color>
   <color name="bg_primary_dark">#082F55</color> <!-- secondary dark -->
-  <color name="bg_app">#F5F6FB</color> <!-- PiMaps: soft surface, white cards stand out -->
+  <color name="bg_app">#FFFFFF</color> <!-- PiMaps: white like Google Maps -->
 
   <color name="bg_dialog_translucent">#BB000000</color>
   <color name="bg_text_translucent">#99FFFFFF</color>
@@ -107,7 +107,7 @@
 
   <!-- Routing-->
   <color name="bg_routing_progress">#FFE0E0E0</color>
-  <color name="routing_button_tint">#FFFFFFFF</color>
+  <color name="routing_button_tint">#FF1B66C9</color>
   <color name="routing_button_activated_tint">@color/bg_statusbar</color>
   <color name="routing_button_pressed_tint">#80FFFFFF</color>
 
@@ -170,5 +170,6 @@
   <!-- PiMaps traffic delay chip -->
   <color name="pimaps_delay_bg">#FCEBEB</color>
   <color name="pimaps_delay_text">#A32D2D</color>
+  <color name="pimaps_nav_green">#0F7A5C</color> <!-- PiMaps: navigation banner -->
 </resources>
 

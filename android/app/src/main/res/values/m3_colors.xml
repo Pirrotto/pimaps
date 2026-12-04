@@ -18,7 +18,7 @@
     <color name="md_theme_onErrorContainer">#93000A</color>
     <color name="md_theme_background">#F2FBFA</color>
     <color name="md_theme_onBackground">#171B1D</color>
-    <color name="md_theme_surface">#F5F6FB</color>
+    <color name="md_theme_surface">#FFFFFF</color>
     <color name="md_theme_onSurface">#18171D</color>
     <color name="md_theme_surfaceVariant">#D9E4E5</color>
     <color name="md_theme_onSurfaceVariant">#404649</color>

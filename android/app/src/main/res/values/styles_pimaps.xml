@@ -57,4 +57,59 @@
     <item name="colorPrimaryContainer">@color/md_theme_primaryContainer</item>
     <item name="colorOnPrimaryContainer">@color/md_theme_onPrimaryContainer</item>
   </style>
+  <!-- PiMaps: navigation quick actions -->
+  <style name="PiMaps.NavAction">
+    <item name="android:layout_width">0dp</item>
+    <item name="android:layout_height">58dp</item>
+    <item name="android:layout_weight">1</item>
+    <item name="android:layout_marginStart">4dp</item>
+    <item name="android:layout_marginEnd">4dp</item>
+    <item name="android:orientation">vertical</item>
+    <item name="android:gravity">center</item>
+    <item name="android:background">@drawable/pimaps_nav_action_bg</item>
+    <item name="android:clickable">true</item>
+    <item name="android:focusable">true</item>
+  </style>
+  <style name="PiMaps.NavActionLabel">
+    <item name="android:layout_width">wrap_content</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:layout_marginTop">3dp</item>
+    <item name="android:maxLines">1</item>
+    <item name="android:ellipsize">end</item>
+    <item name="android:textSize">12sp</item>
+    <item name="android:textColor">?colorOnSurface</item>
+  </style>
+  <style name="PiMaps.FabShape" parent="">
+    <item name="cornerFamily">rounded</item>
+    <item name="cornerSize">16dp</item>
+  </style>
+  <!-- PiMaps: "Nearby" category buttons on the main screen -->
+  <style name="PiMaps.NearbyButton">
+    <item name="android:layout_width">0dp</item>
+    <item name="android:layout_height">64dp</item>
+    <item name="android:layout_weight">1</item>
+    <item name="android:layout_marginStart">3dp</item>
+    <item name="android:layout_marginEnd">3dp</item>
+    <item name="android:orientation">vertical</item>
+    <item name="android:gravity">center</item>
+    <item name="android:background">@drawable/pimaps_nearby_btn_bg</item>
+    <item name="android:clickable">true</item>
+    <item name="android:focusable">true</item>
+  </style>
+  <style name="PiMaps.NearbyLabel">
+    <item name="android:layout_width">wrap_content</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:layout_marginTop">4dp</item>
+    <item name="android:maxLines">1</item>
+    <item name="android:ellipsize">end</item>
+    <item name="android:textSize">12sp</item>
+    <item name="android:textColor">?colorOnSurface</item>
+  </style>
+  <style name="PiMaps.SheetShape" parent="">
+    <item name="cornerFamily">rounded</item>
+    <item name="cornerSizeTopLeft">28dp</item>
+    <item name="cornerSizeTopRight">28dp</item>
+    <item name="cornerSizeBottomLeft">0dp</item>
+    <item name="cornerSizeBottomRight">0dp</item>
+  </style>
 </resources>

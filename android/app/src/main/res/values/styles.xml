@@ -296,8 +296,9 @@
 
   <style name="MwmWidget.BottomSheetDialog" parent="Widget.Material3.BottomSheet.Modal">
     <item name="backgroundTint">?appBackground</item>
+    <!-- PiMaps: large rounded top corners like Google Maps sheets -->
+    <item name="shapeAppearance">@style/PiMaps.SheetShape</item>
     <item name="elevationOverlayEnabled">false</item>
-    <item name="shapeAppearance">@style/ShapeAppearance.Material3.LargeComponent</item>
   </style>
 
   <style name="MwmWidget.BottomSheet" parent="MwmWidget.BottomSheetDialog">

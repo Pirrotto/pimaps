@@ -34,7 +34,7 @@ final class PiMapsPreferenceCards extends RecyclerView.ItemDecoration
     mSide = Math.round(16 * d);
     mGap = Math.round(6 * d);
     final int attr = ThemeUtils.isNightTheme() ? com.google.android.material.R.attr.colorSurfaceContainerHigh
-                                               : com.google.android.material.R.attr.colorSurfaceContainerLowest;
+                                               : com.google.android.material.R.attr.colorSurfaceContainerLow;
     mPaint.setColor(ThemeUtils.getColor(context, attr));
   }
 

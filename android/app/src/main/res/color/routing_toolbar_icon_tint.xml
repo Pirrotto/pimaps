@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- PiMaps: travel-mode icons on the white route planner -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-  <item
-    android:state_activated="true"
-    android:color="@color/routing_button_activated_tint"/>
-  <item
-    android:state_pressed="true"
-    android:color="@color/routing_button_pressed_tint"/>
-  <item
-    android:color="@color/routing_button_tint"/>
+  <item android:state_activated="true" android:color="?attr/colorOnSecondaryContainer"/>
+  <item android:state_pressed="true" android:color="?attr/colorPrimary"/>
+  <item android:color="?attr/colorOnSurfaceVariant"/>
 </selector>

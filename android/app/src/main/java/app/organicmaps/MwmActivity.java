@@ -446,6 +446,38 @@ public class MwmActivity extends BaseMwmFragmentActivity
     startLocationToPoint(null);
   }
 
+  // ---------------------------------------------------------------- PiMaps voice search
+
+  private final androidx.activity.result.ActivityResultLauncher<android.content.Intent> mPimapsVoiceLauncher =
+      registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+                                result -> {
+                                  if (result.getResultCode() != RESULT_OK || result.getData() == null)
+                                    return;
+                                  final String text =
+                                      app.organicmaps.util.InputUtils.getBestRecognitionResult(result.getData());
+                                  if (!TextUtils.isEmpty(text))
+                                    showSearch(text);
+                                });
+
+  /** Microphone in the search bar: dictate the destination, then show the search results. */
+  public void pimapsVoiceSearch()
+  {
+    if (!app.organicmaps.util.InputUtils.isVoiceInputSupported(this))
+    {
+      showSearch("");
+      return;
+    }
+    try
+    {
+      mPimapsVoiceLauncher.launch(
+          app.organicmaps.util.InputUtils.createIntentForVoiceRecognition(getString(R.string.pimaps_dictate)));
+    }
+    catch (android.content.ActivityNotFoundException e)
+    {
+      showSearch("");
+    }
+  }
+
   // ---------------------------------------------------------------- PiMaps incidents and reports
 
   @Nullable
@@ -706,7 +738,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
 
   private void refreshLightStatusBar()
   {
-    UiUtils.setLightStatusBar(this, !(ThemeUtils.isNightTheme() || RoutingController.get().isPlanning()
+    // PiMaps: the route planner is white now, so it keeps dark status bar icons by day.
+    UiUtils.setLightStatusBar(this, !(ThemeUtils.isNightTheme()
                                       || ChoosePositionMode.get() != ChoosePositionMode.None));
   }
 

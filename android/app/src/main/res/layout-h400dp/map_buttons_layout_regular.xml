@@ -62,15 +62,16 @@
       android:layout_marginBottom="@dimen/margin_half"
       app:layout_constraintBottom_toTopOf="@+id/pimaps_go"
       app:layout_constraintEnd_toEndOf="parent" />
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
       android:id="@+id/pimaps_go"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
-      android:text="@string/pimaps_go"
-      android:textColor="?colorOnSecondary"
+      android:contentDescription="@string/pimaps_go"
+      app:fabSize="normal"
       app:backgroundTint="?colorSecondary"
-      app:icon="@drawable/ic_pimaps_directions"
-      app:iconTint="?colorOnSecondary"
+      app:srcCompat="@drawable/ic_pimaps_directions"
+      app:tint="?colorOnSecondary"
+      app:shapeAppearanceOverlay="@style/PiMaps.FabShape"
       app:layout_constraintBottom_toBottomOf="parent"
       app:layout_constraintEnd_toEndOf="parent" />
   </androidx.constraintlayout.widget.ConstraintLayout>

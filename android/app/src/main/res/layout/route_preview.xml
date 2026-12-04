@@ -14,11 +14,11 @@
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/route_preview_toolbar"
-            style="@style/MwmWidget.ToolbarStyle.Primary"
+            style="@style/MwmWidget.ToolbarStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:elevation="0dp"
-            android:theme="@style/MwmWidget.ToolbarTheme.Primary">
+            android:theme="@style/MwmWidget.ToolbarTheme">
 
             <RelativeLayout
                 android:layout_width="match_parent"
@@ -32,7 +32,8 @@
                     android:background="?selectableItemBackgroundBorderless"
                     android:contentDescription="@string/abc_action_bar_up_description"
                     android:scaleType="center"
-                    app:srcCompat="?homeAsUpIndicator" />
+                    app:srcCompat="?homeAsUpIndicator"
+            app:tint="?colorOnSurface" />
 
                 <com.google.android.material.textview.MaterialTextView
                     android:layout_width="match_parent"

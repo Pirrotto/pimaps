@@ -122,10 +122,11 @@ public final class PlacePageButtons extends Fragment implements Observer<List<Pl
     {
       // PiMaps: "directions" is the primary action, filled pill.
       tint = com.google.android.material.R.attr.colorOnSecondary;
-      icon.setBackgroundResource(R.drawable.pimaps_pp_pill_primary);
+      parent.setBackgroundResource(R.drawable.pimaps_pp_btn_filled);
+      title.setTextColor(app.organicmaps.util.ThemeUtils.getColor(requireContext(), tint));
     }
     else
-      tint = com.google.android.material.R.attr.colorOnSecondaryContainer;
+      tint = com.google.android.material.R.attr.colorSecondary;
     icon.setImageDrawable(Graphics.tint(getContext(), current.getIcon(), tint));
     parent.setOnClickListener((view) -> {
       if (current.getType() == ButtonType.MORE)

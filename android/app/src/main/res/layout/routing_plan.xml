@@ -13,8 +13,8 @@
 
     <com.google.android.material.appbar.MaterialToolbar
       android:id="@+id/toolbar"
-      style="@style/MwmWidget.ToolbarStyle.Primary"
-      android:theme="@style/MwmWidget.ToolbarTheme.Primary"
+      style="@style/MwmWidget.ToolbarStyle"
+      android:theme="@style/MwmWidget.ToolbarTheme"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
       android:elevation="0dp">
@@ -31,6 +31,7 @@
             android:background="?selectableItemBackgroundBorderless"
             android:contentDescription="@string/abc_action_bar_up_description"
             app:srcCompat="?homeAsUpIndicator"
+            app:tint="?colorOnSurface"
             android:scaleType="center" />
 
         <RadioGroup
@@ -141,7 +142,8 @@
           android:layout_alignParentEnd="true"
           android:layout_centerVertical="true"
           android:scaleType="center"
-          app:srcCompat="@drawable/ic_settings" />
+          app:srcCompat="@drawable/ic_settings"
+          app:tint="?colorOnSurfaceVariant" />
       </RelativeLayout>
 
     </com.google.android.material.appbar.MaterialToolbar>

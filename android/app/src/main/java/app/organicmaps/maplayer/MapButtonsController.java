@@ -237,6 +237,13 @@ public class MapButtonsController extends Fragment
       report.setOnClickListener(v -> mwm.pimapsShowReportDialog());
 
     setClick(R.id.pimaps_search_pill, v -> mMapButtonClickListener.onMapButtonClick(MapButtons.search));
+    setClick(R.id.pimaps_mic, v -> mwm.pimapsVoiceSearch());
+    setClick(R.id.pimaps_tab_report, v -> mwm.pimapsShowReportDialog());
+    setClick(R.id.pimaps_tab_cell_report, v -> mwm.pimapsShowReportDialog());
+    setClick(R.id.pimaps_near_eat, v -> mwm.pimapsShowSearch(getString(R.string.category_eat) + " "));
+    setClick(R.id.pimaps_near_food, v -> mwm.pimapsShowSearch(getString(R.string.category_food) + " "));
+    setClick(R.id.pimaps_near_fuel, v -> mwm.pimapsShowSearch(getString(R.string.category_fuel) + " "));
+    setClick(R.id.pimaps_near_pharmacy, v -> mwm.pimapsShowSearch(getString(R.string.category_pharmacy) + " "));
     setClick(R.id.pimaps_menu_icon, v -> mMapButtonClickListener.onMapButtonClick(MapButtons.menu));
     setClick(R.id.pimaps_chip_home, v -> mwm.pimapsRouteTo(app.organicmaps.util.HomeWork.HOME));
     setClick(R.id.pimaps_chip_work, v -> mwm.pimapsRouteTo(app.organicmaps.util.HomeWork.WORK));
