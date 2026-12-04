@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- PiMaps: quick chips under the search pill -->
+  <style name="PiMaps.TopChip" parent="Widget.Material3.Chip.Assist">
+    <item name="android:layout_width">wrap_content</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:layout_marginEnd">8dp</item>
+    <item name="android:elevation">2dp</item>
+    <item name="chipBackgroundColor">?colorSurface</item>
+    <item name="chipStrokeWidth">0dp</item>
+    <item name="chipIconTint">?colorPrimary</item>
+    <item name="chipIconSize">18dp</item>
+    <item name="chipMinHeight">36dp</item>
+    <item name="android:textColor">?colorOnSurface</item>
+  </style>
+
+  <!-- PiMaps: icon + label cells of the bottom bar -->
+  <style name="PiMaps.BottomTab">
+    <item name="android:layout_width">0dp</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:layout_weight">1</item>
+    <item name="android:gravity">center_horizontal</item>
+    <item name="android:orientation">vertical</item>
+  </style>
+
+  <style name="PiMaps.BottomTabLabel">
+    <item name="android:layout_width">wrap_content</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:layout_marginTop">-4dp</item>
+    <item name="android:maxLines">1</item>
+    <item name="android:ellipsize">end</item>
+    <item name="android:textSize">12sp</item>
+    <item name="android:textColor">?android:textColorSecondary</item>
+  </style>
+
+  <!-- PiMaps: flat icon button inside a bottom bar tab -->
+  <style name="PiMaps.TabFab" parent="@style/MwmWidget.M3.FAB.MapButton">
+    <item name="backgroundTint">@android:color/transparent</item>
+    <item name="fabCustomSize">44dp</item>
+    <item name="maxImageSize">24dp</item>
+  </style>
+</resources>

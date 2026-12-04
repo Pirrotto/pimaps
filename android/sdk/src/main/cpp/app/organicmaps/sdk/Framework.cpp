@@ -1860,6 +1860,18 @@ JNIEXPORT jboolean JNICALL Java_app_organicmaps_sdk_Framework_nativeIsRouteFinis
   return frm()->GetRoutingManager().IsRouteFinished();
 }
 
+// PiMaps: {distanceM, delaySec, startFromBeginM} of the next traffic jam on the route, or null.
+JNIEXPORT jdoubleArray JNICALL Java_app_organicmaps_sdk_Framework_nativeGetNextTrafficJam(JNIEnv * env, jclass)
+{
+  double distance = 0.0, delay = 0.0, start = 0.0;
+  if (!frm()->GetRoutingManager().RoutingSession().GetNextTrafficJam(distance, delay, start))
+    return nullptr;
+  jdouble const values[] = {distance, delay, start};
+  jdoubleArray result = env->NewDoubleArray(3);
+  env->SetDoubleArrayRegion(result, 0, 3, values);
+  return result;
+}
+
 // PiMaps: seconds lost to traffic on the rest of the active route.
 JNIEXPORT jint JNICALL Java_app_organicmaps_sdk_Framework_nativeGetTrafficDelaySeconds(JNIEnv * env, jclass)
 {

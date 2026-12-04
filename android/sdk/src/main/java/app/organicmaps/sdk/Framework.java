@@ -353,6 +353,10 @@ public class Framework
   // Navigation.
   public static native boolean nativeIsRouteFinished();
 
+  /** PiMaps: {distanceM, delaySec, startFromBeginM} of the next traffic jam on the route, or null. */
+  @Nullable
+  public static native double[] nativeGetNextTrafficJam();
+
   /** PiMaps: seconds lost to traffic on the rest of the active route. */
   public static native int nativeGetTrafficDelaySeconds();
 

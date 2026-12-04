@@ -39,86 +39,86 @@
 /* 3.1 Main natural */
 
 @glacier: #333333;
-@water: #304054;
-@water_bad: #364D4F;
-@wetland_tidal: #3C5053;
-@wetland_tidal_saltmarsh: #3D5350;
-@wetland_saltmarsh: #41544B;
-@wetland_marsh: #41544A;
-@wetland_fen: #45544B;
-@wetland_bog: #455348;
-@wetland_reedbed: #4A5550;
-@wetland_swamp: #3D5045;
-@wetland_mangrove: #3E5143;
-@beach: #322C20;
-@sand: #312d24;
-@barerock: #2B2A26;
-@scree: #292825;
-@desert: #211E18;
+@water: #324552;
+@water_bad: #37444E;
+@wetland_tidal: #3D4952;
+@wetland_tidal_saltmarsh: #3E4A52;
+@wetland_saltmarsh: #424C53;
+@wetland_marsh: #424C53;
+@wetland_fen: #464E53;
+@wetland_bog: #464D52;
+@wetland_reedbed: #4B5054;
+@wetland_swamp: #3E484F;
+@wetland_mangrove: #3F4950;
+@beach: #25292D;
+@sand: #262B2F;
+@barerock: #26282B;
+@scree: #252729;
+@desert: #1A1C1F;
 
 /*3.2 Vegetation*/
 
-@residential_garden: #171614;
-@residential_garden_13: #171614;
-@residential_garden_12: #171614;
-@park: #2B2C1D;
-@park_13: #2A2B1D;
-@park_12: #292A1C;
-@park_11: #29281C;
-@park_10: #27281B;
-@heath: #292B1E;
-@heath_13: #282A1D;
-@heath_12: #27291D;
-@heath_11: #27281D;
-@grass: #272A1A;
-@grass_13: #26291A;
-@grass_12: #252819;
-@grass_11: #252719;
-@flowers: #262918;
-@flowers_13: #252818;
-@flowers_12: #242718;
-@flowers_11: #242617;
-@flowers_10: #232617;
-@golf: #252816;
-@golf_13: #242716;
-@golf_12: #232616;
-@allotments: #2B2A1E;
-@allotments_13: #2A291D;
-@allotments_12: #29281D;
-@scrubs: #222713;
-@scrubs_13: #212613;
-@scrubs_12: #212513;
-@scrubs_11: #212413;
-@woods: #202510;
-@woods_13: #1F2410;
-@woods_12: #1F2310;
-@woods_11: #1F2211;
-@woods_10: #1F2311;
+@residential_garden: #151616;
+@residential_garden_13: #151616;
+@residential_garden_12: #151616;
+@park: #212824;
+@park_13: #202824;
+@park_12: #202723;
+@park_11: #1F2623;
+@park_10: #1E2522;
+@heath: #212824;
+@heath_13: #202724;
+@heath_12: #202623;
+@heath_11: #202522;
+@grass: #1E2622;
+@grass_13: #1E2522;
+@grass_12: #1D2420;
+@grass_11: #1C2420;
+@flowers: #1C2520;
+@flowers_13: #1C2420;
+@flowers_12: #1C2320;
+@flowers_11: #1B221E;
+@flowers_10: #1B221E;
+@golf: #1A241F;
+@golf_13: #1A231F;
+@golf_12: #1A221E;
+@allotments: #212824;
+@allotments_13: #202724;
+@allotments_12: #202623;
+@scrubs: #18221D;
+@scrubs_13: #18211C;
+@scrubs_12: #17211C;
+@scrubs_11: #17201C;
+@woods: #15201B;
+@woods_13: #151F1A;
+@woods_12: #151E1A;
+@woods_11: #151E1A;
+@woods_10: #151E1A;
 
-@protected_nature: #705020;
+@protected_nature: #345C48;
 
 
 /* 4.LANDUSE */
 /*4.1 Main landuse*/
 
-@general_area: #1B1A19;
-@pedestrian_area: #32312E;
-@railway_platform: #232220;
-@university: #1D1A16;
+@general_area: #191A1B;
+@pedestrian_area: #2E3032;
+@railway_platform: #202223;
+@university: #17191C;
 @hospital: #1E1A19;
 @industrial: #050505;
 @construction_area: #050505;
 /* TODO: Sport varibles need to be renamed according to purpose */
-@sport0: #31302A;
-@sport1: #2E2E27;
-@sport2: #2A2E1E;
-@playground: #2E2E20;
-@parking: #1E1F1F;
+@sport0: #2A2E31;
+@sport1: #272B2E;
+@sport2: #222A26;
+@playground: #242A27;
+@parking: #1E1F1E;
 @military: #B71C1C;
 @hazard: #B71C1C;
 @prison: #7f7f7f;
-@farmland: #1D1C12;
-@farmyard: #2E2B23;
+@farmland: #171916;
+@farmyard: #282C25;
 
 /*4.2 Aerodrome*/
 
@@ -131,13 +131,13 @@
 
 /* 4.3 Barriers */
 @fence: #292929;
-@hedge: #2C3218;
+@hedge: #1E2B25;
 @cliff: #273137;
 
 /* 4.4 Buildings */
 
-@building0: #2B2B2A;
-@building1: #2A2A29;
+@building0: #272A2E;
+@building1: #26292D;
 @building_border0: #20201E;
 @building_border1: #1F1F1D;
 @historic_wall: #232320;

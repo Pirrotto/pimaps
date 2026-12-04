@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PiMaps: floating search pill and quick chips at the top of the main map screen. -->
+<LinearLayout
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  android:id="@+id/pimaps_top_bar"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:clipChildren="false"
+  android:clipToPadding="false"
+  android:orientation="vertical"
+  android:paddingHorizontal="12dp"
+  android:paddingTop="8dp">
+
+  <com.google.android.material.card.MaterialCardView
+    android:id="@+id/pimaps_search_pill"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:contentDescription="@string/pimaps_search_here"
+    app:cardBackgroundColor="?colorSurface"
+    app:cardCornerRadius="24dp"
+    app:cardElevation="3dp"
+    app:strokeWidth="0dp">
+
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:gravity="center_vertical"
+      android:orientation="horizontal"
+      android:paddingStart="16dp"
+      android:paddingEnd="4dp">
+
+      <ImageView
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_search"
+        app:tint="?colorSecondary" />
+
+      <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="@string/pimaps_search_here"
+        android:textColor="?android:textColorSecondary"
+        android:textSize="16sp" />
+
+      <ImageButton
+        android:id="@+id/pimaps_menu_icon"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?selectableItemBackgroundBorderless"
+        android:contentDescription="@string/menu"
+        android:src="@drawable/ic_menu_open"
+        app:tint="?colorOnSurface" />
+    </LinearLayout>
+  </com.google.android.material.card.MaterialCardView>
+
+  <HorizontalScrollView
+    android:id="@+id/pimaps_chips_scroll"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="6dp"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:overScrollMode="never"
+    android:scrollbars="none">
+
+    <LinearLayout
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:clipChildren="false"
+      android:clipToPadding="false"
+      android:orientation="horizontal"
+      android:paddingBottom="4dp">
+
+      <com.google.android.material.chip.Chip
+        android:id="@+id/pimaps_chip_home"
+        style="@style/PiMaps.TopChip"
+        android:text="@string/pimaps_home"
+        app:chipIcon="@drawable/ic_pimaps_home" />
+
+      <com.google.android.material.chip.Chip
+        android:id="@+id/pimaps_chip_work"
+        style="@style/PiMaps.TopChip"
+        android:text="@string/pimaps_work"
+        app:chipIcon="@drawable/ic_pimaps_work" />
+
+      <com.google.android.material.chip.Chip
+        android:id="@+id/pimaps_chip_fuel"
+        style="@style/PiMaps.TopChip"
+        android:text="@string/category_fuel"
+        app:chipIcon="@drawable/ic_category_fuel" />
+
+      <com.google.android.material.chip.Chip
+        android:id="@+id/pimaps_chip_parking"
+        style="@style/PiMaps.TopChip"
+        android:text="@string/category_parking"
+        app:chipIcon="@drawable/ic_category_parking" />
+
+      <com.google.android.material.chip.Chip
+        android:id="@+id/pimaps_chip_eat"
+        style="@style/PiMaps.TopChip"
+        android:text="@string/pimaps_chip_eat"
+        app:chipIcon="@drawable/ic_category_eat" />
+    </LinearLayout>
+  </HorizontalScrollView>
+</LinearLayout>

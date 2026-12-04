@@ -17,4 +17,21 @@
   <string name="pimaps_home_not_set">Casa non è ancora impostata: apri un luogo e scegli “Imposta come Casa” (sotto ⋯)</string>
   <string name="pimaps_work_not_set">Lavoro non è ancora impostato: apri un luogo e scegli “Imposta come Lavoro” (sotto ⋯)</string>
   <string name="pimaps_home_work">Casa e lavoro</string>
+  <string name="pimaps_search_here">Cerca qui</string>
+  <string name="pimaps_chip_eat">Ristoranti</string>
+  <string name="pimaps_go">Vai</string>
+  <string name="pimaps_tab_search">Cerca</string>
+  <string name="pimaps_tab_saved">Salvati</string>
+  <string name="pimaps_tab_more">Altro</string>
+  <string name="pimaps_jam_alert_m">Coda tra %1$d metri, circa %2$s di ritardo</string>
+  <string name="pimaps_jam_alert_km">Coda tra %1$d chilometri, circa %2$s di ritardo</string>
+  <plurals name="pimaps_minutes">
+    <item quantity="one">%d minuto</item>
+    <item quantity="many">%d minuti</item>
+    <item quantity="other">%d minuti</item>
+  </plurals>
+  <string name="pimaps_share_logs_title">Condividi log (per la diagnostica)</string>
+  <string name="pimaps_share_logs_off">Log disattivato: tocca per attivarlo, guida, poi tocca di nuovo per condividerlo</string>
+  <string name="pimaps_share_logs_on">Log attivo: tocca per condividerlo</string>
+  <string name="pimaps_logging_enabled">Log attivato. Usa l\'app, poi torna qui per condividere il log.</string>
 </resources>

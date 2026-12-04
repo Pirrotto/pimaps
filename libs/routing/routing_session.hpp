@@ -169,6 +169,13 @@ public:
   /** PiMaps: seconds lost to traffic on the rest of the route (time with traffic minus free-flow time). */
   double GetRemainingTrafficDelaySec() const;
 
+  /**
+   * PiMaps: next traffic jam ahead (red segments, plus the slow ones joined to them).
+   * @return false if there is none. distanceM is from the current position to its start, delaySec the time it
+   * costs, startFromBeginM its start measured from the route beginning (stable id for "already announced").
+   */
+  bool GetNextTrafficJam(double & distanceM, double & delaySec, double & startFromBeginM) const;
+
   bool IsFollowing() const;
   void Reset();
 

@@ -138,6 +138,7 @@ public class MapButtonsController extends Fragment
     mButtonsMap = new HashMap<>();
 
     initBottomButtons();
+    initPiMapsBars();
 
     final View zoomFrame = mFrame.findViewById(R.id.zoom_buttons_container);
     mFrame.findViewById(R.id.nav_zoom_in)
@@ -221,6 +222,46 @@ public class MapButtonsController extends Fragment
     }
   }
 
+  // PiMaps: top search pill, quick chips, "Go" button and tappable tab labels (regular layout only;
+  // every view is optional because landscape and navigation layouts do not have them).
+  private void initPiMapsBars()
+  {
+    final FragmentActivity activity = requireActivity();
+    if (!(activity instanceof MwmActivity))
+      return;
+    final MwmActivity mwm = (MwmActivity) activity;
+
+    setClick(R.id.pimaps_search_pill, v -> mMapButtonClickListener.onMapButtonClick(MapButtons.search));
+    setClick(R.id.pimaps_menu_icon, v -> mMapButtonClickListener.onMapButtonClick(MapButtons.menu));
+    setClick(R.id.pimaps_chip_home, v -> mwm.pimapsRouteTo(app.organicmaps.util.HomeWork.HOME));
+    setClick(R.id.pimaps_chip_work, v -> mwm.pimapsRouteTo(app.organicmaps.util.HomeWork.WORK));
+    setClick(R.id.pimaps_chip_fuel, v -> mwm.pimapsShowSearch(getString(R.string.category_fuel) + " "));
+    setClick(R.id.pimaps_chip_parking, v -> mwm.pimapsShowSearch(getString(R.string.category_parking) + " "));
+    setClick(R.id.pimaps_chip_eat, v -> mwm.pimapsShowSearch(getString(R.string.category_eat) + " "));
+    setClick(R.id.pimaps_go, v -> mwm.pimapsOpenRoutePlanner());
+
+    // The whole tab (icon and label) reacts, not only the icon.
+    forwardClick(R.id.pimaps_tab_cell_search, R.id.btn_search);
+    forwardClick(R.id.pimaps_tab_cell_bookmarks, R.id.btn_bookmarks);
+    forwardClick(R.id.pimaps_tab_cell_left, R.id.left_button);
+    forwardClick(R.id.pimaps_tab_cell_menu, R.id.menu_button);
+  }
+
+  private void setClick(int viewId, @NonNull View.OnClickListener listener)
+  {
+    final View view = mFrame.findViewById(viewId);
+    if (view != null)
+      view.setOnClickListener(listener);
+  }
+
+  private void forwardClick(int cellId, int buttonId)
+  {
+    final View cell = mFrame.findViewById(cellId);
+    final View button = mFrame.findViewById(buttonId);
+    if (cell != null && button != null)
+      cell.setOnClickListener(v -> button.performClick());
+  }
+
   private void applyLeftButton()
   {
     FloatingActionButton leftButtonView = mFrame.findViewById(R.id.left_button);
@@ -236,6 +277,12 @@ public class MapButtonsController extends Fragment
 
       mLeftButton.drawIcon(leftButtonView);
       leftButtonView.setContentDescription(mLeftButton.getPrefsName());
+      final TextView leftLabel = mFrame.findViewById(R.id.left_button_label);
+      if (leftLabel != null)
+      {
+        leftLabel.setText(mLeftButton.getPrefsName());
+        UiUtils.show(leftLabel);
+      }
       leftButtonView.setOnClickListener((v) -> mLeftButton.onClick(leftButtonView));
       //      else
       //      {
@@ -248,6 +295,9 @@ public class MapButtonsController extends Fragment
     else if (leftButtonView != null)
     {
       UiUtils.hide(leftButtonView);
+      final View leftCell = mFrame.findViewById(R.id.pimaps_tab_cell_left);
+      if (leftCell != null)
+        UiUtils.hide(leftCell);
     }
   }
 

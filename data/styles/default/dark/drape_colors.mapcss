@@ -7,7 +7,7 @@ colors
   Selection-color: #FFFFFF;
   Selection-opacity: 0.64;
   Route-color: #0087FF;
-  RouteOutline-color: #055FCD;
+  RouteOutline-color: #0B1F3A;
   RouteTrafficG0-color: #5E0F0D;
   RouteTrafficG1-color: #7F1311;
   RouteTrafficG2-color: #7F1311;

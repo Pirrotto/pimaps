@@ -18,4 +18,20 @@
   <string name="pimaps_home_not_set">Home is not set yet: open a place and choose “Set as home” (under ⋯)</string>
   <string name="pimaps_work_not_set">Work is not set yet: open a place and choose “Set as work” (under ⋯)</string>
   <string name="pimaps_home_work">Home and work</string>
+  <string name="pimaps_search_here">Search here</string>
+  <string name="pimaps_chip_eat">Restaurants</string>
+  <string name="pimaps_go">Go</string>
+  <string name="pimaps_tab_search">Search</string>
+  <string name="pimaps_tab_saved">Saved</string>
+  <string name="pimaps_tab_more">More</string>
+  <string name="pimaps_jam_alert_m">Traffic jam in %1$d metres, about %2$s of delay</string>
+  <string name="pimaps_jam_alert_km">Traffic jam in %1$d kilometres, about %2$s of delay</string>
+  <plurals name="pimaps_minutes">
+    <item quantity="one">%d minute</item>
+    <item quantity="other">%d minutes</item>
+  </plurals>
+  <string name="pimaps_share_logs_title">Share log (for troubleshooting)</string>
+  <string name="pimaps_share_logs_off">Logging is off: tap to turn it on, drive, then tap again to share</string>
+  <string name="pimaps_share_logs_on">Logging is on: tap to share the log</string>
+  <string name="pimaps_logging_enabled">Logging turned on. Use the app, then come back here to share the log.</string>
 </resources>

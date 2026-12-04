@@ -60,6 +60,12 @@
     android:title="@string/pimaps_traffic_status_title"
     app:singleLineTitle="false" />
   <Preference
+    android:key="@string/pref_pimaps_share_logs"
+    android:persistent="false"
+    android:title="@string/pimaps_share_logs_title"
+    app:icon="@drawable/ic_browse_activity"
+    app:singleLineTitle="false" />
+  <Preference
     android:key="@string/pref_android_auto_support"
     android:persistent="false"
     android:title="@string/pref_aa_support_title" />

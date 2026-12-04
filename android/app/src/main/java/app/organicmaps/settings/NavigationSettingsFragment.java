@@ -39,6 +39,7 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
     initAndroidAutoSupportPrefsCallback();
     initAutoRerouteCallback();
     initTrafficApiKeyPref();
+    initShareLogsPref();
   }
 
   // PiMaps: TomTom key for real-time traffic. Kept only on the device (core settings), never in the APK.
@@ -65,6 +66,43 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
       return true;
     });
     updateTrafficStatus();
+  }
+
+  // PiMaps: one entry to turn logging on and, later, share the zipped log.
+  private final androidx.activity.result.ActivityResultLauncher<app.organicmaps.util.SharingUtils.SharingIntent>
+      mShareLogsLauncher = app.organicmaps.util.SharingUtils.RegisterLauncher(this);
+
+  private void initShareLogsPref()
+  {
+    final Preference pref = getPreference(getString(R.string.pref_pimaps_share_logs));
+    updateShareLogsSummary(pref);
+    pref.setOnPreferenceClickListener(p -> {
+      final app.organicmaps.sdk.util.log.LogsManager logs = app.organicmaps.sdk.util.log.LogsManager.INSTANCE;
+      if (!logs.isFileLoggingEnabled())
+      {
+        if (logs.setFileLoggingEnabled(true))
+        {
+          androidx.preference.PreferenceManager.getDefaultSharedPreferences(requireContext())
+              .edit()
+              .putBoolean(getString(R.string.pref_enable_logging), true)
+              .apply();
+          android.widget.Toast
+              .makeText(requireContext(), R.string.pimaps_logging_enabled, android.widget.Toast.LENGTH_LONG)
+              .show();
+        }
+        updateShareLogsSummary(pref);
+        return true;
+      }
+      app.organicmaps.util.Utils.sharePiMapsLogs(mShareLogsLauncher, requireActivity());
+      return true;
+    });
+  }
+
+  private void updateShareLogsSummary(@NonNull Preference pref)
+  {
+    pref.setSummary(app.organicmaps.sdk.util.log.LogsManager.INSTANCE.isFileLoggingEnabled()
+                        ? R.string.pimaps_share_logs_on
+                        : R.string.pimaps_share_logs_off);
   }
 
   private void updateTrafficStatus()

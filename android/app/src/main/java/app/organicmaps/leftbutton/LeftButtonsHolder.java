@@ -19,7 +19,7 @@ public class LeftButtonsHolder
   public static final String BUTTON_SETTINGS_CODE = "settings";
   public static final String BUTTON_ADD_PLACE_CODE = "add-place";
   public static final String BUTTON_RECORD_TRACK_CODE = "record-track";
-  private static final String DEFAULT_BUTTON_CODE = BUTTON_HELP_CODE;
+  private static final String DEFAULT_BUTTON_CODE = BUTTON_SETTINGS_CODE; // PiMaps: "Settings" tab by default
 
   private final String leftButtonPreferenceKey;
 

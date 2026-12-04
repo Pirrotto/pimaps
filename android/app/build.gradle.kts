@@ -130,7 +130,7 @@ android {
         create("web") {
             dimension = "default"
             versionName = android.defaultConfig.versionName!!
-            buildConfigField("String", "SUPPORT_MAIL", "\"apk@comaps.app\"")
+            buildConfigField("String", "SUPPORT_MAIL", "\"\"") // PiMaps: no CoMaps address; the user picks where to send
         }
 
         create("fdroid") {

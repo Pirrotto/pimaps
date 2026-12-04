@@ -320,6 +320,66 @@ double RoutingSession::GetRemainingTrafficDelaySec() const
   return delay;
 }
 
+bool RoutingSession::GetNextTrafficJam(double & distanceM, double & delaySec, double & startFromBeginM) const
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (!m_route || !m_route->IsValid())
+    return false;
+
+  using traffic::SpeedGroup;
+  auto const isJam = [](SpeedGroup g) { return g == SpeedGroup::G0 || g == SpeedGroup::G1 || g == SpeedGroup::G2; };
+  auto const isSlow = [&isJam](SpeedGroup g) { return isJam(g) || g == SpeedGroup::G3; };
+  // A jam ends after this much free-flowing road.
+  double constexpr kJamGapM = 300.0;
+
+  double const passedM = m_route->GetCurrentDistanceFromBeginMeters();
+  bool inJam = false;
+  double jamStart = 0.0;
+  double lastSlowEnd = 0.0;
+  double delay = 0.0;
+  double prevTime = 0.0;
+  double prevDist = 0.0;
+  for (auto const & s : m_route->GetRouteSegments())
+  {
+    double const segStart = prevDist;
+    double const segEnd = s.GetDistFromBeginningMeters();
+    double const segTime = s.GetTimeFromBeginningSec() - prevTime;
+    prevTime = s.GetTimeFromBeginningSec();
+    prevDist = segEnd;
+    if (segEnd <= passedM)
+      continue;
+
+    auto const g = s.GetTraffic();
+    if (!inJam)
+    {
+      if (!isJam(g))
+        continue;
+      inJam = true;
+      jamStart = std::max(segStart, passedM);
+    }
+    else if (!isSlow(g))
+    {
+      if (segStart - lastSlowEnd > kJamGapM)
+        break;
+      continue;
+    }
+
+    if (isSlow(g) && segTime > 0.0)
+    {
+      double const ratio = 0.01 * traffic::kSpeedGroupThresholdPercentage[static_cast<size_t>(g)];
+      delay += segTime * (1.0 - ratio);
+      lastSlowEnd = segEnd;
+    }
+  }
+
+  if (!inJam)
+    return false;
+  distanceM = jamStart - passedM;
+  delaySec = delay;
+  startFromBeginM = jamStart;
+  return true;
+}
+
 bool RoutingSession::IsFollowing() const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());

@@ -37,17 +37,17 @@
 /* 3.1 Main natural */
 
 @glacier: #111111;
-@water: #002222;
-@water_bad: #00261e;
+@water: #021420;
+@water_bad: #021624;
 @river: #062026;
-@wetland: #001919;
-@beach: #28281A;
-@barerock: #302A2A;
-@desert: #191007;
+@wetland: #010E18;
+@beach: #1E2124;
+@barerock: #2A2D30;
+@desert: #0E1012;
 
 /*3.2 Vegetation*/
 
-@forest: #090F0A;
+@forest: #0A0E0C;
 @green0: #090F0A;
 @green1: #090F0A;
 @green2: #090F0A;
@@ -60,19 +60,19 @@
 /*4.1 Main landuse*/
 
 /*
-@university: #261F13;
+@university: #1A1C1F;
 @hospital: #261916;
 */
 @general_area: #000000;
-@industrial: #0D0A0D;
-@construction_area: #0D0A0D;
+@industrial: #0A0B0D;
+@construction_area: #0A0B0D;
 @sport: #070F0A;
 @military: #B71C1C;
 @prison: #7f7f7f;
-@parking: #191509;
-@parking_l: #1F190A;
-@farmland: #151500;
-@farmyard: #212106;
+@parking: #0D1511;
+@parking_l: #0F1A14;
+@farmland: #0A0B0A;
+@farmyard: #131512;
 
 /*4.2 Aerodrome*/
 
@@ -85,13 +85,13 @@
 
 /* 4.3 Barriers */
 @fence: #444444;
-@hedge: #143C14;
+@hedge: #1E3228;
 @cliff: #7D4F23;
 
 /* 4.4 Buildings */
 
-@building0: #191919;
-@building1: #1D1D1D;
+@building0: #17191B;
+@building1: #1B1D1F;
 @building_border0: #1C1C1C;
 
 /* 5.ROADS */
@@ -103,7 +103,7 @@
 @primary1: #5E351D;
 @primary2: #5E351D;
 @secondary0: #3B3939;
-@residential: #363434;
+@residential: #343536;
 @unclassified: #333131;
 @pedestrian: #4D4744;
 @footway: #2B2827;

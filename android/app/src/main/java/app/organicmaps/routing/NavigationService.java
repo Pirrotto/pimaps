@@ -281,6 +281,9 @@ public class NavigationService extends Service implements LocationListener
     if (turnNotifications != null)
       TtsPlayer.INSTANCE.playTurnNotifications(turnNotifications);
 
+    // PiMaps: spoken warning for a traffic jam ahead.
+    TrafficAlerts.onLocationUpdated(this);
+
     // TODO: consider to create callback mechanism to transfer 'ROUTE_IS_FINISHED' event from
     // the core to the platform code (https://github.com/organicmaps/organicmaps/issues/3589),
     // because calling the native method 'nativeIsRouteFinished'

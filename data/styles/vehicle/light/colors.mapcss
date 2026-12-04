@@ -1,6 +1,6 @@
 /* BASE */
 
-@background: #E3E1D2;
+@background: #D4DAE1;
 
 /* BOUNDARIES */
 @border_country: #63635C;
@@ -65,18 +65,18 @@
 
 /* NATURAL */
 @glacier: #FFFFFF;
-@water: #8BD3E0;
-@water_bad: #9dc7c1;
+@water: #85BEE6;
+@water_bad: #9AB6CA;
 @river: #36B0BF;
-@wetland: #c9ddd6;
-@forest:  #C8DBAD;
+@wetland: #C8D5DE;
+@forest: #B7D1C4;
 /*
-@park: #C8DBAD;
-@natpark: #C8DBAD;
+@park: #B7D1C4;
+@natpark: #B7D1C4;
 */
-@beach: #FCEC7E;
-@barerock: #D9D2BF;
-@desert: #EEE5B2;
+@beach: #B1BDC9;
+@barerock: #C3CCD5;
+@desert: #C8D0D8;
 
 /*forest-park*/
 @green0: #C6D9AB;
@@ -90,8 +90,8 @@
 /* BUILDINGS */
 @housenumber: #65655E;
 @building_label: #61615A;
-@building0: #D4D3CA;
-@building1: #C7C6BF;
+@building0: #CACED4;
+@building1: #BDC2C9;
 @building_border0: #D4D3CA;
 
 /* LANDUSE */
@@ -100,20 +100,20 @@
 @unversity: #F8E4BA;
 @hospital: #F8D9D9;
 */
-@general_area: #FAEFE1;
-@industrial: #E1DCE3;
-@construction_area: #E4E3E6;
+@general_area: #EAEEF1;
+@industrial: #DCE0E3;
+@construction_area: #E3E4E6;
 @sport: #C8DBAD;
-@parking: #E8EFEC;
-@parking_l: #E1EDE9;
+@parking: #EAEDEC;
+@parking_l: #E4EAE7;
 @military: #E53935;
 @prison: #727272;
-@farmland: #ededc3;
-@farmyard: #e8dabb;
+@farmland: #D7E0D0;
+@farmyard: #D0DBC8;
 
 /* BARRIERS */
 @fence: #888888;
-@hedge: #36831C;
+@hedge: #336C50;
 @cliff: #8C5826;
 
 

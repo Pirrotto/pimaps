@@ -45,7 +45,7 @@
   <dimen name="search_item_height">56dp</dimen>
 
   <dimen name="place_page_width">320dp</dimen>
-  <dimen name="place_page_buttons_height">56dp</dimen>
+  <dimen name="place_page_buttons_height">64dp</dimen>
   <dimen name="place_page_top_button">40dp</dimen>
   <dimen name="place_page_icon_size">32dp</dimen>
   <dimen name="place_page_icon_mark_size">20dp</dimen>

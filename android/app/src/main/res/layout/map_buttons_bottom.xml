@@ -1,57 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout
+<!-- PiMaps: bottom bar with labelled tabs. View ids are unchanged, so MapButtonsController and SearchWheel
+     keep working (btn_search, btn_bookmarks, left_button, menu_button). -->
+<LinearLayout
   xmlns:android="http://schemas.android.com/apk/res/android"
-  xmlns:app="http://schemas.android.com/apk/res-auto"
   android:id="@+id/map_buttons_bottom"
   android:layout_width="match_parent"
-  android:layout_height="wrap_content">
-  <androidx.constraintlayout.widget.ConstraintLayout
-    style="@style/MwmWidget.M3.FAB.MapButton.Bottom"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:layout_centerInParent="true"
-    android:clipChildren="false"
-    android:clipToPadding="false">
-    <include
-      android:id="@+id/left_button"
-      layout="@layout/map_buttons_help"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/margin_half_plus"
-      app:layout_constraintBottom_toBottomOf="parent"
-      app:layout_constraintEnd_toStartOf="@+id/btn_search"
-      app:layout_constraintHorizontal_bias="0.5"
-      app:layout_constraintHorizontal_chainStyle="spread_inside"
-      app:layout_constraintStart_toStartOf="parent" />
+  android:layout_height="wrap_content"
+  android:background="@drawable/pimaps_bottom_bar_bg"
+  android:elevation="8dp"
+  android:orientation="horizontal"
+  android:paddingTop="4dp"
+  android:paddingBottom="6dp">
+
+  <LinearLayout
+    android:id="@+id/pimaps_tab_cell_search"
+    style="@style/PiMaps.BottomTab"
+    android:background="?selectableItemBackgroundBorderless">
     <include
       android:id="@+id/btn_search"
-      layout="@layout/map_buttons_search_square"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/margin_half_plus"
-      app:layout_constraintBottom_toBottomOf="parent"
-      app:layout_constraintEnd_toStartOf="@+id/btn_bookmarks"
-      app:layout_constraintHorizontal_bias="0.5"
-      app:layout_constraintStart_toEndOf="@+id/left_button" />
+      layout="@layout/pimaps_tab_search" />
+    <TextView
+      style="@style/PiMaps.BottomTabLabel"
+      android:text="@string/pimaps_tab_search" />
+  </LinearLayout>
+
+  <LinearLayout
+    android:id="@+id/pimaps_tab_cell_bookmarks"
+    style="@style/PiMaps.BottomTab"
+    android:background="?selectableItemBackgroundBorderless">
     <include
       android:id="@+id/btn_bookmarks"
-      layout="@layout/map_buttons_bookmarks_square"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/margin_half_plus"
-      app:layout_constraintBottom_toBottomOf="parent"
-      app:layout_constraintEnd_toStartOf="@+id/menu_button"
-      app:layout_constraintHorizontal_bias="0.5"
-      app:layout_constraintStart_toEndOf="@+id/btn_search" />
+      layout="@layout/pimaps_tab_bookmarks" />
+    <TextView
+      style="@style/PiMaps.BottomTabLabel"
+      android:text="@string/pimaps_tab_saved" />
+  </LinearLayout>
+
+  <LinearLayout
+    android:id="@+id/pimaps_tab_cell_left"
+    style="@style/PiMaps.BottomTab"
+    android:background="?selectableItemBackgroundBorderless">
+    <include
+      android:id="@+id/left_button"
+      layout="@layout/pimaps_tab_left" />
+    <TextView
+      android:id="@+id/left_button_label"
+      style="@style/PiMaps.BottomTabLabel" />
+  </LinearLayout>
+
+  <LinearLayout
+    android:id="@+id/pimaps_tab_cell_menu"
+    style="@style/PiMaps.BottomTab"
+    android:background="?selectableItemBackgroundBorderless">
     <include
       android:id="@+id/menu_button"
-      layout="@layout/map_buttons_menu"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/margin_half_plus"
-      app:layout_constraintBottom_toBottomOf="parent"
-      app:layout_constraintEnd_toEndOf="parent"
-      app:layout_constraintHorizontal_bias="0.5"
-      app:layout_constraintStart_toEndOf="@+id/btn_bookmarks" />
-  </androidx.constraintlayout.widget.ConstraintLayout>
-</RelativeLayout>
+      layout="@layout/pimaps_tab_menu" />
+    <TextView
+      style="@style/PiMaps.BottomTabLabel"
+      android:text="@string/pimaps_tab_more" />
+  </LinearLayout>
+</LinearLayout>

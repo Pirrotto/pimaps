@@ -119,9 +119,13 @@ public final class PlacePageButtons extends Fragment implements Observer<List<Pl
     if (current.getType() == ButtonType.BOOKMARK_DELETE)
       tint = R.attr.iconTintActive;
     else if (current.getType() == ButtonType.ROUTE_TO && RoutingController.get().getEndPoint() == null)
-      tint = com.google.android.material.R.attr.colorSecondary;
+    {
+      // PiMaps: "directions" is the primary action, filled pill.
+      tint = com.google.android.material.R.attr.colorOnSecondary;
+      icon.setBackgroundResource(R.drawable.pimaps_pp_pill_primary);
+    }
     else
-      tint = R.attr.iconTint;
+      tint = com.google.android.material.R.attr.colorOnSecondaryContainer;
     icon.setImageDrawable(Graphics.tint(getContext(), current.getIcon(), tint));
     parent.setOnClickListener((view) -> {
       if (current.getType() == ButtonType.MORE)

@@ -419,6 +419,33 @@ public class MwmActivity extends BaseMwmFragmentActivity
     startActivity(intent);
   }
 
+  // PiMaps: entry points for the top search bar, quick chips and "Go" button.
+  public void pimapsShowSearch(@NonNull String query)
+  {
+    showSearch(query);
+  }
+
+  public void pimapsRouteTo(@NonNull String homeWorkType)
+  {
+    final MapObject place = app.organicmaps.util.HomeWork.get(this, homeWorkType);
+    if (place == null)
+    {
+      android.widget.Toast
+          .makeText(this,
+                    app.organicmaps.util.HomeWork.HOME.equals(homeWorkType) ? R.string.pimaps_home_not_set
+                                                                            : R.string.pimaps_work_not_set,
+                    android.widget.Toast.LENGTH_LONG)
+          .show();
+      return;
+    }
+    startLocationToPoint(place);
+  }
+
+  public void pimapsOpenRoutePlanner()
+  {
+    startLocationToPoint(null);
+  }
+
   private void showSearch(String query)
   {
     closeSearchToolbar(false, true);

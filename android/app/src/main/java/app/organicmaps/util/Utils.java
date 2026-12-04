@@ -266,6 +266,15 @@ public class Utils
         new SupportInfoWithLogsCallback(launcher, activity, subject, body, BuildConfig.SUPPORT_MAIL), extraFiles);
   }
 
+  /** PiMaps: zip the app logs and open the share sheet (no preset recipient). */
+  public static void sharePiMapsLogs(@NonNull ActivityResultLauncher<SharingUtils.SharingIntent> launcher,
+                                     @NonNull Activity activity)
+  {
+    final String body = "PiMaps " + BuildConfig.VERSION_NAME + "\n"
+                        + app.organicmaps.sdk.maplayer.traffic.TrafficManager.INSTANCE.getDiagnostics() + "\n";
+    LogsManager.INSTANCE.zipLogs(new SupportInfoWithLogsCallback(launcher, activity, "PiMaps log", body, ""), null);
+  }
+
   // TODO: Don't send logs with general feedback, send system information only (version, device name, connectivity,
   // etc.)
   public static void sendFeedback(@NonNull ActivityResultLauncher<SharingUtils.SharingIntent> launcher,
