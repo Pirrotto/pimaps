@@ -51,7 +51,8 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq qt6-base-dev qt6-svg-dev qt6-positioning-dev libicu-dev libfreetype-dev \
-            libharfbuzz-dev libgl-dev libglvnd-dev optipng ninja-build >/dev/null
+            libharfbuzz-dev libgl-dev libglvnd-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev \
+            libwayland-dev libxkbcommon-dev wayland-protocols extra-cmake-modules optipng ninja-build python3-venv >/dev/null
           if [ ! -d 3party/boost/boost ]; then (cd 3party/boost && ./bootstrap.sh >/dev/null && ./b2 headers >/dev/null); fi
           bash ./tools/unix/generate_symbols.sh
 
