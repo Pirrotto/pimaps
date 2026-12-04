@@ -1,0 +1,59 @@
+name: Quick Java/resources check
+
+# Compiles only Java/Kotlin sources and Android resources (no native C++ build), to catch errors in minutes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-java-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+
+      - name: Submodules (cached)
+        uses: actions/cache@v4
+        with:
+          path: |
+            .git/modules
+            3party
+          key: submodules-${{ hashFiles('.gitmodules') }}-${{ github.sha }}
+          restore-keys: submodules-${{ hashFiles('.gitmodules') }}-
+
+      - name: Update submodules
+        run: |
+          sed -i 's#url = \.\./#url = https://codeberg.org/comaps/#' .gitmodules
+          git submodule sync --recursive
+          git submodule update --depth 1 --init --recursive --jobs 8
+
+      - name: Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Android SDK path
+        run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+
+      - name: Gradle cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/gradle/libs.versions.toml', 'android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-
+
+      - name: Compile Java/Kotlin and resources
+        working-directory: android
+        run: ./gradlew --no-daemon -Parm64 :app:compileWebBetaJavaWithJavac
