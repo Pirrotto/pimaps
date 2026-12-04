@@ -357,6 +357,12 @@ public class Framework
   @Nullable
   public static native double[] nativeGetNextTrafficJam();
 
+  /** PiMaps: incident marks on the map; kinds use pimaps::IncidentKind values. */
+  public static native void nativeSetIncidents(double[] lats, double[] lons, int[] kinds);
+
+  /** PiMaps: metres along the active route to the point, or -1 when it is not on the road ahead. */
+  public static native double nativeGetDistanceAheadOnRoute(double lat, double lon);
+
   /** PiMaps: seconds lost to traffic on the rest of the active route. */
   public static native int nativeGetTrafficDelaySeconds();
 
