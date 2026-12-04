@@ -46,8 +46,8 @@ kotlin {
     }
 }
 
-val appName = "CoMaps"
-val appId = "app.comaps"
+val appName = "PiMaps"
+val appId = "app.pimaps"
 // These are properly set in the 'secure.properties.*' files but must be declared here for build sync to succeed.
 project.ext["secretTestStoreFile"] = "comaps-test.keystore"
 project.ext["secretTestStorePassword"] = ""
@@ -264,8 +264,8 @@ android {
         }
 
         create("beta") {
-            applicationIdSuffix = ".test"
-            versionNameSuffix = "-test"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
             if (taskName.contains("beta")) {
                 if (secureTestPropertiesFileExists) {
                     println("Using TEST signing keys from secure.properties.test")
@@ -280,7 +280,7 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             matchingFallbacks += "release" // Use dependencies of "release" build type.
-            resValue("string", "app_name", "$appName Test")
+            resValue("string", "app_name", "$appName Dev")
             buildConfigField("String", "GIT_HASH", "\"${rootProject.ext["gitHash"]}\"")
         }
     }

@@ -1,0 +1,127 @@
+name: Build PiMaps APK
+
+# Builds the "webBeta" variant (package app.pimaps.dev) for arm64 phones.
+# Signed with the PiMaps key from repository secrets when present
+# (PIMAPS_KEYSTORE_B64 + PIMAPS_KEYSTORE_PASSWORD); otherwise with the public
+# CoMaps debug key, which is only good for testing.
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "dev-*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      NDK_VERSION: "28.2.13676358"
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/node_modules /opt/ghc /usr/local/.ghcup \
+            /usr/share/swift /usr/local/share/powershell /usr/local/share/chromium /opt/hostedtoolcache/CodeQL || true
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
+          df -h /
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+
+      - name: Submodules (cached)
+        id: subcache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .git/modules
+            3party
+          key: submodules-${{ hashFiles('.gitmodules') }}-${{ github.sha }}
+          restore-keys: submodules-${{ hashFiles('.gitmodules') }}-
+
+      - name: Update submodules
+        run: |
+          git submodule sync --recursive
+          git submodule update --depth 1 --init --recursive --jobs 8
+
+      - name: Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Android NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${NDK_VERSION}" >/dev/null
+          echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+
+      - name: Gradle cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/gradle/libs.versions.toml', 'android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-
+
+      - name: ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: ccache-arm64
+          max-size: 2G
+
+      - name: Signing key
+        env:
+          KS_B64: ${{ secrets.PIMAPS_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.PIMAPS_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$KS_PW" ]; then
+            echo "$KS_B64" | base64 -d > android/app/pimaps-dev.keystore
+            cat > android/app/secure.properties.test <<EOF
+          project.ext["secretTestStoreFile"] = "pimaps-dev.keystore"
+          project.ext["secretTestStorePassword"] = "$KS_PW"
+          project.ext["secretTestKeyAlias"] = "pimaps"
+          project.ext["secretTestKeyPassword"] = "$KS_PW"
+          EOF
+            echo "Using PiMaps signing key"
+          else
+            echo "::warning::PiMaps signing secrets missing - signing with the public CoMaps debug key"
+          fi
+
+      - name: Build APK
+        working-directory: android
+        env:
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+          CMAKE_CXX_COMPILER_LAUNCHER: ccache
+        run: ./gradlew --no-daemon -Parm64 assembleWebBeta
+
+      - name: Collect APK
+        id: apk
+        run: |
+          f=$(find android/app/build/outputs/apk -name '*.apk' | head -1)
+          ls -l "$f"
+          mkdir -p out && cp "$f" out/PiMaps-dev.apk
+          sha256sum out/PiMaps-dev.apk
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PiMaps-dev-apk
+          path: out/PiMaps-dev.apk
+          retention-days: 30
+
+      - name: Publish pre-release (downloadable from phone)
+        if: startsWith(github.ref, 'refs/tags/dev-')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" out/PiMaps-dev.apk --prerelease \
+            --title "PiMaps ${GITHUB_REF_NAME}" --notes "Developer build ${GITHUB_SHA::8}" || \
+          gh release upload "${GITHUB_REF_NAME}" out/PiMaps-dev.apk --clobber
