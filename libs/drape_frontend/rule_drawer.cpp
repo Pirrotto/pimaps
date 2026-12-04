@@ -51,10 +51,10 @@ namespace df
 namespace
 {
 // The first zoom level in kAverageSegmentsCount.
-int constexpr kFirstZoomInAverageSegments = 10;
-std::array<size_t, 11> constexpr kAverageSegmentsCount = {
-    // 10  11    12     13    14    15    16    17    18   19   20
-    10000, 5000, 10000, 5000, 2500, 5000, 2000, 1000, 500, 500, 500};
+int constexpr kFirstZoomInAverageSegments = 7;
+std::array<size_t, 14> constexpr kAverageSegmentsCount = {
+    // 7   8     9     10     11    12     13    14    15    16    17    18   19   20
+    2000, 4000, 8000, 10000, 5000, 10000, 5000, 2500, 5000, 2000, 1000, 500, 500, 500};
 
 double constexpr kMetersPerLevel = 3.0;
 
@@ -387,11 +387,15 @@ void RuleDrawer::ProcessLineStyle(FeatureType & f, Stylist const & s, TInsertSha
 
     bool const oneWay = ftypes::IsOneWayChecker::Instance()(f);
     auto const highwayClass = ftypes::GetHighwayClass(feature::TypesHolder(f));
+    // PiMaps: at country/region zoom only motorways and trunks carry traffic.
+    bool const majorOnly = m_zoomLevel < kRoadClass0FullZoomLevel;
     for (size_t i = 0; i < ARRAY_SIZE(checkers); ++i)
     {
       auto const & classes = checkers[i].m_highwayClasses;
       if (find(classes.begin(), classes.end(), highwayClass) != classes.end() && m_zoomLevel >= checkers[i].m_zoomLevel)
       {
+        if (majorOnly && highwayClass != HighwayClass::Motorway && highwayClass != HighwayClass::Trunk)
+          break;
         // Need reset, because (possible) simplified geometry was cached before.
         f.ResetGeometry();
         std::vector<m2::PointD> points;

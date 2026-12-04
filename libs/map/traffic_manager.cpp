@@ -56,7 +56,8 @@ struct Area
 /** Flow tile zoom for a map zoom: coarser tiles when zoomed out, so the whole screen gets traffic. */
 int TileZoomForViewport(int viewportZoom)
 {
-  return std::clamp(viewportZoom, 11, tomtom_traffic::kTileZoom);
+  // One tile zoom above the map zoom: ~2x2 to 4x4 tiles fill the screen at any zoom (z8 tiles ~110 km).
+  return std::clamp(viewportZoom + 1, 8, tomtom_traffic::kTileZoom);
 }
 
 std::string_view constexpr kApiKeySetting = "PiMapsTomTomApiKey";
@@ -483,7 +484,8 @@ void TrafficManager::UpdateTraffic(std::string const & apiKey, std::vector<tomto
     {
       ++tilesOk;
       linesTotal += lines.size();
-      tomtom_traffic::MatchFlowLines(m_dataSource, tomtom_traffic::TileRect(tile), lines, cached.m_coloring);
+      tomtom_traffic::MatchFlowLines(m_dataSource, tomtom_traffic::TileRect(tile), tile.m_zoom, lines,
+                                     cached.m_coloring);
     }
     else
     {

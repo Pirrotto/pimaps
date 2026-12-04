@@ -94,7 +94,11 @@ FetchResult FetchFlowTile(std::string const & apiKey, TileId const & tile, std::
  * Assigns speed groups to local road segments inside |rect| that lie along |lines|.
  * Results are merged into |out| (one coloring per mwm).
  */
-/** @return number of road segment directions that got a colour. */
-size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, std::vector<FlowLine> const & lines,
-                      ColoringByMwm & out);
+/**
+ * @param tileZoom zoom of the flow tile: coarser tiles only match main roads, with a wider tolerance
+ * (their geometry is less precise).
+ * @return number of road segment directions that got a colour.
+ */
+size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, int tileZoom,
+                      std::vector<FlowLine> const & lines, ColoringByMwm & out);
 }  // namespace tomtom_traffic

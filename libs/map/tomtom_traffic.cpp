@@ -36,7 +36,25 @@ std::string_view constexpr kLegacyUrlPrefix = "https://api.tomtom.com/traffic/ma
 std::atomic<bool> g_useLegacyApi{false};
 
 /** Max distance between a local road segment and a TomTom flow line to be considered the same road. */
-double constexpr kMatchDistanceMeters = 22.0;
+double MatchDistanceMeters(int tileZoom)
+{
+  // Tile coordinates are quantised to 1/4096 of the tile and coarse tiles are simplified.
+  switch (tileZoom)
+  {
+  case 13: return 22.0;
+  case 12: return 26.0;
+  case 11: return 35.0;
+  case 10: return 50.0;
+  case 9: return 70.0;
+  default: return tileZoom > 13 ? 22.0 : 100.0;
+  }
+}
+
+/** Map scale used to read local roads for a tile: coarse tiles only need roads visible at that scale. */
+int ReadScale(int tileZoom)
+{
+  return tileZoom >= kTileZoom ? scales::GetUpperScale() : std::min(scales::GetUpperScale(), tileZoom + 3);
+}
 /** cos(35°): bearing tolerance between a road segment and a flow line. */
 double constexpr kMinBearingCos = 0.82;
 
@@ -342,8 +360,8 @@ FetchResult FetchFlowTile(std::string const & apiKey, TileId const & tile, std::
   return result;
 }
 
-size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, std::vector<FlowLine> const & lines,
-                      ColoringByMwm & out)
+size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, int tileZoom,
+                      std::vector<FlowLine> const & lines, ColoringByMwm & out)
 {
   size_t matched = 0;
   if (lines.empty())
@@ -355,7 +373,9 @@ size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, std
   double const metersPerUnit = mercator::DistanceOnEarth(c, c + m2::PointD(kProbe, 0.0)) / kProbe;
   if (metersPerUnit <= 0.0)
     return matched;
-  double const radius = kMatchDistanceMeters / metersPerUnit;
+  double const radius = MatchDistanceMeters(tileZoom) / metersPerUnit;
+  // Coarse tiles: only main roads, both to keep matching fast and to avoid snapping to parallel streets.
+  bool const mainRoadsOnly = tileZoom < 11;
   double const radiusSq = radius * radius;
 
   SegmentGrid grid(radius * 2.0);
@@ -380,6 +400,9 @@ size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, std
     if (!IsColoredRoad(highwayClass))
       return;
     bool const showFreeFlow = ShowsFreeFlow(highwayClass);
+    if (mainRoadsOnly && highwayClass != ftypes::HighwayClass::Motorway && highwayClass != ftypes::HighwayClass::Trunk &&
+        highwayClass != ftypes::HighwayClass::Primary)
+      return;
 
     bool const oneWay = oneWayChecker(types);
     auto const fid = f.GetID();
@@ -455,7 +478,7 @@ size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, std
         ++matched;
       }
     }
-  }, rect, scales::GetUpperScale());
+  }, rect, ReadScale(tileZoom));
   return matched;
 }
 }  // namespace tomtom_traffic

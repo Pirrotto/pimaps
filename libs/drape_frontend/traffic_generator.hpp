@@ -41,7 +41,10 @@ enum class RoadClass : uint8_t
   Class2
 };
 
-int constexpr kRoadClass0ZoomLevel = 10;
+// PiMaps: motorways/trunks show traffic from country-level zoom (was 10).
+int constexpr kRoadClass0ZoomLevel = 7;
+/** Below this zoom only motorways and trunks get traffic geometry (keeps low-zoom tiles light). */
+int constexpr kRoadClass0FullZoomLevel = 10;
 int constexpr kRoadClass1ZoomLevel = 12;
 int constexpr kRoadClass2ZoomLevel = 15;
 
