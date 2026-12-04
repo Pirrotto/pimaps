@@ -1,0 +1,181 @@
+name: mapgen-subways
+on:
+  workflow_dispatch: # Manual trigger
+    inputs:
+      skip-planet-pbf:
+        description: 'Skip OSM planet update? (PBF format for subways and Wiki)'
+        required: true
+        default: false
+        type: boolean
+      subways-branch:
+        description: 'Check out a different subways repo branch?'
+        required: true
+        type: string
+        default: master
+  schedule:
+    # Run daily at 00:00 UTC
+    - cron: '0 0 * * *'
+
+env:
+  HTML_DIR: "/mnt/4tbexternal/osm-planet/subway/validator"
+  SPREADSHEET_ID: "1SEW1-NiNOnA2qDwievcxYV1FOaQl1mb1fdeyqAxHu3k"
+  DEBIAN_FRONTEND: noninteractive
+  TZ: Etc/UTC
+  ZULIP_BOT_EMAIL: ${{ secrets.ZULIP_BOT_EMAIL }}
+  ZULIP_API_KEY: ${{ secrets.ZULIP_API_KEY }}
+
+# /var/www/html/subways is mapped as a volume on cdn-fi-1
+# as is /tmp/planet
+jobs:
+  update-planet-pbf:
+    if: ${{ ! inputs.skip-planet-pbf }}
+    name: Update OSM PBF Planet
+    runs-on: mapfilemaker
+    container:
+      image: codeberg.org/comaps/maps_generator:f6d53d54f794
+      volumes:
+        - /mnt/4tbexternal/:/mnt/4tbexternal/
+        - /mnt/4tbexternal/osm-planet:/home/planet
+    concurrency:
+      group: ${{ github.workflow }}-mapgen-subways-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    steps:
+      - name: Download Planet File if Absent
+        shell: bash
+        # TODO: replace wget2 with curl -Z
+        run: |
+          if [ ! -d /home/planet/planet/ ]; then
+          mkdir -p /home/planet/planet/
+          fi
+          if [ ! -f /home/planet/planet/planet-latest.osm.pbf ]; then
+          cd /home/planet/planet/
+          wget2 --verbose --progress=bar --continue https://ftpmirror.your.org/pub/openstreetmap/pbf/planet-latest.osm.pbf
+          else
+          echo "planet-latest.osm.pbf was found, raw download not required."
+          fi
+      - name: Update PBF Planet
+        shell: bash
+        run: |
+          cd /home/planet/planet/
+          rm -f planet-latest-new.osm.pbf
+          pyosmium-up-to-date planet-latest.osm.pbf -o planet-latest-new.osm.pbf -v --size 16384
+          mv planet-latest-new.osm.pbf planet-latest.osm.pbf
+          echo "DONE"
+
+  process-subways:
+    name: Process and Compare Subways
+    runs-on: mapfilemaker
+    container:
+      image: codeberg.org/comaps/maps_generator:f6d53d54f794
+      volumes:
+        - /mnt/4tbexternal/:/mnt/4tbexternal/
+        - /mnt/4tbexternal/osm-planet:/home/planet
+    concurrency:
+      group: ${{ github.workflow }}-mapgen-subways-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    steps:
+      - name: Checkout subways and main repos
+        shell: bash
+        run: |
+          echo "Cloning comaps/subways repo branch ${{ inputs.subways-branch || 'master' }}"
+          cd ~
+          git clone --depth 1 -b ${{ inputs.subways-branch || 'master' }} --single-branch https://codeberg.org/comaps/subways.git
+          echo "Cloning $FORGEJO_SERVER_URL/$FORGEJO_REPOSITORY branch $FORGEJO_REF_NAME"
+          git clone --depth 1 --sparse --filter=blob:none -b $FORGEJO_REF_NAME --single-branch $FORGEJO_SERVER_URL/$FORGEJO_REPOSITORY.git comaps
+          cd comaps
+          git sparse-checkout set tools/unix/maps tools/python/transit data
+
+      - name: Process Subways
+        shell: bash
+        run: |
+          cd ~/comaps/
+          cp tools/unix/maps/settings.sh.prod tools/unix/maps/settings.sh
+          ./tools/unix/maps/generate_subways.sh
+
+      - name: Archive a good subways copy
+        shell: bash
+        run: |
+          set -e -u -o pipefail
+          export LC_ALL=C
+          CITIES="$HTML_DIR/cities.txt"
+          SUBWAY_DIR="$(dirname "$HTML_DIR")"
+          TRANSIT="$SUBWAY_DIR/subways.transit.json"
+
+          if [[ ! -f "$CITIES" || ! -f "$TRANSIT" ]]; then
+            echo "Missing $CITIES or $TRANSIT, not archiving"
+            exit 0
+          fi
+
+          # A bad city line ends in [bad], every other non-blank line is a good city
+          total=$(grep -cE '\S' "$CITIES" || true)
+          bad=$(grep -cE '\[bad\]\s*$' "$CITIES" || true)
+          good=$((total - bad))
+
+          # Keep a copy for future use only when over 99% of cities are good
+          if (( total > 0 && good * 100 > 99 * total )); then
+            dest="$SUBWAY_DIR/subways.transit-$(date -u +%y%m%d-%H%M)-${good}of${total}.json"
+            echo "$good of $total subways good, archiving to $dest"
+            cp -p "$TRANSIT" "$dest"
+            # Keep only the five newest archived copies
+            ls -1 "$SUBWAY_DIR"/subways.transit-*-*of*.json 2>/dev/null | sort | head -n -5 | xargs -r rm
+          else
+            echo "$good of $total subways good, not over 99%, not archiving"
+          fi
+
+      - name: Compare with VK validation
+        continue-on-error: true
+        shell: bash
+        run: |
+          cd ~/subways
+          if [ -f "$HTML_DIR/cities.txt" ]; then
+            echo "Comparing local validation with VK's validation..."
+            python3 ./scripts/compare_html_validation.py "$HTML_DIR/cities.txt" \
+              --remote-url "https://maps.vk.com/osm/tools/subways/latest/cities.txt" \
+              --cache-and-report "$HTML_DIR"
+            exit 0
+          else
+            echo "Local cities.txt not found at $HTML_DIR/cities.txt"
+            exit 1
+          fi
+      - name: Compare Google Sheets Data
+        shell: bash
+        run: |
+          cd ~/subways
+
+          # Download the Google Sheets data
+          GOOGLE_SHEETS_URL="https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/export?format=csv"
+          echo "Downloading Google Sheets data from: $GOOGLE_SHEETS_URL"
+          curl -sL "$GOOGLE_SHEETS_URL" -o /tmp/google_sheets.csv
+
+          # Normalize line endings to avoid spurious diffs
+          sed 's/\r$//' source_data/Rapid.csv > /tmp/local_normalized.csv
+          sed 's/\r$//' /tmp/google_sheets.csv > /tmp/google_normalized.csv
+
+          # Generate unified diff
+          echo ""
+          echo "Differences between local Rapid.csv and Google Sheets:"
+          echo ""
+
+          if diff -u /tmp/local_normalized.csv /tmp/google_normalized.csv > /tmp/full_diff.txt; then
+            echo "No differences found! Local Rapid.csv is in sync with Google Sheets."
+          else
+            cat /tmp/full_diff.txt
+
+            echo ""
+            echo "The above diff can be saved as a patch and applied with:"
+            echo "  patch source_data/Rapid.csv < patch-file"
+            echo "or by manually reviewing and applying the changes."
+          fi
+      - name: Notify Zulip
+        run: |
+          MSG="Subways are updated!"
+          if [ -f "/tmp/validator_out.txt" ]; then
+          MSG="$MSG $(cat /tmp/validator_out.txt)"
+          fi
+
+          curl -X POST https://comaps.zulipchat.com/api/v1/messages \
+            -u $ZULIP_BOT_EMAIL:$ZULIP_API_KEY \
+            --data-urlencode type=stream \
+            --data-urlencode 'to="DevOps"' \
+            --data-urlencode topic=codeberg-bot \
+            --data-urlencode "content=$MSG"

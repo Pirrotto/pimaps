@@ -1,0 +1,207 @@
+name: mapgen-reviews
+on:
+  workflow_dispatch: # Manual trigger
+    inputs:
+      skip-planet-update:
+        description: 'Skip the O5M planet update? (only full rebuilds need it)'
+        required: true
+        default: true
+        type: boolean
+      reload-postgis:
+        description: 'Full postgis rebuild instead of diffs?'
+        type: boolean
+        default: false
+
+env:
+  # software versions
+  MOC_VERSION: 0.9.1  # mangrove-osm-coder version, see https://codeberg.org/mmakowski/mangrove-osm-coder/tags
+  POSTGIS_VERSION: 18-3.7
+  OSM2PGSQL_VERSION: 2.3.1
+
+  # these are used directly by the postgis service
+  POSTGRES_DB: moc
+  POSTGRES_USER: moc
+  POSTGRES_PASSWORD: moc
+
+  ZULIP_BOT_EMAIL: ${{ secrets.ZULIP_BOT_EMAIL }}
+  ZULIP_API_KEY: ${{ secrets.ZULIP_API_KEY }}
+  DEBIAN_FRONTEND: noninteractive
+  TZ: Etc/UTC
+
+jobs:
+
+  update-planet:
+    if: ${{ ! inputs.skip-planet-update }}
+    name: Update OSM O5M Planet
+    runs-on: mapfilemaker
+    container:
+      image: codeberg.org/comaps/maps_generator:f6d53d54f794
+      volumes:
+        - /mnt/4tbexternal/:/mnt/4tbexternal/
+        - /mnt/4tbexternal/osm-planet:/home/planet
+    concurrency:
+      group: ${{ github.workflow }}-mapgen-reviews-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    steps:
+      # a copy of the same steps in map-generator.yml
+      - name: Check O5M planet file exists
+        shell: bash
+        run: |
+          if [ ! -f /home/planet/planet/planet.o5m ]; then
+            echo "WARN: No file at /home/planet/planet/planet.o5m"
+            if [ ! -f /home/planet/planet/planet-latest.osm.pbf ]; then
+              echo "ERROR: No file at /home/planet/planet/planet-latest.osm.pbf"
+              ls -al /home/planet/planet/
+              exit 1
+            fi
+            echo "Converting planet-latest.osm.pbf to planet.o5m"
+            cd /home/planet/planet/
+            osmconvert -v --drop-author --drop-version --hash-memory=4000 planet-latest.osm.pbf -o=planet.o5m
+          fi
+          echo "Done."
+      - name: Update O5M Planet
+        shell: bash
+        run: |
+          echo "Starting..."
+          cd /home/planet/planet/
+          rm -f planet-new.o5m
+          osmupdate -v --drop-author --drop-version --hash-memory=4000  --max-merge=32 --out-o5m planet.o5m planet-new.o5m
+          mv planet-new.o5m planet.o5m
+          echo "Done."
+          curl -X POST https://comaps.zulipchat.com/api/v1/messages \
+            -u $ZULIP_BOT_EMAIL:$ZULIP_API_KEY \
+            --data-urlencode type=stream \
+            --data-urlencode 'to="DevOps"' \
+            --data-urlencode topic=codeberg-bot \
+            --data-urlencode 'content=O5M planet is updated for map generation and postgis rebuilds.'
+
+  import-planet:
+    name: Update postgis from planet.o5m or incremental diffs
+    runs-on: mapfilemaker
+    timeout-minutes: 360 # 6hrs
+    services:
+      postgis:
+        image: postgis/postgis:${{ env.POSTGIS_VERSION }}
+        volumes:
+          - /mnt/4tbexternal/reviews/data/postgis:/var/lib/postgresql
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U ${{ env.POSTGRES_USER }} -d ${{ env.POSTGRES_DB }}"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+          --health-start-period 60s
+    container:
+      image: iboates/osm2pgsql:${{ env.OSM2PGSQL_VERSION }}
+      volumes:
+        - /mnt/4tbexternal/reviews:/mnt/4tbexternal/reviews
+        - /mnt/4tbexternal/osm-planet:/home/planet
+    env:
+      OSM2PGSQL_CONFIG_FILE: /mnt/4tbexternal/reviews/osm2pgsql-flex-config.lua
+      FLAT_NODES: /mnt/4tbexternal/reviews/flat-nodes
+      REPLICATION_SERVER: https://planet.openstreetmap.org/replication/day
+      RELOAD_POSTGIS: ${{ inputs.reload-postgis }}
+    defaults:
+      run:
+        shell: sh
+    steps:
+      - name: Fetch osm2pgsql config
+        run: |
+          curl -L -s \
+            -o ${OSM2PGSQL_CONFIG_FILE} \
+            https://codeberg.org/mmakowski/mangrove-osm-coder/raw/tag/v${{ env.MOC_VERSION }}/run/osm2pgsql-flex-config.lua
+      - name: Import or update postgis
+        env:
+          PGPASSWORD: ${{ env.POSTGRES_PASSWORD }}
+        run: |
+          set -e
+          PGCONN="-d $POSTGRES_DB -U $POSTGRES_USER -H postgis -P 5432"
+
+          # A full rebuild runs on request or whenever replication state is missing
+          if [ "$RELOAD_POSTGIS" = "true" ] || ! osm2pgsql-replication status $PGCONN >/dev/null 2>&1; then
+            echo "Full rebuild of postgis from planet.o5m"
+            rm -f "$FLAT_NODES"
+            osm2pgsql \
+              $PGCONN \
+              -O flex \
+              -S ${OSM2PGSQL_CONFIG_FILE} \
+              --slim \
+              --flat-nodes "$FLAT_NODES" \
+              /home/planet/planet/planet.o5m
+            osm2pgsql-replication init \
+              $PGCONN \
+              --osm-file /home/planet/planet/planet.o5m \
+              --server "$REPLICATION_SERVER"
+          else
+            echo "Applying incremental diffs"
+            osm2pgsql-replication update \
+              $PGCONN \
+              -- \
+              -O flex \
+              -S ${OSM2PGSQL_CONFIG_FILE} \
+              --slim \
+              --flat-nodes "$FLAT_NODES"
+          fi
+
+  preprocess-mangrove:
+    name: Download and preprocess Mangrove reviews
+    runs-on: mapfilemaker
+    timeout-minutes: 15
+    services:
+      postgis:
+        image: postgis/postgis:${{ env.POSTGIS_VERSION }}
+        volumes:
+          - /mnt/4tbexternal/reviews/data/postgis:/var/lib/postgresql
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U ${{ env.POSTGRES_USER }} -d ${{ env.POSTGRES_DB }}"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+          --health-start-period 60s
+    container:
+      image: isharine/mangrove-osm-coder:${{ env.MOC_VERSION }}
+      volumes:
+        - /mnt/4tbexternal/reviews/tmp:/mnt/4tbexternal/reviews/tmp
+        - /mnt/4tbexternal/osm-planet/reviews:/home/planet/reviews
+    env:
+      MANGROVE_FILE: /mnt/4tbexternal/reviews/tmp/mangrove.reviews.dump.json
+      OUT_DIR: /home/planet/reviews
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Download Mangrove dump
+        run: |
+          curl -L \
+            -o ${MANGROVE_FILE} \
+            -H 'Accept: application/json' \
+            api.mangrove.reviews/dump
+      - name: Run mangrove-osm-coder
+        env:
+          ALLOWED_LICENCES: CC-BY-4.0,CC-BY-SA-4.0
+          POSTGIS_HOST: postgis
+          POSTGIS_PORT: 5432
+          POSTGIS_DB: ${{ env.POSTGRES_DB }}
+          POSTGIS_USER: ${{ env.POSTGRES_USER }}
+          POSTGIS_PASSWORD: ${{ env.POSTGRES_PASSWORD }}
+          NAME_SIMILARITY_THRESHOLD: 4
+        run: |
+          mangrove-osm-coder
+      - name: Clean up
+        run: |
+          rm ${MANGROVE_FILE}
+      - name: Notify Zulip
+        run: |
+          MSG="Review preprocessing is finished!"
+          if [ -f ${OUT_DIR}/stats.json ]; then
+            MSG="$MSG Found reviews for $(jq .osm_elements ${OUT_DIR}/stats.json) places."
+          fi
+          curl -X POST https://comaps.zulipchat.com/api/v1/messages \
+            -u $ZULIP_BOT_EMAIL:$ZULIP_API_KEY \
+            --data-urlencode type=stream \
+            --data-urlencode 'to="DevOps"' \
+            --data-urlencode topic=codeberg-bot \
+            --data-urlencode "content=$MSG"
