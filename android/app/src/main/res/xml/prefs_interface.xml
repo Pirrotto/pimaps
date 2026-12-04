@@ -3,9 +3,9 @@
   xmlns:app="http://schemas.android.com/apk/res-auto">
 
   <ListPreference
-    android:entries="@array/map_style"
+    android:entries="@array/pimaps_theme_entries"
     android:key="@string/pref_map_style"
-    android:title="@string/pref_map_style_title"
+    android:title="@string/pimaps_theme_title"
     app:icon="@drawable/ic_dark_mode"
     app:singleLineTitle="false" />
   <SwitchPreferenceCompat

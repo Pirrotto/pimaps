@@ -34,4 +34,10 @@
   <string name="pimaps_share_logs_off">Log disattivato: tocca per attivarlo, guida, poi tocca di nuovo per condividerlo</string>
   <string name="pimaps_share_logs_on">Log attivo: tocca per condividerlo</string>
   <string name="pimaps_logging_enabled">Log attivato. Usa l\'app, poi torna qui per condividere il log.</string>
+  <string name="pimaps_theme_title">Tema (chiaro / scuro)</string>
+  <string name="pimaps_theme_light">Chiaro</string>
+  <string name="pimaps_theme_dark">Scuro</string>
+  <string name="pimaps_theme_sun">Automatico (alba e tramonto)</string>
+  <string name="pimaps_theme_nav">Automatico solo in navigazione</string>
+  <string name="pimaps_theme_system">Come il telefono</string>
 </resources>

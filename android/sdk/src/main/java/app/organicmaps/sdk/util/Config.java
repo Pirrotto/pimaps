@@ -263,6 +263,13 @@ public final class Config
     public static final String NIGHT = "night";
     public static final String NAV_AUTO = "nav_auto";
     public static final String DEFAULT = "default";
+    // PiMaps: light or dark following the phone's own dark-mode setting.
+    public static final String SYSTEM = "system";
+
+    public static boolean isSystem(@NonNull String theme)
+    {
+      return SYSTEM.equals(theme);
+    }
 
     public static boolean isAuto(@NonNull String theme)
     {
@@ -305,11 +312,11 @@ public final class Config
     @NonNull
     public static String getUiThemeSettings()
     {
-      final String res = getString(KEY_UI_THEME_SETTINGS, DEFAULT);
-      if (isValid(res) || isAuto(res) || isNavAuto(res))
+      final String res = getString(KEY_UI_THEME_SETTINGS, SYSTEM);
+      if (isValid(res) || isAuto(res) || isNavAuto(res) || isSystem(res))
         return res;
 
-      return DEFAULT;
+      return SYSTEM;
     }
 
     public static boolean setUiThemeSettings(String theme)

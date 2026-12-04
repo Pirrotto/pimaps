@@ -3,6 +3,8 @@ package app.organicmaps.util;
 import android.app.Activity;
 import android.app.UiModeManager;
 import android.content.Context;
+import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.location.Location;
 import android.os.Build;
 import androidx.annotation.NonNull;
@@ -66,6 +68,12 @@ public enum ThemeSwitcher
   public void restart(boolean isRendererActive)
   {
     String theme = Config.UiTheme.getUiThemeSettings();
+    if (ThemeUtils.isSystemTheme())
+    {
+      UiThread.cancelDelayedTasks(mAutoThemeChecker);
+      setTheme(isSystemNight() ? Config.UiTheme.NIGHT : Config.UiTheme.DEFAULT, true);
+      return;
+    }
     if (ThemeUtils.isAutoTheme() || ThemeUtils.isNavAutoTheme())
     {
       mAutoThemeChecker.run();
@@ -76,13 +84,34 @@ public enum ThemeSwitcher
     setTheme(theme);
   }
 
+  /** PiMaps: the phone's own dark-mode setting, not the app override. */
+  private static boolean isSystemNight()
+  {
+    return (Resources.getSystem().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+        == Configuration.UI_MODE_NIGHT_YES;
+  }
+
   private void setTheme(@NonNull String theme)
+  {
+    setTheme(theme, false);
+  }
+
+  private void setTheme(@NonNull String theme, boolean followSystem)
   {
     UiModeManager uiModeManager = (UiModeManager) mContext.getSystemService(Context.UI_MODE_SERVICE);
     String oldTheme = Config.UiTheme.getCurrent();
 
     MapAppearance mapAppearance;
-    if (Config.UiTheme.isNight(theme))
+    if (followSystem)
+    {
+      // Let Android drive the app's day/night resources, so a change of the phone setting reaches us
+      // as a configuration change (MwmActivity recreates itself and calls restart() again).
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+        uiModeManager.setApplicationNightMode(UiModeManager.MODE_NIGHT_AUTO);
+      AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
+      mapAppearance = Config.UiTheme.isNight(theme) ? MapAppearance.Dark : MapAppearance.Light;
+    }
+    else if (Config.UiTheme.isNight(theme))
     {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
         uiModeManager.setApplicationNightMode(UiModeManager.MODE_NIGHT_YES);

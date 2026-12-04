@@ -55,6 +55,7 @@ jobs:
             libwayland-dev libxkbcommon-dev wayland-protocols extra-cmake-modules optipng ninja-build python3-venv >/dev/null
           if [ ! -d 3party/boost/boost ]; then (cd 3party/boost && ./bootstrap.sh >/dev/null && ./b2 headers >/dev/null); fi
           source ./tools/unix/activate_venv.sh
+          [ -f libs/platform/localized_types_map.cpp ] || python3 ./tools/python/generate_desktop_ui_strings.py
           bash ./tools/unix/generate_symbols.sh
 
       - name: Verify map symbols

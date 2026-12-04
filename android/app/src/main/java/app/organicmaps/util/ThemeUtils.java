@@ -58,6 +58,11 @@ public final class ThemeUtils
     return Config.UiTheme.isAuto(Config.UiTheme.getUiThemeSettings());
   }
 
+  public static boolean isSystemTheme()
+  {
+    return Config.UiTheme.isSystem(Config.UiTheme.getUiThemeSettings());
+  }
+
   public static boolean isNavAutoTheme()
   {
     return Config.UiTheme.isNavAuto(Config.UiTheme.getUiThemeSettings());
