@@ -37,6 +37,8 @@ jobs:
           git config user.name "pimaps-bot"
           git config user.email "pimaps-bot@users.noreply.github.com"
           git checkout --orphan snapshot
+          # Upstream CI workflows are not ours and GITHUB_TOKEN may not push them.
+          if [ -d .github ]; then git rm -r -q --cached .github; rm -rf .github; fi
           git commit -q -m "CoMaps upstream snapshot ${UPSTREAM_SHA} (${UPSTREAM_DATE})"
           git remote add pimaps "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           git push --force pimaps snapshot:upstream
