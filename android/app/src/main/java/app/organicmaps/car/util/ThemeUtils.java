@@ -136,7 +136,7 @@ public final class ThemeUtils
   @NonNull
   public static ThemeMode getThemeMode(@NonNull CarContext context)
   {
-    final String themeMode = getSharedPreferences(context).getString(THEME_KEY, ThemeMode.AUTO.getConfig());
+    final String themeMode = getSharedPreferences(context).getString(THEME_KEY, ThemeMode.SUNRISE_SUNSET.getConfig()); // PiMaps: day/night by sun
 
     for (final ThemeMode mode : ThemeMode.values())
     {
