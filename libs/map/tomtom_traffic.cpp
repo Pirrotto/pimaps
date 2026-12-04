@@ -72,6 +72,14 @@ m2::PointD TileLocalToMercator(TileId const & tile, double px, double py, double
   return {x, y};
 }
 
+/** Free-flowing traffic is only drawn on main roads; on minor ones only slowdowns, to keep the map readable. */
+bool ShowsFreeFlow(ftypes::HighwayClass hc)
+{
+  using ftypes::HighwayClass;
+  return hc == HighwayClass::Motorway || hc == HighwayClass::Trunk || hc == HighwayClass::Primary ||
+         hc == HighwayClass::Secondary;
+}
+
 bool IsColoredRoad(ftypes::HighwayClass hc)
 {
   // Must match the classes for which drape_frontend/rule_drawer.cpp builds traffic geometry.
@@ -368,8 +376,10 @@ size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, std
     if (f.GetGeomType() != feature::GeomType::Line)
       return;
     feature::TypesHolder const types(f);
-    if (!IsColoredRoad(ftypes::GetHighwayClass(types)))
+    auto const highwayClass = ftypes::GetHighwayClass(types);
+    if (!IsColoredRoad(highwayClass))
       return;
+    bool const showFreeFlow = ShowsFreeFlow(highwayClass);
 
     bool const oneWay = oneWayChecker(types);
     auto const fid = f.GetID();
@@ -423,6 +433,14 @@ size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, std
           groupRev = s.m_group;
         }
       });
+
+      if (!showFreeFlow)
+      {
+        if (groupFwd >= traffic::SpeedGroup::G4 && groupFwd != traffic::SpeedGroup::TempBlock)
+          groupFwd = traffic::SpeedGroup::Unknown;
+        if (groupRev >= traffic::SpeedGroup::G4 && groupRev != traffic::SpeedGroup::TempBlock)
+          groupRev = traffic::SpeedGroup::Unknown;
+      }
 
       auto const idx = static_cast<uint16_t>(i);
       using Id = traffic::TrafficInfo::RoadSegmentId;

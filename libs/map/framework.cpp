@@ -394,6 +394,9 @@ Framework::Framework(FrameworkParams const & params, bool loadMaps)
   m_searchMarks.SetBookmarkManager(m_bmManager.get());
 
   m_routingManager.SetTransitManager(&m_transitManager);
+  // PiMaps: download real-time traffic along the active car route.
+  m_routingManager.SetRoutePolylineListener([this](std::vector<m2::PointD> && polyline)
+  { m_trafficManager.SetRoute(std::move(polyline)); });
 
   // Init storage with needed callback.
   m_storage.Init(bind(&Framework::OnCountryFileDownloaded, this, _1, _2),

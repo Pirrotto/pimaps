@@ -106,6 +106,9 @@ public:
   void SetSimplifiedColorScheme(bool simplified);
   bool HasSimplifiedColorScheme() const { return m_hasSimplifiedColorScheme; }
 
+  /** PiMaps: polyline of the active car route; traffic is downloaded along it. Empty clears it. */
+  void SetRoute(std::vector<m2::PointD> && polyline);
+
   /** PiMaps: TomTom API key used for real-time traffic. Empty disables downloads. */
   void SetApiKey(std::string const & apiKey);
   std::string GetApiKey() const;
@@ -121,7 +124,7 @@ private:
 
   void ThreadRoutine();
   /** Downloads/matches what is needed for the current viewport and position, then pushes colorings. */
-  void UpdateTraffic(std::string const & apiKey, std::vector<m2::RectD> const & rects);
+  void UpdateTraffic(std::string const & apiKey, std::vector<tomtom_traffic::TileId> const & tiles);
   void PushColorings(tomtom_traffic::ColoringByMwm && colorings);
   void WakeUp();
   void SetDiagnostics(std::string const & text);
@@ -156,6 +159,7 @@ private:
 
   std::string m_apiKey;
   std::string m_diagnostics;
+  std::vector<m2::PointD> m_route;
   bool m_wakeUp = false;
   std::chrono::steady_clock::time_point m_lastPositionUpdate;
   std::chrono::steady_clock::time_point m_backoffUntil;
@@ -176,7 +180,8 @@ private:
   std::atomic<TrafficState> m_state;
   TrafficStateChangedFn m_onStateChangedFn;
 
-  bool m_hasSimplifiedColorScheme = true;
+  // PiMaps: the simplified scheme paints 58-83% of free flow yellow, which makes normal city traffic look jammed.
+  bool m_hasSimplifiedColorScheme = false;
 
 
   bool m_isRunning;

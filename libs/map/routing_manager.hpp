@@ -145,6 +145,10 @@ public:
   void SetBookmarkManager(BookmarkManager * bmManager);
   void SetTransitManager(TransitReadManager * transitManager);
 
+  /** PiMaps: receives the car route polyline whenever it changes (empty when the route is removed). */
+  using RoutePolylineFn = std::function<void(std::vector<m2::PointD> &&)>;
+  void SetRoutePolylineListener(RoutePolylineFn const & fn) { m_routePolylineFn = fn; }
+
   routing::RoutingSession const & RoutingSession() const { return m_routingSession; }
   routing::RoutingSession & RoutingSession() { return m_routingSession; }
   void SetRouter(routing::RouterType type);
@@ -449,6 +453,7 @@ private:
   std::shared_ptr<m4::Tree<routing::NumMwmId>> m_numMwmTree;
 
   TransitReadManager * m_transitReadManager = nullptr;
+  RoutePolylineFn m_routePolylineFn;
 
   DECLARE_THREAD_CHECKER(m_threadChecker);
 };

@@ -16,6 +16,8 @@
 
 #include <algorithm>
 #include <ctime>
+#include <limits>
+#include <optional>
 
 using namespace std::chrono;
 
@@ -35,9 +37,27 @@ auto constexpr kPositionRelevance = minutes(3);
 
 /** Square around the current position that always gets traffic (covers the next minutes of driving). */
 double constexpr kPositionSquareSideM = 8000.0;
-size_t constexpr kMaxViewportTiles = 12;
+size_t constexpr kMaxViewportTiles = 16;
 size_t constexpr kMaxPositionTiles = 9;
-size_t constexpr kMaxCachedTiles = 64;
+size_t constexpr kMaxRouteTiles = 30;
+size_t constexpr kMaxCachedTiles = 96;
+/** Route corridor tiles: ~6.5 km wide in central Europe, include all main roads. */
+int constexpr kRouteTileZoom = 12;
+/** Sampling step along the route when collecting corridor tiles. */
+double constexpr kRouteSampleStepM = 1500.0;
+
+struct Area
+{
+  m2::RectD m_rect;
+  int m_zoom;
+  size_t m_maxTiles;
+};
+
+/** Flow tile zoom for a map zoom: coarser tiles when zoomed out, so the whole screen gets traffic. */
+int TileZoomForViewport(int viewportZoom)
+{
+  return std::clamp(viewportZoom, 11, tomtom_traffic::kTileZoom);
+}
 
 std::string_view constexpr kApiKeySetting = "PiMapsTomTomApiKey";
 }  // namespace
@@ -109,6 +129,19 @@ void TrafficManager::SetEnabled(bool enabled)
 void TrafficManager::Clear()
 {
   // Called with m_mutex held; the traffic thread drops its caches when it sees the disabled state.
+}
+
+void TrafficManager::SetRoute(std::vector<m2::PointD> && polyline)
+{
+  bool newRoute;
+  {
+    std::lock_guard<std::mutex> lock(m_mutex);
+    newRoute = m_route.empty() && !polyline.empty();
+    m_route = std::move(polyline);
+  }
+  // Fetch the corridor right away for a new route; rebuilds caused by traffic itself must not loop.
+  if (newRoute && IsEnabled())
+    WakeUp();
 }
 
 void TrafficManager::SetApiKey(std::string const & apiKey)
@@ -257,6 +290,9 @@ void TrafficManager::ThreadRoutine()
   {
     std::string apiKey;
     std::vector<m2::RectD> rects;
+    std::vector<int> zooms;
+    std::vector<m2::PointD> route;
+    std::optional<m2::PointD> position;
     {
       std::unique_lock<std::mutex> lock(m_mutex);
       m_condition.wait_for(lock, kUpdateInterval, [this]() { return !m_isRunning || m_wakeUp; });
@@ -278,18 +314,63 @@ void TrafficManager::ThreadRoutine()
 
       apiKey = m_apiKey;
 
-      if (!m_isPaused && m_currentModelView.second &&
-          df::GetZoomLevel(m_currentModelView.first.GetScale()) >= df::kRoadClass0ZoomLevel)
+      if (!m_isPaused && m_currentModelView.second)
       {
-        rects.push_back(m_currentModelView.first.ClipRect());
+        int const viewportZoom = df::GetZoomLevel(m_currentModelView.first.GetScale());
+        if (viewportZoom >= df::kRoadClass0ZoomLevel)
+        {
+          rects.push_back(m_currentModelView.first.ClipRect());
+          zooms.push_back(TileZoomForViewport(viewportZoom));
+        }
       }
 
       bool const positionFresh = m_currentPosition.second && m_currentPosition.first.m_knownPosition &&
                                  now - m_lastPositionUpdate < kPositionRelevance;
       if (positionFresh)
+        position = m_currentPosition.first.m_position;
+      route = m_route;
+    }
+
+    std::vector<Area> areas;
+    for (size_t i = 0; i < rects.size(); ++i)
+      areas.push_back({rects[i], zooms[i], kMaxViewportTiles});
+    if (position)
+    {
+      areas.push_back({mercator::RectByCenterXYAndSizeInMeters(*position, kPositionSquareSideM / 2.0),
+                       tomtom_traffic::kTileZoom, kMaxPositionTiles});
+    }
+
+    // Route corridor: from the point nearest to the car (or the start) towards the destination.
+    std::vector<tomtom_traffic::TileId> routeTiles;
+    if (route.size() >= 2)
+    {
+      size_t startIdx = 0;
+      if (position)
       {
-        rects.push_back(mercator::RectByCenterXYAndSizeInMeters(m_currentPosition.first.m_position,
-                                                                kPositionSquareSideM / 2.0));
+        double best = std::numeric_limits<double>::max();
+        for (size_t i = 0; i < route.size(); ++i)
+        {
+          double const d = route[i].SquaredLength(*position);
+          if (d < best)
+          {
+            best = d;
+            startIdx = i;
+          }
+        }
+      }
+      double sinceLast = kRouteSampleStepM;
+      for (size_t i = startIdx; i < route.size() && routeTiles.size() < kMaxRouteTiles; ++i)
+      {
+        if (i > startIdx)
+          sinceLast += mercator::DistanceOnEarth(route[i - 1], route[i]);
+        if (sinceLast < kRouteSampleStepM && i + 1 != route.size())
+          continue;
+        sinceLast = 0.0;
+        auto const r = mercator::RectByCenterXYAndSizeInMeters(route[i], 200.0);
+        for (auto const & t : tomtom_traffic::TilesForRect(r, kRouteTileZoom, 4))
+          if (std::find(routeTiles.begin(), routeTiles.end(), t) == routeTiles.end() &&
+              routeTiles.size() < kMaxRouteTiles)
+            routeTiles.push_back(t);
       }
     }
 
@@ -299,30 +380,44 @@ void TrafficManager::ThreadRoutine()
       ChangeState(TrafficState::NoData);
       continue;
     }
-    if (rects.empty())
+    if (areas.empty() && routeTiles.empty())
     {
       SetDiagnostics("nothing to update: zoom in on the map or start moving");
       continue;
     }
 
-    UpdateTraffic(apiKey, rects);
+    // Order matters for the tile budget: what is around the car first, then the route, then the screen.
+    std::vector<tomtom_traffic::TileId> tiles;
+    auto const addTile = [&tiles](tomtom_traffic::TileId const & t)
+    {
+      if (std::find(tiles.begin(), tiles.end(), t) == tiles.end())
+        tiles.push_back(t);
+    };
+    for (auto it = areas.rbegin(); it != areas.rend(); ++it)
+    {
+      if (it->m_maxTiles == kMaxViewportTiles)
+        continue;
+      for (auto const & t : tomtom_traffic::TilesForRect(it->m_rect, it->m_zoom, it->m_maxTiles))
+        addTile(t);
+    }
+    for (auto const & t : routeTiles)
+      addTile(t);
+    for (auto const & a : areas)
+    {
+      if (a.m_maxTiles != kMaxViewportTiles)
+        continue;
+      for (auto const & t : tomtom_traffic::TilesForRect(a.m_rect, a.m_zoom, a.m_maxTiles))
+        addTile(t);
+    }
+
+    UpdateTraffic(apiKey, tiles);
   }
 }
 
-void TrafficManager::UpdateTraffic(std::string const & apiKey, std::vector<m2::RectD> const & rects)
+void TrafficManager::UpdateTraffic(std::string const & apiKey, std::vector<tomtom_traffic::TileId> const & tiles)
 {
   using tomtom_traffic::FetchResult;
   using tomtom_traffic::TileId;
-
-  std::vector<TileId> tiles;
-  for (size_t i = 0; i < rects.size(); ++i)
-  {
-    // rects[0] is the viewport when present; the position square always comes last.
-    size_t const maxTiles = (i + 1 == rects.size() && rects.size() > 1) ? kMaxPositionTiles : kMaxViewportTiles;
-    for (auto const & t : tomtom_traffic::TilesForRect(rects[i], tomtom_traffic::kTileZoom, maxTiles))
-      if (std::find(tiles.begin(), tiles.end(), t) == tiles.end())
-        tiles.push_back(t);
-  }
 
   auto const now = steady_clock::now();
   bool anyFetched = false;

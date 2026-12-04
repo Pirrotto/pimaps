@@ -517,6 +517,13 @@ void RoutingManager::OnBuildRouteReady(Route const & route, RouterResultCode cod
   HidePreviewSegments();
 
   auto const hasWarnings = InsertRoute(route);
+  if (m_routePolylineFn)
+  {
+    std::vector<m2::PointD> poly;
+    if (m_currentRouterType == routing::RouterType::Vehicle && route.IsValid())
+      poly = route.GetPoly().GetPoints();
+    m_routePolylineFn(std::move(poly));
+  }
   m_drapeEngine.SafeCall(&df::DrapeEngine::StopLocationFollow);
 
   // Validate route (in case of bicycle routing it can be invalid).
@@ -541,6 +548,8 @@ void RoutingManager::OnRebuildRouteReady(Route const & route, RouterResultCode c
     return;
 
   auto const hasWarnings = InsertRoute(route);
+  if (m_routePolylineFn && m_currentRouterType == routing::RouterType::Vehicle && route.IsValid())
+    m_routePolylineFn(std::vector<m2::PointD>(route.GetPoly().GetPoints()));
   CallRouteBuilded(hasWarnings ? RouterResultCode::HasWarnings : code, storage::CountriesSet());
 }
 
@@ -662,6 +671,8 @@ void RoutingManager::SetRouterImpl(RouterType type)
 void RoutingManager::RemoveRoute(bool deactivateFollowing)
 {
   ClearPreviewedTurn();
+  if (m_routePolylineFn)
+    m_routePolylineFn({});
 
   GetPlatform().RunTask(Platform::Thread::Gui, [this, deactivateFollowing]()
   {
