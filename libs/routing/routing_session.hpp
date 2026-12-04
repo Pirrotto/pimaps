@@ -158,6 +158,13 @@ public:
    */
   bool IsOnRoute() const;
 
+  /**
+   * PiMaps (tunnels): point |distanceM| metres ahead of the current matched route position, and the route
+   * bearing there (degrees clockwise from north). Used to keep moving along the route without GPS.
+   * @return false if there is no route being followed.
+   */
+  bool GetPointAheadOnRoute(double distanceM, m2::PointD & point, double & bearingDeg) const;
+
   bool IsFollowing() const;
   void Reset();
 

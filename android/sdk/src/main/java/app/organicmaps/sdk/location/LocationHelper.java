@@ -9,6 +9,7 @@ import android.content.Context;
 import android.location.Location;
 import android.location.LocationManager;
 import android.os.Handler;
+import android.os.SystemClock;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresPermission;
@@ -21,6 +22,7 @@ import app.organicmaps.sdk.Map;
 import app.organicmaps.sdk.bookmarks.data.FeatureId;
 import app.organicmaps.sdk.bookmarks.data.MapObject;
 import app.organicmaps.sdk.routing.JunctionInfo;
+import app.organicmaps.sdk.routing.RoutingController;
 import app.organicmaps.sdk.util.Config;
 import app.organicmaps.sdk.util.LocationUtils;
 import app.organicmaps.sdk.util.NetworkPolicy;
@@ -56,6 +58,17 @@ public class LocationHelper implements BaseLocationProvider.Listener
   private boolean mActive;
   private Handler mHandler;
   private Runnable mLocationTimeoutRunnable = this::notifyLocationUpdateTimeout;
+
+  // PiMaps (tunnels): when GPS disappears during car navigation, keep moving along the route.
+  private static final long TUNNEL_TICK_MS = 1000;
+  private static final long TUNNEL_START_GAP_MS = 2500;
+  private static final long TUNNEL_MAX_GAP_MS = 3 * 60 * 1000;
+  private static final float TUNNEL_MIN_SPEED_MPS = 4.0f; // ~15 km/h: stopped in a queue = no prediction.
+  public static final String TUNNEL_PROVIDER = "pimaps_tunnel";
+  @Nullable
+  private Location mLastRealLocation;
+  private long mLastNotifyElapsedMs;
+  private final Runnable mTunnelRunnable = this::onTunnelTick;
 
   private static final double INTERVAL_PROVIDER_DECISION = 3.0; // seconds
   private final HashMap<String, Integer> mProviderLocationCounts = new HashMap<>();
@@ -156,6 +169,7 @@ public class LocationHelper implements BaseLocationProvider.Listener
 
     mHandler.removeCallbacks(mLocationTimeoutRunnable);
     mHandler.postDelayed(mLocationTimeoutRunnable, LOCATION_UPDATE_TIMEOUT_MS); // Reset the timeout.
+    mLastNotifyElapsedMs = SystemClock.elapsedRealtime();
 
     mListenersIterator.rewind();
     while (mListenersIterator.hasNext())
@@ -232,6 +246,52 @@ public class LocationHelper implements BaseLocationProvider.Listener
     }
 
     mSavedLocation = location;
+    mLastRealLocation = location;
+    mMyPosition = null;
+    notifyLocationUpdated();
+  }
+
+  /**
+   * PiMaps (tunnels): runs every second. If car navigation is active and no usable GPS fix has arrived for a
+   * few seconds while the car was moving, advance the position along the route at the last known speed.
+   * Each step moves from the previous (real or predicted) point, so distances are not counted twice.
+   */
+  private void onTunnelTick()
+  {
+    mHandler.postDelayed(mTunnelRunnable, TUNNEL_TICK_MS);
+    final Location real = mLastRealLocation;
+    if (!isActive() || real == null || mInFirstRun)
+      return;
+    if (!RoutingController.get().isVehicleNavigation())
+      return;
+
+    final long now = SystemClock.elapsedRealtime();
+    final long sinceReal = now - real.getElapsedRealtimeNanos() / 1_000_000L;
+    if (sinceReal < TUNNEL_START_GAP_MS || sinceReal > TUNNEL_MAX_GAP_MS)
+      return;
+    final float speed = real.hasSpeed() ? real.getSpeed() : 0f;
+    if (speed < TUNNEL_MIN_SPEED_MPS)
+      return;
+
+    final double dtSec = (now - mLastNotifyElapsedMs) / 1000.0;
+    if (dtSec <= 0)
+      return;
+    final double[] predicted = Framework.nativePredictPositionOnRoute(speed * dtSec);
+    if (predicted == null || predicted.length < 3)
+      return;
+
+    final Location loc = new Location(TUNNEL_PROVIDER);
+    loc.setLatitude(predicted[0]);
+    loc.setLongitude(predicted[1]);
+    loc.setBearing((float) predicted[2]);
+    loc.setSpeed(speed);
+    loc.setAccuracy(Math.min(30f, Math.max(10f, real.getAccuracy())));
+    if (real.hasAltitude())
+      loc.setAltitude(real.getAltitude());
+    loc.setTime(System.currentTimeMillis());
+    loc.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
+    Logger.d(TAG, "Tunnel prediction " + Math.round(sinceReal / 1000.0) + " s without GPS: " + loc);
+    mSavedLocation = loc;
     mMyPosition = null;
     notifyLocationUpdated();
   }
@@ -442,6 +502,8 @@ public class LocationHelper implements BaseLocationProvider.Listener
     mActive = true;
     mLocationProvider.start(mInterval);
     mHandler.postDelayed(mLocationTimeoutRunnable, LOCATION_UPDATE_TIMEOUT_MS);
+    mHandler.removeCallbacks(mTunnelRunnable);
+    mHandler.postDelayed(mTunnelRunnable, TUNNEL_TICK_MS);
     subscribeToGnssStatusUpdates();
   }
 
@@ -461,6 +523,7 @@ public class LocationHelper implements BaseLocationProvider.Listener
     unsubscribeFromGnssStatusUpdates();
     mSensorHelper.stop();
     mHandler.removeCallbacks(mLocationTimeoutRunnable);
+    mHandler.removeCallbacks(mTunnelRunnable);
     mActive = false;
   }
 

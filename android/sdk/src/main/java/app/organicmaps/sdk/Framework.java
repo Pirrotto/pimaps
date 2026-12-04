@@ -353,6 +353,10 @@ public class Framework
   // Navigation.
   public static native boolean nativeIsRouteFinished();
 
+  /** PiMaps (tunnels): {lat, lon, bearing} |distance| metres ahead on the followed route, or null. */
+  @Nullable
+  public static native double[] nativePredictPositionOnRoute(double distance);
+
   public static native void nativeRunFirstLaunchAnimation();
 
   public static native int nativeOpenRoutePointsTransaction();

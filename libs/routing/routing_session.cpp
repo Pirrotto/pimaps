@@ -21,6 +21,9 @@
 #include "base/logging.hpp"
 #include "base/math.hpp"
 
+#include <algorithm>
+#include <cmath>
+
 #include <utility>
 
 namespace
@@ -228,6 +231,50 @@ bool RoutingSession::IsOnRoute() const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   return (m_state == SessionState::OnRoute);
+}
+
+bool RoutingSession::GetPointAheadOnRoute(double distanceM, m2::PointD & point, double & bearingDeg) const
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (!m_route || !m_route->IsValid() || m_state != SessionState::OnRoute)
+    return false;
+
+  auto const & followed = m_route->GetFollowedPolyline();
+  if (!followed.IsValid())
+    return false;
+  auto const iter = followed.GetCurrentIter();
+  if (!iter.IsValid())
+    return false;
+
+  auto const & line = followed.GetPolyline();
+  auto const bearingOf = [](m2::PointD const & from, m2::PointD const & to)
+  {
+    // Mercator is conformal: the screen angle equals the true bearing.
+    double deg = math::RadToDeg(std::atan2(to.x - from.x, to.y - from.y));
+    if (deg < 0.0)
+      deg += 360.0;
+    return deg;
+  };
+
+  m2::PointD prev = iter.m_pt;
+  double remaining = std::max(0.0, distanceM);
+  bearingDeg = 0.0;
+  for (size_t i = iter.m_ind + 1; i < line.GetSize(); ++i)
+  {
+    m2::PointD const & next = line.GetPoint(i);
+    double const seg = mercator::DistanceOnEarth(prev, next);
+    if (seg > 0.0)
+      bearingDeg = bearingOf(prev, next);
+    if (seg >= remaining && seg > 0.0)
+    {
+      point = prev + (next - prev) * (remaining / seg);
+      return true;
+    }
+    remaining -= seg;
+    prev = next;
+  }
+  point = prev;  // Reached the end of the route.
+  return true;
 }
 
 bool RoutingSession::IsFollowing() const

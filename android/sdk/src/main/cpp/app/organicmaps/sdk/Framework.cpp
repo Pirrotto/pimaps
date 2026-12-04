@@ -1860,6 +1860,21 @@ JNIEXPORT jboolean JNICALL Java_app_organicmaps_sdk_Framework_nativeIsRouteFinis
   return frm()->GetRoutingManager().IsRouteFinished();
 }
 
+// PiMaps (tunnels): {lat, lon, bearing} |distance| metres ahead on the followed route, or null.
+JNIEXPORT jdoubleArray JNICALL Java_app_organicmaps_sdk_Framework_nativePredictPositionOnRoute(JNIEnv * env, jclass,
+                                                                                              jdouble distance)
+{
+  m2::PointD point;
+  double bearing = 0.0;
+  if (!frm()->GetRoutingManager().RoutingSession().GetPointAheadOnRoute(distance, point, bearing))
+    return nullptr;
+  auto const ll = mercator::ToLatLon(point);
+  jdouble const values[] = {ll.m_lat, ll.m_lon, bearing};
+  jdoubleArray result = env->NewDoubleArray(3);
+  env->SetDoubleArrayRegion(result, 0, 3, values);
+  return result;
+}
+
 JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeRunFirstLaunchAnimation(JNIEnv * env, jclass)
 {
   frm()->RunFirstLaunchAnimation();
