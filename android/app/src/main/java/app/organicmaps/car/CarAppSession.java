@@ -266,15 +266,22 @@ public final class CarAppSession extends Session implements DefaultLifecycleObse
       return;
 
     final MapObject mapObject = (MapObject) data;
-    // Don't display the PlaceScreen for 'MY_POSITION' or during navigation
-    // TODO (AndrewShkrob): Implement the 'Add stop' functionality
-    if (mapObject.isMyPosition() || RoutingController.get().isNavigating())
+    // Don't display the PlaceScreen for 'MY_POSITION'
+    if (mapObject.isMyPosition())
     {
       Framework.nativeDeactivatePopup();
       return;
     }
     final PlaceScreen placeScreen =
         new PlaceScreen.Builder(getCarContext(), mSurfaceRenderer).setMapObject(mapObject).build();
+    // PiMaps: during navigation keep the navigation screen underneath; the place is offered as a stop.
+    if (RoutingController.get().isNavigating())
+    {
+      if (mScreenManager.getTop() instanceof PlaceScreen)
+        mScreenManager.pop();
+      mScreenManager.push(placeScreen);
+      return;
+    }
     mScreenManager.popToRoot();
     mScreenManager.push(placeScreen);
   }

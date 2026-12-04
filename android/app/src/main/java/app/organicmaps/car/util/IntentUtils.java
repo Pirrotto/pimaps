@@ -53,10 +53,8 @@ public final class IntentUtils
   private static void processNavigationIntent(@NonNull CarContext carContext, @NonNull Renderer surfaceRenderer,
                                               @NonNull Intent intent)
   {
-    // TODO (AndrewShkrob): This logic will need to be revised when we introduce support for adding stops during
-    // navigation or route planning. Skip navigation intents during navigation
-    if (RoutingController.get().isNavigating())
-      return;
+    // PiMaps: during navigation a new destination is offered as an extra stop (PlaceScreen add-stop mode).
+    final boolean navigating = RoutingController.get().isNavigating();
 
     final Uri uri = intent.getData();
     if (uri == null)
@@ -68,14 +66,16 @@ public final class IntentUtils
     {
     case RequestType.INCORRECT: return;
     case RequestType.MAP:
-      screenManager.popToRoot();
+      if (!navigating)
+        screenManager.popToRoot();
       Map.executeMapApiRequest();
       return;
     case RequestType.SEARCH:
-      screenManager.popToRoot();
+      if (!navigating)
+        screenManager.popToRoot();
       final ParsedSearchRequest request = Framework.nativeGetParsedSearchRequest();
       final double[] latlon = Framework.nativeGetParsedCenterLatLon();
-      if (latlon != null)
+      if (latlon != null && !navigating)
       {
         Framework.nativeStopLocationFollow();
         Framework.nativeSetViewportCenter(latlon[0], latlon[1], SEARCH_IN_VIEWPORT_ZOOM);
@@ -89,7 +89,8 @@ public final class IntentUtils
       if (request.mLocale != null)
         builder.setLocale(request.mLocale);
 
-      screenManager.popToRoot();
+      if (!navigating)
+        screenManager.popToRoot();
       screenManager.push(builder.build());
       return;
     case RequestType.ROUTE: Logger.e(TAG, "Route API is not supported by Android Auto: " + uri); return;

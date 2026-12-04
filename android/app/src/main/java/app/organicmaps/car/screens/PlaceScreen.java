@@ -51,6 +51,8 @@ public class PlaceScreen extends BaseMapScreen implements OnBackPressedCallback.
   @Nullable
   private MapObject mMapObject;
   private boolean mIsBuildError = false;
+  // PiMaps: a place opened while navigating is offered as an extra stop (like Google Maps).
+  private boolean mAddStopMode = false;
 
   @NonNull
   private final RoutingController mRoutingController;
@@ -84,6 +86,11 @@ public class PlaceScreen extends BaseMapScreen implements OnBackPressedCallback.
     mRoutingController.restore();
     if (mRoutingController.isNavigating() && mRoutingController.getLastRouterType() == ROUTER)
     {
+      if (mMapObject != null)
+      {
+        mAddStopMode = true;
+        return;
+      }
       showNavigation(true);
       return;
     }
@@ -118,7 +125,8 @@ public class PlaceScreen extends BaseMapScreen implements OnBackPressedCallback.
   public void onResume(@NonNull LifecycleOwner owner)
   {
     super.onResume(owner);
-    mRoutingController.attach(this);
+    if (!mAddStopMode)
+      mRoutingController.attach(this);
   }
 
   @Override
@@ -153,6 +161,17 @@ public class PlaceScreen extends BaseMapScreen implements OnBackPressedCallback.
   private Pane createPane()
   {
     final Pane.Builder builder = new Pane.Builder();
+    if (mAddStopMode)
+    {
+      builder.addRow(getPlaceDescription());
+      builder.addAction(new Action.Builder()
+                            .setBackgroundColor(Colors.START_NAVIGATION)
+                            .setFlags(Action.FLAG_DEFAULT)
+                            .setTitle(getCarContext().getString(R.string.pimaps_add_stop))
+                            .setOnClickListener(this::addAsStop)
+                            .build());
+      return builder.build();
+    }
     final RoutingInfo routingInfo = Framework.nativeGetRouteFollowingInfo();
 
     if (routingInfo == null && !mIsBuildError)
@@ -265,9 +284,24 @@ public class PlaceScreen extends BaseMapScreen implements OnBackPressedCallback.
     mRoutingController.rebuildLastRoute();
   }
 
+  private void addAsStop()
+  {
+    // The route goes back to planning with the new stop; this screen then shows it with the Start button.
+    mAddStopMode = false;
+    mRoutingController.attach(this);
+    mRoutingController.addStop(Objects.requireNonNull(mMapObject));
+    invalidate();
+  }
+
   @Override
   public void onBackPressed()
   {
+    if (mAddStopMode)
+    {
+      // Keep the current navigation running.
+      getScreenManager().pop();
+      return;
+    }
     mRoutingController.cancel();
   }
 

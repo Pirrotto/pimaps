@@ -64,6 +64,10 @@
     <intent>
       <action android:name="android.intent.action.TTS_SERVICE"/>
     </intent>
+    <!-- PiMaps: lets the search field show the microphone (dictate the destination) -->
+    <intent>
+      <action android:name="android.speech.action.RECOGNIZE_SPEECH"/>
+    </intent>
     <intent>
       <action android:name="android.intent.action.OPEN_DOCUMENT_TREE"/>
     </intent>

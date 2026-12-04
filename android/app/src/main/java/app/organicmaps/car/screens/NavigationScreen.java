@@ -22,6 +22,7 @@ import app.organicmaps.MwmApplication;
 import app.organicmaps.R;
 import app.organicmaps.car.CarAppService;
 import app.organicmaps.car.renderer.Renderer;
+import app.organicmaps.car.screens.search.SearchScreen;
 import app.organicmaps.car.screens.base.BaseMapScreen;
 import app.organicmaps.car.screens.settings.DrivingOptionsScreen;
 import app.organicmaps.car.util.Colors;
@@ -182,7 +183,15 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
       mRoutingController.cancel();
     });
 
+    // PiMaps: search while navigating; a place chosen here is offered as an extra stop.
+    final Action searchAction = new Action.Builder()
+        .setIcon(new CarIcon.Builder(IconCompat.createWithResource(getCarContext(), R.drawable.ic_search)).build())
+        .setOnClickListener(
+            () -> getScreenManager().push(new SearchScreen.Builder(getCarContext(), getSurfaceRenderer()).build()))
+        .build();
+
     final ActionStrip.Builder builder = new ActionStrip.Builder();
+    builder.addAction(searchAction);
     builder.addAction(createTtsAction());
     builder.addAction(UiHelpers.createSettingsActionForResult(this, getSurfaceRenderer(), this::onSettingsResult));
     builder.addAction(stopActionBuilder.build());
