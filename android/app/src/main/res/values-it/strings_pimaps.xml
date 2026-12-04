@@ -39,4 +39,20 @@
   <string name="pimaps_theme_dark">Scuro</string>
   <string name="pimaps_theme_system">Automatico (come il telefono)</string>
   <string name="pimaps_add_stop">Aggiungi tappa</string>
+  <string name="pimaps_incident_accident">Incidente</string>
+  <string name="pimaps_incident_roadworks">Lavori in corso</string>
+  <string name="pimaps_incident_closed">Strada chiusa</string>
+  <string name="pimaps_incident_hazard">Pericolo</string>
+  <string name="pimaps_incident_police">Polizia</string>
+  <string name="pimaps_incident_camera">Autovelox mobile</string>
+  <string name="pimaps_incident_jam">Coda</string>
+  <string name="pimaps_incident_alert">Attenzione: %1$s tra %2$d metri</string>
+  <string name="pimaps_incident_distance">tra %1$d m</string>
+  <string name="pimaps_report">Segnala</string>
+  <string name="pimaps_report_title">Cosa vedi?</string>
+  <string name="pimaps_report_saved">Segnalazione salvata: %1$s</string>
+  <string name="pimaps_report_no_location">Posizione non ancora disponibile, riprova tra poco</string>
+  <string name="pimaps_report_still_there">Ancora lì</string>
+  <string name="pimaps_report_gone">Non c\'è più</string>
+  <string name="pimaps_report_mine">Tua segnalazione</string>
 </resources>

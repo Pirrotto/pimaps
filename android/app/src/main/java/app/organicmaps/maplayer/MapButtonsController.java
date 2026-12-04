@@ -232,6 +232,10 @@ public class MapButtonsController extends Fragment
       return;
     final MwmActivity mwm = (MwmActivity) activity;
 
+    final View report = mFrame.findViewById(R.id.pimaps_report);
+    if (report != null)
+      report.setOnClickListener(v -> mwm.pimapsShowReportDialog());
+
     setClick(R.id.pimaps_search_pill, v -> mMapButtonClickListener.onMapButtonClick(MapButtons.search));
     setClick(R.id.pimaps_menu_icon, v -> mMapButtonClickListener.onMapButtonClick(MapButtons.menu));
     setClick(R.id.pimaps_chip_home, v -> mwm.pimapsRouteTo(app.organicmaps.util.HomeWork.HOME));

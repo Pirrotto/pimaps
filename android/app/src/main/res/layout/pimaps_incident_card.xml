@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PiMaps: popup for an incident on the road ahead -->
+<com.google.android.material.card.MaterialCardView
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:layout_gravity="top|center_horizontal"
+  android:layout_marginStart="12dp"
+  android:layout_marginEnd="12dp"
+  android:maxWidth="480dp"
+  app:cardBackgroundColor="?colorSurface"
+  app:cardCornerRadius="20dp"
+  app:cardElevation="8dp"
+  app:strokeWidth="0dp">
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="12dp">
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:gravity="center_vertical"
+      android:orientation="horizontal">
+      <ImageView
+        android:id="@+id/pimaps_incident_icon"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:contentDescription="@null" />
+      <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+        <TextView
+          android:id="@+id/pimaps_incident_title"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:textColor="?colorOnSurface"
+          android:textSize="18sp"
+          android:textStyle="bold" />
+        <TextView
+          android:id="@+id/pimaps_incident_subtitle"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:maxLines="2"
+          android:ellipsize="end"
+          android:textColor="?colorOnSurfaceVariant"
+          android:textSize="14sp" />
+      </LinearLayout>
+    </LinearLayout>
+    <LinearLayout
+      android:id="@+id/pimaps_incident_actions"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="8dp"
+      android:gravity="end"
+      android:orientation="horizontal"
+      android:visibility="gone">
+      <com.google.android.material.button.MaterialButton
+        android:id="@+id/pimaps_incident_gone"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:text="@string/pimaps_report_gone" />
+      <com.google.android.material.button.MaterialButton
+        android:id="@+id/pimaps_incident_keep"
+        style="@style/Widget.Material3.Button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/pimaps_report_still_there" />
+    </LinearLayout>
+  </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

@@ -48,6 +48,8 @@ set(SRC
   power_management/power_management_schemas.hpp
   routing_manager.cpp
   routing_manager.hpp
+  pimaps_incidents.cpp
+  pimaps_incidents.hpp
   routing_mark.cpp
   routing_mark.hpp
   search_api.cpp

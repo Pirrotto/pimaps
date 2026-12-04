@@ -151,6 +151,9 @@ public final class CarAppSession extends Session implements DefaultLifecycleObse
       ThemeUtils.update(getCarContext());
       restoreRoute();
     }
+    if (!mInitFailed)
+      app.organicmaps.routing.PiMapsIncidents.get().onLocation(
+          getCarContext(), MwmApplication.from(getCarContext()).getLocationHelper().getSavedLocation());
   }
 
   @Override

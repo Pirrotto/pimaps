@@ -328,6 +328,29 @@ double RoutingSession::GetRemainingTrafficDelaySec() const
   return delay;
 }
 
+double RoutingSession::GetDistanceAheadOnRoute(m2::PointD const & pt, double maxOffsetM) const
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (!m_route || !m_route->IsValid())
+    return -1.0;
+  double const passedM = m_route->GetCurrentDistanceFromBeginMeters();
+  double best = -1.0;
+  double bestOffset = maxOffsetM;
+  for (auto const & s : m_route->GetRouteSegments())
+  {
+    double const d = s.GetDistFromBeginningMeters();
+    if (d <= passedM)
+      continue;
+    double const offset = mercator::DistanceOnEarth(pt, s.GetJunction().GetPoint());
+    if (offset <= bestOffset)
+    {
+      bestOffset = offset;
+      best = d - passedM;
+    }
+  }
+  return best;
+}
+
 bool RoutingSession::GetNextTrafficJam(double & distanceM, double & delaySec, double & startFromBeginM) const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());

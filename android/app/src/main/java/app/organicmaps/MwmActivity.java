@@ -446,6 +446,90 @@ public class MwmActivity extends BaseMwmFragmentActivity
     startLocationToPoint(null);
   }
 
+  // ---------------------------------------------------------------- PiMaps incidents and reports
+
+  @Nullable
+  private View mPimapsIncidentCard;
+
+  private final app.organicmaps.routing.PiMapsIncidents.Listener mPimapsIncidentListener =
+      this::pimapsShowIncidentCard;
+
+  /** "!" button during navigation: one tap on a kind saves a report at the current position. */
+  public void pimapsShowReportDialog()
+  {
+    final int[] kinds = app.organicmaps.routing.PiMapsIncidents.REPORTABLE;
+    final CharSequence[] titles = new CharSequence[kinds.length];
+    for (int i = 0; i < kinds.length; i++)
+      titles[i] = getString(app.organicmaps.routing.PiMapsIncidents.titleRes(kinds[i]));
+    new MaterialAlertDialogBuilder(this)
+        .setTitle(R.string.pimaps_report_title)
+        .setItems(titles, (dialog, which) -> {
+          final boolean ok = app.organicmaps.routing.PiMapsIncidents.get().report(
+              this, kinds[which], MwmApplication.from(this).getLocationHelper().getSavedLocation());
+          android.widget.Toast
+              .makeText(this, ok ? getString(R.string.pimaps_report_saved, titles[which])
+                                 : getString(R.string.pimaps_report_no_location),
+                        android.widget.Toast.LENGTH_SHORT)
+              .show();
+        })
+        .setNegativeButton(R.string.cancel, null)
+        .show();
+  }
+
+  private void pimapsShowIncidentCard(@NonNull app.organicmaps.routing.PiMapsIncidents.Incident incident,
+                                      int meters)
+  {
+    final android.view.ViewGroup root = findViewById(android.R.id.content);
+    if (root == null || isFinishing())
+      return;
+    if (mPimapsIncidentCard != null)
+      root.removeView(mPimapsIncidentCard);
+    final View card = getLayoutInflater().inflate(R.layout.pimaps_incident_card, root, false);
+    ((android.widget.ImageView) card.findViewById(R.id.pimaps_incident_icon))
+        .setImageResource(app.organicmaps.routing.PiMapsIncidents.iconRes(incident.kind));
+    ((android.widget.TextView) card.findViewById(R.id.pimaps_incident_title))
+        .setText(app.organicmaps.routing.PiMapsIncidents.titleRes(incident.kind));
+    String subtitle = getString(R.string.pimaps_incident_distance, meters);
+    if (incident.mine)
+      subtitle += " · " + getString(R.string.pimaps_report_mine);
+    else if (!incident.description.isEmpty())
+      subtitle += " · " + incident.description;
+    ((android.widget.TextView) card.findViewById(R.id.pimaps_incident_subtitle)).setText(subtitle);
+    final Runnable dismiss = () -> {
+      root.removeView(card);
+      if (mPimapsIncidentCard == card)
+        mPimapsIncidentCard = null;
+    };
+    if (incident.mine)
+    {
+      card.findViewById(R.id.pimaps_incident_actions).setVisibility(View.VISIBLE);
+      card.findViewById(R.id.pimaps_incident_keep).setOnClickListener(v -> dismiss.run());
+      card.findViewById(R.id.pimaps_incident_gone).setOnClickListener(v -> {
+        app.organicmaps.routing.PiMapsIncidents.get().removeReport(this, incident.id);
+        dismiss.run();
+      });
+    }
+    card.setOnClickListener(v -> dismiss.run());
+    // Just below the turn panel when navigating, otherwise below the status bar.
+    final android.widget.FrameLayout.LayoutParams lp = (android.widget.FrameLayout.LayoutParams) card.getLayoutParams();
+    final float density = getResources().getDisplayMetrics().density;
+    int top = (int) (96 * density);
+    final View turnPanel = findViewById(R.id.nav_top_frame);
+    if (turnPanel != null && turnPanel.isShown() && turnPanel.getHeight() > 0)
+    {
+      final int[] loc = new int[2];
+      turnPanel.getLocationInWindow(loc);
+      final int[] rootLoc = new int[2];
+      root.getLocationInWindow(rootLoc);
+      top = loc[1] - rootLoc[1] + turnPanel.getHeight() + (int) (8 * density);
+    }
+    lp.topMargin = top;
+    card.setLayoutParams(lp);
+    root.addView(card);
+    mPimapsIncidentCard = card;
+    card.postDelayed(dismiss, 10_000);
+  }
+
   private void showSearch(String query)
   {
     closeSearchToolbar(false, true);
@@ -1264,6 +1348,9 @@ public class MwmActivity extends BaseMwmFragmentActivity
     refreshLightStatusBar();
 
     MwmApplication.from(this).getSensorHelper().addListener(this);
+    // PiMaps: load incidents around us when the map opens.
+    app.organicmaps.routing.PiMapsIncidents.get().onLocation(
+        this, MwmApplication.from(this).getLocationHelper().getSavedLocation());
   }
 
   @Override
@@ -1296,12 +1383,14 @@ public class MwmActivity extends BaseMwmFragmentActivity
     MwmApplication.from(this).getLocationHelper().addListener(this);
     mSearchController.attach(this);
     Utils.keepScreenOn(Config.isKeepScreenOnEnabled() || RoutingController.get().isNavigating(), getWindow());
+    app.organicmaps.routing.PiMapsIncidents.get().addListener(mPimapsIncidentListener);
   }
 
   @Override
   protected void onStop()
   {
     super.onStop();
+    app.organicmaps.routing.PiMapsIncidents.get().removeListener(mPimapsIncidentListener);
     Framework.nativeRemovePlacePageActivationListener(this);
     BookmarkManager.INSTANCE.removeLoadingListener(this);
     MwmApplication.from(this).getLocationHelper().removeListener(this);

@@ -44,4 +44,20 @@
     <item>@string/pimaps_theme_system</item>
   </string-array>
   <string name="pimaps_add_stop">Add stop</string>
+  <string name="pimaps_incident_accident">Accident</string>
+  <string name="pimaps_incident_roadworks">Roadworks</string>
+  <string name="pimaps_incident_closed">Road closed</string>
+  <string name="pimaps_incident_hazard">Hazard</string>
+  <string name="pimaps_incident_police">Police</string>
+  <string name="pimaps_incident_camera">Mobile speed camera</string>
+  <string name="pimaps_incident_jam">Traffic jam</string>
+  <string name="pimaps_incident_alert">Attention: %1$s in %2$d metres</string>
+  <string name="pimaps_incident_distance">in %1$d m</string>
+  <string name="pimaps_report">Report</string>
+  <string name="pimaps_report_title">What do you see?</string>
+  <string name="pimaps_report_saved">Report saved: %1$s</string>
+  <string name="pimaps_report_no_location">No position yet, try again in a moment</string>
+  <string name="pimaps_report_still_there">Still there</string>
+  <string name="pimaps_report_gone">Gone</string>
+  <string name="pimaps_report_mine">Your report</string>
 </resources>

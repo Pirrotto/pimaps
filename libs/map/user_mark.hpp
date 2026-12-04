@@ -75,6 +75,8 @@ public:
     /** `ColoredMarkPoint` */
     COLORED,
     TRAFFIC_LIGHT,
+    /** `PiMapsIncidentMark` (TomTom incidents and the user's own reports) */
+    PIMAPS_INCIDENT,
     USER_MARK_TYPES_COUNT,
     USER_MARK_TYPES_COUNT_MAX = 1000,
   };

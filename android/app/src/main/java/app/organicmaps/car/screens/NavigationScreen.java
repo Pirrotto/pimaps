@@ -133,6 +133,56 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
     getScreenManager().popToRoot();
   }
 
+  // PiMaps: popup (Android Auto alert) for an incident on the road ahead; own reports get "Gone"/"Still there".
+  private final app.organicmaps.routing.PiMapsIncidents.Listener mIncidentListener = this::showIncidentAlert;
+
+  private void showIncidentAlert(@NonNull app.organicmaps.routing.PiMapsIncidents.Incident incident, int meters)
+  {
+    final CarContext ctx = getCarContext();
+    final String title = ctx.getString(app.organicmaps.routing.PiMapsIncidents.titleRes(incident.kind));
+    String subtitle = ctx.getString(R.string.pimaps_incident_distance, meters);
+    if (incident.mine)
+      subtitle += " · " + ctx.getString(R.string.pimaps_report_mine);
+    else if (!incident.description.isEmpty())
+      subtitle += " · " + incident.description;
+    try
+    {
+      if (ctx.getCarAppApiLevel() < androidx.car.app.versioning.CarAppApiLevels.LEVEL_5)
+      {
+        androidx.car.app.CarToast.makeText(ctx, title + " " + subtitle, androidx.car.app.CarToast.LENGTH_LONG).show();
+        return;
+      }
+      final int alertId = incident.id.hashCode();
+      final androidx.car.app.AppManager appManager = ctx.getCarService(androidx.car.app.AppManager.class);
+      final androidx.car.app.model.Alert.Builder alert =
+          new androidx.car.app.model.Alert
+              .Builder(alertId, androidx.car.app.model.CarText.create(title), 10_000)
+              .setSubtitle(androidx.car.app.model.CarText.create(subtitle))
+              .setIcon(new CarIcon.Builder(IconCompat.createWithResource(
+                                               ctx, app.organicmaps.routing.PiMapsIncidents.iconRes(incident.kind)))
+                           .build());
+      if (incident.mine)
+      {
+        alert.addAction(new Action.Builder()
+                            .setTitle(ctx.getString(R.string.pimaps_report_gone))
+                            .setOnClickListener(() -> {
+                              app.organicmaps.routing.PiMapsIncidents.get().removeReport(ctx, incident.id);
+                              appManager.dismissAlert(alertId);
+                            })
+                            .build());
+        alert.addAction(new Action.Builder()
+                            .setTitle(ctx.getString(R.string.pimaps_report_still_there))
+                            .setOnClickListener(() -> appManager.dismissAlert(alertId))
+                            .build());
+      }
+      appManager.showAlert(alert.build());
+    }
+    catch (Exception e)
+    {
+      app.organicmaps.sdk.util.log.Logger.w("NavigationScreen", "Incident alert failed: " + e);
+    }
+  }
+
   @Override
   public void onCreate(@NonNull LifecycleOwner owner)
   {
@@ -144,6 +194,7 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
     app.organicmaps.car.renderer.SurfaceCallbackBase.refreshNavigationLayout(); // PiMaps
 
     MwmApplication.from(getCarContext()).getLocationHelper().addListener(mLocationListener);
+    app.organicmaps.routing.PiMapsIncidents.get().addListener(mIncidentListener);
     if (LocationUtils.checkFineLocationPermission(getCarContext()))
       NavigationService.startForegroundService(getCarContext(),
                                                CarAppService.getCarNotificationExtender(getCarContext()));
@@ -162,6 +213,7 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
   {
     super.onDestroy(owner);
     MwmApplication.from(getCarContext()).getLocationHelper().removeListener(mLocationListener);
+    app.organicmaps.routing.PiMapsIncidents.get().removeListener(mIncidentListener);
 
     if (mRoutingController.isNavigating())
       mRoutingController.onSaveState();
@@ -190,10 +242,17 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
             () -> getScreenManager().push(new SearchScreen.Builder(getCarContext(), getSurfaceRenderer()).build()))
         .build();
 
+    // PiMaps: report an incident (police, accident, ...). Replaces the settings button while navigating
+    // (the strip holds four actions at most).
+    final Action reportAction = new Action.Builder()
+        .setIcon(new CarIcon.Builder(IconCompat.createWithResource(getCarContext(), R.drawable.ic_pimaps_report)).build())
+        .setOnClickListener(() -> getScreenManager().push(new ReportScreen(getCarContext(), getSurfaceRenderer())))
+        .build();
+
     final ActionStrip.Builder builder = new ActionStrip.Builder();
+    builder.addAction(reportAction);
     builder.addAction(searchAction);
     builder.addAction(createTtsAction());
-    builder.addAction(UiHelpers.createSettingsActionForResult(this, getSurfaceRenderer(), this::onSettingsResult));
     builder.addAction(stopActionBuilder.build());
     return builder.build();
   }

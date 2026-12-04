@@ -44,6 +44,8 @@
 #include "indexer/map_object.hpp"
 #include "indexer/validate_and_format_contacts.hpp"
 
+#include "map/pimaps_incidents.hpp"
+
 #include "routing/following_info.hpp"
 #include "routing/speed_camera_manager.hpp"
 
@@ -1870,6 +1872,35 @@ JNIEXPORT jdoubleArray JNICALL Java_app_organicmaps_sdk_Framework_nativeGetNextT
   jdoubleArray result = env->NewDoubleArray(3);
   env->SetDoubleArrayRegion(result, 0, 3, values);
   return result;
+}
+
+// PiMaps: incident marks (TomTom + own reports). kinds[] use pimaps::IncidentKind values.
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeSetIncidents(JNIEnv * env, jclass, jdoubleArray lats,
+                                                                          jdoubleArray lons, jintArray kinds)
+{
+  jsize const n = env->GetArrayLength(kinds);
+  if (env->GetArrayLength(lats) != n || env->GetArrayLength(lons) != n)
+    return;
+  std::vector<jdouble> la(n), lo(n);
+  std::vector<jint> k(n);
+  if (n > 0)
+  {
+    env->GetDoubleArrayRegion(lats, 0, n, la.data());
+    env->GetDoubleArrayRegion(lons, 0, n, lo.data());
+    env->GetIntArrayRegion(kinds, 0, n, k.data());
+  }
+  std::vector<pimaps::Incident> incidents;
+  incidents.reserve(n);
+  for (jsize i = 0; i < n; ++i)
+    incidents.push_back({mercator::FromLatLon(la[i], lo[i]), static_cast<pimaps::IncidentKind>(k[i])});
+  pimaps::SetIncidents(frm()->GetBookmarkManager(), incidents);
+}
+
+// PiMaps: metres along the active route to (lat, lon), or -1 if it is not on the road ahead.
+JNIEXPORT jdouble JNICALL Java_app_organicmaps_sdk_Framework_nativeGetDistanceAheadOnRoute(JNIEnv *, jclass,
+                                                                                        jdouble lat, jdouble lon)
+{
+  return frm()->GetRoutingManager().RoutingSession().GetDistanceAheadOnRoute(mercator::FromLatLon(lat, lon), 60.0);
 }
 
 // PiMaps: seconds lost to traffic on the rest of the active route.

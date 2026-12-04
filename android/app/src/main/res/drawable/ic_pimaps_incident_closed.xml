@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PiMaps incident icon -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="40dp" android:height="40dp" android:viewportWidth="26" android:viewportHeight="26">
+  <group android:translateY="0.5">
+  <path android:fillColor="#B71C1C" android:pathData="M0.5,12.5a12.5,12.5 0 1,0 25.0,0a12.5,12.5 0 1,0 -25.0,0z"/>
+  <path android:fillColor="#FFFFFF" android:pathData="M6.2,12.5a6.8,6.8 0 1,0 13.6,0a6.8,6.8 0 1,0 -13.6,0z"/>
+  <path android:fillColor="#B71C1C" android:pathData="M8.6,11.1h8.8v2.8h-8.8z"/>
+  </group>
+</vector>

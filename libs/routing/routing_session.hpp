@@ -177,6 +177,9 @@ public:
    * costs, startFromBeginM its start measured from the route beginning (stable id for "already announced").
    */
   bool GetNextTrafficJam(double & distanceM, double & delaySec, double & startFromBeginM) const;
+  /// PiMaps: metres from the current position along the route to |pt| (mercator), or -1 when |pt| is not
+  /// within |maxOffsetM| of the part of the route still ahead.
+  double GetDistanceAheadOnRoute(m2::PointD const & pt, double maxOffsetM) const;
 
   /// PiMaps: fresh traffic is written onto the current route's segments without rebuilding it, so the
   /// route line colours follow the live flow. |fn| is called (gui thread) when the colours changed.
