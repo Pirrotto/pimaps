@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <!-- Root for the dotted PiMaps.* style names (AAPT treats the prefix as an implicit parent). -->
+  <style name="PiMaps" />
   <!-- PiMaps: quick chips under the search pill -->
   <style name="PiMaps.TopChip" parent="Widget.Material3.Chip.Assist">
     <item name="android:layout_width">wrap_content</item>
