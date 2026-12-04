@@ -118,10 +118,10 @@ jobs:
           retention-days: 30
 
       - name: Publish pre-release (downloadable from phone)
-        if: startsWith(github.ref, 'refs/tags/dev-')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" out/PiMaps-dev.apk --prerelease \
-            --title "PiMaps ${GITHUB_REF_NAME}" --notes "Developer build ${GITHUB_SHA::8}" || \
-          gh release upload "${GITHUB_REF_NAME}" out/PiMaps-dev.apk --clobber
+          if [[ "$GITHUB_REF" == refs/tags/dev-* ]]; then TAG="$GITHUB_REF_NAME"; else TAG="dev-${GITHUB_RUN_NUMBER}"; fi
+          gh release create "$TAG" out/PiMaps-dev.apk --prerelease --target "$GITHUB_SHA" \
+            --title "PiMaps $TAG" --notes "Developer build ${GITHUB_SHA::8}" || \
+          gh release upload "$TAG" out/PiMaps-dev.apk --clobber
