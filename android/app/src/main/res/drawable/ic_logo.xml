@@ -1,12 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PiMaps logo: white pin with a pi sign over two stylised roads. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="64dp"
-    android:height="64dp"
-    android:viewportWidth="835"
-    android:viewportHeight="835">
-  <path
-      android:pathData="M698.5,141.1a20,20 0,0 1,30.8 -1.3A416,416 0,0 1,835 417.4a416,416 0,0 1,-93.3 263,20 20,0 0,1 -31.3,-0.6l-43,-56.6a20,20 0,0 1,-0.2 -24,307 307,0 0,0 59.3,-181.8c0,-74.2 -26.2,-142.3 -69.9,-195.6a20,20 0,0 1,-0.5 -24.8zM260.7,456.4a20,20 0,0 1,-7.7 -36.7l282,-177.4a20,20 0,0 1,29.9 22.7l-97,318.9a20,20 0,0 1,-37.5 2.2l-49.2,-111.5z"
-      android:fillColor="#ccdfca"/>
-  <path
-      android:pathData="M626.3,753a20,20 0,0 1,-6.2 29.6A416,416 0,0 1,417.5 835,417.7 417.7,0 0,1 0,417.4 417.7,417.7 0,0 1,603.3 43.5a20,20 0,0 1,7 30l-42.4,55.8a20,20 0,0 1,-24.2 6.1,307 307,0 0,0 -126.2,-27 309,309 0,0 0,-309 309c0,170.6 138.5,309 309,309a307,307 0,0 0,141.6 -34.3,20 20,0 0,1 25.1,5.6z"
-      android:fillColor="#fefdf6"/>
+  android:width="64dp" android:height="64dp" android:viewportWidth="108" android:viewportHeight="108">
+  <path android:pathData="M22,0 H86 A22,22 0 0 1 108,22 V86 A22,22 0 0 1 86,108 H22 A22,22 0 0 1 0,86 V22 A22,22 0 0 1 22,0 Z" android:fillColor="#0F6E56"/>
+  <path android:pathData="M-10,77 L118,52" android:strokeColor="#1D9E75" android:strokeWidth="11"/>
+  <path android:pathData="M30,118 L66,-10" android:strokeColor="#1D9E75" android:strokeWidth="7.5"/>
+  <path android:pathData="M54.0,26.8 C40.4,26.8 33.6,37.0 33.6,46.35 C33.6,60.8 54.0,79.5 54.0,79.5 C54.0,79.5 74.4,60.8 74.4,46.35 C74.4,37.0 67.6,26.8 54.0,26.8 Z" android:fillColor="#FFFFFF"/>
+  <path android:pathData="M43.8,42.1 L64.2,42.1 M48.9,42.1 L48.9,55.7 M59.1,42.1 L59.1,55.7" android:strokeColor="#0F6E56" android:strokeWidth="3.82" android:strokeLineCap="round"/>
 </vector>

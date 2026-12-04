@@ -1,21 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PiMaps launcher foreground: white pin with a pi sign over two stylised roads. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-  android:width="64dp"
-  android:height="64dp"
-  android:viewportWidth="64"
-  android:viewportHeight="64">
-  <path
-    android:pathData="m43.279,20.906a0.803,0.803 0,0 1,1.236 -0.052,16.697 16.697,0 0,1 4.243,11.142 16.697,16.697 0,0 1,-3.745 10.556,0.803 0.803,0 0,1 -1.256,-0.024l-1.726,-2.272a0.803,0.803 0,0 1,-0.008 -0.963,12.322 12.322,0 0,0 2.38,-7.297c0,-2.978 -1.052,-5.712 -2.806,-7.851a0.803,0.803 0,0 1,-0.02 -0.995z"
-    android:fillColor="@color/fg_app_icon_test_fill1"
-    android:strokeWidth="@dimen/app_icon_border_width"
-    android:strokeColor="@color/fg_app_icon_release"/>
-  <path
-    android:pathData="m25.706,33.561a0.803,0.803 0,0 1,-0.309 -1.473l11.319,-7.12a0.803,0.803 0,0 1,1.2 0.911l-3.893,12.8a0.803,0.803 0,0 1,-1.505 0.088l-1.975,-4.475z"
-    android:fillColor="@color/fg_app_icon_test_fill1"
-    android:strokeWidth="@dimen/app_icon_border_width"
-    android:strokeColor="@color/fg_app_icon_release"/>
-  <path
-    android:pathData="m40.381,45.466a0.803,0.803 0,0 1,-0.249 1.188,16.697 16.697,0 0,1 -8.132,2.103 16.765,16.765 0,0 1,-16.757 -16.761,16.765 16.765,0 0,1 24.215,-15.007 0.803,0.803 0,0 1,0.281 1.204l-1.702,2.24a0.803,0.803 0,0 1,-0.971 0.245,12.322 12.322,0 0,0 -5.065,-1.084 12.402,12.402 0,0 0,-12.402 12.402c0,6.847 5.559,12.402 12.402,12.402a12.322,12.322 0,0 0,5.683 -1.377,0.803 0.803,0 0,1 1.007,0.225z"
-    android:fillColor="@color/fg_app_icon_test_fill2"
-    android:strokeWidth="@dimen/app_icon_border_width"
-    android:strokeColor="@color/fg_app_icon_white"/>
+  android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+  <path android:pathData="M-10,77 L118,52" android:strokeColor="#1D9E75" android:strokeWidth="11"/>
+  <path android:pathData="M30,118 L66,-10" android:strokeColor="#1D9E75" android:strokeWidth="7.5"/>
+  <path android:pathData="M54.0,26.8 C40.4,26.8 33.6,37.0 33.6,46.35 C33.6,60.8 54.0,79.5 54.0,79.5 C54.0,79.5 74.4,60.8 74.4,46.35 C74.4,37.0 67.6,26.8 54.0,26.8 Z" android:fillColor="#FFFFFF"/>
+  <path android:pathData="M43.8,42.1 L64.2,42.1 M48.9,42.1 L48.9,55.7 M59.1,42.1 L59.1,55.7" android:strokeColor="#0F6E56" android:strokeWidth="3.82" android:strokeLineCap="round"/>
 </vector>

@@ -6,4 +6,5 @@
   <string name="pimaps_traffic_key_missing">Nessuna chiave: traffico in tempo reale disattivato</string>
   <string name="pimaps_traffic_need_key">Imposta la chiave TomTom in Impostazioni › Navigazione per vedere il traffico in tempo reale</string>
   <string name="pimaps_traffic_status_title">Stato traffico (tocca per aggiornare)</string>
+  <string name="pimaps_credits">PiMaps è basata su CoMaps, Organic Maps e MAPS.ME (licenza Apache 2.0). Non è affiliata né approvata dal progetto CoMaps. Dati della mappa © contributori di OpenStreetMap (ODbL). Traffico in tempo reale © TomTom.</string>
 </resources>

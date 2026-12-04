@@ -8,15 +8,15 @@
   <color name="text_light_subtitle">@color/white_secondary</color>
   <color name="text_light_hint">@color/white_lightest</color>
 
-  <color name="base_accent">#FF37653F</color>
-  <color name="base_accent_pressed">#FF588157</color>
+  <color name="base_accent">#FF185FA5</color>
+  <color name="base_accent_pressed">#FF0C447C</color>
   <color name="base_accent_transparent">#1EF9B42D</color>
 
   <color name="dark_red">#F51E30</color>
   <color name="base_red">#DE241B</color>
   <color name="base_yellow">#E6A100</color>
   <color name="base_green">#FF558B2F</color>
-  <color name="light_green">#7CBC7B</color> <!-- secondary light -->
+  <color name="light_green">#5DCAA5</color> <!-- secondary light -->
   <color name="driving_options_bg_black">#25282B</color>
 
   <color name="black_primary">#DE000000</color>   <!-- 87% black -->
@@ -61,10 +61,10 @@
 
   <!-- Backgrounds -->
   <color name="bg_window">#FFEEEEEE</color>
-  <color name="bg_primary">#588157</color> <!-- deep olive green - primary -->
+  <color name="bg_primary">#0C447C</color> <!-- deep olive green - primary -->
   <color name="bg_cards">@android:color/white</color>
   <color name="bg_panel">@color/bg_window</color>
-  <color name="bg_primary_dark">#37653F</color> <!-- secondary dark -->
+  <color name="bg_primary_dark">#082F55</color> <!-- secondary dark -->
   <color name="bg_app">@android:color/white</color>
 
   <color name="bg_dialog_translucent">#BB000000</color>
@@ -72,12 +72,12 @@
 
   <color name="bg_menu">#CCFFFFFF</color>
 
-  <color name="bg_statusbar">#004120</color>
+  <color name="bg_statusbar">#082F55</color>
   <color name="bg_statusbar_translucent">#66000000</color>
 
   <!-- App icons background and foreground colors -->
-  <color name="bg_app_icon_release">#588157</color>
-  <color name="bg_app_icon_test">#588157</color>
+  <color name="bg_app_icon_release">#0F6E56</color>
+  <color name="bg_app_icon_test">#0F6E56</color>
   <color name="bg_app_icon_debug">#f8b42e</color>
 
   <color name="fg_app_icon_white">#fefdf6</color>

@@ -73,7 +73,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/margin_half"
-        android:text="@string/about_developed_by_enthusiasts"
+        android:text="@string/pimaps_credits"
         android:textAppearance="@style/MwmTextAppearance.Body2"
         android:textColor="?android:textColorPrimary"
         android:textStyle="bold" />
@@ -111,6 +111,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/donate"
+        android:visibility="gone"
         style="@style/MwmWidget.M3.Button.Primary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -120,6 +121,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/report"
+        android:visibility="gone"
         style="@style/MwmWidget.M3.Button.Secondary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -128,6 +130,7 @@
 
     <com.google.android.material.textview.MaterialTextView
       android:id="@+id/faq"
+        android:visibility="gone"
       style="@style/MwmWidget.TextView.Item"
       android:text="@string/faq"
       android:textAlignment="viewStart"
@@ -135,6 +138,7 @@
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/support_us"
+        android:visibility="gone"
         style="@style/MwmWidget.TextView.Item"
         android:text="@string/how_to_support_us"
         android:textAlignment="viewStart"
@@ -142,6 +146,7 @@
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/news"
+        android:visibility="gone"
         style="@style/MwmWidget.TextView.Item"
         android:text="@string/news"
         android:textAlignment="viewStart"
@@ -149,6 +154,7 @@
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/rate"
+        android:visibility="gone"
         style="@style/MwmWidget.TextView.Item"
         android:text="@string/rate_the_app"
         android:textAlignment="viewStart"
@@ -156,6 +162,7 @@
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/web"
+        android:visibility="gone"
         style="@style/MwmWidget.TextView.Item"
         android:text="@string/website"
         android:textAlignment="viewStart"
@@ -163,6 +170,7 @@
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/code_repo"
+        android:visibility="gone"
         style="@style/MwmWidget.TextView.Item"
         android:text="@string/codeberg"
         android:textAlignment="viewStart"
@@ -170,6 +178,7 @@
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/mastodon"
+        android:visibility="gone"
         style="@style/MwmWidget.TextView.Item"
         android:text="@string/mastodon"
         android:textAlignment="viewStart"
@@ -177,6 +186,7 @@
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/matrix"
+        android:visibility="gone"
         style="@style/MwmWidget.TextView.Item"
         android:text="@string/matrix"
         android:textAlignment="viewStart"
@@ -184,6 +194,7 @@
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/lemmy"
+        android:visibility="gone"
         style="@style/MwmWidget.TextView.Item"
         android:text="@string/lemmy"
         android:textAlignment="viewStart"
@@ -191,6 +202,7 @@
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/bluesky"
+        android:visibility="gone"
         style="@style/MwmWidget.TextView.Item"
         android:text="@string/bluesky"
         android:textAlignment="viewStart"
@@ -198,6 +210,7 @@
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/pixelfed"
+        android:visibility="gone"
         style="@style/MwmWidget.TextView.Item"
         android:text="@string/pixelfed"
         android:textAlignment="viewStart"
@@ -212,6 +225,7 @@
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/email"
+        android:visibility="gone"
         style="@style/MwmWidget.TextView.Item"
         android:text="@string/email"
         android:textAlignment="viewStart"
@@ -225,12 +239,14 @@
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/privacy_policy"
+        android:visibility="gone"
         style="@style/MwmWidget.TextView.Item"
         android:textAlignment="viewStart"
         android:text="@string/privacy_policy" />
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/term_of_use_link"
+        android:visibility="gone"
         style="@style/MwmWidget.TextView.Item"
         android:textAlignment="viewStart"
         android:text="@string/terms_of_use" />

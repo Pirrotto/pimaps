@@ -7,4 +7,5 @@
   <string name="pimaps_traffic_key_missing">No key: real-time traffic is off</string>
   <string name="pimaps_traffic_need_key">Set your TomTom key in Settings › Navigation to see real-time traffic</string>
   <string name="pimaps_traffic_status_title">Traffic status (tap to refresh)</string>
+  <string name="pimaps_credits">PiMaps is based on CoMaps, Organic Maps and MAPS.ME (Apache License 2.0). It is not affiliated with or endorsed by the CoMaps project. Map data © OpenStreetMap contributors (ODbL). Real-time traffic © TomTom.</string>
 </resources>
