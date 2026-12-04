@@ -3,15 +3,26 @@ package app.organicmaps.car.renderer;
 import android.graphics.Rect;
 import androidx.annotation.CallSuper;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.car.app.CarContext;
 import androidx.car.app.SurfaceCallback;
 import app.organicmaps.sdk.Framework;
 import app.organicmaps.sdk.Map;
+import app.organicmaps.sdk.routing.RoutingController;
 import app.organicmaps.sdk.util.concurrency.UiThread;
 import app.organicmaps.sdk.util.log.Logger;
 
-abstract class SurfaceCallbackBase implements SurfaceCallback
+public abstract class SurfaceCallbackBase implements SurfaceCallback
 {
+  // PiMaps: on wide car screens the host may report the whole map as visible even though the routing
+  // cards cover its left part. During navigation keep the car and route in the free right-hand part.
+  private static final float WIDE_SCREEN_RATIO = 1.7f;
+  private static final float NAV_CARDS_FRACTION = 0.42f;
+  @Nullable
+  private static SurfaceCallbackBase sCurrent;
+  @NonNull
+  private Rect mStableArea = new Rect();
+
   @NonNull
   private final String TAG;
 
@@ -33,11 +44,27 @@ abstract class SurfaceCallbackBase implements SurfaceCallback
   {
     Logger.d(TAG, "Visible area changed. visibleArea: " + visibleArea);
     mVisibleArea = visibleArea;
+    sCurrent = this;
+    applyVisibleRect();
+  }
 
-    if (!mVisibleArea.isEmpty())
-      UiThread.runLater(()
-                            -> Framework.nativeSetVisibleRect(mVisibleArea.left, mVisibleArea.top, mVisibleArea.right,
-                                                              mVisibleArea.bottom));
+  /** PiMaps: re-apply the visible rect, e.g. when navigation starts or stops. */
+  public static void refreshNavigationLayout()
+  {
+    if (sCurrent != null)
+      sCurrent.applyVisibleRect();
+  }
+
+  private void applyVisibleRect()
+  {
+    UiThread.runLater(() -> {
+      final Rect r = new Rect(!mVisibleArea.isEmpty() ? mVisibleArea : mStableArea);
+      if (r.isEmpty())
+        return;
+      if (RoutingController.get().isNavigating() && r.width() > r.height() * WIDE_SCREEN_RATIO)
+        r.left += Math.round(r.width() * NAV_CARDS_FRACTION);
+      Framework.nativeSetVisibleRect(r.left, r.top, r.right, r.bottom);
+    });
   }
 
   @CallSuper
@@ -45,14 +72,9 @@ abstract class SurfaceCallbackBase implements SurfaceCallback
   public void onStableAreaChanged(@NonNull Rect stableArea)
   {
     Logger.d(TAG, "Stable area changed. stableArea: " + stableArea);
-
-    if (!mVisibleArea.isEmpty())
-      UiThread.runLater(()
-                            -> Framework.nativeSetVisibleRect(mVisibleArea.left, mVisibleArea.top, mVisibleArea.right,
-                                                              mVisibleArea.bottom));
-    else if (!stableArea.isEmpty())
-      UiThread.runLater(
-          () -> Framework.nativeSetVisibleRect(stableArea.left, stableArea.top, stableArea.right, stableArea.bottom));
+    mStableArea = stableArea;
+    sCurrent = this;
+    applyVisibleRect();
   }
 
   @Override

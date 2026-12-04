@@ -59,7 +59,7 @@ public final class RoutingUtils
       destinationBuilder.setName(" ");
 
     builder.addDestination(destinationBuilder.build(),
-                           createTravelEstimate(info.distToTarget, info.totalTimeInSeconds));
+                           createDestinationTravelEstimate(info.distToTarget, info.totalTimeInSeconds));
 
     // TODO (AndrewShkrob): Use real distance and time estimates
     builder.addStep(createCurrentStep(context, info), createTravelEstimate(info.distToTurn, 0));
@@ -129,6 +129,19 @@ public final class RoutingUtils
     builder.setManeuver(RoutingHelpers.createManeuver(context, direction, step.exitNum));
 
     return builder.build();
+  }
+
+  // PiMaps: remaining time turns red when traffic costs at least one minute on the rest of the route.
+  @SuppressWarnings("NewApi") // ZonedDateTime is backported for Android versions below 8.0.
+  @NonNull
+  private static TravelEstimate createDestinationTravelEstimate(@NonNull Distance distance, int time)
+  {
+    final boolean delayed = app.organicmaps.sdk.Framework.nativeGetTrafficDelaySeconds() >= 60;
+    return new TravelEstimate.Builder(RoutingHelpers.createDistance(distance), ZonedDateTime.now().plusSeconds(time))
+        .setRemainingTimeSeconds(time)
+        .setRemainingTimeColor(delayed ? androidx.car.app.model.CarColor.RED : androidx.car.app.model.CarColor.GREEN)
+        .setRemainingDistanceColor(Colors.DISTANCE)
+        .build();
   }
 
   @SuppressWarnings("NewApi") // ZonedDateTime is backported for Android versions below 8.0.

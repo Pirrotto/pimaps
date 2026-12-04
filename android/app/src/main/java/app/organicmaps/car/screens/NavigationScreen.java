@@ -140,6 +140,7 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
     ThemeUtils.update(getCarContext());
     mNavigationManager.setNavigationManagerCallback(this);
     mNavigationManager.navigationStarted();
+    app.organicmaps.car.renderer.SurfaceCallbackBase.refreshNavigationLayout(); // PiMaps
 
     MwmApplication.from(getCarContext()).getLocationHelper().addListener(mLocationListener);
     if (LocationUtils.checkFineLocationPermission(getCarContext()))
@@ -166,6 +167,7 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
     mRoutingController.detach();
     mNavigationManager.navigationEnded();
     mNavigationManager.clearNavigationManagerCallback();
+    app.organicmaps.car.renderer.SurfaceCallbackBase.refreshNavigationLayout(); // PiMaps
     getSurfaceRenderer().hideSpeedLimit();
   }
 

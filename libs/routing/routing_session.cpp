@@ -165,6 +165,15 @@ void RoutingSession::RebuildRouteOnTrafficUpdate()
     case SessionState::RouteRebuilding: startPoint = m_checkpoints.GetPointFrom(); break;
 
     case SessionState::OnRoute:
+    {
+      // PiMaps: while driving, re-plan for traffic at most every 5 minutes so the route does not keep
+      // flipping with every small change in the flow data.
+      auto const now = std::chrono::steady_clock::now();
+      if (now - m_lastTrafficRebuild < std::chrono::minutes(5))
+        return;
+      m_lastTrafficRebuild = now;
+      break;
+    }
     case SessionState::OffRoute:
     case SessionState::RouteNeedsRebuild: break;
     }

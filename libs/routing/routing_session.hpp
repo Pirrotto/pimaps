@@ -26,6 +26,7 @@
 #include <functional>
 #include <limits>
 #include <map>
+#include <chrono>
 #include <memory>
 #include <optional>
 #include <queue>
@@ -306,6 +307,8 @@ private:
 private:
   std::unique_ptr<AsyncRouter> m_router;
   std::shared_ptr<Route> m_route;
+  /** PiMaps: last rebuild caused by a traffic update while driving (throttled). */
+  std::chrono::steady_clock::time_point m_lastTrafficRebuild;
   SessionState m_state;
   bool m_isFollowing;
   Checkpoints m_checkpoints;
