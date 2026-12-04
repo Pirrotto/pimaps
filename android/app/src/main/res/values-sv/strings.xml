@@ -1,0 +1,973 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- SECTION: Strings -->
+    <!-- Button text (should be short) -->
+    <string name="back">Tillbaka</string>
+    <!-- Button text (should be short) -->
+    <string name="cancel">Avbryt</string>
+    <!-- Button which deletes downloaded country -->
+    <string name="delete">Ta bort</string>
+    <string name="download_maps">Ladda ner kartor</string>
+    <!-- Settings/Downloader - info for country when download fails -->
+    <string name="download_has_failed">Nedladdningen misslyckades, tryck för att försöka igen</string>
+    <!-- Settings/Downloader - info for country which started downloading -->
+    <string name="downloading">Laddar ner…</string>
+    <!-- Choose measurement on first launch alert - choose metric system button -->
+    <string name="kilometres">Kilometer</string>
+    <!-- Choose measurement on first launch alert - choose imperial system button -->
+    <string name="miles">Engelska mil</string>
+    <!-- Update maps later button text -->
+    <string name="later">Senare</string>
+    <!-- View and button titles for accessibility, please also edit it in iphone/plist.txt -->
+    <string name="search">Sök</string>
+    <!-- Search box placeholder text; Used when searching on the map itself, not when searching for a map -->
+    <string name="search_map">Sök på kartan</string>
+    <!-- Location services are disabled by user alert - message -->
+    <string name="location_is_disabled_long_text">Alla platstjänster för den här enheten eller appen är inaktiverade. Aktivera dem i inställningarna.</string>
+    <!-- A dialog title, that warns a user that Precise Location is disabled and suggests to turn it on -->
+    <string name="limited_accuracy">Begränsad noggrannhet</string>
+    <!-- A dialog text, that warns a user that Precise Location is disabled and suggests to turn it on -->
+    <string name="precise_location_is_disabled_long_text">Aktivera exakt plats i inställningarna för att få noggrann navigering</string>
+    <!-- View and button titles for accessibility -->
+    <string name="zoom_to_country">Visa på kartan</string>
+    <!-- Message to display at the center of the screen when the country download has failed -->
+    <string name="country_status_download_failed">Nedladdningen misslyckades</string>
+    <!-- Button text for the button under the country_status_download_failed message -->
+    <string name="try_again">Försök igen</string>
+    <string name="about_menu_title">Om CoMaps</string>
+    <!-- Text in About screen -->
+    <string name="about_proposition_1">• Lättanvänd och genomarbetad</string>
+    <!-- Text in About screen -->
+    <string name="about_proposition_2">• Integritetsfokuserad och reklamfri</string>
+    <!-- Text in About screen -->
+    <string name="about_proposition_3">• Offline, snabb och kompakt</string>
+    <!-- Text in About screen -->
+    <string name="about_developed_by_enthusiasts">Helt öppen källkod, utan vinstsyfte och med öppet beslutsfattande och öppen ekonomi.</string>
+    <!-- The button that opens system location settings -->
+    <string name="location_settings">Platsinställningar</string>
+    <string name="close">Stäng</string>
+    <string name="unsupported_phone">Hårdvaruaccelererad OpenGL krävs. Din enhet stöds tyvärr inte.</string>
+    <string name="download">Ladda ner</string>
+    <!-- Used in DownloadResources startup screen -->
+    <string name="disconnect_usb_cable">Koppla ur USB-kabeln eller sätt i ett minneskort för att använda CoMaps</string>
+    <!-- Used in DownloadResources startup screen -->
+    <string name="not_enough_free_space_on_sdcard">Frigör först utrymme på SD-kortet eller USB-lagringen för att använda appen</string>
+    <string name="download_resources">Ladda ner översiktskartan över världen till enheten innan du börjar använda appen.\nDen kräver %s lagringsutrymme.</string>
+    <string name="download_resources_continue">Gå till karta</string>
+    <string name="downloading_country_can_proceed">Laddar ner %1$s (%2$s). Du kan nu\nfortsätta till kartan.</string>
+    <string name="download_country_ask">Ladda ner %1$s? (%2$s)</string>
+    <string name="update_country_ask">Uppdatera %1$s? (%2$s)</string>
+    <!-- REMOVE THIS STRING AFTER REFACTORING -->
+    <string name="pause">Pausa</string>
+    <!-- REMOVE THIS STRING AFTER REFACTORING -->
+    <string name="continue_button">Fortsätt</string>
+    <!-- Show popup notification on top of the map when country download has failed. -->
+    <string name="download_country_failed">Nedladdningen av %s misslyckades</string>
+    <!-- "Add new bookmark list" dialog title -->
+    <string name="add_new_set">Lägg till en ny lista</string>
+    <!-- Add Bookmark list dialog - hint when the list name is empty -->
+    <string name="bookmark_set_name">Listans namn</string>
+    <!-- Should be used in the bookmarks-only context, see bookmarks_and_tracks if tracks are also implied. -->
+    <string name="bookmarks">Platser</string>
+    <!-- "Bookmarks and Tracks" dialog title, also sync it with iphone/plist.txt -->
+    <string name="bookmarks_and_tracks">Favoriter</string>
+    <!-- Add bookmark dialog - bookmark name -->
+    <string name="name">Namn</string>
+    <!-- Editor title above street and house number, duplicates [type.building.address] in types_strings.txt -->
+    <string name="address">Adress</string>
+    <!-- Add Bookmark dialog/Bookmark list; Bookmarks dialog/Bookmark list cell. -->
+    <string name="list">Lista</string>
+    <!-- Settings button in system menu -->
+    <string name="settings">Inställningar</string>
+    <!-- Header of settings activity where user defines storage path -->
+    <string name="maps_storage">Spara kartor i</string>
+    <!-- Detailed description of Maps Storage settings button -->
+    <string name="maps_storage_summary">Välj mapp för nedladdade kartor</string>
+    <!-- E.g. "Downloaded maps: 500Mb" in Maps Storage settings -->
+    <string name="maps_storage_downloaded">Nedladdade kartor</string>
+    <!-- Question dialog for transferring maps from one storage to another -->
+    <string name="move_maps">Flytta kartor?</string>
+    <!-- Ask user to wait several minutes (some long process in modal dialog). -->
+    <string name="wait_several_minutes">Detta kan ta flera minuter. \nVänligen vänta…</string>
+    <!-- Measurement units title in settings activity -->
+    <string name="measurement_units">Längdenheter</string>
+    <!-- Detailed description of Measurement Units settings button -->
+    <string name="measurement_units_summary">Välj mellan engelska mil och kilometer</string>
+    <!-- SECTION: Search categories -->
+    <!-- Search category for cafes, bars, restaurants; any changes should be duplicated in categories.txt @category_eat! -->
+    <string name="category_eat">Matmöjligheter</string>
+    <!-- Search category for grocery stores; any changes should be duplicated in categories.txt @category_food! -->
+    <string name="category_food">Matvaror</string>
+    <!-- Search category for public transport; any changes should be duplicated in categories.txt @category_transport! -->
+    <string name="category_transport">Transport</string>
+    <!-- Search category for fuel stations; any changes should be duplicated in categories.txt @category_fuel! -->
+    <string name="category_fuel">Bensinstation</string>
+    <!-- Search category for parking lots; any changes should be duplicated in categories.txt @category_parking! -->
+    <string name="category_parking">Parkering</string>
+    <!-- Search category for malls/clothes/shoes/gifts/jewellery/sport shops; any changes should be duplicated in categories.txt @category_shopping! -->
+    <string name="category_shopping">Handel</string>
+    <!-- Search category for second_hand/charity/antique/auction shops; any changes should be duplicated in categories.txt @category_secondhand! -->
+    <string name="category_secondhand">Begagnat</string>
+    <!-- Search category for places to stay; any changes should be duplicated in categories.txt @category_hotel! -->
+    <string name="category_hotel">Hotell</string>
+    <!-- Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! -->
+    <string name="category_tourism">Sevärdheter</string>
+    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! -->
+    <string name="category_entertainment">Underhållning</string>
+    <!-- Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! -->
+    <string name="category_atm">Bankomat</string>
+    <!-- Search category for nightclubs/bars; any changes should be duplicated in categories.txt @category_nightlife! -->
+    <string name="category_nightlife">Nöjesliv</string>
+    <!-- Search category for water park/disneyland/playground/toys store; any changes should be duplicated in categories.txt @category_children! -->
+    <string name="category_children">Familjesemester</string>
+    <!-- Search category for banks; any changes should be duplicated in categories.txt @category_bank! -->
+    <string name="category_bank">Bank</string>
+    <!-- Search category for pharmacies; any changes should be duplicated in categories.txt @category_pharmacy! -->
+    <string name="category_pharmacy">Apotek</string>
+    <!-- Search category for hospitals; any changes should be duplicated in categories.txt @category_hospital! -->
+    <string name="category_hospital">Sjukhus</string>
+    <!-- Search category for toilets; any changes should be duplicated in categories.txt @category_toilet! -->
+    <string name="category_toilet">Toalett</string>
+    <!-- Search category for post offices; any changes should be duplicated in categories.txt @category_post! -->
+    <string name="category_post">Post</string>
+    <!-- Search category for police; any changes should be duplicated in categories.txt @category_police! -->
+    <string name="category_police">Polis</string>
+    <!-- Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! -->
+    <string name="category_recycling">Återvinning</string>
+    <!-- Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type -->
+    <string name="category_water">Vatten</string>
+    <!-- Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! -->
+    <string name="category_rv">För husbil</string>
+    <!-- SECTION: Other translations -->
+    <!-- Notes field in Bookmarks view -->
+    <string name="description">Anteckningar</string>
+    <!-- Email Subject when sharing bookmark list -->
+    <string name="share_bookmarks_email_subject">Mina CoMaps-favoriter</string>
+    <!-- message title of loading file -->
+    <string name="load_kmz_title">Läser in favoriter</string>
+    <!-- Kmz file successful loading -->
+    <string name="load_kmz_successful">Favoriterna lästes in! Du hittar dem på kartan eller i favorithanteraren.</string>
+    <!-- Kml file loading failed -->
+    <string name="load_kmz_failed">Det gick inte att läsa in favoriterna. Filen kan vara skadad eller felaktig.</string>
+    <!-- Failed to recognize the format of a bookmarks or tracks file. -->
+    <string name="unknown_file_type">Filtypen känns inte igen av appen: \n%1$s</string>
+    <!-- Failed to open a bookmarks or tracks file in CoMaps. -->
+    <string name="failed_to_open_file">Det gick inte att öppna filen %1$s \n \n%2$s</string>
+    <!-- resource for context menu -->
+    <string name="edit">Redigera</string>
+    <!-- Warning message when doing search around current position -->
+    <string name="unknown_current_position">Din position har ännu inte kunnat fastställas</string>
+    <!-- Alert message that we can't run Map Storage settings due to some reasons. -->
+    <string name="cant_change_this_setting">Inställningarna för kartlagring är för närvarande inaktiverade</string>
+    <!-- Alert message that downloading is in progress. -->
+    <string name="downloading_is_active">Kartnedladdning pågår</string>
+    <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://comaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
+    <string name="my_position_share_sms">Se min nuvarande position i CoMaps! %1$s eller %2$s Har du inga offlinekartor? Ladda ner här: https://www.comaps.app/download/</string>
+    <!-- Subject for emailed position -->
+    <string name="my_position_share_email_subject">Hej, se min nuvarande position på CoMaps-kartan!</string>
+    <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
+    <string name="share">Dela</string>
+    <!-- Share by email button text, also used in editor and About. -->
+    <string name="email">E-post</string>
+    <!-- Text for message when used successfully copied something -->
+    <string name="copied_to_clipboard">Kopierat till urklipp: %s</string>
+    <!-- Used for bookmark editing -->
+    <string name="done">Klar</string>
+    <!-- Data version in «About» screen, %@ is replaced by a local, human readable date. -->
+    <string name="data_version">OpenStreetMap-data: %s</string>
+    <!-- Title for tracks category in bookmarks manager -->
+    <string name="tracks_title">Spår</string>
+    <!-- Length of track in cell that describes route -->
+    <string name="length">Längd</string>
+    <string name="share_my_location">Dela min plats</string>
+    <string name="prefs_group_route">Navigering</string>
+    <string name="pref_zoom_title">Zoomknappar</string>
+    <string name="pref_zoom_summary">Visa på kartan</string>
+    <string name="prefs_group_advanced">Avancerat</string>
+    <string name="download_resources_custom_url_title">Anpassad kartserver</string>
+    <string name="download_resources_custom_url_error_scheme">Använd en URL som börjar med http:// eller https://</string>
+    <!-- Settings «Map» category: «Night style» title -->
+    <string name="pref_map_style_title">Nattläge</string>
+    <!-- Generic «Off» string -->
+    <string name="off">Av</string>
+    <!-- Generic «On» string -->
+    <string name="on">På</string>
+    <!-- Generic «Auto» string -->
+    <string name="auto">Auto</string>
+    <!-- Settings «Map» category: «Perspective view» title -->
+    <string name="pref_map_3d_title">Perspektivvy</string>
+    <!-- Settings «Map» category: «3D buildings» title -->
+    <string name="pref_map_3d_buildings_title">3D-byggnader</string>
+    <!-- A message in Settings/Preferences explaining why is it not possible to enable 3D buildings when max power saving mode is enabled -->
+    <string name="pref_map_3d_buildings_disabled_summary">3D-byggnader är avstängda i energisparläge</string>
+    <!-- Settings «Route» category: «Tts enabled» title -->
+    <string name="pref_tts_enable_title">Röstinstruktioner</string>
+    <!-- Settings «Route» category: «Tts announce street names» title -->
+    <string name="pref_tts_street_names_title">Läs upp gatunamn</string>
+    <!-- Settings «Route» category: «Tts announce street names» description -->
+    <string name="pref_tts_street_names_description">När funktionen är aktiverad läses namnet på gatan eller avfarten som du ska svänga in på upp.</string>
+    <!-- Settings «Route» category: «Tts language» title -->
+    <string name="pref_tts_language_title">Röstspråk</string>
+    <!-- Settings «Route» category: «Test Voice Directions» title -->
+    <string name="pref_tts_test_voice_title">Testa röstinstruktioner</string>
+    <!-- Settings «Route» category: Pop-up message when clicking «Test Voice Directions» -->
+    <string name="pref_tts_playing_test_voice">Kontrollera volymen eller systemets inställningar för talsyntes om du inte hör rösten nu</string>
+    <!-- Settings «Route» category: «Tts unavailable» subtitle -->
+    <string name="pref_tts_unavailable">Inte tillgängligt</string>
+    <string name="pref_map_auto_zoom">Automatisk zoom</string>
+    <string name="placepage_distance">Avstånd</string>
+    <string name="search_show_on_map">Visa på kartan</string>
+    <!-- Text in menu -->
+    <string name="website">Webbplats</string>
+    <!-- Text in About menu, opens CoMaps news website -->
+    <string name="news">Nyheter</string>
+    <!-- Settings: Send feedback button and dialog title -->
+    <string name="feedback">Återkoppling</string>
+    <!-- Text in menu -->
+    <string name="rate_the_app">Betygsätt appen</string>
+    <!-- Text in menu -->
+    <string name="help">Hjälp</string>
+    <!-- Button in the main Help dialog -->
+    <string name="faq">Frågor och svar</string>
+    <!-- Button in the main menu -->
+    <string name="donate">Donera</string>
+    <!-- Button in the main Help dialog -->
+    <string name="how_to_support_us">Bidra ideellt och förbättra CoMaps</string>
+    <!-- Button in the main Help dialog -->
+    <string name="copyright">Upphovsrätt</string>
+    <!-- Text in menu + Button in the main Help dialog -->
+    <string name="report_a_bug">Rapportera en bugg</string>
+    <!-- Toast text when compass calibration may improve the correctness of the current position arrow -->
+    <string name="compass_calibration_recommended">Förbättra pilens riktning genom att röra telefonen i en åttarörelse för att kalibrera kompassen.</string>
+    <!-- Toast text when compass calibration may improve the correctness of the current position arrow -->
+    <string name="compass_calibration_required">Rör telefonen i en åttarörelse för att kalibrera kompassen och fastställa pilens riktning på kartan.</string>
+    <!-- Toast text when user hides UI with a long tap anywhere on the map -->
+    <string name="enable_long_tap_fullscreen_description">Tryck och håll på kartan igen för att visa gränssnittet</string>
+    <!-- Update all button text -->
+    <string name="downloader_update_all_button">Uppdatera alla</string>
+    <!-- Cancel all button text -->
+    <string name="downloader_cancel_all">Avbryt alla</string>
+    <!-- Downloaded maps list header -->
+    <string name="downloader_downloaded_subtitle">Nedladdade</string>
+    <!-- Country queued for download -->
+    <string name="downloader_queued">Köad</string>
+    <string name="downloader_near_me_subtitle">Nära mig</string>
+    <!-- In maps downloader and country place page shows how many maps are downloaded / to download, e.g. "Maps: 3 of 10" -->
+    <string name="downloader_status_maps">Kartor</string>
+    <string name="downloader_download_all_button">Ladda ned alla</string>
+    <string name="downloader_downloading">Laddar ner:</string>
+    <!-- Displayed in a dialog that appears when a user tries to delete a map while the app is in the follow route mode -->
+    <string name="downloader_delete_map_while_routing_dialog">Avsluta navigeringen för att ta bort kartan.</string>
+    <!-- PointsInDifferentMWM -->
+    <string name="routing_failed_cross_mwm_building">Rutter kan bara skapas om de ligger helt inom en enda kartregion.</string>
+    <!-- Context menu item for downloader. -->
+    <string name="downloader_download_map">Ladda ner kartan</string>
+    <!-- Item status in downloader. -->
+    <string name="downloader_retry">Försök igen</string>
+    <!-- Item in context menu. -->
+    <string name="downloader_delete_map">Radera karta</string>
+    <!-- Item in context menu. -->
+    <string name="downloader_update_map">Uppdatera karta</string>
+    <!-- Preference title -->
+    <string name="google_play_services">Google Fused Location Service</string>
+    <!-- Preference text -->
+    <string name="pref_use_google_play">En proprietär tjänst som kombinerar GPS, Wi-Fi, mobilnätverk, etc. för att fastställa din position mer exakt. Den kan ansluta till Googles servrar.</string>
+    <!-- Preference title -->
+    <!-- Preference description -->
+    <!-- Text for routing error dialog -->
+    <string name="routing_download_maps_along">Ladda ner alla kartor längs rutten</string>
+    <!-- Text for routing error dialog -->
+    <string name="routing_requires_all_map">För att skapa en rutt behöver vi ladda ner och uppdatera alla kartor från din position till destinationen.</string>
+    <!-- Text for routing error dialog -->
+    <string name="routing_not_enough_space">För lite utrymme kvar</string>
+    <!-- location service disabled -->
+    <string name="enable_location_services">Vänligen aktivera platstjänster</string>
+    <string name="save">Spara</string>
+    <string name="create">Skapa</string>
+    <!-- red color -->
+    <string name="red">Röd</string>
+    <!-- yellow color -->
+    <string name="yellow">Gul</string>
+    <!-- blue color -->
+    <string name="blue">Blå</string>
+    <!-- green color -->
+    <string name="green">Grön</string>
+    <!-- purple color -->
+    <string name="purple">Lila</string>
+    <!-- orange color -->
+    <string name="orange">Orange</string>
+    <!-- brown color -->
+    <string name="brown">Brun</string>
+    <!-- pink color -->
+    <string name="pink">Rosa</string>
+    <!-- deep purple color -->
+    <string name="deep_purple">Mörklila</string>
+    <!-- light blue color -->
+    <string name="light_blue">Ljusblå</string>
+    <!-- cyan color -->
+    <string name="cyan">Cyan</string>
+    <!-- teal color -->
+    <string name="teal">Blågrön</string>
+    <!-- lime color -->
+    <string name="lime">Limegrön</string>
+    <!-- deep orange color -->
+    <string name="deep_orange">Mörkorange</string>
+    <!-- gray color -->
+    <string name="gray">Grå</string>
+    <!-- blue gray color -->
+    <string name="blue_gray">Blågrå</string>
+    <!-- SECTION: Routing dialogs strings -->
+    <string name="dialog_routing_disclaimer_title">När du följer rutten, tänk på att:</string>
+    <string name="dialog_routing_disclaimer_priority">– Vägförhållanden, trafikregler och vägskyltar alltid har företräde framför navigeringsinstruktionerna;</string>
+    <string name="dialog_routing_disclaimer_precision">– Kartan kan vara felaktig, och den föreslagna rutten är inte alltid den bästa vägen till destinationen;</string>
+    <string name="dialog_routing_disclaimer_recommendations">– Föreslagna rutter endast ska ses som rekommendationer;</string>
+    <string name="dialog_routing_disclaimer_borders">– Iakttag försiktighet med rutter i gränszoner: rutterna som vår app skapat kan ibland korsa landsgränser på otillåtna platser.</string>
+    <string name="dialog_routing_disclaimer_beware">Var uppmärksam och kör säkert på vägarna!</string>
+    <string name="dialog_routing_check_gps">Kontrollera GPS-signalen</string>
+    <string name="dialog_routing_error_location_not_found">Det går inte att skapa en rutt. Din aktuella GPS-position kunde inte fastställas.</string>
+    <string name="dialog_routing_location_turn_wifi">Kontrollera GPS-signalen. Aktivera Wi-Fi för att förbättra positionsnoggrannheten.</string>
+    <string name="dialog_routing_location_turn_on">Aktivera platstjänster</string>
+    <string name="dialog_routing_location_unknown_turn_on">Din aktuella GPS-position kunde inte fastställas. Aktivera platstjänster för att beräkna en rutt.</string>
+    <string name="dialog_routing_unable_locate_route">Det går inte att hitta en rutt</string>
+    <string name="dialog_routing_cant_build_route">Det går inte att skapa en rutt</string>
+    <string name="dialog_routing_change_start_or_end">Justera din startpunkt eller destination.</string>
+    <string name="dialog_routing_change_start">Justera startpunkten</string>
+    <string name="dialog_routing_start_not_determined">Ingen rutt skapades. Startpunkten kunde inte hittas.</string>
+    <string name="dialog_routing_select_closer_start">Välj en startpunkt närmare en väg.</string>
+    <string name="dialog_routing_change_end">Justera destinationen</string>
+    <string name="dialog_routing_end_not_determined">Ingen rutt skapades. Destinationen kunde inte hittas.</string>
+    <string name="dialog_routing_select_closer_end">Välj en destination närmare en väg.</string>
+    <string name="dialog_routing_change_intermediate">Mellanpunkten kunde inte hittas</string>
+    <string name="dialog_routing_intermediate_not_determined">Justera mellanpunkten</string>
+    <string name="dialog_routing_system_error">Systemfel</string>
+    <string name="dialog_routing_application_error">Det går inte att skapa en rutt på grund av ett programfel</string>
+    <string name="dialog_routing_try_again">Försök igen</string>
+    <string name="not_now">Inte nu</string>
+    <string name="dialog_routing_download_and_build_cross_route">Vill du ladda ner kartan och skapa en bättre rutt som går genom flera kartregioner?</string>
+    <string name="dialog_routing_download_cross_route">Ladda ner ytterligare kartor för att skapa en bättre rutt som går utanför den här kartregionen.</string>
+    <!-- SECTION: Strings for downloading map from search -->
+    <string name="search_without_internet_advertisement">För att börja söka och hitta rutter, ladda ner kartan. Efter det behöver du ingen internetanslutning längre.</string>
+    <string name="search_select_map">Välj karta</string>
+    <!-- «Show» context menu -->
+    <string name="show">Visa</string>
+    <!-- «Hide» context menu -->
+    <string name="hide">Dölj</string>
+    <string name="categories">Kategorier</string>
+    <string name="history">Historik</string>
+    <string name="search_not_found">Inga sökresultat hittades</string>
+    <!-- The message when user did not find anything in the search. -->
+    <string name="search_not_found_query">Ladda ner den region där du söker eller försök att lägga till ett närliggande stads- eller bynamn.</string>
+    <string name="search_history_title">Sökhistorik</string>
+    <string name="search_history_text">Se senaste sökningar.</string>
+    <string name="clear_search">Rensa sökhistorik</string>
+    <string name="p2p_your_location">Din plats</string>
+    <string name="p2p_start">Start</string>
+    <string name="p2p_from_here">Rutt från</string>
+    <string name="p2p_to_here">Rutt till</string>
+    <string name="p2p_only_from_current">Navigering är bara möjlig från din nuvarande position.</string>
+    <string name="p2p_reroute_from_current">Vill du planera en rutt från din nuvarande position?</string>
+    <!-- Edit open hours/set time and minutes dialog -->
+    <string name="next_button">Nästa</string>
+    <!-- Tab title in the Edit Opening Hours time picker -->
+    <string name="editor_time_from">Från</string>
+    <!-- Tab title in the Edit Opening Hours time picker -->
+    <string name="editor_time_to">Till</string>
+    <string name="editor_time_add">Lägg till schema</string>
+    <string name="editor_time_delete">Ta bort schema</string>
+    <!-- Text for allday switch. -->
+    <string name="editor_time_allday">Hela dagen (24 timmar)</string>
+    <string name="editor_time_open">Öppet</string>
+    <string name="editor_time_close">Stängt</string>
+    <string name="editor_time_add_closed">Lägg till stängda tider</string>
+    <string name="editor_time_title">Öppettider</string>
+    <string name="editor_time_advanced">Avancerat läge</string>
+    <string name="editor_time_simple">Enkelt läge</string>
+    <string name="editor_hours_closed">Tider då det är stängt</string>
+    <string name="editor_example_values">Exempelvärden</string>
+    <string name="editor_correct_mistake">Korrigera fel</string>
+    <string name="editor_add_select_location">Välj plats</string>
+    <string name="editor_report_problem_send_button">Skicka</string>
+    <string name="autodownload">Automatisk nedladdning</string>
+    <!-- Place Page opening hours text -->
+    <string name="daily">Dagligen</string>
+    <string name="twentyfour_seven">Dygnet runt</string>
+    <string name="day_off_today">Stängt idag</string>
+    <string name="day_off">Stängt</string>
+    <string name="closed">Stängt</string>
+    <string name="edit_opening_hours">Redigera öppettider</string>
+    <string name="no_osm_account">Inget konto hos OpenStreetMap?</string>
+    <string name="register_at_openstreetmap">Registrera dig på OpenStreetMap</string>
+    <string name="login">Logga in</string>
+    <!-- Status message indicating that user did not login to OSM profile yet. -->
+    <string name="not_signed_in">Inte inloggad</string>
+    <string name="login_osm">Logga in på OpenStreetMap</string>
+    <string name="logout">Logga ut</string>
+    <string name="edit_place">Ändra platsen</string>
+    <string name="add_language">Lägg till ett språk</string>
+    <string name="street">Gata</string>
+    <!-- Editable House Number text field (in address block). -->
+    <string name="house_number">Husnummer</string>
+    <string name="details">Detaljer</string>
+    <string name="social_media">Sociala medier</string>
+    <string name="building">Byggnad</string>
+    <!-- Text field to enter non-existing street name, below list of known streets around -->
+    <string name="add_street">Lägg till en gata</string>
+    <string name="choose_language">Välj ett språk</string>
+    <string name="choose_street">Välj en gata</string>
+    <string name="cuisine">Matinriktning</string>
+    <string name="select_cuisine">Välj matinriktning</string>
+    <!-- login text field -->
+    <string name="level">Våningsplan</string>
+    <string name="downloader_delete_map_dialog">Alla kartändringar raderas tillsammans med kartan.</string>
+    <string name="downloader_update_maps">Uppdatera kartor</string>
+    <string name="downloader_mwm_migration_dialog">För att hitta en rutt måste du uppdatera alla kartor och sedan försöka igen.</string>
+    <string name="downloader_search_field_hint">Hitta kartan</string>
+    <string name="common_check_internet_connection_dialog">Kontrollera att enheten är ansluten till internet.</string>
+    <string name="downloader_no_space_title">Otillräckligt lagringsutrymme</string>
+    <string name="downloader_no_space_message">Ta bort data som inte behövs</string>
+    <string name="editor_login_error_dialog">Inloggningsfel</string>
+    <string name="editor_profile_changes">Verifierade ändringar</string>
+    <string name="editor_focus_map_on_location">Dra kartan så att korset hamnar där platsen eller verksamheten ligger.</string>
+    <string name="editor_edit_place_title">Redigerar</string>
+    <string name="editor_add_place_title">Lägger till</string>
+    <string name="editor_edit_place_name_hint">Platsens namn</string>
+    <!-- The second part of the editor_edit_place_name_hint to explain that name should be entered in a local language, see https://wiki.openstreetmap.org/wiki/Key:name -->
+    <string name="editor_default_language_hint">Som det står skrivet på det lokala språket</string>
+    <string name="editor_edit_place_category_title">Kategori</string>
+    <string name="detailed_problem_description">Detaljerad beskrivning av problemet</string>
+    <string name="editor_report_problem_other_title">Annat problem</string>
+    <string name="message_invalid_feature_position">Ett objekt kan inte placeras här</string>
+    <!-- Text in About and OSM Login screens. First %@ is replaced by a local, human readable date. -->
+    <string name="osm_presentation">OpenStreetMap-data skapade av gemenskapen, uppdaterade %s. Läs mer om hur du redigerar och uppdaterar kartan på OpenStreetMap.org</string>
+    <!-- OSM explanation on Android login screen -->
+    <string name="login_osm_presentation">OpenStreetMap.org (OSM) är ett gemensamt projekt för att skapa en fri och öppen karta. Det är den främsta källan till kartdata i CoMaps och fungerar på ungefär samma sätt som Wikipedia. Du kan lägga till eller redigera platser, som sedan blir tillgängliga för miljontals användare över hela världen.\nGå med i gemenskapen och hjälp till att skapa en bättre karta för alla!</string>
+    <string name="login_to_make_edits_visible">Skapa ett OpenStreetMap-konto eller logga in för att publicera dina kartredigeringar till hela världen</string>
+    <!-- Downloaded 10 **of** 20 <- it is that "of" -->
+    <string name="downloader_of">%1$d av %2$d</string>
+    <string name="download_over_mobile_header">Ladda ned med mobildata?</string>
+    <string name="download_over_mobile_message">Det kan bli mycket dyrt med vissa abonnemang eller vid roaming.</string>
+    <string name="error_enter_correct_house_number">Ange ett giltigt husnummer</string>
+    <!-- Error message in Editor when a user tries to set the number of floors for a building higher than %d floors -->
+    <string name="error_enter_correct_storey_number">Antalet våningar får inte överstiga %d</string>
+    <string name="editor_zip_code">Postnummer</string>
+    <string name="error_enter_correct_zip_code">Ange ett giltigt postnummer</string>
+    <!-- Title for OSM note section in the editor -->
+    <string name="editor_other_info">Meddelande till OpenStreetMap-volontärer (valfritt)</string>
+    <!-- Hint of the input field in the OSM note section of the editor -->
+    <string name="editor_note_hint">Beskriv fel på kartan eller saker som inte kan redigeras med CoMaps</string>
+    <!-- Information about OSM at the top of the editing page -->
+    <string name="editor_about_osm">Dina redigeringar laddas upp till den offentliga <a href="https://wiki.openstreetmap.org/wiki/Sv:Om_OpenStreetMap">OpenStreetMap</a>-databasen. Lägg inte till personlig eller upphovsrättsskyddad information.</string>
+    <string name="editor_more_about_osm">Mer om OpenStreetMap</string>
+    <string name="editor_osm_history">Din redigeringshistorik</string>
+    <string name="editor_osm_notes">Anteckningar om dina kartdata</string>
+    <string name="editor_operator">Operatör</string>
+    <!-- To indicate the operator of ATMs, bicycle rentals, electric vehicle charging stations... -->
+    <string name="operator">Operatör: %s</string>
+    <string name="editor_category_unsuitable_title">Hittar du ingen lämplig kategori?</string>
+    <string name="editor_category_unsuitable_text">I CoMaps kan du bara lägga till enkla punktobjekt, inte städer, vägar, sjöar, byggnadskonturer och liknande. Lägg till sådana objekt direkt på <a href="https://www.openstreetmap.org">OpenStreetMap.org</a>. I vår <a href="https://www.comaps.app/support/advanced-map-editing/">guide</a> finns detaljerade steg-för-steg-instruktioner.</string>
+    <string name="downloader_no_downloaded_maps_title">Du har inte laddat ner några kartor</string>
+    <string name="downloader_no_downloaded_maps_message">Ladda ner kartor för att söka och navigera offline</string>
+    <string name="current_location_unknown_error_title">Din nuvarande position är okänd</string>
+    <!-- abbreviation for kilometers per hour -->
+    <string name="kilometers_per_hour">km/tim</string>
+    <string name="miles_per_hour">mi/tim</string>
+    <string name="hour">tim</string>
+    <string name="minute">min</string>
+    <string name="day">d</string>
+    <string name="placepage_more_button">Mer</string>
+    <string name="placepage_edit_bookmark_button">Redigera sparad plats</string>
+    <string name="placepage_personal_notes_hint">Personliga anteckningar (text eller HTML)</string>
+    <string name="editor_reset_edits_message">Kasta alla lokala ändringar?</string>
+    <string name="editor_reset_edits_button">Kasta ändringar</string>
+    <string name="editor_remove_place_message">Ta bort en tillagd plats?</string>
+    <string name="editor_remove_place_button">Ta bort</string>
+    <string name="editor_place_doesnt_exist">Platsen finns inte</string>
+    <!-- Phone number error message -->
+    <string name="error_enter_correct_phone">Ange ett giltigt telefonnummer</string>
+    <string name="error_enter_correct_web">Ange en giltig webbadress</string>
+    <string name="error_enter_correct_email">Ange en giltig e-postadress</string>
+    <string name="placepage_add_place_button">Lägg till plats i OpenStreetMap</string>
+    <!-- Displayed when saving some edits to the map to warn against publishing personal data -->
+    <string name="editor_share_to_all_dialog_title">Vill du skicka det till alla användare?</string>
+    <!-- Dialog before publishing the modifications to the public map. -->
+    <string name="editor_share_to_all_dialog_message_1">Var noga med att inte ange privata eller personliga uppgifter.</string>
+    <string name="editor_share_to_all_dialog_message_2">Personer som redigerar OpenStreetMap kontrollerar ändringarna och kontaktar dig om de har frågor.</string>
+    <string name="navigation_stop_button">Stopp</string>
+    <!-- Shown as toast when starting the recent track recording -->
+    <string name="track_recording">Spelar in spår</string>
+    <!-- For the first routing -->
+    <string name="accept">Acceptera</string>
+    <!-- For the first routing -->
+    <string name="decline">Neka</string>
+    <string name="mobile_data_dialog">Använd mobildata?</string>
+    <string name="mobile_data_option_always">Använd alltid</string>
+    <string name="mobile_data_option_today">Endast idag</string>
+    <string name="mobile_data_option_not_today">Använd inte idag</string>
+    <string name="mobile_data">Mobildata</string>
+    <!-- NOTE to translators: please synchronize your translation with the English one. -->
+    <string name="mobile_data_description">Mobildata krävs för aviseringar om kartuppdateringar, uppladdning av ändringar och länkar till webbplatser med recensioner</string>
+    <string name="mobile_data_option_never">Använd aldrig</string>
+    <string name="mobile_data_option_ask">Fråga alltid</string>
+    <string name="traffic_update_maps_text">Kartorna måste uppdateras för att visa trafikdata.</string>
+    <string name="increase_font_size">Öka textstorleken på kartetiketter</string>
+    <string name="traffic_update_app">Uppdatera CoMaps</string>
+    <!-- "traffic" as in "road congestion" -->
+    <string name="traffic_data_unavailable">Trafikdata är inte tillgängliga</string>
+    <string name="enable_logging">Aktivera loggning</string>
+    <!-- Settings: "Send general feedback" button -->
+    <string name="feedback_general">Allmän återkoppling</string>
+    <string name="prefs_languages_information">Vi använder systemets talsyntes för röstinstruktioner. Många Android-enheter använder Googles talsyntes, som du kan ladda ner eller uppdatera från Google Play (https://play.google.com/store/apps/details?id=com.google.android.tts)</string>
+    <string name="prefs_languages_information_off">För vissa språk behöver du installera en talsyntes eller ett extra språkpaket från en appbutik (Google Play, Samsung Galaxy Store, Huawei AppGallery, F-Droid).\nÖppna enhetens inställningar → Språk och inmatning → Tal → Text till tal.\nHär kan du hantera inställningarna för talsyntes, till exempel ladda ner språkpaket för användning offline, och välja en annan talsyntesmotor.</string>
+    <string name="prefs_languages_information_off_link">Kolla in den här guiden för mer information</string>
+    <string name="transliteration_title">Translitterera till latinska alfabetet</string>
+    <string name="learn_more">Läs mer</string>
+    <!-- User selected the destination by pressing Route To, but the current position is unknown. User needs to select a starting point of a route using search or by tapping on the map and then pressing "Route From". -->
+    <string name="routing_add_start_point">Använd sökfunktionen eller tryck på kartan för att lägga till en startpunkt för rutten</string>
+    <!-- User selected the start of a route by pressing Route From. Now the destination of a route should be selected using search or by tapping on the map and then pressing "Route To". -->
+    <string name="routing_add_finish_point">Använd sökfunktionen eller tryck på kartan för att lägga till en destinationspunkt</string>
+    <string name="planning_route_manage_route">Hantera rutt</string>
+    <string name="button_plan">Planera</string>
+    <string name="placepage_remove_stop">Ta bort stoppet</string>
+    <string name="placepage_add_stop">Lägg till stopp</string>
+    <string name="dialog_error_storage_title">Lagringsåtkomstproblem</string>
+    <string name="dialog_error_storage_message">Extern lagring är inte tillgänglig. SD-kortet kan ha tagits bort eller skadats, eller så är filsystemet skrivskyddat. Kontrollera SD-kortet eller kontakta oss på support@comaps.app</string>
+    <string name="setting_emulate_bad_storage">Simulera fel på lagringen</string>
+    <string name="error_enter_correct_name">Ange ett korrekt namn</string>
+    <string name="bookmark_lists">Favoritlistor</string>
+    <!-- Do not display all bookmark lists on the map -->
+    <string name="bookmark_lists_hide_all">Dölj alla</string>
+    <string name="bookmark_lists_show_all">Visa alla</string>
+    <plurals name="bookmarks_places">
+        <item quantity="one">%d sparad plats</item>
+        <item quantity="other">%d sparade platser</item>
+    </plurals>
+    <string name="bookmarks_create_new_group">Skapa ny lista</string>
+    <!-- Bookmark categories screen, button that opens folder selection dialog to import KML/KMZ/GPX/KMB files -->
+    <string name="bookmarks_import">Importera favoriter</string>
+    <string name="bookmarks_error_message_share_general">Det gick inte att dela på grund av ett programfel</string>
+    <string name="bookmarks_error_title_share_empty">Delningsfel</string>
+    <string name="bookmarks_error_message_share_empty">Kan inte dela en tom lista</string>
+    <string name="bookmarks_error_title_empty_list_name">Namnet kan inte vara tomt</string>
+    <string name="bookmarks_error_message_empty_list_name">Ange ett namn på listan</string>
+    <string name="bookmarks_new_list_hint">Ny lista</string>
+    <string name="bookmarks_error_title_list_name_already_taken">Det här namnet är redan taget</string>
+    <string name="bookmarks_error_message_list_name_already_taken">Vänligen välj ett annat namn</string>
+    <string name="please_wait">Vänligen vänta…</string>
+    <string name="phone_number">Telefonnummer</string>
+    <string name="profile">OpenStreetMap-profil</string>
+    <plurals name="bookmarks_detect_message">
+        <item quantity="one">%d fil hittades. Den visas efter konverteringen.</item>
+        <item quantity="other">%d filer hittades. De visas efter konverteringen.</item>
+    </plurals>
+    <string name="restore">Återställ</string>
+    <plurals name="tracks">
+        <item quantity="one">%d spår</item>
+        <item quantity="other">%d spår</item>
+    </plurals>
+    <!-- Settings privacy group in settings screen -->
+    <string name="prefs_group_privacy">Integritet</string>
+    <string name="privacy_policy">Integritetspolicy</string>
+    <string name="terms_of_use">Allmänna villkor</string>
+    <string name="button_layer_traffic">Trafik</string>
+    <string name="subway">Tunnelbana</string>
+    <string name="layers_title">Kartstilar och lager</string>
+    <string name="bookmarks_empty_list_title">Listan är tom</string>
+    <string name="bookmarks_empty_list_message">För att spara en plats, tryck på kartan och sedan på stjärnikonen</string>
+    <string name="category_desc_more">…mer</string>
+    <string name="export_file">Exportera KMZ</string>
+    <string name="export_file_gpx">Exportera GPX</string>
+    <string name="delete_list">Radera listan</string>
+    <string name="speedcams_alert_title">Fartkameror</string>
+    <string name="place_description_title">Beskrivning av platsen</string>
+    <!-- this text will be shown in application notification preferences opposite checkbox which enable/disable downloader notifications. Devices on Android 8+ are affected. -->
+    <string name="notification_channel_downloader">Kartnedladdning</string>
+    <!-- "Speed cameras" settings menu option (should be short! no more than 47-50 chars) to warn a driver if there is a risk of exceeding the speed limit -->
+    <string name="pref_tts_speedcams_auto">Varna vid fortkörning</string>
+    <!-- Speed camera settings menu option - Always warn (about speedcams) -->
+    <string name="pref_tts_speedcams_always">Varna alltid</string>
+    <!-- Speed camera settings menu option - Never warn (about speedcams) -->
+    <string name="pref_tts_speedcams_never">Varna aldrig</string>
+    <string name="power_managment_title">Energisparläge</string>
+    <string name="power_managment_description">Försök att minska strömförbrukningen på bekostnad av vissa funktioner.</string>
+    <string name="power_managment_setting_never">Aldrig</string>
+    <string name="power_managment_setting_auto">Vid lågt batteri</string>
+    <string name="power_managment_setting_manual_max">Alltid</string>
+    <string name="enable_logging_warning_message">Aktivera det här alternativet tillfälligt för att registrera detaljerade diagnostikloggar om problemet och skicka dem till oss manuellt via ”Rapportera en bugg” i hjälpdialogrutan. Loggarna kan innehålla platsinformation.</string>
+    <string name="routing_options_title">Ruttinställningar</string>
+    <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
+    <string name="avoid_tolls">Undvik avgiftsbelagda vägar</string>
+    <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
+    <string name="avoid_unpaved">Undvik oasfalterade vägar</string>
+    <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
+    <string name="avoid_ferry">Undvik färjor</string>
+    <string name="avoid_motorways">Undvik motorvägar</string>
+    <string name="unable_to_calc_alert_title">Det går inte att beräkna en rutt</string>
+    <string name="unable_to_calc_alert_subtitle">Det gick inte att hitta en rutt. Det kan bero på dina ruttinställningar eller på ofullständiga OpenStreetMap-data. Ändra ruttinställningarna och försök igen.</string>
+    <string name="define_to_avoid_btn">Välj ruttinställningar</string>
+    <string name="change_driving_options_btn">Ruttinställningar aktiverade</string>
+    <string name="toll_road">Avgiftsbelagd väg</string>
+    <string name="unpaved_road">Oasfalterad väg</string>
+    <string name="ferry_crossing">Färjeöverfart</string>
+    <!-- A generic "Yes" button in dialogs -->
+    <string name="yes">Ja</string>
+    <!-- A generic "No" button in dialogs -->
+    <string name="no">Nej</string>
+    <!-- E.g. "WiFi:Yes" -->
+    <string name="yes_available">Ja</string>
+    <!-- E.g. "WiFi:No" -->
+    <string name="no_available">Nej</string>
+    <!-- To indicate the capacity of car parkings, bicycle parkings, electric vehicle charging stations... -->
+    <string name="capacity">Kapacitet: %s</string>
+    <!-- To indicate the network of ATMs, bicycle rentals, electric vehicle charging stations... -->
+    <string name="network">Nätverk: %s</string>
+    <string name="trip_finished">Du är framme!</string>
+    <string name="ok">OK</string>
+    <!-- max. 10 symbols, both iOS and Android -->
+    <string name="sort">Sortera…</string>
+    <!-- Android, title, max 20-22 symbols -->
+    <string name="sort_bookmarks">Sortera favoriter</string>
+    <!-- Android -->
+    <string name="by_default">Som standard</string>
+    <!-- Android -->
+    <string name="by_type">Efter typ</string>
+    <!-- Android -->
+    <string name="by_distance">Efter avstånd</string>
+    <!-- Android -->
+    <string name="by_date">Efter datum</string>
+    <!-- Android -->
+    <string name="by_name">Efter namn</string>
+    <string name="week_ago_sorttype">En vecka sedan</string>
+    <string name="month_ago_sorttype">En månad sedan</string>
+    <string name="moremonth_ago_sorttype">Över en månad sedan</string>
+    <string name="moreyear_ago_sorttype">Över ett år sedan</string>
+    <string name="near_me_sorttype">Nära mig</string>
+    <string name="others_sorttype">Andra</string>
+    <!-- SECTION: Bookmark types used for sorting -->
+    <string name="food_places">Mat</string>
+    <string name="tourist_places">Sevärdheter</string>
+    <string name="museums">Museer</string>
+    <string name="parks">Parker</string>
+    <string name="swim_places">Badplatser</string>
+    <string name="mountains">Berg</string>
+    <string name="animals">Djur</string>
+    <string name="hotels">Hotell</string>
+    <string name="buildings">Byggnader</string>
+    <string name="money">Pengar</string>
+    <string name="shops">Butiker</string>
+    <string name="parkings">Parkeringsplatser</string>
+    <string name="fuel_places">Bensinstationer</string>
+    <string name="medicine">Medicin</string>
+    <string name="search_in_the_list">Sök i listan</string>
+    <string name="religious_places">Religiösa platser</string>
+    <string name="select_list">Välj lista</string>
+    <string name="transit_not_found">Tunnelbanenavigering är ännu inte tillgänglig i den här regionen</string>
+    <string name="dialog_pedestrian_route_is_long_header">Tunnelbanerutt hittades inte</string>
+    <string name="dialog_pedestrian_route_is_long_message">Välj en start- eller målpunkt närmare en tunnelbanestation</string>
+    <string name="button_layer_isolines">Höjdkurvor</string>
+    <string name="isolines_activation_error_dialog">Ladda ner kartdata för området för att aktivera höjdkurvor</string>
+    <string name="isolines_location_error_dialog">Höjdkurvor är ännu inte tillgängliga i det här området</string>
+    <string name="elevation_profile_ascent">Stigning</string>
+    <string name="elevation_profile_descent">Nedstigning</string>
+    <string name="elevation_profile_min_elevation">Min. höjd</string>
+    <string name="elevation_profile_max_elevation">Max. höjd</string>
+    <string name="elevation_profile_difficulty">Svårighetsgrad</string>
+    <string name="elevation_profile_distance">Avst.:</string>
+    <string name="elevation_profile_time">Tid:</string>
+    <string name="isolines_toast_zooms_1_10">Zooma in för att se höjdkurvor</string>
+    <string name="downloader_loading_ios">Laddar ner</string>
+    <string name="enable_keep_screen_on">Behåll skärmen på</string>
+    <!-- Description in preferences -->
+    <string name="enable_keep_screen_on_description">Vid aktivering kommer skärmen alltid att vara på när kartan visas.</string>
+    <!-- OpenStreetMap text on splash screen -->
+    <string name="splash_subtitle">Kartdata från OpenStreetMap</string>
+    <!-- Translated CoMaps site -->
+    <string name="translated_om_site_url">https://comaps.app/sv/</string>
+    <!-- App Tip #00 -->
+    <string name="app_tip_00">Tack för att du använder våra kartor som skapas av gemenskapen!</string>
+    <!-- App tip #01 -->
+    <string name="app_tip_01">Med dina donationer och stöd kan vi skapa de bästa kartorna i världen!</string>
+    <!-- App tip #02 -->
+    <string name="app_tip_02">Gillar du vår app? Vänligen donera för att stödja utvecklingen! Gillar du den inte ännu? Meddela oss, så fixar vi det!</string>
+    <!-- App tip #03 -->
+    <string name="app_tip_03">Om du känner en programutvecklare kan du be personen att lägga till en funktion som du behöver.</string>
+    <!-- App tip #04 -->
+    <string name="app_tip_04">Tryck var som helst på kartan för att välja något. Tryck och håll för att dölja och visa gränssnittet igen.</string>
+    <!-- App tip #05 -->
+    <string name="app_tip_05">Vet du att du kan välja din nuvarande plats på kartan?</string>
+    <!-- App tip #06 -->
+    <string name="app_tip_06">Du kan hjälpa till att översätta vår app till ditt språk.</string>
+    <!-- App tip #07 -->
+    <string name="app_tip_07">Vår app utvecklas av några entusiaster och gemenskapen.</string>
+    <!-- App tip #08 -->
+    <string name="app_tip_08">Du kan enkelt fixa och förbättra kartdata.</string>
+    <!-- App tip #09 -->
+    <string name="app_tip_09">Vårt huvudmål är att bygga snabba, integritetsfokuserade, lättanvända kartor som du kommer att älska.</string>
+    <!-- Text on the Android Auto or CarPlay placeholder screen that maps are displayed on the phone screen -->
+    <string name="car_used_on_the_phone_screen">Du använder nu CoMaps på telefonens skärm</string>
+    <!-- Text on the phone placeholder screen that maps are displayed on the car screen -->
+    <string name="car_used_on_the_car_screen">Du använder nu CoMaps på bilskärmen</string>
+    <!-- Displayed on the phone screen. Android Auto connected -->
+    <string name="aa_connected_title">Du är ansluten till Android Auto</string>
+    <!-- Displayed on the phone screen. Button to display maps on the phone screen instead of a car -->
+    <string name="car_continue_on_the_phone">Fortsätt i telefonen</string>
+    <!-- Displayed on the Android Auto or CarPlay screen. Button to display maps on the car screen instead of a phone. Must be no more than 18 symbols! -->
+    <string name="car_continue_in_the_car">Till bilens skärm</string>
+    <!-- Ask user to grant location permissions -->
+    <string name="aa_location_permissions_request">CoMaps behöver platsåtkomst. När det är säkert kan du kontrollera aviseringen på din telefon.</string>
+    <!-- Notification title for permission request from AA. -->
+    <string name="aa_request_permission_notification">Denna app behöver ditt tillstånd</string>
+    <!-- The text in the activity for location permission request. -->
+    <string name="aa_request_permission_activity_text">CoMaps i Android Auto behöver åtkomst till din position för att fungera korrekt</string>
+    <!-- Grant Permissions button. -->
+    <string name="aa_grant_permissions">Tilldela behörigheter</string>
+    <!-- Outdoors/hiking map style (activity) name in the Styles and Layers dialog -->
+    <string name="button_layer_outdoor">Friluftsliv</string>
+    <!-- Text displayed when a webview or a browser are disabled, and external links can't be opened. -->
+    <string name="browser_not_available">Webbläsaren är inte tillgänglig</string>
+    <string name="volume">Volym</string>
+    <!-- Bookmark categories screen, button that opens share dialog to export all bookmarks and tracks -->
+    <string name="bookmarks_export">Exportera alla favoriter</string>
+    <!-- button in (app) TTS settings, to open the system TTS settings. -->
+    <string name="pref_tts_open_system_settings">Inställningar för talsyntes</string>
+    <!-- toast displayed when pressing the "Speech synthesis system settings" button, and the system settings aren't found. -->
+    <string name="pref_tts_no_system_tts">Inställningar för talsyntes hittades inte, är du säker på att din enhet stöder det?</string>
+    <string name="drive_through">Drive-in</string>
+    <string name="clear_the_search">Rensa sökning</string>
+    <string name="zoom_in">Zooma in</string>
+    <!-- Accessibility text for the zoom-out button on the map -->
+    <string name="zoom_out">Zooma ut</string>
+    <!-- Restaurant or other food place's menu URL field in the Editor -->
+    <string name="website_menu">Länk till matsedel</string>
+    <!-- Button in the Place Page which opens a restaurant or other food place's menu in a browser -->
+    <string name="view_menu">Visa matsedel</string>
+    <!-- Title for the "Open in Another App" button on the PlacePage. -->
+    <string name="open_in_app">Öppna i en annan app</string>
+    <!-- To indicate if the place proposed self service... -->
+    <string name="self_service">Självbetjäning</string>
+    <string name="select_option">Välj alternativ</string>
+    <!-- To indicate if restaurant or other place has outdoor seating -->
+    <string name="outdoor_seating">Sittplatser utomhus</string>
+    <!-- Disclaimer summary shown when Power Saving Mode is enabled -->
+    <string name="power_save_dialog_summary">För att få den mest exakta navigeringen rekommenderar vi att du avaktiverar energisparläget i telefonens batteriinställningar.</string>
+    <!-- Prompt to start recording a track. -->
+    <string name="start_track_recording">Spela in spår</string>
+    <!-- Prompt for stopping a track recording. -->
+    <string name="stop_track_recording">Stoppa inspelning av spår</string>
+    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
+    <string name="stop_without_saving">Stoppa utan att spara</string>
+    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
+    <string name="continue_recording">Fortsätt spela in</string>
+    <!-- Title for the alert when saving a track recording. -->
+    <string name="track_recording_alert_title">Spara i favoriter?</string>
+    <!-- Message for the toast when saving the track recording is finished but nothing to save. -->
+    <string name="track_recording_toast_nothing_to_save">Spåret är tomt – inget att spara</string>
+    <!-- Error message when there are no File Manager apps installed to select a folder when importing Bookmarks and Tracks -->
+    <string name="error_no_file_manager_app">Det går inte att visa dialogrutan för val av mapp eftersom ingen lämplig app är installerad på din enhet. Installera en filhanteringsapp och försök igen.</string>
+    <string name="choose_color">Välj färg</string>
+    <string name="edit_track">Redigera spår</string>
+    <string name="uri_open_location_failed">Ingen app installerad som kan öppna platsen</string>
+    <!-- preference string for using auto theme only in navigation mode -->
+    <string name="nav_auto">Auto i navigering</string>
+    <string name="prefs_group_information">Information</string>
+    <string name="menu">Meny</string>
+    <string name="wikimedia_commons">Wikimedia Commons</string>
+    <string name="opens_in">Öppnar om %s</string>
+    <string name="maps_storage_free_size">%1$s av %2$s ledigt</string>
+    <string name="read_in_wikipedia">Wikipedia</string>
+    <string name="closes_in">Stänger om %s</string>
+    <string name="level_value_generic">Nivå: %s</string>
+    <string name="download_map_title">Ladda ner översiktskartan för hela världen</string>
+    <string name="disconnect_usb_cable_title">Koppla ur USB-kabel</string>
+    <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
+    <string name="editor_add_phone">Lägg till telefonnummer</string>
+    <string name="delete_place_empty_comment_error">Vänligen förklara varför platsen raderas</string>
+    <string name="empty_street_name_error">Ange ett gatunamn</string>
+    <string name="connection_failure">Anslutningsfel</string>
+    <string name="disk_error_title">Diskfel</string>
+    <string name="enable_show_on_lock_screen">Visa på låsskärmen</string>
+    <string name="share_bookmarks_email_body">Hej!\n\nJag bifogar mina favoriter. Öppna dem i CoMaps. Om du inte har appen installerad kan du ladda ner den här: https://www.comaps.app/download/\n\nTrevlig resa med CoMaps!</string>
+    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
+    <string name="telegram_url">https://t.me/CoMapsApp/</string>
+    <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/Sv:Om_OpenStreetMap</string>
+    <string name="change_map_locale">Kartspråk</string>
+    <string name="comma_separated_pair">%1$s, %2$s</string>
+    <string name="panoramax">Panoramax-bild</string>
+    <string name="backup_interval_every_day">Dagligen</string>
+    <string name="backup_interval_every_week">Veckovis</string>
+    <string name="app_site_url">https://comaps.app/sv/</string>
+    <string name="saved">Sparad</string>
+    <string name="pref_left_button_title">Inställning för vänster knapp</string>
+    <string name="pref_backup_title">Säkerhetskopiering av favoriter</string>
+    <string name="pref_backup_now_summary_empty_lists">Inga favoriter att säkerhetskopiera</string>
+    <string name="dialog_report_error_missing_folder">Den valda platsen för säkerhetskopiering är inte tillgänglig eller skrivbar. Vänligen välj en annan plats.</string>
+    <string name="pref_backup_now_title">Säkerhetskopiera nu</string>
+    <string name="pref_left_button_disable">Inaktivera</string>
+    <string name="pref_backup_summary">Säkerhetskopiera automatiskt till en mapp på din enhet</string>
+    <string name="pref_backup_now_summary">Skapa en säkerhetskopia omedelbart</string>
+    <string name="pref_backup_now_summary_progress">Säkerhetskopiering pågår…</string>
+    <string name="pref_backup_now_summary_ok">Säkerhetskopiering slutförd</string>
+    <string name="pref_backup_now_summary_failed">Säkerhetskopiering misslyckades</string>
+    <string name="pref_backup_now_summary_folder_unavailable">Mappen för säkerhetskopiering är inte tillgänglig</string>
+    <string name="pref_backup_location_summary_initial">Välj först en mapp och ge appen åtkomst till den</string>
+    <string name="pref_backup_interval_title">Automatisk säkerhetskopiering</string>
+    <string name="backup_interval_manual_only">Av (endast manuellt)</string>
+    <string name="pref_backup_location_title">Plats för säkerhetskopiering</string>
+    <string name="open_now">Öppet nu</string>
+    <string name="closed_now">Stängt nu</string>
+    <string name="at">kl. %s</string>
+    <string name="enable_show_on_lock_screen_description">Vid aktivering kommer appen fungera på låsskärmen även när enheten är låst.</string>
+    <string name="about_help">Om och hjälp</string>
+    <string name="share_track">Dela spår</string>
+    <string name="delete_track_dialog_title">Ta bort %s?</string>
+    <string name="existence_confirmed_time_ago">Existens bekräftad %s</string>
+    <string name="hours_confirmed_time_ago">Bekräftat %s</string>
+    <string name="editor_building_levels">Våningar (inkl. bottenplan, exkl. takvåningar)</string>
+    <string name="editor_level">Våningsplan (0 är bottenplan)</string>
+    <string name="error_enter_correct_level">Ange ett giltigt nummer för våningsplan</string>
+    <string name="avoid_steps">Undvik trappor</string>
+    <string name="avoid_paved">Undvik asfalterade vägar</string>
+    <string name="error_value_must_be_positive">Värdet måste vara positivt</string>
+    <string name="error_invalid_number">Ogiltigt tal</string>
+    <string name="vehicle">Fordon</string>
+    <string name="route_type">Ruttyp</string>
+    <string name="clear">Rensa</string>
+    <string name="offline_explanation_title">Offlinekartor</string>
+    <string name="charge_socket_count">Antal</string>
+    <string name="charge_socket_unknown_other">Annat eller okänt</string>
+    <string name="bookmark_color">Färg för favoriter</string>
+    <string name="ruler">Måttstock</string>
+    <string name="bicycle">Cykel</string>
+    <string name="pedestrian">Gående</string>
+    <string name="error_enter_correct_line_page">Ange ett giltigt LINE-ID eller en webbadress</string>
+    <string name="move_maps_error">Kunde inte flytta kartfiler</string>
+    <string name="opens_at">Öppnar kl. %s</string>
+    <string name="closes_at">Stänger kl. %s</string>
+    <string name="opens_day_at">Öppnar på %1$s kl. %2$s</string>
+    <string name="closes_day_at">Stänger på %1$s kl. %2$s</string>
+    <plurals name="minutes_short">
+        <item quantity="one">%d min</item>
+        <item quantity="other">%d min</item>
+    </plurals>
+    <string name="mb_downloaded">%1$d MB / %2$d MB</string>
+    <string name="editor_place_doesnt_exist_description">Beskriv hur platsen ser ut nu för att skicka en felanmälan till OpenStreetMap-gemenskapen</string>
+    <string name="editor_mark_business_vacant_description">Använd detta om verksamheten har flyttat ut och lokalen är tom och redo för en ny hyresgäst.</string>
+    <string name="error_enter_correct_instagram_page">Ange ett giltigt Instagram-användarnamn eller en webbadress</string>
+    <string name="about_headline">Ett öppet projekt som drivs av gemenskapen</string>
+    <string name="prefs_group_map_appearance">Kartans utseende</string>
+    <string name="prefs_group_map_appearance_summary">Kartspråk, textstorlek, 2D-/3D-byggnader</string>
+    <string name="prefs_group_interface">Gränssnitt</string>
+    <string name="prefs_group_interface_summary">Nattläge, knappar, språk</string>
+    <string name="prefs_group_data_management">Datahantering</string>
+    <string name="prefs_group_route_summary">Längdenheter, röstinstruktioner, ruttinställningar</string>
+    <string name="prefs_group_privacy_summary">Sökhistorik</string>
+    <string name="power_management">Energiinställningar</string>
+    <string name="pref_speedlimit_title">Visa hastighetsgränser</string>
+    <string name="charge_socket_type1">Typ 1</string>
+    <string name="unknown_power_output">okänt</string>
+    <string name="stop">Stopp</string>
+    <string name="pref_maplanguage_local">Lokalt språk</string>
+    <string name="search_in_all_lists">Sök i alla listor</string>
+    <string name="bookmark_share_email_subject">Följ länken %1$s eller klistra in koordinaterna %2$s i din kartapp för att se den här platsen.</string>
+    <string name="my_position_share_email">Följ länken %1$s eller klistra in koordinaterna %2$s i din kartapp för att se min position.</string>
+    <string name="pref_about_summary">Rapportera problem, få hjälp, donera\nVersion: v%1$s</string>
+    <string name="prefs_group_data_management_summary">Kartlagring, säkerhetskopiering av favoriter</string>
+    <string name="prefs_group_advanced_summary">Aktivera loggning</string>
+    <string name="download_resources_custom_url_summary_none">Inte angivet</string>
+    <string name="editor_business_vacant_button">Verksamhetslokalen är ledig</string>
+    <string name="download_resources_custom_url_message">Ange en annan server för kartnedladdningar. Lämna fältet tomt för att använda CoMaps standardserver.</string>
+    <string name="tts_toggle_enable">Aktivera röstinstruktioner</string>
+    <string name="tts_toggle_disable">Inaktivera röstinstruktioner</string>
+    <string name="enable_long_tap_fullscreen">Tryck och håll för att dölja användargränssnittet</string>
+    <string name="long_tap_disabled_toast">För att dölja användargränssnittet, aktivera tryck och håll i inställningarna</string>
+    <string name="downloader_check_updates_button">Sök efter uppdateringar</string>
+    <string name="downloader_check_updates_checking">Söker efter uppdateringar...</string>
+    <string name="downloader_check_updates_updated">Kartuppdateringar tillgängliga!</string>
+    <string name="downloader_check_updates_no_updates">Inga uppdateringar tillgängliga</string>
+    <string name="downloader_check_updates_eol">Den här appversionen får inga fler kartuppdateringar. Uppdatera appen!</string>
+    <string name="downloader_check_updates_error">Fel vid sökning efter uppdateringar</string>
+    <string name="opens_tomorrow_at">Öppnar imorgon kl. %s</string>
+    <string name="oh_unknown">Okända öppettider</string>
+    <string name="editor_mark_business_vacant_title">Markera verksamhetslokalen som ledig</string>
+    <string name="editor_submit">Publicera</string>
+    <string name="error_enter_correct_facebook_page">Ange en giltig webbadress, ett kontonamn eller ett sidnamn på Facebook</string>
+    <string name="error_enter_correct_twitter_page">Ange ett giltigt Twitter-användarnamn eller en webbadress</string>
+    <string name="error_enter_correct_vk_page">Ange ett giltigt VK-användarnamn eller en webbadress</string>
+    <string name="error_enter_correct_fediverse_page">Ange ett giltigt Mastodon-användarnamn eller en webbadress</string>
+    <string name="error_enter_correct_bluesky_page">Ange ett giltigt Bluesky-användarnamn eller en webbadress</string>
+    <string name="place_page_map_too_old_title">Föråldrade kartdata</string>
+    <string name="place_page_map_too_old_description">Dina kartdata är mycket gamla. Uppdatera kartan.</string>
+    <string name="place_page_app_too_old_description">Dina kartdata är mycket gamla. Uppdatera CoMaps-appen.</string>
+    <string name="place_page_update_too_old_map">Uppdatera kartregion</string>
+    <string name="place_page_too_old_to_edit">Redigering av OpenStreetMap är inaktiverad eftersom kartdata är för gamla.</string>
+    <string name="osm_note_hint">Alternativt kan du lämna en kommentar på OpenStreetMap, så att någon annan kan lägga till eller korrigera en plats här.</string>
+    <string name="osm_note_toast">Kommentaren skickas till OpenStreetMap</string>
+    <string name="pref_font_size">Textstorlek för kartetiketter</string>
+    <string name="decrease_font_size">Minska textstorleken på kartetiketter</string>
+    <string name="prefs_speed_cameras_information">Varningar för fartkameror är inaktiverade i länder där sådana varningar är förbjudna enligt lokal lagstiftning.</string>
+    <string name="planning_route_preview">Förhandsgranska</string>
+    <string name="prefs_group_power_summary">Tid innan skärmen släcks, mobildata</string>
+    <string name="bookmarks_text_placement_title">Visa namn på favoriter på kartan</string>
+    <string name="population">Befolkning: %s</string>
+    <string name="sort_categories">Sortera favoritlistor</string>
+    <string name="setting_value_system_default">Följ systemets inställning</string>
+    <string name="by_recently_used">Efter senaste användning</string>
+    <string name="by_custom">Efter anpassad ordning</string>
+    <string name="editor_add_select_category_all_subtitle">Alla kategorier</string>
+    <string name="disk_error">Kunde inte skapa mapp och flytta filer till enhetens interna lagring eller SD-kortet</string>
+    <string name="change_app_locale">Appens språk</string>
+    <string name="pref_backup_status_summary_success">Senaste lyckade säkerhetskopieringen</string>
+    <string name="pref_backup_history_title">Antal säkerhetskopior att spara</string>
+    <string name="dialog_report_error_with_logs">Skicka oss en felrapport:\n - Öppna Inställningar och välj ”Avancerat”\n - Slå på ”Aktivera loggning”\n - Återskapa problemet\n - Öppna ”Om och hjälp”, tryck på ”Rapportera en bugg” och skicka rapporten via e-post eller chatt\n - Inaktivera loggning</string>
+    <string name="destination">Destination</string>
+    <string name="pref_tts_no_system_tts_short">Ingen talsyntesmotor hittades. Kontrollera appinställningarna</string>
+    <string name="navigation_start_tts_message">"Startar navigering. Språk för röstinstruktioner: "</string>
+    <string name="navigation_start_tts_disabled_message">Röstinstruktioner inaktiverade: ingen talsyntesmotor är tillgänglig</string>
+    <string name="charge_socket_type2">Typ 2 (utan kabel)</string>
+    <string name="charge_socket_type2_cable">Typ 2 (med kabel)</string>
+    <string name="charge_socket_type2_combo">Typ 2-kombo</string>
+    <string name="charge_socket_type1_combo">Typ 1-kombo</string>
+    <string name="charge_socket_nacs">NACS</string>
+    <string name="charge_socket_chademo">CHAdeMO</string>
+    <string name="charge_socket_schuko">Hushållsuttag (EU)</string>
+    <string name="unknown_socket_type">okänt uttag</string>
+    <string name="edit_socket_info_tooltip">Skapa nya uttag eller redigera befintliga.</string>
+    <string name="charging_station_available_sockets">Tillgängliga uttag</string>
+    <string name="charge_socket_power">Effekt (kW)</string>
+    <string name="editor_socket">Redigera uttag</string>
+    <string name="unknown_count">okänt</string>
+    <string name="offline_explanation_text">En karta måste laddas ner för att visa området och navigera i området.\nLadda ner kartor för de områden du vill resa i.</string>
+    <string name="list_description_empty">Redigera listan för att lägga till en beskrivning</string>
+    <string name="pref_alt_map_lang_handling">Alternativa kartspråk</string>
+    <string name="pref_alt_map_lang_handling_ignore_alternatives">Använd inte alternativa språk</string>
+    <string name="pref_alt_map_lang_handling_system_order">Använd i systemets språkordning</string>
+    <string name="pref_alt_map_lang_handling_local_only">Föredra och använd endast där språket är lokalt</string>
+    <string name="location_privacy_info">Appar tar emot platsdata från operativsystemets platstjänst, som kan dela din plats med Google och/eller din enhetstillverkare. Använd ett integritetsskyddande Android-OS för att undvika detta.</string>
+    <string name="location_privacy">Platsintegritet</string>
+    <string name="rooms">%s rum</string>
+    <string name="invalid_route">Ogiltig rutt</string>
+    <string name="building_route">Beräknar rutt…</string>
+    <string name="route_not_started">Rutten ej startad</string>
+    <string name="on_route">På rutten</string>
+    <string name="route_needs_rebuild">Rutten behöver beräknas om</string>
+    <string name="route_finished">Rutten avslutad</string>
+    <string name="not_following_route">Följer inte rutt</string>
+    <string name="route_recalculating">Beräknar om rutten…</string>
+    <string name="pref_openexternallinks_title">Öppna länkar från tredje parter automatiskt</string>
+    <string name="pref_openexternallinks_summary">Öppna länkar från tredje parter automatiskt i CoMaps</string>
+    <string name="pref_aa_support_title">Android Auto</string>
+    <string name="pref_aa_support_summary_yes">Appen har installerats via Google Play, du kan använda den i din bil.</string>
+    <string name="pref_aa_support_summary_no">Appen har inte installerats via Google Play, du kan inte använda den i din bil. Tryck på inställningen för att se mera information på vår sida för vanliga frågor.</string>
+    <string name="pref_enable_auto_reroute_title">Automatisk omberäkning av rutt</string>
+    <string name="pref_enable_auto_reroute_description">När funktionen är aktiverad skapas en ny rutt automatiskt om du avviker från den planerade rutten.</string>
+    <string name="recalculate_route">Beräkna om</string>
+    <string name="off_route">Du har avvikit från rutten</string>
+    <string name="editor_add_select_category_recent_subtitle">Nyligen använda</string>
+    <string name="capacity_disabled_no">Det finns inga parkeringsplatser för rörelsehindrade</string>
+    <string name="capacity_charging_yes">Det finns parkeringsplatser med laddare</string>
+    <string name="capacity_charging_no">Det finns inga parkeringsplatser med laddare</string>
+    <string name="stars_1">1-stjärnigt</string>
+    <string name="stars_2">2-stjärnigt</string>
+    <string name="stars_3">3-stjärnigt</string>
+    <string name="stars_4">4-stjärnigt</string>
+    <string name="stars_5">5-stjärnigt</string>
+</resources>
