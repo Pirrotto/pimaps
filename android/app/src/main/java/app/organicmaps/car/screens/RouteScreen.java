@@ -144,7 +144,7 @@ public class RouteScreen extends BaseMapScreen
         PiMapsGoogleTraffic.get().effectiveDelaySec(Framework.nativeGetTrafficDelaySeconds(), hasStops) / 60f);
     if (delayMin >= 1)
       row.addText(ctx.getString(R.string.pimaps_traffic_delay, delayMin));
-    row.setImage(icon(R.drawable.ic_turn_finish));
+    row.setImage(icon(CarDirection.REACHED_YOUR_DESTINATION.getTurnRes()));
     return row.build();
   }
 
