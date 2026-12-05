@@ -41,7 +41,11 @@ public final class PiMapsGoogleTraffic
 {
   private static final String TAG = PiMapsGoogleTraffic.class.getSimpleName();
 
-  public static final String PREF_ENABLED = "pref_pimaps_google_traffic";
+  /**
+   * On only after the user accepted the explanation dialog (Settings > Navigation). The key changed when the
+   * consent dialog was introduced, so nobody keeps an old "on" without having accepted it.
+   */
+  public static final String PREF_ENABLED = "pref_pimaps_google_traffic_consent";
   private static final String PREF_COUNT_DAY = "pimaps_google_count_day";
   private static final String PREF_COUNT = "pimaps_google_count";
 
@@ -94,11 +98,10 @@ public final class PiMapsGoogleTraffic
   private static final long DELAY_FRESH_MS = 5 * 60_000;
   private static final String PREF_LAST_STATUS = "pimaps_google_last_status";
 
-  private PiMapsGoogleTraffic()
-  {
-    mCookies.put("SOCS", "CAESHAgBEhIaAB");
-    mCookies.put("CONSENT", "YES+");
-  }
+  /** Bumped when the user turns Google off: answers of requests still out are then thrown away. */
+  private int mGeneration;
+
+  private PiMapsGoogleTraffic() {}
 
   @NonNull
   public static PiMapsGoogleTraffic get()
@@ -108,7 +111,7 @@ public final class PiMapsGoogleTraffic
 
   public static boolean isEnabled(@NonNull Context ctx)
   {
-    return PreferenceManager.getDefaultSharedPreferences(ctx).getBoolean(PREF_ENABLED, true);
+    return PreferenceManager.getDefaultSharedPreferences(ctx).getBoolean(PREF_ENABLED, false);
   }
 
   /** Last result for the settings diagnostics line (survives restarts), empty before the first request. */
@@ -171,9 +174,28 @@ public final class PiMapsGoogleTraffic
     final double dLat = end.getLat();
     final double dLon = end.getLon();
     final Context app = ctx.getApplicationContext();
+    final int generation = mGeneration;
     mExecutor.execute(() -> {
       final Result r = fetch(app, oLat, oLon, dLat, dLon);
+      r.generation = generation;
       mMain.post(() -> onResult(r));
+    });
+  }
+
+  /**
+   * The user switched Google off: no more requests, the session cookies (consent included) are dropped, answers
+   * still on their way are ignored and the route goes back to TomTom alone. Turning it on asks for consent again.
+   */
+  @MainThread
+  public void revoke()
+  {
+    mGeneration++;
+    mBusy = false;
+    mStatus = "";
+    clear();
+    mExecutor.execute(() -> {
+      mCookies.clear();
+      mWarmed = false;
     });
   }
 
@@ -195,6 +217,9 @@ public final class PiMapsGoogleTraffic
   @MainThread
   private void onResult(@NonNull Result r)
   {
+    // Switched off (or off and on again) while this request was out: drop it.
+    if (r.generation != mGeneration || mAppContext == null || !isEnabled(mAppContext))
+      return;
     mBusy = false;
     // The log keeps the technical line; the settings show a localized one with the time of the answer.
     if (mAppContext != null)
@@ -236,6 +261,7 @@ public final class PiMapsGoogleTraffic
   private static final class Result
   {
     boolean ok;
+    int generation;
     int delaySec = -1;
     int slowStretches;
     @NonNull
@@ -254,6 +280,13 @@ public final class PiMapsGoogleTraffic
     final Result r = new Result();
     try
     {
+      // Only reached when the user has accepted: the cookies say the consent page was answered, as a browser
+      // that accepted it would.
+      if (mCookies.isEmpty())
+      {
+        mCookies.put("SOCS", "CAESHAgBEhIaAB");
+        mCookies.put("CONSENT", "YES+");
+      }
       if (!mWarmed)
       {
         // Like a browser opening maps.google.com first: picks up the session cookies the data requests expect.

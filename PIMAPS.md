@@ -26,7 +26,9 @@ CoMaps' own speed-camera data is already removed from Swiss and German maps at m
 ## Traffic sources
 
 - **TomTom** (official API, the user's own key): flow tiles for the map and the route colours, and incidents.
-- **Google** (`PiMapsGoogleTraffic`, optional, on by default, Settings → Navigation): while navigating, every
+- **Google** (`PiMapsGoogleTraffic`, optional, off by default; turning it on shows a consent dialog each time,
+  and the consent cookies are only set after "Accept"; turning it off stops requests, drops cookies and removes
+  Google's traffic from the route): while navigating, every
   2 minutes, the app asks Google's public Maps web endpoint for a driving route from the current position to the
   destination, logged out, the way the Google Maps website does (approach studied from Vela Maps; our own code).
   The congested stretches of that route are matched onto PiMaps' route in the core

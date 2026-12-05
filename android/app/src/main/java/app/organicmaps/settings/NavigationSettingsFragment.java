@@ -75,11 +75,23 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
       updateTrafficStatus();
       return true;
     });
-    final Preference google = getPreference(getString(R.string.pref_pimaps_google_traffic));
+    // PiMaps: Google traffic needs explicit consent each time it is turned on; off stops everything at once.
+    final androidx.preference.TwoStatePreference google =
+        getPreference(getString(R.string.pref_pimaps_google_traffic));
     google.setOnPreferenceChangeListener((p, value) -> {
       if (!(Boolean) value)
-        requireView().post(() -> app.organicmaps.routing.PiMapsGoogleTraffic.get().clear());
-      return true;
+      {
+        requireView().post(() -> app.organicmaps.routing.PiMapsGoogleTraffic.get().revoke());
+        return true;
+      }
+      new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+          .setTitle(R.string.pimaps_google_consent_title)
+          .setMessage(R.string.pimaps_google_consent_message)
+          .setPositiveButton(R.string.pimaps_google_consent_accept, (d, w) -> google.setChecked(true))
+          .setNegativeButton(R.string.pimaps_google_consent_cancel, null)
+          .show();
+      // Stays off until "Accept".
+      return false;
     });
     final Preference enforcement = getPreference(getString(R.string.pref_pimaps_enforcement_alerts));
     enforcement.setOnPreferenceChangeListener((p, value) -> {

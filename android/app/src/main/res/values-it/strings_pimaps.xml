@@ -112,4 +112,8 @@
   <string name="pimaps_arrived">Sei arrivato!</string>
   <string name="pimaps_essential_map_title">Mappa essenziale</string>
   <string name="pimaps_essential_map_summary">Mappa più pulita anche quando non navighi: strade e luoghi utili alla guida, niente civici, ristoranti o negozi. La ricerca trova comunque tutto e lo mostra sulla mappa.</string>
+  <string name="pimaps_google_consent_title">Usare il traffico Google?</string>
+  <string name="pimaps_google_consent_message">Durante la navigazione PiMaps manda a Google la tua posizione e la destinazione ogni 2 minuti, come fa il sito di Google Maps senza account, per avere il traffico sul percorso.\n\nNon è un servizio ufficiale di Google: può smettere di funzionare in qualsiasi momento. Se non funziona, si usa il traffico TomTom.\n\nPuoi spegnerlo qui quando vuoi.</string>
+  <string name="pimaps_google_consent_accept">Accetto</string>
+  <string name="pimaps_google_consent_cancel">Annulla</string>
 </resources>
