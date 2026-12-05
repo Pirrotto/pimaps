@@ -10,6 +10,7 @@
 #include "routing/turn_candidate.hpp"
 #include "routing/turns.hpp"
 
+#include "indexer/classificator.hpp"
 #include "indexer/feature_data.hpp"
 #include "indexer/feature_meta.hpp"
 #include "indexer/ftypes_matcher.hpp"
@@ -97,6 +98,23 @@ void DirectionsEngine::LoadPathAttributes(FeatureID const & featureId, LoadedPat
   pathSegment.m_isLink = m_linkChecker(types);
   pathSegment.m_onRoundabout = m_roundAboutChecker(types);
   pathSegment.m_isOneWay = m_onewayChecker(types);
+  // PiMaps (tunnels): highway-*-tunnel, so the app can estimate the position only where GPS is expected to drop.
+  pathSegment.m_isTunnel = false;
+  for (uint32_t const type : types)
+  {
+    if (ftype::GetLevel(type) != 3)
+      continue;
+    ClassifObject const * obj = classif().GetRoot()->GetObject(ftype::GetValue(type, 0));
+    if (obj == nullptr || obj->GetName() != "highway")
+      continue;
+    obj = obj->GetObject(ftype::GetValue(type, 1));
+    obj = obj ? obj->GetObject(ftype::GetValue(type, 2)) : nullptr;
+    if (obj != nullptr && obj->GetName() == "tunnel")
+    {
+      pathSegment.m_isTunnel = true;
+      break;
+    }
+  }
 
   pathSegment.m_roadNameInfo.m_mwmId = ft->GetID();
   pathSegment.m_roadNameInfo.m_isLink = pathSegment.m_isLink;
@@ -354,6 +372,7 @@ void DirectionsEngine::MakeTurnAnnotation(IndexRoadGraph::EdgeVector const & rou
     {
       auto const & junction = loadedSegment.m_path[i + 1];
       routeSegments.emplace_back(loadedSegment.m_segments[i], TurnItem(), junction, rni, loadedSegment.m_onRoundabout);
+      routeSegments.back().SetTunnel(loadedSegment.m_isTunnel);
       if (i == 0)
         rni = {"", "", "", "", "", loadedSegment.m_isLink};
     }
@@ -371,6 +390,7 @@ void DirectionsEngine::MakeTurnAnnotation(IndexRoadGraph::EdgeVector const & rou
 
     routeSegments.emplace_back(loadedSegment.m_segments.back(), turnItem, loadedSegment.m_path.back(),
                                rni, loadedSegment.m_onRoundabout);
+    routeSegments.back().SetTunnel(loadedSegment.m_isTunnel);
   }
 
   // ASSERT_EQUAL(routeSegments.front().GetJunction(), result.GetStartPoint(), ());

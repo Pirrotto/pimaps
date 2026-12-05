@@ -59,15 +59,23 @@ public class LocationHelper implements BaseLocationProvider.Listener
   private Handler mHandler;
   private Runnable mLocationTimeoutRunnable = this::notifyLocationUpdateTimeout;
 
-  // PiMaps (tunnels): when GPS disappears during car navigation, keep moving along the route.
+  // PiMaps (tunnels): when GPS disappears during car navigation near or inside a tunnel of the route
+  // (RoutingSession::GetTunnelAhead), keep moving along the route until the tunnel exit plus a margin.
   private static final long TUNNEL_TICK_MS = 1000;
-  // Fixes come about once a second: after 1.5 s without one the arrow starts moving on its own.
-  private static final long TUNNEL_START_GAP_MS = 1500;
+  // Fixes come about once a second: after 2 s without one, near or in a tunnel, the arrow moves on its own.
+  private static final long TUNNEL_START_GAP_MS = 2000;
+  // Estimate only when GPS drops at most this far before a tunnel entrance on the route, or inside a tunnel.
+  private static final double TUNNEL_ENTRY_WINDOW_M = 150;
+  // The estimate goes at most this far past the tunnel exit; then it stops and any fix is accepted.
+  private static final double TUNNEL_EXIT_MARGIN_M = 200;
+  // Upper bound of the estimate for this tunnel, in metres from the last real fix (set when it starts).
+  private double mTunnelLimitM;
+  // The estimate for this GPS gap reached its limit (or was never possible): wait for a real fix.
+  private boolean mTunnelGapDone;
   private static final long TUNNEL_MAX_GAP_MS = 3 * 60 * 1000;
   private static final float TUNNEL_MIN_SPEED_MPS = 4.0f; // ~15 km/h: stopped in a queue = no prediction.
   // Never estimate more than this far from the last real fix: a queue in the tunnel would otherwise put the
   // position kilometres ahead of the car (early turn announcements, reroute when GPS comes back).
-  private static final double TUNNEL_MAX_DISTANCE_M = 1800;
   private double mTunnelDistanceM;
   private boolean mTunnelActive;
   // PiMaps: a coarse fix (cell towers / Wi-Fi, hundreds of metres) inside a tunnel would make the arrow jump
@@ -233,9 +241,7 @@ public class LocationHelper implements BaseLocationProvider.Listener
     }
 
     // PiMaps (tunnels): while estimating, ignore coarse fixes; keep estimating until a usable one arrives.
-    if (mTunnelActive && location.getAccuracy() > TUNNEL_EXIT_MAX_ACCURACY_M && mLastRealLocation != null
-        && (SystemClock.elapsedRealtimeNanos() - mLastRealLocation.getElapsedRealtimeNanos()) / 1_000_000L
-               < TUNNEL_MAX_GAP_MS)
+    if (mTunnelActive && location.getAccuracy() > TUNNEL_EXIT_MAX_ACCURACY_M)
     {
       Logger.d(TAG, "Tunnel: ignored coarse fix, accuracy " + Math.round(location.getAccuracy()) + " m");
       return;
@@ -279,6 +285,7 @@ public class LocationHelper implements BaseLocationProvider.Listener
 
     mSavedLocation = location;
     mLastRealLocation = location;
+    mTunnelGapDone = false;
     mMyPosition = null;
     if (mTunnelActive)
     {
@@ -286,6 +293,7 @@ public class LocationHelper implements BaseLocationProvider.Listener
       // moves back onto the route instead of treating it as leaving the route.
       mTunnelActive = false;
       mTunnelDistanceM = 0;
+      mTunnelLimitM = 0;
       if (!mInFirstRun)
         Framework.nativeOnTunnelExit(location.getLatitude(), location.getLongitude(), location.getAccuracy(),
                                      location.getSpeed(), location.getBearing());
@@ -309,24 +317,51 @@ public class LocationHelper implements BaseLocationProvider.Listener
 
     final long now = SystemClock.elapsedRealtime();
     final long sinceReal = now - real.getElapsedRealtimeNanos() / 1_000_000L;
+    if (sinceReal > TUNNEL_MAX_GAP_MS && mTunnelActive)
+    {
+      // Far too long without GPS: give up the estimate so coarse fixes are accepted again.
+      mTunnelActive = false;
+      mTunnelGapDone = true;
+    }
     if (sinceReal < TUNNEL_START_GAP_MS || sinceReal > TUNNEL_MAX_GAP_MS)
+      return;
+    if (mTunnelGapDone)
       return;
     final float speed = real.hasSpeed() ? real.getSpeed() : 0f;
     if (speed < TUNNEL_MIN_SPEED_MPS)
       return;
 
-    if (mTunnelDistanceM >= TUNNEL_MAX_DISTANCE_M)
-      return;  // hold the last estimate until GPS comes back
+    if (!mTunnelActive)
+    {
+      // Start only near or inside a tunnel of the route: elsewhere a lost fix is a phone problem, not a tunnel.
+      final double[] tunnel = Framework.nativeGetTunnelAhead(TUNNEL_ENTRY_WINDOW_M);
+      if (tunnel == null || tunnel.length < 3 || tunnel[1] <= tunnel[2])
+      {
+        mTunnelGapDone = true;
+        return;
+      }
+      // tunnel = {startM, endM, currentM} from the start of the route; the limit counts from the last fix.
+      mTunnelLimitM = tunnel[1] + TUNNEL_EXIT_MARGIN_M - tunnel[2];
+      mTunnelDistanceM = 0;
+    }
+    if (mTunnelDistanceM >= mTunnelLimitM)
+    {
+      // Past the exit plus margin: stop estimating and take whatever fix comes next.
+      Logger.d(TAG, "Tunnel estimate ended after " + Math.round(mTunnelDistanceM) + " m");
+      mTunnelActive = false;
+      mTunnelGapDone = true;
+      return;
+    }
 
     final double dtSec = (now - mLastNotifyElapsedMs) / 1000.0;
     if (dtSec <= 0)
       return;
-    // Traffic on the road ahead (e.g. a queue in the tunnel) wins when it is slower than the last fix.
+    // The lower of the last measured speed and the traffic speed on the road ahead (e.g. a queue in the tunnel).
     float useSpeed = speed;
     final double trafficSpeed = Framework.nativeGetExpectedSpeedAhead();
     if (trafficSpeed > 0 && trafficSpeed < useSpeed)
       useSpeed = (float) trafficSpeed;
-    final double step = Math.min(useSpeed * dtSec, TUNNEL_MAX_DISTANCE_M - mTunnelDistanceM);
+    final double step = Math.min(useSpeed * dtSec, mTunnelLimitM - mTunnelDistanceM);
     final double[] predicted = Framework.nativePredictPositionOnRoute(step);
     if (predicted == null || predicted.length < 3)
       return;

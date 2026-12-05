@@ -385,6 +385,12 @@ public class Framework
   public static native int nativeGetTrafficDelaySeconds();
   /** PiMaps: metres left along the active route to the destination, -1 without a route. */
   public static native double nativeGetRemainingRouteMeters();
+  /**
+   * PiMaps (tunnels): {startM, endM, currentM} of the next tunnel on the route within maxAheadM, or of the one the
+   * position is in, all from the start of the route; null when there is none.
+   */
+  @Nullable
+  public static native double[] nativeGetTunnelAhead(double maxAheadM);
   /** PiMaps: traffic delay up to the next intermediate stop, or to the destination when there is none. */
   public static native int nativeGetTrafficDelaySecondsToNextStop();
   /**

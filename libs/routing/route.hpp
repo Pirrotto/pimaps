@@ -266,6 +266,9 @@ public:
   void SetSpeedLimit(SpeedInUnits const & speed) { m_speedLimit = speed; }
 
   bool IsOnRoundabout() const { return m_onRoundabout; }
+  /// PiMaps (tunnels): the segment's feature is a tunnel (highway-*-tunnel).
+  bool IsTunnel() const { return m_isTunnel; }
+  void SetTunnel(bool isTunnel) { m_isTunnel = isTunnel; }
 
 private:
   Segment m_segment;
@@ -283,6 +286,7 @@ private:
 
   /** @brief Whether the road is part of a roundabout. */
   bool m_onRoundabout = false;
+  bool m_isTunnel = false;
 
   /// Speed limit of |m_segment| if any.
   SpeedInUnits m_speedLimit;

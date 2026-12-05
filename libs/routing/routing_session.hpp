@@ -180,6 +180,16 @@ public:
   };
   std::vector<UpcomingTurn> GetUpcomingTurns(size_t maxCount) const;
 
+  /// PiMaps (tunnels): the next tunnel on the route whose entrance is at most |maxAheadM| ahead of the current
+  /// position, or the one the current position is in. Distances are from the start of the route, in metres.
+  struct TunnelAhead
+  {
+    double m_startM = 0.0;
+    double m_endM = 0.0;
+    double m_currentM = 0.0;  // current position, from the start of the route
+  };
+  std::optional<TunnelAhead> GetTunnelAhead(double maxAheadM) const;
+
   /// PiMaps: metres left along the route to the destination, or -1 without a route.
   double GetRemainingRouteMeters() const;
 

@@ -53,3 +53,10 @@ the speed stays above the OpenStreetMap limit by 5 km/h or 5 % for 4 s.
   system animations are off.
 - Typography: `PiMapsType` with Roboto Flex (variable font, SIL Open Font License 1.1, downloaded by the build into
   `assets/fonts`); high-legibility mode makes it heavier and wider.
+
+## Tunnels
+
+Route segments carry a tunnel flag (highway-*-tunnel, set in `DirectionsEngine::LoadPathAttributes`).
+`RoutingSession::GetTunnelAhead` gives the next tunnel on the route. `LocationHelper` estimates the position only
+when GPS is lost (2 s) within 150 m before a tunnel entrance or inside one, at the lower of the last speed and the
+traffic speed, up to the tunnel exit plus 200 m. Coarse fixes (> 50 m) are ignored only while that estimate runs.

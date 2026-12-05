@@ -2013,6 +2013,20 @@ JNIEXPORT jint JNICALL Java_app_organicmaps_sdk_Framework_nativeGetTrafficDelayS
   return static_cast<jint>(frm()->GetRoutingManager().RoutingSession().GetTrafficDelayToNextStopSec() + 0.5);
 }
 
+// PiMaps (tunnels): {startM, endM, currentM} of the next tunnel within maxAheadM (or the one we are in), all
+// measured from the start of the route; null when there is none.
+JNIEXPORT jdoubleArray JNICALL Java_app_organicmaps_sdk_Framework_nativeGetTunnelAhead(JNIEnv * env, jclass,
+                                                                                      jdouble maxAheadM)
+{
+  auto const tunnel = frm()->GetRoutingManager().RoutingSession().GetTunnelAhead(maxAheadM);
+  if (!tunnel)
+    return nullptr;
+  jdouble const values[] = {tunnel->m_startM, tunnel->m_endM, tunnel->m_currentM};
+  jdoubleArray result = env->NewDoubleArray(3);
+  env->SetDoubleArrayRegion(result, 0, 3, values);
+  return result;
+}
+
 // PiMaps: metres left along the active route, -1 without one.
 JNIEXPORT jdouble JNICALL Java_app_organicmaps_sdk_Framework_nativeGetRemainingRouteMeters(JNIEnv *, jclass)
 {

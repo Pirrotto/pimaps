@@ -1063,4 +1063,61 @@ UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsTrafficDelayJamAndDi
   });
   TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks timed out."));
 }
+
+// PiMaps (tunnels): the next tunnel ahead on the route, from the segments' tunnel flag.
+UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsTunnelAhead)
+{
+  vector<m2::PointD> const routePoints = {{0.0, 0.0}, {0.0, 0.01}, {0.0, 0.02}, {0.0, 0.03}, {0.0, 0.04}, {0.0, 0.05}};
+
+  TimedSignal routeBuiltSignal;
+  size_t buildCounter = 0;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    InitRoutingSession();
+
+    Route masterRoute("dummy", routePoints.begin(), routePoints.end(), 75 /* route id */);
+    vector<RouteSegment> routeSegments;
+    vector<turns::TurnItem> const turns = {{1, turns::CarDirection::None},
+                                           {2, turns::CarDirection::None},
+                                           {3, turns::CarDirection::None},
+                                           {4, turns::CarDirection::None},
+                                           {5, turns::CarDirection::ReachedYourDestination}};
+    RouteSegmentsFrom({}, routePoints, turns, {}, routeSegments);
+    FillSegmentInfo({60.0, 120.0, 180.0, 240.0, 300.0}, routeSegments);
+    // The third and fourth segments form one tunnel.
+    routeSegments[2].SetTunnel(true);
+    routeSegments[3].SetTunnel(true);
+    masterRoute.SetRouteSegments(std::move(routeSegments));
+    masterRoute.SetSubroteAttrs(vector<Route::SubrouteAttrs>{Route::SubrouteAttrs(
+        geometry::PointWithAltitude(routePoints.front(), geometry::kDefaultAltitudeMeters),
+        geometry::PointWithAltitude(routePoints.back(), geometry::kDefaultAltitudeMeters), 0,
+        routePoints.size() - 1)});
+
+    m_session->SetRouter(make_unique<DummyRouter>(masterRoute, RouterResultCode::NoError, buildCounter), nullptr);
+    m_session->SetRoutingCallbacks(
+        [&routeBuiltSignal](Route const &, RouterResultCode) { routeBuiltSignal.Signal(); },
+        nullptr /* rebuildReadyCallback */, nullptr /* needMoreMapsCallback */, nullptr /* removeRouteCallback */);
+    m_session->BuildRoute(Checkpoints(routePoints.front(), routePoints.back()), RouterDelegate::kNoTimeout);
+  });
+  TEST(routeBuiltSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Route was not built."));
+
+  TimedSignal checkedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    // FillSegmentInfo counts segment distances from the first junction: the tunnel starts one segment length
+    // (routePoints[1] to [2]) from the beginning and ends three segment lengths from it.
+    double const segLen = mercator::DistanceOnEarth(routePoints[1], routePoints[2]);
+
+    // Entrance further than the look-ahead: nothing.
+    TEST(!m_session->GetTunnelAhead(500.0).has_value(), ());
+
+    auto const tunnel = m_session->GetTunnelAhead(2000.0);
+    TEST(tunnel.has_value(), ());
+    TEST_ALMOST_EQUAL_ABS(tunnel->m_startM, segLen, 1.0, ());
+    TEST_ALMOST_EQUAL_ABS(tunnel->m_endM, mercator::DistanceOnEarth(routePoints[1], routePoints[4]), 1.0, ());
+    TEST_ALMOST_EQUAL_ABS(tunnel->m_currentM, 0.0, 1.0, ());
+    checkedSignal.Signal();
+  });
+  TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
+}
 }  // namespace routing_session_test

@@ -367,6 +367,32 @@ double RoutingSession::GetRemainingTrafficDelaySec() const
   return TrafficDelayUntilSegment(std::numeric_limits<size_t>::max());
 }
 
+std::optional<RoutingSession::TunnelAhead> RoutingSession::GetTunnelAhead(double maxAheadM) const
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (!m_route || !m_route->IsValid())
+    return {};
+  auto const & segs = m_route->GetRouteSegments();
+  double const passedM = m_route->GetCurrentDistanceFromBeginMeters();
+  for (size_t i = FirstSegmentAhead(passedM); i < segs.size(); ++i)
+  {
+    double const segStart = i == 0 ? 0.0 : segs[i - 1].GetDistFromBeginningMeters();
+    if (segStart > passedM + maxAheadM)
+      break;
+    if (!segs[i].IsTunnel())
+      continue;
+    size_t j = i;
+    while (j + 1 < segs.size() && segs[j + 1].IsTunnel())
+      ++j;
+    TunnelAhead t;
+    t.m_startM = segStart;
+    t.m_endM = segs[j].GetDistFromBeginningMeters();
+    t.m_currentM = passedM;
+    return t;
+  }
+  return {};
+}
+
 double RoutingSession::GetRemainingRouteMeters() const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
