@@ -66,4 +66,5 @@
   <string name="pimaps_cat_restaurants">Restaurants</string>
   <string name="pimaps_cat_groceries">Groceries</string>
   <string name="pimaps_cat_saved">Saved</string>
+  <string name="pimaps_menu_subtitle">Offline maps · live traffic</string>
 </resources>

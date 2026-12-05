@@ -171,5 +171,7 @@
   <color name="pimaps_delay_bg">#FCEBEB</color>
   <color name="pimaps_delay_text">#A32D2D</color>
   <color name="pimaps_nav_green">#0F7A5C</color> <!-- PiMaps: navigation banner -->
+  <color name="pimaps_glass">#F0FFFFFF</color> <!-- PiMaps: translucent floating surfaces -->
+  <color name="pimaps_glass_stroke">#CCFFFFFF</color>
 </resources>
 

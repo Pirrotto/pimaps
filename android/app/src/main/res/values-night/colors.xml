@@ -69,4 +69,6 @@
   <color name="pimaps_delay_bg">#501313</color>
   <color name="pimaps_delay_text">#F7C1C1</color>
   <color name="pimaps_nav_green">#0D6A50</color> <!-- PiMaps: navigation banner -->
+  <color name="pimaps_glass">#EB1E2126</color> <!-- PiMaps: translucent floating surfaces -->
+  <color name="pimaps_glass_stroke">#33FFFFFF</color>
 </resources>

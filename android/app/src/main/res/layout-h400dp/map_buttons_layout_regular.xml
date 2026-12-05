@@ -68,9 +68,9 @@
       android:layout_height="wrap_content"
       android:contentDescription="@string/pimaps_go"
       app:fabSize="normal"
-      app:backgroundTint="?colorSecondary"
+      app:backgroundTint="@color/pimaps_nav_green"
       app:srcCompat="@drawable/ic_pimaps_directions"
-      app:tint="?colorOnSecondary"
+      app:tint="@android:color/white"
       app:shapeAppearanceOverlay="@style/PiMaps.FabShape"
       app:layout_constraintBottom_toBottomOf="parent"
       app:layout_constraintEnd_toEndOf="parent" />

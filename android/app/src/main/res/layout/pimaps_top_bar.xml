@@ -19,10 +19,11 @@
     android:clickable="true"
     android:focusable="true"
     android:contentDescription="@string/pimaps_search_here"
-    app:cardBackgroundColor="?colorSurface"
+    app:cardBackgroundColor="@color/pimaps_glass"
     app:cardCornerRadius="26dp"
-    app:cardElevation="3dp"
-    app:strokeWidth="0dp">
+    app:cardElevation="6dp"
+    app:strokeColor="@color/pimaps_glass_stroke"
+    app:strokeWidth="1dp">
 
     <LinearLayout
       android:layout_width="match_parent"
@@ -120,6 +121,24 @@
         style="@style/PiMaps.TopChip"
         android:text="@string/pimaps_chip_eat"
         app:chipIcon="@drawable/ic_pimaps_eat" />
+
+      <com.google.android.material.chip.Chip
+        android:id="@+id/pimaps_chip_food"
+        style="@style/PiMaps.TopChip"
+        android:text="@string/pimaps_cat_groceries"
+        app:chipIcon="@drawable/ic_pimaps_cart" />
+
+      <com.google.android.material.chip.Chip
+        android:id="@+id/pimaps_chip_pharmacy"
+        style="@style/PiMaps.TopChip"
+        android:text="@string/category_pharmacy"
+        app:chipIcon="@drawable/ic_pimaps_pharmacy" />
+
+      <com.google.android.material.chip.Chip
+        android:id="@+id/pimaps_chip_hotel"
+        style="@style/PiMaps.TopChip"
+        android:text="@string/category_hotel"
+        app:chipIcon="@drawable/ic_pimaps_hotel" />
     </LinearLayout>
   </HorizontalScrollView>
 </LinearLayout>

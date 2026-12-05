@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-  <solid android:color="?colorSurface"/>
-  <corners android:topLeftRadius="20dp" android:topRightRadius="20dp"/>
-</shape>
+<!-- PiMaps: translucent bar with a thin light edge on top -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item>
+    <shape android:shape="rectangle">
+      <solid android:color="@color/pimaps_glass_stroke"/>
+      <corners android:topLeftRadius="24dp" android:topRightRadius="24dp"/>
+    </shape>
+  </item>
+  <item android:top="1dp">
+    <shape android:shape="rectangle">
+      <solid android:color="@color/pimaps_glass"/>
+      <corners android:topLeftRadius="24dp" android:topRightRadius="24dp"/>
+    </shape>
+  </item>
+</layer-list>

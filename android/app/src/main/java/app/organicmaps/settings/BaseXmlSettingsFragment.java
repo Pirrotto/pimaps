@@ -47,6 +47,39 @@ abstract class BaseXmlSettingsFragment extends PreferenceFragmentCompat
     // PiMaps: rounded cards per group instead of flat rows with dividers.
     setDivider(null);
     recyclerView.addItemDecoration(new PiMapsPreferenceCards(requireContext()));
+    if (getPreferenceScreen() != null)
+      decorateIcons(getPreferenceScreen());
+  }
+
+  /** PiMaps: every preference icon sits in a tonal circle. */
+  private void decorateIcons(@NonNull androidx.preference.PreferenceGroup group)
+  {
+    final android.content.Context ctx = requireContext();
+    final float d = ctx.getResources().getDisplayMetrics().density;
+    final int bg = app.organicmaps.util.ThemeUtils.getColor(
+        ctx, com.google.android.material.R.attr.colorSecondaryContainer);
+    final int fg = app.organicmaps.util.ThemeUtils.getColor(
+        ctx, com.google.android.material.R.attr.colorOnSecondaryContainer);
+    for (int i = 0; i < group.getPreferenceCount(); i++)
+    {
+      final androidx.preference.Preference p = group.getPreference(i);
+      if (p instanceof androidx.preference.PreferenceGroup)
+        decorateIcons((androidx.preference.PreferenceGroup) p);
+      final android.graphics.drawable.Drawable icon = p.getIcon();
+      if (icon == null || icon instanceof android.graphics.drawable.LayerDrawable)
+        continue;
+      final android.graphics.drawable.GradientDrawable circle = new android.graphics.drawable.GradientDrawable();
+      circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+      circle.setColor(bg);
+      circle.setSize((int) (40 * d), (int) (40 * d));
+      final android.graphics.drawable.Drawable glyph = androidx.core.graphics.drawable.DrawableCompat.wrap(icon.mutate());
+      androidx.core.graphics.drawable.DrawableCompat.setTint(glyph, fg);
+      final android.graphics.drawable.LayerDrawable layer =
+          new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {circle, glyph});
+      final int inset = (int) (9 * d);
+      layer.setLayerInset(1, inset, inset, inset, inset);
+      p.setIcon(layer);
+    }
   }
 
   protected SettingsActivity getSettingsActivity()

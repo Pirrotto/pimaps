@@ -1656,6 +1656,26 @@ public class MwmActivity extends BaseMwmFragmentActivity
     if (navBottomSheetLineFrame != null)
       offsetY = Math.max(offsetY, navBottomSheetLineFrame.getHeight() + navBottomSheetNavBar.getHeight());
 
+    // PiMaps: keep the navigation map buttons just above the (taller) navigation panel.
+    if (navBottomSheetLineFrame != null && navBottomSheetLineFrame.getHeight() > 0
+        && findViewById(R.id.pimaps_report) != null)
+    {
+      final int margin = navBottomSheetLineFrame.getHeight() + (int) (8 * getResources().getDisplayMetrics().density);
+      for (int id : new int[] {R.id.map_buttons_inner_left, R.id.map_buttons_inner_right})
+      {
+        final View v = findViewById(id);
+        if (v != null && v.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams)
+        {
+          final android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) v.getLayoutParams();
+          if (lp.bottomMargin != margin)
+          {
+            lp.bottomMargin = margin;
+            v.setLayoutParams(lp);
+          }
+        }
+      }
+    }
+
     if (mDisplayManager.isDeviceDisplayUsed())
     {
       mMapController.updateBottomWidgetsOffset(offsetX, offsetY);
@@ -2732,33 +2752,21 @@ public class MwmActivity extends BaseMwmFragmentActivity
   {
     if (id.equals(MAIN_MENU_ID))
     {
-      final String activeLeftButton = buttonsHolder.getActiveButtonCode();
+      // PiMaps: the configurable left button is gone (its tab is "Report"), so every entry is listed here.
       ArrayList<MenuBottomSheetItem> items = new ArrayList<>();
-
-      if (!BUTTON_ADD_PLACE_CODE.equals(activeLeftButton))
-        items.add(new MenuBottomSheetItem(R.string.placepage_add_place_button, R.drawable.ic_plus,
-                                          this::onAddPlaceOptionSelected));
-
       items.add(new MenuBottomSheetItem(R.string.download_maps, R.drawable.ic_download, getDownloadMapsCounter(),
                                         this::onDownloadMapsOptionSelected));
-
+      items.add(new MenuBottomSheetItem(R.string.start_track_recording, R.drawable.ic_track_recording_off, -1,
+                                        this::onTrackRecordingOptionSelected));
+      items.add(new MenuBottomSheetItem(R.string.share_my_location, R.drawable.ic_share,
+                                        this::onShareLocationOptionSelected));
+      items.add(new MenuBottomSheetItem(R.string.placepage_add_place_button, R.drawable.ic_plus,
+                                        this::onAddPlaceOptionSelected));
       mDonatesUrl = Utils.getDonateUrl(getApplicationContext());
       if (!mDonatesUrl.isEmpty())
         items.add(new MenuBottomSheetItem(R.string.donate, R.drawable.ic_donate, this::onDonateOptionSelected));
-
-      if (!BUTTON_SETTINGS_CODE.equals(activeLeftButton))
-        items.add(new MenuBottomSheetItem(R.string.settings, R.drawable.ic_settings, this::onSettingsOptionSelected));
-
-      if (!BUTTON_RECORD_TRACK_CODE.equals(activeLeftButton))
-        items.add(new MenuBottomSheetItem(R.string.start_track_recording, R.drawable.ic_track_recording_off, -1,
-                                          this::onTrackRecordingOptionSelected));
-
-      items.add(new MenuBottomSheetItem(R.string.share_my_location, R.drawable.ic_share,
-                                        this::onShareLocationOptionSelected));
-
-      if (!BUTTON_HELP_CODE.equals(activeLeftButton))
-        items.add(new MenuBottomSheetItem(R.string.about_help, R.drawable.ic_logo_monochrome, this::showHelp));
-
+      items.add(new MenuBottomSheetItem(R.string.settings, R.drawable.ic_settings, this::onSettingsOptionSelected));
+      items.add(new MenuBottomSheetItem(R.string.about_help, R.drawable.ic_logo_monochrome, this::showHelp));
       return items;
     }
     return null;
@@ -2770,6 +2778,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
   {
     if (id.equals(LAYERS_MENU_ID))
       return new ToggleMapLayerFragment();
+    if (id.equals(MAIN_MENU_ID))
+      return new app.organicmaps.widget.menu.PiMapsMenuHeaderFragment();
     return null;
   }
 

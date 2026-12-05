@@ -381,6 +381,12 @@ public final class PiMapsIncidents
       final double d = Framework.nativeGetDistanceAheadOnRoute(inc.lat, inc.lon);
       if (d < 0 || d > ALERT_DISTANCE_M)
         continue;
+      if (d < 100)
+      {
+        // First seen when already on top of it (e.g. a report made where navigation starts): too late to warn.
+        mAnnounced.add(inc.id);
+        continue;
+      }
       if (d < bestDist)
       {
         bestDist = d;

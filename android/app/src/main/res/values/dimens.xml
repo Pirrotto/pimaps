@@ -116,7 +116,7 @@
   <dimen name="nav_button_height">44dp</dimen>
   <dimen name="nav_icon_size">48dp</dimen>
   <dimen name="nav_bottom_gap">12dp</dimen>
-  <dimen name="nav_menu_height">80sp</dimen>
+  <dimen name="nav_menu_height">150sp</dimen>
   <dimen name="nav_menu_content_height">64dp</dimen>
   <dimen name="nav_menu_landscape_width">360dp</dimen>
 
