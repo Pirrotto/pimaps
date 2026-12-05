@@ -36,6 +36,7 @@ public class MapAppearanceSettingsFragment extends BaseXmlSettingsFragment imple
     super.onViewCreated(view, savedInstanceState);
 
     init3dModePrefsCallbacks();
+    initEssentialMapPrefsCallbacks();
     initLargeFontSizePrefsCallbacks();
     initTransliterationPrefsCallbacks();
     initAlternativeMapLanguageHandlingCallbacks();
@@ -47,6 +48,17 @@ public class MapAppearanceSettingsFragment extends BaseXmlSettingsFragment imple
   {
     super.onResume();
     updateMapLanguageCodeSummary();
+  }
+
+  /** PiMaps: switch between the essential and the full map right away. */
+  private void initEssentialMapPrefsCallbacks()
+  {
+    final Preference pref = getPreference(getString(R.string.pref_pimaps_essential_map));
+    pref.setOnPreferenceChangeListener((p, value) -> {
+      // The preference is stored after this returns; apply on the next frame so the new value is read.
+      requireView().post(() -> app.organicmaps.util.PiMapsEssentialMap.apply(requireContext()));
+      return true;
+    });
   }
 
   @Override

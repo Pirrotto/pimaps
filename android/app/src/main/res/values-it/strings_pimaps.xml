@@ -110,4 +110,6 @@
   <string name="pimaps_route_exit">Uscita %1$d</string>
   <string name="pimaps_route_summary">%1$d min · %2$s · arrivo %3$s</string>
   <string name="pimaps_arrived">Sei arrivato!</string>
+  <string name="pimaps_essential_map_title">Mappa essenziale</string>
+  <string name="pimaps_essential_map_summary">Mappa più pulita anche quando non navighi: strade e luoghi utili alla guida, niente civici, ristoranti o negozi. La ricerca trova comunque tutto e lo mostra sulla mappa.</string>
 </resources>

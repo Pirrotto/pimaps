@@ -72,9 +72,7 @@ public final class ThemeUtils
       MapAppearance.set(newMapAppearance);
     
     // Switch to car navigation style when using the car router (AA or car navigation on the phone).
-    final boolean useVehicleStyle = RoutingController.get().isVehicleNavigation()
-                                    || MwmApplication.from(context).getDisplayManager().isCarDisplayUsed();
-    Framework.nativeSwitchToUsingVehicleStyle(useVehicleStyle);
+    app.organicmaps.util.PiMapsEssentialMap.apply(context);
 
     if (oldThemeMode == ThemeMode.SUNRISE_SUNSET)
       scheduleSunCheck(context);

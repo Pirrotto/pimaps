@@ -3,6 +3,14 @@
   xmlns:app="http://schemas.android.com/apk/res-auto">
 
   <SwitchPreferenceCompat
+    android:key="@string/pref_pimaps_essential_map"
+    android:defaultValue="true"
+    android:title="@string/pimaps_essential_map_title"
+    android:summary="@string/pimaps_essential_map_summary"
+    android:widgetLayout="@layout/preference_switch"
+    app:icon="@drawable/ic_pimaps_set_essential"
+    app:singleLineTitle="false" />
+  <SwitchPreferenceCompat
     android:key="@string/pref_3d_buildings"
     app:icon="@drawable/ic_pimaps_set_buildings"
     android:title="@string/pref_map_3d_buildings_title"

@@ -128,9 +128,8 @@ public enum ThemeSwitcher
       mapAppearance = MapAppearance.Light;
     }
 
-    final boolean useVehicleStyle = RoutingController.get().isVehicleNavigation()
-                                    || MwmApplication.from(mContext).getDisplayManager().isCarDisplayUsed();
-    Framework.nativeSwitchToUsingVehicleStyle(useVehicleStyle);
+    // PiMaps: car navigation, Android Auto, or the "Essential map" setting while browsing.
+    PiMapsEssentialMap.apply(mContext);
 
     if (!theme.equals(oldTheme))
     {

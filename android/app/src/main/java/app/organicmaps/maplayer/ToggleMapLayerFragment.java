@@ -74,6 +74,8 @@ public class ToggleMapLayerFragment extends Fragment
     Context context = v.getContext();
     SharedPropertiesUtils.setLayerMarkerShownForLayerMode(mode);
     mode.setEnabled(context, !mode.isEnabled(context));
+    // PiMaps: the outdoors layer replaces the essential map while on, and gives it back when off.
+    app.organicmaps.util.PiMapsEssentialMap.apply(context);
     // TODO: dirty hack :(
     if (mode == Mode.OUTDOORS)
       ThemeSwitcher.INSTANCE.restart(true);
