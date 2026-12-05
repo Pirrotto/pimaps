@@ -12,15 +12,17 @@
   android:orientation="horizontal">
 
   <!-- PiMaps: icon in a tonal circle, like Google Maps menus -->
-  <com.google.android.material.imageview.ShapeableImageView
+  <androidx.appcompat.widget.AppCompatImageView
     android:id="@+id/bottom_sheet_menu_item_icon"
     android:layout_width="40dp"
     android:layout_height="40dp"
     android:layout_gravity="center_vertical"
     android:background="@drawable/pimaps_menu_icon_bg"
     android:padding="9dp"
+    android:scaleType="fitCenter"
+    android:importantForAccessibility="no"
     tools:src="@drawable/ic_menu_download"
-    app:tint="?colorOnSurfaceVariant"/>
+    app:tint="@color/pimaps_icon_on"/>
   <com.google.android.material.textview.MaterialTextView
     android:id="@+id/bottom_sheet_menu_item_text"
     android:textAppearance="@style/MwmTextAppearance.Body1"

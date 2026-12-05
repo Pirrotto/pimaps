@@ -8,7 +8,7 @@
   <color name="text_light_subtitle">@color/white_secondary</color>
   <color name="text_light_hint">@color/white_lightest</color>
 
-  <color name="base_accent">#FF185FA5</color>
+  <color name="base_accent">#FF1A6B51</color>
   <color name="base_accent_pressed">#FF0C447C</color>
   <color name="base_accent_transparent">#1EF9B42D</color>
 
@@ -61,16 +61,16 @@
 
   <!-- Backgrounds -->
   <color name="bg_window">#FFEEEEEE</color>
-  <color name="bg_primary">#1B66C9</color> <!-- PiMaps: primary blue -->
+  <color name="bg_primary">#1A6B51</color> <!-- PiMaps: brand green -->
   <color name="bg_cards">@android:color/white</color>
   <color name="bg_panel">@color/bg_window</color>
-  <color name="bg_primary_dark">#082F55</color> <!-- secondary dark -->
+  <color name="bg_primary_dark">#00513C</color> <!-- secondary dark -->
   <color name="bg_app">#FFFFFF</color> <!-- PiMaps: white like Google Maps -->
 
   <color name="bg_dialog_translucent">#BB000000</color>
   <color name="bg_text_translucent">#99FFFFFF</color>
 
-  <color name="bg_menu">#CCFFFFFF</color>
+  <color name="bg_menu">#F0FFFFFF</color>
 
   <color name="bg_statusbar">#082F55</color>
   <color name="bg_statusbar_translucent">#66000000</color>
@@ -170,8 +170,14 @@
   <!-- PiMaps traffic delay chip -->
   <color name="pimaps_delay_bg">#FCEBEB</color>
   <color name="pimaps_delay_text">#A32D2D</color>
-  <color name="pimaps_nav_green">#0F7A5C</color> <!-- PiMaps: navigation banner -->
-  <color name="pimaps_glass">#F0FFFFFF</color> <!-- PiMaps: translucent floating surfaces -->
-  <color name="pimaps_glass_stroke">#CCFFFFFF</color>
+  <color name="pimaps_nav_green">#1A6B51</color> <!-- PiMaps: navigation banner -->
+  <color name="pimaps_glass">#F2FFFFFF</color> <!-- PiMaps: translucent floating surfaces -->
+  <color name="pimaps_glass_stroke">#1F000000</color>
+  <!-- PiMaps design tokens: one source for icon circles, speed pill and the brand accent. -->
+  <color name="pimaps_icon_circle">#CEE9DB</color>
+  <color name="pimaps_icon_on">#354B42</color>
+  <color name="pimaps_speed_bg">#FFFFFF</color>
+  <color name="pimaps_speed_text">#171D1A</color>
+  <color name="pimaps_report_icon">#F9A825</color>
 </resources>
 

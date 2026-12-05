@@ -170,6 +170,8 @@ public final class PiMapsGoogleTraffic
   {
     mBusy = false;
     mStatus = r.status;
+    // One line per request so a shared log shows whether Google answers (no coordinates are logged).
+    Logger.i(TAG, "Google traffic: " + (r.ok ? "" : "failed, ") + r.status);
     mNextFetchAt = SystemClock.elapsedRealtime() + (r.ok ? REFRESH_MS : RETRY_AFTER_ERROR_MS);
     // Navigation may have stopped while the request was out.
     if (!r.ok || !RoutingController.get().isNavigating())

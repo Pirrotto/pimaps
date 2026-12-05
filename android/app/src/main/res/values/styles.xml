@@ -10,8 +10,11 @@
     <item name="speedLimitBorderColor">@color/base_red</item>
   </style>
 
+  <!-- PiMaps: current speed is a neutral pill, so it is never mistaken for a speed-limit sign. -->
   <style name="MwmWidget.CurrentSpeed">
-    <item name="speedLimitBorderColor">@color/black_primary</item>
+    <item name="currentSpeedBackgroundColor">@color/pimaps_speed_bg</item>
+    <item name="currentSpeedBorderColor">@color/pimaps_glass_stroke</item>
+    <item name="currentSpeedTextColor">@color/pimaps_speed_text</item>
   </style>
 
   <style name="MwmWidget.FrameLayout"/>
@@ -151,7 +154,7 @@
     <item name="colorControlNormal">?colorOnSurface</item>
     <item name="android:textColorPrimary">?colorOnSurface</item>
     <item name="android:textColorSecondary">?colorOnSurfaceVariant</item>
-    <item name="actionMenuTextColor">?colorPrimary</item>
+    <item name="actionMenuTextColor">@color/md_theme_primary</item>
     <item name="iconTint">?colorOnSurfaceVariant</item>
   </style>
 
@@ -264,15 +267,21 @@
     <item name="android:textColor">@color/text_light</item>
   </style>
 
-  <style name="MwmWidget.TabLayout" parent="Widget.Design.TabLayout">
+  <!-- PiMaps: tabs on the surface with a rounded primary indicator (no coloured bar). -->
+  <style name="MwmWidget.TabLayout" parent="Widget.Material3.TabLayout">
     <item name="tabMaxWidth">0dp</item>
     <item name="tabTextAppearance">@style/MwmTextAppearance.Tab</item>
     <item name="tabMode">fixed</item>
     <item name="tabGravity">fill</item>
-    <item name="tabBackground">?colorPrimary</item>
-    <item name="tabIndicatorColor">@color/white_primary</item>
-    <item name="tabRippleColor">@android:color/transparent</item>
-    <item name="tabSelectedTextColor">@color/white_primary</item>
+    <item name="android:background">?colorSurface</item>
+    <item name="tabBackground">@android:color/transparent</item>
+    <item name="tabIndicatorColor">@color/md_theme_primary</item>
+    <item name="tabIndicatorHeight">3dp</item>
+    <item name="tabIndicatorFullWidth">false</item>
+    <item name="tabIndicator">@drawable/pimaps_tab_indicator</item>
+    <item name="tabTextColor">?colorOnSurfaceVariant</item>
+    <item name="tabSelectedTextColor">@color/md_theme_primary</item>
+    <item name="tabRippleColor">?colorControlHighlight</item>
   </style>
 
   <style name="MwmWidget.MaterialCalendar.Theme.FullScreen.Dark"
@@ -336,26 +345,25 @@
     <item name="tint">?android:textColorPrimaryInverse</item>
   </style>
 
+  <!-- PiMaps: every floating map button is the same glass circle (52 dp, soft shadow, 24 dp icon). -->
   <style name="MwmWidget.M3.FAB.MapButton" parent="@style/Widget.Material3.FloatingActionButton.Primary">
     <item name="android:layout_width">wrap_content</item>
     <item name="android:layout_height">wrap_content</item>
-    <item name="shapeAppearance">@style/ShapeAppearanceOverlay.Material3.FloatingActionButton</item>
-    <item name="backgroundTint">?menuBackground</item>
-    <item name="tint">?iconTint</item>
+    <item name="shapeAppearance">@style/PiMaps.CircleShape</item>
+    <item name="shapeAppearanceOverlay">@style/PiMaps.CircleShape</item>
+    <item name="backgroundTint">@color/pimaps_glass</item>
+    <item name="tint">?colorOnSurface</item>
     <item name="fabCustomSize">@dimen/map_button_size</item>
     <item name="maxImageSize">@dimen/map_button_icon_size</item>
-    <item name="elevation">0dp</item>
-    <item name="pressedTranslationZ">0dp</item>
+    <item name="elevation">3dp</item>
+    <item name="pressedTranslationZ">2dp</item>
     <item name="hoveredFocusedTranslationZ">0dp</item>
+    <item name="borderWidth">0dp</item>
   </style>
 
-  <style name="MwmWidget.M3.FAB.MapButton.Square">
-    <item name="backgroundTint">?menuBackground</item>
-  </style>
+  <style name="MwmWidget.M3.FAB.MapButton.Square" />
 
-  <style name="MwmWidget.M3.FAB.MapButton.Zoom">
-    <item name="maxImageSize">34dp</item>
-  </style>
+  <style name="MwmWidget.M3.FAB.MapButton.Zoom" />
 
   <style name="MwmWidget.M3.FAB.MapButton.Bottom">
     <item name="android:maxWidth">@dimen/map_buttons_bottom_max_width</item>

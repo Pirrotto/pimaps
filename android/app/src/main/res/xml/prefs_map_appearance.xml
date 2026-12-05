@@ -4,6 +4,7 @@
 
   <SwitchPreferenceCompat
     android:key="@string/pref_3d_buildings"
+    app:icon="@drawable/ic_pimaps_set_buildings"
     android:title="@string/pref_map_3d_buildings_title"
     android:widgetLayout="@layout/preference_switch"
     app:singleLineTitle="false" />
@@ -28,6 +29,7 @@
   <SwitchPreferenceCompat
     android:defaultValue="false"
     android:key="@string/pref_bookmarks_text_placement"
+    app:icon="@drawable/ic_text_fields"
     android:title="@string/bookmarks_text_placement_title"
     android:widgetLayout="@layout/preference_switch"
     app:singleLineTitle="false" />
@@ -36,6 +38,7 @@
     android:entries="@array/pref_alt_map_lang_handling_options"
     android:entryValues="@array/pref_alt_map_lang_handling_options_values"
     android:key="@string/pref_alt_map_lang_handling_key"
+    app:icon="@drawable/ic_translate"
     android:title="@string/pref_alt_map_lang_handling"
     app:singleLineTitle="false" />
   <SwitchPreferenceCompat

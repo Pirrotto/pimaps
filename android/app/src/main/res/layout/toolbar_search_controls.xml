@@ -48,7 +48,7 @@
     android:minHeight="@dimen/search_progress_size"
     android:minWidth="@dimen/search_progress_size"
     app:trackColor="?colorSurfaceContainerHighest"
-    app:indicatorColor="?colorPrimary"
+    app:indicatorColor="@color/md_theme_primary"
     android:indeterminate="true"/>
 
   <com.google.android.material.imageview.ShapeableImageView

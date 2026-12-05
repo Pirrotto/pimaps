@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- PiMaps: tonal circle behind every list icon (menus and settings share these colours). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-  <solid android:color="?attr/colorSurfaceContainerHigh"/>
+  <solid android:color="@color/pimaps_icon_circle"/>
 </shape>

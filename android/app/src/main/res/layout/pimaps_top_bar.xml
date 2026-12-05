@@ -38,7 +38,7 @@
         android:layout_height="22dp"
         android:importantForAccessibility="no"
         android:src="@drawable/ic_pimaps_pin"
-        app:tint="?colorSecondary" />
+        app:tint="@color/md_theme_primary" />
 
       <TextView
         android:layout_width="0dp"
@@ -58,7 +58,7 @@
         android:background="?selectableItemBackgroundBorderless"
         android:contentDescription="@string/pimaps_dictate"
         android:src="@drawable/ic_pimaps_mic"
-        app:tint="?colorPrimary" />
+        app:tint="@color/md_theme_primary" />
 
       <ImageButton
         android:id="@+id/pimaps_menu_icon"

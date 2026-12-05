@@ -12,7 +12,7 @@
     <item name="chipStrokeWidth">1dp</item>
     <item name="chipStrokeColor">@color/pimaps_glass_stroke</item>
     <item name="chipCornerRadius">18dp</item>
-    <item name="chipIconTint">?colorPrimary</item>
+    <item name="chipIconTint">@color/md_theme_primary</item>
     <item name="chipIconSize">18dp</item>
     <item name="chipMinHeight">36dp</item>
     <item name="android:textColor">?colorOnSurface</item>
@@ -42,6 +42,8 @@
   <!-- PiMaps: flat icon button inside a bottom bar tab -->
   <style name="PiMaps.TabFab" parent="@style/MwmWidget.M3.FAB.MapButton">
     <item name="backgroundTint">@android:color/transparent</item>
+    <item name="elevation">0dp</item>
+    <item name="pressedTranslationZ">0dp</item>
     <item name="fabCustomSize">44dp</item>
     <item name="maxImageSize">24dp</item>
   </style>
@@ -80,6 +82,10 @@
     <item name="android:ellipsize">end</item>
     <item name="android:textSize">12sp</item>
     <item name="android:textColor">?colorOnSurface</item>
+  </style>
+  <style name="PiMaps.CircleShape" parent="">
+    <item name="cornerFamily">rounded</item>
+    <item name="cornerSize">50%</item>
   </style>
   <style name="PiMaps.FabShape" parent="">
     <item name="cornerFamily">rounded</item>

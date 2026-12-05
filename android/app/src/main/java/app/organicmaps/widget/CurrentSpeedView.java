@@ -18,7 +18,7 @@ public class CurrentSpeedView extends BaseSignView
   {
     super(ctx, attrs);
 
-    setBorderWidthRatio(0.1f);
+    setBorderWidthRatio(0.04f);  // PiMaps: thin outline, a pill rather than a sign
     setBorderInsetRatio(0.05f);
 
     try (TypedArray a = ctx.getTheme().obtainStyledAttributes(

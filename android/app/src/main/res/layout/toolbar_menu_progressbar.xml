@@ -7,4 +7,4 @@
   android:padding="@dimen/margin_half"
   android:indeterminate="true"
   app:trackColor="?colorSurfaceContainerHighest"
-  app:indicatorColor="?colorPrimary" />
+  app:indicatorColor="@color/md_theme_primary" />

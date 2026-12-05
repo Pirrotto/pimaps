@@ -9,7 +9,7 @@ import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 import app.organicmaps.R;
 import app.organicmaps.sdk.location.TrackRecorder;
-import com.google.android.material.imageview.ShapeableImageView;
+import android.widget.ImageView;
 import com.google.android.material.textview.MaterialTextView;
 import java.util.ArrayList;
 
@@ -45,7 +45,7 @@ public class MenuAdapter extends RecyclerView.Adapter<MenuAdapter.ViewHolder>
   public void onBindViewHolder(ViewHolder viewHolder, final int position)
   {
     final MenuBottomSheetItem item = dataSet.get(position);
-    final ShapeableImageView iv = viewHolder.getIconImageView();
+    final ImageView iv = viewHolder.getIconImageView();
     iv.setImageResource(item.iconRes);
     viewHolder.getContainer().setOnClickListener((v) -> onMenuItemClick(item));
     viewHolder.getTitleTextView().setText(item.titleRes);
@@ -77,7 +77,7 @@ public class MenuAdapter extends RecyclerView.Adapter<MenuAdapter.ViewHolder>
   public static class ViewHolder extends RecyclerView.ViewHolder
   {
     private final LinearLayout container;
-    private final ShapeableImageView iconImageView;
+    private final ImageView iconImageView;
     private final MaterialTextView titleTextView;
     private final MaterialTextView badgeTextView;
 
@@ -90,7 +90,7 @@ public class MenuAdapter extends RecyclerView.Adapter<MenuAdapter.ViewHolder>
       badgeTextView = view.findViewById(R.id.bottom_sheet_menu_item_badge);
     }
 
-    public ShapeableImageView getIconImageView()
+    public ImageView getIconImageView()
     {
       return iconImageView;
     }

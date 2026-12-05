@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <color name="base_accent">#FF85B7EB</color>
+  <color name="base_accent">#FF8AD6B7</color>
   <color name="base_accent_pressed">#FF378ADD</color>
 
   <color name="icon_tint">#FFF</color>
@@ -11,13 +11,13 @@
 
   <!-- Backgrounds -->
   <color name="bg_window">#FF32363A</color>
-  <color name="bg_primary">#0C447C</color>
+  <color name="bg_primary">#00513C</color> <!-- PiMaps: brand green -->
   <color name="bg_cards">#FF3C4044</color>
   <color name="bg_panel">@color/bg_window</color>
-  <color name="bg_primary_dark">#185FA5</color>
+  <color name="bg_primary_dark">#003828</color>
   <color name="bg_app">#111418</color>
 
-  <color name="bg_menu">#CC2D3237</color>
+  <color name="bg_menu">#EB1B211E</color>
 
   <color name="bg_statusbar">#082F55</color>
 
@@ -68,7 +68,13 @@
   <!-- PiMaps traffic delay chip -->
   <color name="pimaps_delay_bg">#501313</color>
   <color name="pimaps_delay_text">#F7C1C1</color>
-  <color name="pimaps_nav_green">#0D6A50</color> <!-- PiMaps: navigation banner -->
-  <color name="pimaps_glass">#EB1E2126</color> <!-- PiMaps: translucent floating surfaces -->
-  <color name="pimaps_glass_stroke">#33FFFFFF</color>
+  <color name="pimaps_nav_green">#00513C</color> <!-- PiMaps: navigation banner -->
+  <color name="pimaps_glass">#EB1B211E</color> <!-- PiMaps: translucent floating surfaces -->
+  <color name="pimaps_glass_stroke">#29FFFFFF</color>
+  <!-- PiMaps design tokens: one source for icon circles, speed pill and the brand accent. -->
+  <color name="pimaps_icon_circle">#354B42</color>
+  <color name="pimaps_icon_on">#CEE9DB</color>
+  <color name="pimaps_speed_bg">#1B211E</color>
+  <color name="pimaps_speed_text">#DEE4DF</color>
+  <color name="pimaps_report_icon">#F9A825</color>
 </resources>

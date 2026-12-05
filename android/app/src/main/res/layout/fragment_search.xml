@@ -15,7 +15,7 @@
       android:id="@+id/app_bar"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:background="?colorPrimary"
+      android:background="?colorSurface"
       android:elevation="@dimen/dp_0"
       app:elevation="@dimen/dp_0">
         <include
@@ -45,26 +45,17 @@
           android:paddingHorizontal="12dp"
           android:paddingTop="8dp"
           android:paddingBottom="4dp">
-          <com.google.android.material.button.MaterialButton
+          <!-- Same chips as on the map (PiMaps.TopChip), not filled buttons. -->
+          <com.google.android.material.chip.Chip
             android:id="@+id/btn_home"
-            style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginEnd="6dp"
+            style="@style/PiMaps.TopChip"
             android:text="@string/pimaps_home"
-            app:icon="@drawable/ic_pimaps_home"
-            app:iconTint="?colorOnSecondaryContainer"/>
-          <com.google.android.material.button.MaterialButton
+            app:chipIcon="@drawable/ic_pimaps_home" />
+          <com.google.android.material.chip.Chip
             android:id="@+id/btn_work"
-            style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="6dp"
+            style="@style/PiMaps.TopChip"
             android:text="@string/pimaps_work"
-            app:icon="@drawable/ic_pimaps_work"
-            app:iconTint="?colorOnSecondaryContainer"/>
+            app:chipIcon="@drawable/ic_pimaps_work" />
         </LinearLayout>
         <com.google.android.material.tabs.TabLayout
           android:id="@+id/tabs"

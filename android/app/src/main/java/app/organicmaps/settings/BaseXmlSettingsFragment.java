@@ -56,10 +56,9 @@ abstract class BaseXmlSettingsFragment extends PreferenceFragmentCompat
   {
     final android.content.Context ctx = requireContext();
     final float d = ctx.getResources().getDisplayMetrics().density;
-    final int bg = app.organicmaps.util.ThemeUtils.getColor(
-        ctx, com.google.android.material.R.attr.colorSecondaryContainer);
-    final int fg = app.organicmaps.util.ThemeUtils.getColor(
-        ctx, com.google.android.material.R.attr.colorOnSecondaryContainer);
+    // Same tonal circle as the menus (pimaps_menu_icon_bg).
+    final int bg = androidx.core.content.ContextCompat.getColor(ctx, app.organicmaps.R.color.pimaps_icon_circle);
+    final int fg = androidx.core.content.ContextCompat.getColor(ctx, app.organicmaps.R.color.pimaps_icon_on);
     for (int i = 0; i < group.getPreferenceCount(); i++)
     {
       final androidx.preference.Preference p = group.getPreference(i);

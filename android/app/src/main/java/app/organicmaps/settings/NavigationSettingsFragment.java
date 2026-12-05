@@ -171,8 +171,10 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
     }
     else if (key.equals(getString(R.string.pref_android_auto_support)))
     {
+      // PiMaps: no CoMaps support page; the summary already says what to do.
       if (!Utils.isAndroidAutoSupported(requireContext()))
-        Utils.openUrl(requireContext(), "https://www.comaps.app/support/how-to-use-android-auto/");
+        android.widget.Toast.makeText(requireContext(), R.string.pimaps_aa_summary_no, android.widget.Toast.LENGTH_LONG)
+            .show();
     }
     return super.onPreferenceTreeClick(preference);
   }
@@ -243,8 +245,7 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
     {
       boolean androidAutoState = Utils.isAndroidAutoSupported(requireContext());
-      aASupportPref.setSummary(androidAutoState ? R.string.pref_aa_support_summary_yes : R.string.pref_aa_support_summary_no);
-      aASupportPref.setIcon(androidAutoState ? R.drawable.ic_car_enabled : R.drawable.ic_car_disabled);
+      aASupportPref.setSummary(androidAutoState ? R.string.pimaps_aa_summary_yes : R.string.pimaps_aa_summary_no);
     }
     else
     {

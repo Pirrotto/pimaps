@@ -23,6 +23,14 @@
   </PreferenceScreen>
 
   <SwitchPreferenceCompat
+    android:defaultValue="true"
+    android:key="@string/pref_enable_auto_reroute"
+    android:title="@string/pref_enable_auto_reroute_title"
+    android:summary="@string/pref_enable_auto_reroute_description"
+    android:widgetLayout="@layout/preference_switch"
+    app:icon="@drawable/ic_pimaps_set_reroute"
+    app:singleLineTitle="false" />
+  <SwitchPreferenceCompat
     android:key="@string/pref_3d"
     android:title="@string/pref_map_3d_title"
     android:widgetLayout="@layout/preference_switch"
@@ -32,6 +40,7 @@
     android:key="@string/pref_auto_zoom"
     android:title="@string/pref_map_auto_zoom"
     android:widgetLayout="@layout/preference_switch"
+    app:icon="@drawable/ic_pimaps_set_zoom"
     app:singleLineTitle="false" />
   <Preference
     android:key="@string/pref_tts_screen"
@@ -45,72 +54,80 @@
     android:title="@string/pref_speedlimit_title"
     android:widgetLayout="@layout/preference_switch"
     app:icon="@drawable/ic_speed"
-    app:singleLineTitle="true" />
-  <EditTextPreference
-    android:key="@string/pref_tomtom_api_key"
-    android:persistent="false"
-    android:title="@string/pimaps_traffic_key_title"
-    android:dialogTitle="@string/pimaps_traffic_key_title"
-    android:dialogMessage="@string/pimaps_traffic_key_dialog"
-    app:icon="@drawable/ic_layers_traffic"
-    app:singleLineTitle="false" />
-  <SwitchPreferenceCompat
-    android:key="@string/pref_pimaps_traffic_only_nav"
-    android:persistent="false"
-    android:title="@string/pimaps_traffic_only_nav_title"
-    android:summary="@string/pimaps_traffic_only_nav_summary"
-    app:singleLineTitle="false" />
-  <SwitchPreferenceCompat
-    android:key="@string/pref_pimaps_google_traffic"
-    android:defaultValue="true"
-    android:title="@string/pimaps_google_traffic_title"
-    android:summary="@string/pimaps_google_traffic_summary"
     app:singleLineTitle="false" />
   <SwitchPreferenceCompat
     android:key="@string/pref_pimaps_speed_warning"
     android:defaultValue="true"
     android:title="@string/pimaps_speed_warning_title"
     android:summary="@string/pimaps_speed_warning_summary"
+    android:widgetLayout="@layout/preference_switch"
+    app:icon="@drawable/ic_pimaps_set_speed_alert"
+    app:singleLineTitle="false" />
+  <EditTextPreference
+    android:key="@string/pref_tomtom_api_key"
+    android:persistent="false"
+    android:title="@string/pimaps_traffic_key_title"
+    android:dialogTitle="@string/pimaps_traffic_key_title"
+    android:dialogMessage="@string/pimaps_traffic_key_dialog"
+    app:icon="@drawable/ic_pimaps_set_key"
     app:singleLineTitle="false" />
   <SwitchPreferenceCompat
-    android:key="@string/pref_pimaps_high_legibility"
-    android:defaultValue="false"
-    android:title="@string/pimaps_high_legibility_title"
-    android:summary="@string/pimaps_high_legibility_summary"
+    android:key="@string/pref_pimaps_google_traffic"
+    android:defaultValue="true"
+    android:title="@string/pimaps_google_traffic_title"
+    android:summary="@string/pimaps_google_traffic_summary"
+    android:widgetLayout="@layout/preference_switch"
+    app:icon="@drawable/ic_pimaps_set_globe"
     app:singleLineTitle="false" />
   <SwitchPreferenceCompat
-    android:key="@string/pref_pimaps_eco"
-    android:defaultValue="false"
-    android:title="@string/pimaps_eco_title"
-    android:summary="@string/pimaps_eco_summary"
+    android:key="@string/pref_pimaps_traffic_only_nav"
+    android:persistent="false"
+    android:title="@string/pimaps_traffic_only_nav_title"
+    android:summary="@string/pimaps_traffic_only_nav_summary"
+    android:widgetLayout="@layout/preference_switch"
+    app:icon="@drawable/ic_pimaps_set_traffic"
     app:singleLineTitle="false" />
   <SwitchPreferenceCompat
     android:key="@string/pref_pimaps_enforcement_alerts"
     android:defaultValue="false"
     android:title="@string/pimaps_enforcement_title"
     android:summary="@string/pimaps_enforcement_summary"
+    android:widgetLayout="@layout/preference_switch"
+    app:icon="@drawable/ic_pimaps_set_shield"
+    app:singleLineTitle="false" />
+  <SwitchPreferenceCompat
+    android:key="@string/pref_pimaps_high_legibility"
+    android:defaultValue="false"
+    android:title="@string/pimaps_high_legibility_title"
+    android:summary="@string/pimaps_high_legibility_summary"
+    android:widgetLayout="@layout/preference_switch"
+    app:icon="@drawable/ic_pimaps_set_text"
+    app:singleLineTitle="false" />
+  <SwitchPreferenceCompat
+    android:key="@string/pref_pimaps_eco"
+    android:defaultValue="false"
+    android:title="@string/pimaps_eco_title"
+    android:summary="@string/pimaps_eco_summary"
+    android:widgetLayout="@layout/preference_switch"
+    app:icon="@drawable/ic_eco"
+    app:singleLineTitle="false" />
+  <Preference
+    android:key="@string/pref_android_auto_support"
+    android:persistent="false"
+    android:title="@string/pref_aa_support_title"
+    app:icon="@drawable/ic_pimaps_set_car"
     app:singleLineTitle="false" />
   <Preference
     android:key="@string/pref_traffic_status"
     android:persistent="false"
     android:title="@string/pimaps_traffic_status_title"
+    app:icon="@drawable/ic_pimaps_set_info"
     app:singleLineTitle="false" />
   <Preference
     android:key="@string/pref_pimaps_share_logs"
     android:persistent="false"
     android:title="@string/pimaps_share_logs_title"
     app:icon="@drawable/ic_browse_activity"
-    app:singleLineTitle="false" />
-  <Preference
-    android:key="@string/pref_android_auto_support"
-    android:persistent="false"
-    android:title="@string/pref_aa_support_title" />
-  <SwitchPreferenceCompat
-    android:defaultValue="true"
-    android:key="@string/pref_enable_auto_reroute"
-    android:title="@string/pref_enable_auto_reroute_title"
-    android:summary="@string/pref_enable_auto_reroute_description"
-    android:widgetLayout="@layout/preference_switch"
     app:singleLineTitle="false" />
 
 </androidx.preference.PreferenceScreen>

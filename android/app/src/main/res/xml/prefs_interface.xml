@@ -10,12 +10,14 @@
     app:singleLineTitle="false" />
   <SwitchPreferenceCompat
     android:key="@string/pref_show_zoom_buttons"
+    app:icon="@drawable/ic_pimaps_set_zoom"
     android:summary="@string/pref_zoom_summary"
     android:title="@string/pref_zoom_title"
     android:widgetLayout="@layout/preference_switch"
     app:singleLineTitle="false" />
   <ListPreference
     android:key="@string/pref_left_button"
+    app:icon="@drawable/ic_menu_open"
     android:persistent="true"
     android:title="@string/pref_left_button_title"
     app:singleLineTitle="false" />
@@ -28,6 +30,7 @@
   <SwitchPreferenceCompat
     android:defaultValue="false"
     android:key="@string/pref_long_tap_fullscreen"
+    app:icon="@drawable/ic_pimaps_set_fullscreen"
     android:summary="@string/enable_long_tap_fullscreen_description"
     android:title="@string/enable_long_tap_fullscreen"
     android:widgetLayout="@layout/preference_switch"
