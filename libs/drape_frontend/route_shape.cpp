@@ -19,6 +19,8 @@
 #include "base/logging.hpp"
 #include "base/math.hpp"
 
+#include <algorithm>
+
 namespace df
 {
 
@@ -500,16 +502,45 @@ drape_ptr<df::SubrouteData> RouteShape::CacheRoute(ref_ptr<dp::GraphicsContext> 
 
   ASSERT_LESS(startIndex, endIndex, ());
 
-  auto const points = subroute->m_polyline.ExtractSegment(startIndex, endIndex);
+  auto points = subroute->m_polyline.ExtractSegment(startIndex, endIndex);
   if (points.empty())
     return nullptr;
 
   std::vector<glsl::vec4> segmentsColors;
   if (!subroute->m_traffic.empty())
   {
+    // PiMaps (closures): an uncertain closure is cut into short pieces, grey and route-coloured in turn, so it
+    // reads as a grey dashed stretch. |points| gets the extra vertices, so there is still one colour per piece.
+    bool const hasUncertain = subroute->m_uncertainClosure.size() == subroute->m_traffic.size() &&
+                              std::find(subroute->m_uncertainClosure.begin() + startIndex,
+                                        subroute->m_uncertainClosure.begin() + endIndex,
+                                        true) != subroute->m_uncertainClosure.begin() + endIndex;
+    std::vector<m2::PointD> dashedPoints;
+    if (hasUncertain)
+      dashedPoints.reserve(points.size() * 2);
     segmentsColors.reserve(endIndex - startIndex);
     for (size_t i = startIndex; i < endIndex; ++i)
     {
+      size_t const local = i - startIndex;
+      if (hasUncertain)
+        dashedPoints.push_back(points[local]);
+      if (hasUncertain && subroute->m_uncertainClosure[i])
+      {
+        double constexpr kDashM = 20.0;
+        size_t constexpr kMaxPieces = 200;
+        m2::PointD const & a = points[local];
+        m2::PointD const & b = points[local + 1];
+        double const lengthM = mercator::DistanceOnEarth(a, b);
+        size_t const pieces = std::clamp<size_t>(static_cast<size_t>(lengthM / kDashM), 1, kMaxPieces);
+        for (size_t k = 0; k < pieces; ++k)
+        {
+          if (k > 0)
+            dashedPoints.push_back(a + (b - a) * (static_cast<double>(k) / pieces));
+          float const alpha = (k % 2 == 0) ? 1.0f : 0.0f;
+          segmentsColors.emplace_back(0.55f, 0.55f, 0.58f, alpha);
+        }
+        continue;
+      }
       auto const speedGroup = TrafficGenerator::CheckColorsSimplification(subroute->m_traffic[i]);
       auto const colorConstant = TrafficGenerator::GetColorBySpeedGroup(speedGroup, true /* route */);
       dp::Color const color = df::GetColorConstant(colorConstant);
@@ -518,6 +549,11 @@ drape_ptr<df::SubrouteData> RouteShape::CacheRoute(ref_ptr<dp::GraphicsContext> 
                             ? 0.0f
                             : 1.0f;
       segmentsColors.emplace_back(color.GetRedF(), color.GetGreenF(), color.GetBlueF(), alpha);
+    }
+    if (hasUncertain)
+    {
+      dashedPoints.push_back(points.back());
+      points = std::move(dashedPoints);
     }
   }
 

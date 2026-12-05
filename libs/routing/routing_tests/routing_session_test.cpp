@@ -1120,4 +1120,76 @@ UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsTunnelAhead)
   });
   TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
 }
+
+UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsUncertainClosure)
+{
+  vector<m2::PointD> const routePoints = {{0.0, 0.0}, {0.0, 0.01}, {0.0, 0.02}, {0.0, 0.03}, {0.0, 0.04}, {0.0, 0.05}};
+
+  TimedSignal routeBuiltSignal;
+  size_t buildCounter = 0;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    InitRoutingSession();
+
+    Route masterRoute("dummy", routePoints.begin(), routePoints.end(), 76 /* route id */);
+    vector<RouteSegment> routeSegments;
+    vector<turns::TurnItem> const turns = {{1, turns::CarDirection::None},
+                                           {2, turns::CarDirection::None},
+                                           {3, turns::CarDirection::None},
+                                           {4, turns::CarDirection::None},
+                                           {5, turns::CarDirection::ReachedYourDestination}};
+    RouteSegmentsFrom({}, routePoints, turns, {}, routeSegments);
+    FillSegmentInfo({60.0, 120.0, 180.0, 240.0, 300.0}, routeSegments);
+    // The map traffic (TomTom) closes the third and fourth segments (routePoints[2] to [4]).
+    routeSegments[2].SetTraffic(traffic::SpeedGroup::TempBlock);
+    routeSegments[3].SetTraffic(traffic::SpeedGroup::TempBlock);
+    masterRoute.SetRouteSegments(std::move(routeSegments));
+    masterRoute.SetSubroteAttrs(vector<Route::SubrouteAttrs>{Route::SubrouteAttrs(
+        geometry::PointWithAltitude(routePoints.front(), geometry::kDefaultAltitudeMeters),
+        geometry::PointWithAltitude(routePoints.back(), geometry::kDefaultAltitudeMeters), 0,
+        routePoints.size() - 1)});
+
+    m_session->SetRouter(make_unique<DummyRouter>(masterRoute, RouterResultCode::NoError, buildCounter), nullptr);
+    m_session->SetRoutingCallbacks(
+        [&routeBuiltSignal](Route const &, RouterResultCode) { routeBuiltSignal.Signal(); },
+        nullptr /* rebuildReadyCallback */, nullptr /* needMoreMapsCallback */, nullptr /* removeRouteCallback */);
+    m_session->BuildRoute(Checkpoints(routePoints.front(), routePoints.back()), RouterDelegate::kNoTimeout);
+  });
+  TEST(routeBuiltSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Route was not built."));
+
+  TimedSignal checkedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    // Without the primary source both closures stay certain.
+    TEST(!m_session->GetUncertainClosureAhead(100000.0).has_value(), ());
+
+    // Google: free flow on the third segment, slow traffic on the fourth.
+    vector<RoutingSession::ExternalTrafficSpan> spans(2);
+    spans[0].m_points = {routePoints[2], routePoints[3]};
+    spans[0].m_group = traffic::SpeedGroup::G5;
+    spans[1].m_points = {routePoints[3], routePoints[4]};
+    spans[1].m_group = traffic::SpeedGroup::G1;
+    m_session->SetExternalTraffic(std::move(spans), true /* primary */);
+
+    auto const & segs = m_session->GetRouteForTests()->GetRouteSegments();
+    TEST(segs[2].IsUncertainClosure(), ());
+    TEST_EQUAL(segs[2].GetTraffic(), traffic::SpeedGroup::G5, ());
+    TEST(!segs[3].IsUncertainClosure(), ());
+    TEST_EQUAL(segs[3].GetTraffic(), traffic::SpeedGroup::TempBlock, ());
+    TEST(!segs[1].IsUncertainClosure(), ());
+
+    // The uncertain stretch starts one segment length (routePoints[1] to [2]) from the beginning.
+    auto const closure = m_session->GetUncertainClosureAhead(100000.0);
+    TEST(closure.has_value(), ());
+    TEST_ALMOST_EQUAL_ABS(closure->m_distanceM, mercator::DistanceOnEarth(routePoints[1], routePoints[2]), 1.0, ());
+    TEST(!m_session->GetUncertainClosureAhead(500.0).has_value(), ());
+
+    // Google loses its data: the closure is certain again.
+    m_session->SetExternalTraffic({}, true /* primary */);
+    TEST(!segs[2].IsUncertainClosure(), ());
+    TEST_EQUAL(segs[2].GetTraffic(), traffic::SpeedGroup::TempBlock, ());
+    checkedSignal.Signal();
+  });
+  TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
+}
 }  // namespace routing_session_test

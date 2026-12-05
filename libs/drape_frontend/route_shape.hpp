@@ -160,6 +160,8 @@ struct Subroute
   m2::PolylineD m_polyline;
   std::vector<double> m_turns;
   std::vector<traffic::SpeedGroup> m_traffic;
+  /// PiMaps (closures): per segment, like |m_traffic|; uncertain closures are drawn grey and dashed.
+  std::vector<bool> m_uncertainClosure;
   double m_baseDistance = 0.0;
   double m_baseDepthIndex = 0.0;
   float m_maxPixelWidth = -1.0f;

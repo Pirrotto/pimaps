@@ -32,11 +32,16 @@ CoMaps' own speed-camera data is already removed from Swiss and German maps at m
   2 minutes, the app asks Google's public Maps web endpoint for a driving route from the current position to the
   destination, logged out, the way the Google Maps website does (approach studied from Vela Maps; our own code).
   The congested stretches of that route are matched onto PiMaps' route in the core
-  (`RoutingSession::SetExternalTraffic`: same road within 30 m, same direction within 50°), and the worse of
-  TomTom and Google wins. Not an official API: it can stop working when Google changes its site, and Google may
+  (`RoutingSession::SetExternalTraffic`: same road within 30 m, same direction within 50°). Google is the primary
+  source where it covers the route; TomTom fills the rest. Not an official API: it can stop working when Google changes its site, and Google may
   block it. Google sees position and destination of each request.
 - While driving, traffic never changes the route by itself: `PiMapsReroutePrompt` asks first (phone card,
   Android Auto alert) when the delay on the rest of the route reaches 5 minutes.
+- Closures: a TomTom closure (`TempBlock`) stays closed when Google has no data there or sees slow traffic. When
+  Google sees traffic flowing on the same segment, the closure is *uncertain*: drawn grey and dashed on the route,
+  announced as "Possible closure (reported by TomTom)", and avoided only if the driver says yes
+  (`PiMapsReroutePrompt`). A closed segment (uncertain or not) the driver actually goes through counts as open
+  for the rest of the trip, in the route colours and in the router (`TrafficStash::SetIgnoredClosures`).
 
 ## Driving alerts
 

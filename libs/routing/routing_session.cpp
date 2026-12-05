@@ -4,6 +4,7 @@
 #include "routing/following_info.hpp"
 #include "routing/route.hpp"
 #include "routing/router_delegate.hpp"
+#include "routing/traffic_stash.hpp"
 #include "routing/turns.hpp"
 #include "routing/vehicle_mask.hpp"
 
@@ -86,6 +87,9 @@ void RoutingSession::BuildRoute(Checkpoints const & checkpoints, uint32_t timeou
   CHECK(m_router, ());
   m_checkpoints = checkpoints;
   m_router->ClearState();
+  // PiMaps (closures): a new trip trusts the closures again.
+  m_drivenClosures.clear();
+  TrafficStash::SetIgnoredClosures({});
 
   m_isFollowing = false;
   m_routingRebuildCount = -1;  // -1 for the first rebuild.
@@ -187,7 +191,7 @@ void RoutingSession::RebuildRouteOnTrafficUpdate()
   DoTrafficRebuild(startPoint);
 }
 
-void RoutingSession::RebuildRouteForTraffic()
+void RoutingSession::RebuildRouteForTraffic(bool throttled)
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   if (!m_router || m_checkpoints.GetPoints().size() < 2 || m_checkpoints.IsFinished())
@@ -196,7 +200,7 @@ void RoutingSession::RebuildRouteForTraffic()
     return;
   // Not more often than every 2 minutes, whatever the taps.
   auto const now = std::chrono::steady_clock::now();
-  if (now - m_lastTrafficRebuild < std::chrono::minutes(2))
+  if (throttled && now - m_lastTrafficRebuild < std::chrono::minutes(2))
     return;
   m_lastTrafficRebuild = now;
   DoTrafficRebuild(m_lastGoodPosition);
@@ -399,6 +403,64 @@ double RoutingSession::GetRemainingRouteMeters() const
   if (!m_route || !m_route->IsValid())
     return -1.0;
   return m_route->GetCurrentDistanceToEndMeters();
+}
+
+std::optional<RoutingSession::UncertainClosureAhead> RoutingSession::GetUncertainClosureAhead(double maxAheadM) const
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (!m_route || !m_route->IsValid())
+    return {};
+  auto const & segs = m_route->GetRouteSegments();
+  double const passedM = m_route->GetCurrentDistanceFromBeginMeters();
+  for (size_t i = FirstSegmentAhead(passedM); i < segs.size(); ++i)
+  {
+    double const segStart = i == 0 ? 0.0 : segs[i - 1].GetDistFromBeginningMeters();
+    if (segStart > passedM + maxAheadM)
+      break;
+    if (!segs[i].IsUncertainClosure())
+      continue;
+    // The id comes from the first segment of the stretch, so the same closure keeps it after a rebuild.
+    size_t first = i;
+    while (first > 0 && segs[first - 1].IsUncertainClosure())
+      --first;
+    Segment const & seg = segs[first].GetSegment();
+    UncertainClosureAhead c;
+    c.m_distanceM = std::max(0.0, segStart - passedM);
+    c.m_id = (static_cast<uint64_t>(seg.GetMwmId()) << 48) ^ (static_cast<uint64_t>(seg.GetFeatureId()) << 16) ^
+             (static_cast<uint64_t>(seg.GetSegmentIdx() & 0x7FFF) << 1) ^ (seg.IsForward() ? 1 : 0);
+    return c;
+  }
+  return {};
+}
+
+bool RoutingSession::MarkDrivenClosures()
+{
+  if (!m_route || !m_route->IsValid())
+    return false;
+  auto const & segs = m_route->GetRouteSegments();
+  if (m_baseGroups.size() != segs.size())
+    return false;
+  bool const hasExternal = m_externalGroups.size() == segs.size();
+  size_t const firstAhead = FirstSegmentAhead(m_route->GetCurrentDistanceFromBeginMeters());
+  bool added = false;
+  for (; m_closureScanIdx < firstAhead && m_closureScanIdx < segs.size(); ++m_closureScanIdx)
+  {
+    size_t const i = m_closureScanIdx;
+    Segment const & seg = segs[i].GetSegment();
+    if (!seg.IsRealSegment())
+      continue;
+    bool const closed = m_baseGroups[i] == SpeedGroup::TempBlock ||
+                        (hasExternal && m_externalGroups[i] == SpeedGroup::TempBlock) ||
+                        segs[i].IsUncertainClosure();
+    if (closed && m_drivenClosures.insert(seg).second)
+    {
+      LOG(LINFO, ("PiMaps: closure driven through, ignored for this trip:", seg));
+      added = true;
+    }
+  }
+  if (added)
+    TrafficStash::SetIgnoredClosures(std::vector<Segment>(m_drivenClosures.begin(), m_drivenClosures.end()));
+  return added;
 }
 
 std::vector<RoutingSession::UpcomingTurn> RoutingSession::GetUpcomingTurns(size_t maxCount) const
@@ -697,6 +759,9 @@ SessionState RoutingSession::OnLocationPositionChanged(GpsInfo const & info)
     {
       SetState(SessionState::OnRoute);
       m_speedCameraManager.OnLocationPositionChanged(info);
+      // PiMaps (closures): a closed segment the driver just went through is not closed after all.
+      if (MarkDrivenClosures() && ApplyTrafficGroups() && m_routeTrafficChangedFn)
+        m_routeTrafficChangedFn();
     }
 
     if (m_userCurrentPositionValid)
@@ -1061,6 +1126,7 @@ void RoutingSession::AssignRoute(std::shared_ptr<Route> const & route, RouterRes
   m_baseGroups.clear();
   for (auto const & s : m_route->GetRouteSegments())
     m_baseGroups.push_back(s.GetTraffic());
+  m_closureScanIdx = 0;
   UpdateExternalGroups();
   ApplyTrafficGroups();
   m_speedCameraManager.Reset();
@@ -1537,16 +1603,38 @@ bool RoutingSession::ApplyTrafficGroups()
   bool changed = false;
   for (size_t i = 0; i < segs.size(); ++i)
   {
-    SpeedGroup group = m_baseGroups[i];
-    if (hasExternal && m_externalGroups[i] != SpeedGroup::Unknown)
+    SpeedGroup base = m_baseGroups[i];
+    SpeedGroup ext = hasExternal ? m_externalGroups[i] : SpeedGroup::Unknown;
+    // A closure the driver already went through on this trip is ignored, from either source.
+    if (!m_drivenClosures.empty() && m_drivenClosures.count(segs[i].GetSegment()) != 0)
+    {
+      if (base == SpeedGroup::TempBlock)
+        base = SpeedGroup::Unknown;
+      if (ext == SpeedGroup::TempBlock)
+        ext = SpeedGroup::Unknown;
+    }
+    SpeedGroup group = base;
+    bool uncertain = false;
+    if (base == SpeedGroup::TempBlock)
+    {
+      // A closure from the map traffic (TomTom) stays, unless the primary source sees traffic flowing on the same
+      // segment: then it is uncertain. It is drawn apart and asked about, and the delay counts the flowing traffic.
+      if (m_externalPrimary && (ext == SpeedGroup::G4 || ext == SpeedGroup::G5))
+      {
+        group = ext;
+        uncertain = true;
+      }
+    }
+    else if (ext != SpeedGroup::Unknown)
     {
       // Primary source: where it covers the route its answer wins, free flow included; elsewhere (Unknown) the map
       // traffic stays as the fallback. Otherwise: the worse of the two.
-      group = m_externalPrimary ? m_externalGroups[i] : Worse(m_baseGroups[i], m_externalGroups[i]);
+      group = m_externalPrimary ? ext : Worse(base, ext);
     }
-    if (segs[i].GetTraffic() != group)
+    if (segs[i].GetTraffic() != group || segs[i].IsUncertainClosure() != uncertain)
     {
       segs[i].SetTraffic(group);
+      segs[i].SetUncertainClosure(uncertain);
       changed = true;
     }
   }

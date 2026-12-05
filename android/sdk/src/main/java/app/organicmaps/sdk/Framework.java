@@ -364,6 +364,8 @@ public class Framework
   public static native void nativeSetExternalTraffic(double[] latLons, int[] counts, int[] groups, boolean primary);
   /** PiMaps: while driving, traffic never changes the route by itself; call this when the driver says yes. */
   public static native void nativeRebuildRouteForTraffic();
+  /** PiMaps (closures): the driver chose to avoid an uncertain closure; re-plan now (not throttled). */
+  public static native void nativeRebuildRouteAvoidingClosure();
 
   /** PiMaps: incident marks on the map; kinds use pimaps::IncidentKind values. */
   public static native void nativeSetIncidents(double[] lats, double[] lons, int[] kinds);
@@ -391,6 +393,12 @@ public class Framework
    */
   @Nullable
   public static native double[] nativeGetTunnelAhead(double maxAheadM);
+  /**
+   * PiMaps (closures): {distanceM, id} of the next stretch within maxAheadM that TomTom marks closed while Google
+   * sees traffic flowing (0 m when already on it); the id stays the same across rebuilds. Null when there is none.
+   */
+  @Nullable
+  public static native long[] nativeGetUncertainClosureAhead(double maxAheadM);
   /** PiMaps: traffic delay up to the next intermediate stop, or to the destination when there is none. */
   public static native int nativeGetTrafficDelaySecondsToNextStop();
   /**

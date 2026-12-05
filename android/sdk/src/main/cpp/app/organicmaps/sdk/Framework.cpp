@@ -1988,6 +1988,12 @@ JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeRebuildRouteForT
   frm()->GetRoutingManager().RoutingSession().RebuildRouteForTraffic();
 }
 
+// PiMaps (closures): the driver chose to avoid an uncertain closure; re-plan now, whatever the last rebuild.
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeRebuildRouteAvoidingClosure(JNIEnv *, jclass)
+{
+  frm()->GetRoutingManager().RoutingSession().RebuildRouteForTraffic(false /* throttled */);
+}
+
 // PiMaps: the next turns as "distanceMetres|carDirectionOrdinal|exitNumber|street" strings, nearest first.
 JNIEXPORT jobjectArray JNICALL Java_app_organicmaps_sdk_Framework_nativeGetUpcomingTurns(JNIEnv * env, jclass,
                                                                                         jint maxCount)
@@ -2024,6 +2030,19 @@ JNIEXPORT jdoubleArray JNICALL Java_app_organicmaps_sdk_Framework_nativeGetTunne
   jdouble const values[] = {tunnel->m_startM, tunnel->m_endM, tunnel->m_currentM};
   jdoubleArray result = env->NewDoubleArray(3);
   env->SetDoubleArrayRegion(result, 0, 3, values);
+  return result;
+}
+
+// PiMaps (closures): {distanceM, id} of the next uncertain closure within maxAheadM, or null.
+JNIEXPORT jlongArray JNICALL Java_app_organicmaps_sdk_Framework_nativeGetUncertainClosureAhead(JNIEnv * env, jclass,
+                                                                                               jdouble maxAheadM)
+{
+  auto const closure = frm()->GetRoutingManager().RoutingSession().GetUncertainClosureAhead(maxAheadM);
+  if (!closure)
+    return nullptr;
+  jlong const values[] = {static_cast<jlong>(closure->m_distanceM + 0.5), static_cast<jlong>(closure->m_id)};
+  jlongArray result = env->NewLongArray(2);
+  env->SetLongArrayRegion(result, 0, 2, values);
   return result;
 }
 

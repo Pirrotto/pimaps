@@ -535,7 +535,19 @@ public class MwmActivity extends BaseMwmFragmentActivity
   }
 
   private final app.organicmaps.routing.PiMapsReroutePrompt.Listener mPimapsRerouteListener =
-      this::pimapsShowRerouteCard;
+      new app.organicmaps.routing.PiMapsReroutePrompt.Listener() {
+        @Override
+        public void onRerouteSuggested(int delaySec)
+        {
+          pimapsShowRerouteCard(delaySec);
+        }
+
+        @Override
+        public void onClosureSuggested(int distanceM)
+        {
+          pimapsShowClosureCard(distanceM);
+        }
+      };
 
   // PiMaps: "Have you arrived?" near the destination; a timeout counts as Continue.
   private final app.organicmaps.routing.PiMapsArrivalWatch.Listener mPimapsArrivalListener =
@@ -555,6 +567,19 @@ public class MwmActivity extends BaseMwmFragmentActivity
                    getString(R.string.pimaps_reroute_title, minutes), getString(R.string.pimaps_reroute_why),
                    getString(R.string.pimaps_reroute_no), prompt::decline, getString(R.string.pimaps_reroute_yes),
                    prompt::accept, 15_000, prompt::decline);
+  }
+
+  /** PiMaps: closure reported by TomTom where Google sees traffic moving; avoid it only on a yes. */
+  private void pimapsShowClosureCard(int distanceM)
+  {
+    final app.organicmaps.routing.PiMapsReroutePrompt prompt = app.organicmaps.routing.PiMapsReroutePrompt.get();
+    final String title = getString(R.string.pimaps_closure_uncertain);
+    pimapsShowCard(
+        app.organicmaps.routing.PiMapsIncidents.iconRes(app.organicmaps.routing.PiMapsIncidents.KIND_CLOSED), title,
+        getString(R.string.pimaps_closure_uncertain_why,
+                  app.organicmaps.routing.PiMapsReroutePrompt.formatDistance(distanceM)),
+        getString(R.string.pimaps_closure_keep), null, getString(R.string.pimaps_closure_avoid), prompt::acceptClosure,
+        15_000, null);
   }
 
   /**

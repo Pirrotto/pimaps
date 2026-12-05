@@ -101,12 +101,18 @@ void FillTurnsDistancesForRendering(vector<RouteSegment> const & segments, doubl
   }
 }
 
-void FillTrafficForRendering(vector<RouteSegment> const & segments, vector<traffic::SpeedGroup> & traffic)
+void FillTrafficForRendering(vector<RouteSegment> const & segments, vector<traffic::SpeedGroup> & traffic,
+                             vector<bool> & uncertainClosure)
 {
   traffic.clear();
   traffic.reserve(segments.size());
+  uncertainClosure.clear();
+  uncertainClosure.reserve(segments.size());
   for (auto const & s : segments)
+  {
     traffic.push_back(s.GetTraffic());
+    uncertainClosure.push_back(s.IsUncertainClosure());
+  }
 }
 
 RouteMarkData GetLastPassedPoint(BookmarkManager * bmManager, vector<RouteMarkData> const & points)
@@ -944,7 +950,7 @@ bool RoutingManager::InsertRoute(Route const & route)
     {
       subroute->m_routeType = df::RouteType::Car;
       subroute->AddStyle(df::SubrouteStyle(df::kRouteColor, df::kRouteOutlineColor));
-      FillTrafficForRendering(segments, subroute->m_traffic);
+      FillTrafficForRendering(segments, subroute->m_traffic, subroute->m_uncertainClosure);
       FillTurnsDistancesForRendering(segments, subroute->m_baseDistance, subroute->m_turns);
       break;
     }

@@ -32,6 +32,7 @@
 #include <memory>
 #include <optional>
 #include <queue>
+#include <set>
 #include <string>
 
 namespace location
@@ -193,6 +194,15 @@ public:
   /// PiMaps: metres left along the route to the destination, or -1 without a route.
   double GetRemainingRouteMeters() const;
 
+  /// PiMaps (closures): the next stretch at most |maxAheadM| ahead (or under the current position) that the map
+  /// traffic marks closed while the primary source sees traffic flowing. |m_id| names the stretch across rebuilds.
+  struct UncertainClosureAhead
+  {
+    double m_distanceM = 0.0;  // 0 when already on it
+    uint64_t m_id = 0;
+  };
+  std::optional<UncertainClosureAhead> GetUncertainClosureAhead(double maxAheadM) const;
+
   /// PiMaps: traffic delay only up to the next intermediate stop (the whole rest of the route if there is none).
   double GetTrafficDelayToNextStopSec() const;
 
@@ -232,7 +242,8 @@ public:
 
   /// PiMaps: while driving on the route, a traffic update does not change the route by itself; the app asks the
   /// driver and calls RebuildRouteForTraffic() on a yes. Off-route and before departure it still re-plans freely.
-  void RebuildRouteForTraffic();
+  /// |throttled|: not more often than every 2 minutes (taps on the traffic question); a closure answer is not.
+  void RebuildRouteForTraffic(bool throttled = true);
 
   bool IsFollowing() const;
   void Reset();
@@ -388,8 +399,14 @@ private:
   std::vector<traffic::SpeedGroup> m_baseGroups;
   std::vector<traffic::SpeedGroup> m_externalGroups;
   void UpdateExternalGroups();
-  /// Writes Worse(base, external) on every segment; true if a colour changed.
+  /// Writes the combined group (and the uncertain-closure flag) on every segment; true if anything changed.
   bool ApplyTrafficGroups();
+  /// PiMaps (closures): closed segments the driver went through on this trip; they count as open until a new trip.
+  std::set<Segment> m_drivenClosures;
+  /// First route segment not yet checked by MarkDrivenClosures().
+  size_t m_closureScanIdx = 0;
+  /// Adds the closed segments passed since the last call to |m_drivenClosures|; true if one was added.
+  bool MarkDrivenClosures();
   bool RecolorRoute(MwmSet::MwmId const & mwmId, traffic::TrafficInfo::Coloring const & coloring);
   SessionState m_state;
   bool m_isFollowing;

@@ -182,7 +182,20 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
     }
   }
 
-  private final app.organicmaps.routing.PiMapsReroutePrompt.Listener mRerouteListener = this::showRerouteAlert;
+  private final app.organicmaps.routing.PiMapsReroutePrompt.Listener mRerouteListener =
+      new app.organicmaps.routing.PiMapsReroutePrompt.Listener() {
+        @Override
+        public void onRerouteSuggested(int delaySec)
+        {
+          showRerouteAlert(delaySec);
+        }
+
+        @Override
+        public void onClosureSuggested(int distanceM)
+        {
+          showClosureAlert(distanceM);
+        }
+      };
 
   private final app.organicmaps.routing.PiMapsArrivalWatch.Listener mArrivalListener = this::showArrivalAlert;
 
@@ -236,6 +249,48 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
     catch (Exception e)
     {
       app.organicmaps.sdk.util.log.Logger.w("NavigationScreen", "Arrival alert failed: " + e);
+    }
+  }
+
+  /** PiMaps: closure reported by TomTom where Google sees traffic moving; avoid it only on "Avoid". */
+  private void showClosureAlert(int distanceM)
+  {
+    final CarContext ctx = getCarContext();
+    if (ctx.getCarAppApiLevel() < androidx.car.app.versioning.CarAppApiLevels.LEVEL_5)
+      return;
+    final app.organicmaps.routing.PiMapsReroutePrompt prompt = app.organicmaps.routing.PiMapsReroutePrompt.get();
+    final int alertId = 0x7069_6d63;  // "pimc"
+    try
+    {
+      final androidx.car.app.AppManager appManager = ctx.getCarService(androidx.car.app.AppManager.class);
+      final androidx.car.app.model.Alert alert =
+          new androidx.car.app.model.Alert
+              .Builder(alertId, androidx.car.app.model.CarText.create(ctx.getString(R.string.pimaps_closure_uncertain)),
+                       15_000)
+              .setSubtitle(androidx.car.app.model.CarText.create(ctx.getString(
+                  R.string.pimaps_closure_uncertain_why,
+                  app.organicmaps.routing.PiMapsReroutePrompt.formatDistance(distanceM))))
+              .setIcon(new CarIcon.Builder(IconCompat.createWithResource(
+                                               ctx, app.organicmaps.routing.PiMapsIncidents.iconRes(
+                                                        app.organicmaps.routing.PiMapsIncidents.KIND_CLOSED)))
+                           .build())
+              .addAction(new Action.Builder()
+                             .setTitle(ctx.getString(R.string.pimaps_closure_avoid))
+                             .setOnClickListener(() -> {
+                               prompt.acceptClosure();
+                               appManager.dismissAlert(alertId);
+                             })
+                             .build())
+              .addAction(new Action.Builder()
+                             .setTitle(ctx.getString(R.string.pimaps_closure_keep))
+                             .setOnClickListener(() -> appManager.dismissAlert(alertId))
+                             .build())
+              .build();
+      appManager.showAlert(alert);
+    }
+    catch (Exception e)
+    {
+      app.organicmaps.sdk.util.log.Logger.w("NavigationScreen", "Closure alert failed: " + e);
     }
   }
 

@@ -81,6 +81,10 @@
   <string name="pimaps_reroute_why">Why: slow traffic ahead on the route. Look for a faster way?</string>
   <string name="pimaps_reroute_no">No, keep route</string>
   <string name="pimaps_reroute_yes">Find faster route</string>
+  <string name="pimaps_closure_uncertain">Possible closure (reported by TomTom)</string>
+  <string name="pimaps_closure_uncertain_why">In %1$s. Google sees traffic moving there, so it may be open. Avoid it?</string>
+  <string name="pimaps_closure_avoid">Avoid</string>
+  <string name="pimaps_closure_keep">Keep route</string>
   <string name="pimaps_high_legibility_title">High legibility</string>
   <string name="pimaps_high_legibility_summary">Heavier, wider and larger text for distances, times and street names while driving.</string>
   <string name="pimaps_eco_title">Eco mode</string>

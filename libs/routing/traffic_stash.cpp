@@ -12,10 +12,25 @@
 #include "base/checked_cast.hpp"
 
 #include <map>
+#include <mutex>
 
 namespace routing
 {
 using namespace std;
+
+namespace
+{
+// PiMaps (closures): shared by the session (GUI thread) and the routers (routing thread).
+std::mutex g_ignoredClosuresMutex;
+std::vector<Segment> g_ignoredClosures;
+}  // namespace
+
+// static
+void TrafficStash::SetIgnoredClosures(std::vector<Segment> const & segments)
+{
+  std::lock_guard lock(g_ignoredClosuresMutex);
+  g_ignoredClosures = segments;
+}
 
 TrafficStash::TrafficStash(traffic::TrafficCache const & source, shared_ptr<NumMwmIds> numMwmIds)
   : m_source(source)
@@ -37,6 +52,10 @@ traffic::SpeedGroup TrafficStash::GetSpeedGroup(Segment const & segment) const
                           : traffic::TrafficInfo::RoadSegmentId::kReverseDirection));
 
   if (itSeg == coloring->cend())
+    return traffic::SpeedGroup::Unknown;
+
+  // PiMaps (closures): the driver already went through it on this trip, so it is not closed.
+  if (itSeg->second == traffic::SpeedGroup::TempBlock && m_ignoredClosures.count(segment) != 0)
     return traffic::SpeedGroup::Unknown;
 
   return itSeg->second;
@@ -62,5 +81,7 @@ void TrafficStash::CopyTraffic()
     CHECK(kv.second, ());
     SetColoring(numMwmId, kv.second);
   }
+  std::lock_guard lock(g_ignoredClosuresMutex);
+  m_ignoredClosures = std::unordered_set<Segment>(g_ignoredClosures.begin(), g_ignoredClosures.end());
 }
 }  // namespace routing

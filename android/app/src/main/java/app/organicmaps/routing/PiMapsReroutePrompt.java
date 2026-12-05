@@ -1,8 +1,10 @@
 package app.organicmaps.routing;
 
+import android.content.Context;
 import android.os.SystemClock;
 import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
+import app.organicmaps.R;
 import app.organicmaps.sdk.Framework;
 import app.organicmaps.sdk.util.log.Logger;
 import java.util.List;
@@ -13,6 +15,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * at least {@link #MIN_DELAY_SEC}, the phone and Android Auto show the same question ("+7 min of traffic: look for a
  * faster way?") with the reason; only a yes re-plans. A no is respected until the delay grows by
  * {@link #GROWTH_SEC} more.
+ * <p>
+ * A closure reported by TomTom where Google sees traffic flowing is uncertain: it is asked about once ("Possible
+ * closure (reported by TomTom)") and avoided only on a yes.
  */
 public final class PiMapsReroutePrompt
 {
@@ -22,7 +27,14 @@ public final class PiMapsReroutePrompt
   {
     /** Show the question; {@code delaySec} is the traffic delay on the rest of the route. */
     void onRerouteSuggested(int delaySec);
+
+    /** Show the uncertain-closure question; {@code distanceM} is how far ahead the closure starts. */
+    void onClosureSuggested(int distanceM);
   }
+
+  /** How far ahead an uncertain closure is asked about. */
+  private static final double CLOSURE_AHEAD_M = 3000;
+  private long mAskedClosureId = -1;
 
   private static final int MIN_DELAY_SEC = 300;
   private static final int GROWTH_SEC = 300;
@@ -58,11 +70,24 @@ public final class PiMapsReroutePrompt
 
   /** Called on every location update while navigating. */
   @MainThread
-  public void onLocation()
+  public void onLocation(@NonNull Context context)
   {
     final long nowMs = SystemClock.elapsedRealtime();
     if (mStartedMs < 0)
       mStartedMs = nowMs;
+    // An uncertain closure ahead is asked about at once, also in the first minutes, and only once.
+    final long[] closure = Framework.nativeGetUncertainClosureAhead(CLOSURE_AHEAD_M);
+    if (closure != null && closure[0] > 0 && closure[1] != mAskedClosureId && !mListeners.isEmpty())
+    {
+      mAskedClosureId = closure[1];
+      Logger.i(TAG, "Uncertain closure in " + closure[0] + " m, asking");
+      // Spoken once here, so phone and car screen do not both say it.
+      PiMapsAlertGate.speak(context.getString(R.string.pimaps_closure_uncertain),
+                            PiMapsAlertGate.PRIORITY_CLOSED);
+      for (Listener l : mListeners)
+        l.onClosureSuggested((int) closure[0]);
+      return;
+    }
     if (nowMs - mStartedMs < QUIET_AFTER_START_MS)
       return;
     final int delay = currentDelay();
@@ -87,6 +112,13 @@ public final class PiMapsReroutePrompt
     Framework.nativeRebuildRouteForTraffic();
   }
 
+  /** Yes to avoiding an uncertain closure: plan again, the router keeps TomTom's closure. */
+  @MainThread
+  public void acceptClosure()
+  {
+    Framework.nativeRebuildRouteAvoidingClosure();
+  }
+
   /** The driver said no (or let the question expire). */
   @MainThread
   public void decline()
@@ -102,6 +134,15 @@ public final class PiMapsReroutePrompt
     return PiMapsGoogleTraffic.get().effectiveDelaySec(Framework.nativeGetTrafficDelaySeconds(), hasStops);
   }
 
+  /** "350 m", "1,2 km": the distance in the closure question (rounded to 50 m below 1 km). */
+  @NonNull
+  public static String formatDistance(int meters)
+  {
+    if (meters < 1000)
+      return Math.max(50, Math.round(meters / 50f) * 50) + " m";
+    return String.format(java.util.Locale.getDefault(), "%.1f km", meters / 1000f);
+  }
+
   /** Navigation ended. */
   @MainThread
   public void reset()
@@ -109,5 +150,6 @@ public final class PiMapsReroutePrompt
     mStartedMs = -1;
     mLastAskedMs = -MIN_INTERVAL_MS;
     mDeclinedAtDelay = -1;
+    mAskedClosureId = -1;
   }
 }

@@ -293,7 +293,7 @@ public class NavigationService extends Service implements LocationListener
     // PiMaps: live traffic from Google on the route (optional).
     PiMapsGoogleTraffic.get().onLocation(this, location);
     // PiMaps: ask before re-planning around traffic.
-    PiMapsReroutePrompt.get().onLocation();
+    PiMapsReroutePrompt.get().onLocation(this);
     // PiMaps: parked near the destination and walking away: end the trip.
     PiMapsArrivalWatch.onLocation(this, location);
 

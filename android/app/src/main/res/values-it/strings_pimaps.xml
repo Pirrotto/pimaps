@@ -76,6 +76,10 @@
   <string name="pimaps_reroute_why">Perché: traffico lento più avanti sul percorso. Cerco una strada più veloce?</string>
   <string name="pimaps_reroute_no">No, resta così</string>
   <string name="pimaps_reroute_yes">Cerca percorso</string>
+  <string name="pimaps_closure_uncertain">Possibile chiusura (segnalata da TomTom)</string>
+  <string name="pimaps_closure_uncertain_why">Tra %1$s. Google vede traffico che scorre, quindi potrebbe essere aperta. Vuoi evitarla?</string>
+  <string name="pimaps_closure_avoid">Evita</string>
+  <string name="pimaps_closure_keep">Prosegui</string>
   <string name="pimaps_high_legibility_title">Alta leggibilità</string>
   <string name="pimaps_high_legibility_summary">Testo più spesso, largo e grande per distanze, tempi e nomi delle strade in guida.</string>
   <string name="pimaps_eco_title">Modalità Eco</string>
