@@ -10,8 +10,9 @@ import app.organicmaps.sdk.routing.RoutingController;
 
 /**
  * PiMaps: one decision for the map style. The calm "essential" map (the vehicle style: roads, places useful when
- * driving, no house numbers, food, shops or tourism icons) is used while car-navigating, in Android Auto, and, with
- * "Essential map" on (default), when just browsing. Search still finds everything: results are shown as pins.
+ * driving, no food, shops or tourism icons) is used while car-navigating, in Android Auto, and, with
+ * "Essential map" on (default), when just browsing. Walking and cycling navigation always use the full map. House
+ * numbers show from zoom 17. Search still finds everything: results are shown as pins.
  * A map mode or the outdoors layer chosen by the user wins over the essential map while browsing.
  */
 public final class PiMapsEssentialMap
@@ -30,6 +31,9 @@ public final class PiMapsEssentialMap
     if (RoutingController.get().isVehicleNavigation()
         || MwmApplication.from(ctx).getDisplayManager().isCarDisplayUsed())
       return true;
+    // Walking and cycling navigation need the full map (paths, shops, house numbers), whatever the setting.
+    if (RoutingController.get().isNavigating())
+      return false;
     return isEnabled(ctx) && MapMode.get() == MapMode.Default && !Framework.nativeIsOutdoorsLayerEnabled();
   }
 

@@ -491,7 +491,7 @@ node|z18-[building]::int_name
 
 /*
   Housenumbers have a special display logic hardcoded in drape_frontend/stylist.cpp and apply_feature_functors.cpp.
-  PiMaps: house numbers are not drawn in the navigation map (they cluttered it); search finds addresses.
+  PiMaps: house numbers only from z17 in the navigation map (close to the destination), not further out.
   They use a building-address ([addr:housenumber][addr:street]) style and are placed above icons or main captions when
   - a feature has a housenumber stored in the feature header
   - main feature type has a caption drule for a given zoom level
@@ -499,11 +499,14 @@ node|z18-[building]::int_name
   Housenumbers and main captions are displaced independently (e.g. a housenumber will stay if a building name is displaced),
   but are bound to icons (e.g. a housenumber will disappear if a parent icon is displaced).
 */
-
-
+node|z17-[addr:housenumber][addr:street],
+{text: name; text-color: @housenumber; text-position: center;}
+node|z17-[addr:housenumber][addr:street]::int_name,
+{text: int_name; text-color: @housenumber; text-position: center;}
 
 /* Disable area color fills inherited from `building` */
-
+node|z15-[addr:housenumber][addr:street],
+{fill-color: none;}
 
 
 node|z19-[entrance],
@@ -536,6 +539,15 @@ node|z19-[building]
 {font-size: 14;}
 node|z19-[building]::int_name
 {font-size: 13;}
+
+node|z17[addr:housenumber][addr:street],
+{font-size: 12;}
+node|z18[addr:housenumber][addr:street],
+{font-size: 13;}
+node|z19-[addr:housenumber][addr:street],
+{font-size: 14;}
+node|z17-[addr:housenumber][addr:street]::int_name,
+{font-size: 12;}
 
 
 
