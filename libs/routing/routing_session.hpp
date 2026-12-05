@@ -170,6 +170,8 @@ public:
 
   /** PiMaps: seconds lost to traffic on the rest of the route (time with traffic minus free-flow time). */
   double GetRemainingTrafficDelaySec() const;
+  /// PiMaps: traffic delay only up to the next intermediate stop (the whole rest of the route if there is none).
+  double GetTrafficDelayToNextStopSec() const;
 
   /**
    * PiMaps: next traffic jam ahead (red segments, plus the slow ones joined to them).
@@ -353,6 +355,8 @@ private:
   std::vector<double> m_freeFlowTimeSec;  // per route segment, see UpdateFreeFlowTimes()
   void UpdateFreeFlowTimes();
   size_t FirstSegmentAhead(double passedM) const;
+  /// Delay on the segments ahead with index below |endSegmentIdx| (exclusive).
+  double TrafficDelayUntilSegment(size_t endSegmentIdx) const;
   std::function<void()> m_routeTrafficChangedFn;
   std::vector<ExternalTrafficSpan> m_externalSpans;
   /// Per route segment: speed group from the map traffic, and from |m_externalSpans|.

@@ -143,8 +143,8 @@
   <app.organicmaps.widget.CurrentSpeedView
       android:id="@+id/nav_current_speed"
       style="@style/MwmWidget.CurrentSpeed"
-      android:layout_width="60dp"
-      android:layout_height="60dp"
+      android:layout_width="48dp"
+      android:layout_height="48dp"
       android:layout_margin="@dimen/margin_half"
       app:layout_constraintEnd_toEndOf="@id/nav_next_turn_container"
       app:layout_constraintStart_toStartOf="@id/nav_next_turn_container"

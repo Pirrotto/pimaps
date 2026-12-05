@@ -1986,6 +1986,12 @@ JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeRebuildRouteForT
   frm()->GetRoutingManager().RoutingSession().RebuildRouteForTraffic();
 }
 
+// PiMaps: seconds lost to traffic up to the next intermediate stop (or the destination).
+JNIEXPORT jint JNICALL Java_app_organicmaps_sdk_Framework_nativeGetTrafficDelaySecondsToNextStop(JNIEnv *, jclass)
+{
+  return static_cast<jint>(frm()->GetRoutingManager().RoutingSession().GetTrafficDelayToNextStopSec() + 0.5);
+}
+
 // PiMaps: seconds lost to traffic on the rest of the active route.
 JNIEXPORT jint JNICALL Java_app_organicmaps_sdk_Framework_nativeGetTrafficDelaySeconds(JNIEnv * env, jclass)
 {

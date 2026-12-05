@@ -382,6 +382,8 @@ public class Framework
 
   /** PiMaps: seconds lost to traffic on the rest of the active route. */
   public static native int nativeGetTrafficDelaySeconds();
+  /** PiMaps: traffic delay up to the next intermediate stop, or to the destination when there is none. */
+  public static native int nativeGetTrafficDelaySecondsToNextStop();
 
   /** PiMaps (tunnels): {lat, lon, bearing} |distance| metres ahead on the followed route, or null. */
   @Nullable

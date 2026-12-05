@@ -87,4 +87,11 @@
   <string name="pimaps_eco_summary">No animations and opaque panels, for older phones and car screens.</string>
   <string name="pimaps_aa_summary_yes">Ready: PiMaps shows up among the navigation apps in your car.</string>
   <string name="pimaps_aa_summary_no">Android Auto only lists apps installed from the Play Store: install or update PiMaps with KingInstaller (installer set to Google Play) to see it in the car.</string>
+  <string name="pimaps_status_google">Google: %1$s · requests today: %2$d</string>
+  <string name="pimaps_status_google_ok">last answer %1$s, %2$d slow stretches, +%3$d min</string>
+  <string name="pimaps_status_google_error">last try %1$s failed (%2$s)</string>
+  <string name="pimaps_status_tomtom">TomTom: %1$s</string>
+  <string name="pimaps_status_incidents">TomTom incident requests today: %1$d</string>
+  <string name="pimaps_status_layer_off">traffic layer off</string>
+  <string name="pimaps_status_waiting">waiting for the first update</string>
 </resources>

@@ -136,7 +136,12 @@ public final class RoutingUtils
   @NonNull
   private static TravelEstimate createDestinationTravelEstimate(@NonNull Distance distance, int time)
   {
-    final boolean delayed = app.organicmaps.sdk.Framework.nativeGetTrafficDelaySeconds() >= 60;
+    // Same figure as the phone panel (Google's when it applies).
+    final app.organicmaps.sdk.routing.RoutingInfo info = app.organicmaps.sdk.Framework.nativeGetRouteFollowingInfo();
+    final boolean hasStops = info != null && info.indexOfNextStop > 0;
+    final boolean delayed = app.organicmaps.routing.PiMapsGoogleTraffic.get().effectiveDelaySec(
+                                app.organicmaps.sdk.Framework.nativeGetTrafficDelaySeconds(), hasStops)
+                          >= 60;
     return new TravelEstimate.Builder(RoutingHelpers.createDistance(distance), ZonedDateTime.now().plusSeconds(time))
         .setRemainingTimeSeconds(time)
         .setRemainingTimeColor(delayed ? androidx.car.app.model.CarColor.RED : androidx.car.app.model.CarColor.GREEN)

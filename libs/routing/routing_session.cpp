@@ -362,6 +362,22 @@ size_t RoutingSession::FirstSegmentAhead(double passedM) const
 double RoutingSession::GetRemainingTrafficDelaySec() const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
+  return TrafficDelayUntilSegment(std::numeric_limits<size_t>::max());
+}
+
+double RoutingSession::GetTrafficDelayToNextStopSec() const
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (!m_route || !m_route->IsValid())
+    return 0.0;
+  size_t const subroute = m_route->GetCurrentSubrouteIdx();
+  if (subroute >= m_route->GetSubrouteCount())
+    return 0.0;
+  return TrafficDelayUntilSegment(m_route->GetSubrouteAttrs(subroute).GetEndSegmentIdx());
+}
+
+double RoutingSession::TrafficDelayUntilSegment(size_t endSegmentIdx) const
+{
   if (!m_route || !m_route->IsValid())
     return 0.0;
   auto const & segs = m_route->GetRouteSegments();
@@ -370,7 +386,8 @@ double RoutingSession::GetRemainingTrafficDelaySec() const
 
   double const passedM = m_route->GetCurrentDistanceFromBeginMeters();
   double delay = 0.0;
-  for (size_t i = FirstSegmentAhead(passedM); i < segs.size(); ++i)
+  size_t const end = std::min(endSegmentIdx, segs.size());
+  for (size_t i = FirstSegmentAhead(passedM); i < end; ++i)
   {
     auto const group = segs[i].GetTraffic();
     // Only the slowdowns drawn on the route line (G0..G3), so a red ETA always has a coloured stretch behind it.

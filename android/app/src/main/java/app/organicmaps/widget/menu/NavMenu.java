@@ -356,7 +356,13 @@ public class NavMenu
 
   private void updateTrafficDelay()
   {
-    final int delayMin = Math.round(app.organicmaps.sdk.Framework.nativeGetTrafficDelaySeconds() / 60f);
+    // PiMaps: the delay of what is shown (next stop or destination); Google's figure when it applies.
+    final boolean hasStops = mRoutingInfo != null && mRoutingInfo.indexOfNextStop > 0;
+    final int delaySec = hasStops && !mShowInfoToFinalDestination
+                             ? app.organicmaps.sdk.Framework.nativeGetTrafficDelaySecondsToNextStop()
+                             : app.organicmaps.routing.PiMapsGoogleTraffic.get().effectiveDelaySec(
+                                   app.organicmaps.sdk.Framework.nativeGetTrafficDelaySeconds(), hasStops);
+    final int delayMin = Math.round(delaySec / 60f);
     if (delayMin < 1)
     {
       UiUtils.hide(mTrafficDelay);

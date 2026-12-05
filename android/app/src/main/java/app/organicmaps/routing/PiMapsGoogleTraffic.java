@@ -8,6 +8,7 @@ import android.os.Looper;
 import android.os.SystemClock;
 import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.preference.PreferenceManager;
 import app.organicmaps.sdk.Framework;
 import app.organicmaps.sdk.bookmarks.data.MapObject;
@@ -77,6 +78,8 @@ public final class PiMapsGoogleTraffic
   private final Map<String, String> mCookies = new LinkedHashMap<>();
   private boolean mWarmed;
 
+  @Nullable
+  private Context mAppContext;
   private boolean mBusy;
   private boolean mHasSpans;
   private long mNextFetchAt;
@@ -84,6 +87,11 @@ public final class PiMapsGoogleTraffic
   private double mLastDestLon = Double.NaN;
   @NonNull
   private volatile String mStatus = "";
+  /** Google's own delay (in traffic minus usual time) of the last answer, and when it arrived. */
+  private int mGoogleDelaySec = -1;
+  private long mGoogleDelayAt;
+  private static final long DELAY_FRESH_MS = 5 * 60_000;
+  private static final String PREF_LAST_STATUS = "pimaps_google_last_status";
 
   private PiMapsGoogleTraffic()
   {
@@ -102,14 +110,30 @@ public final class PiMapsGoogleTraffic
     return PreferenceManager.getDefaultSharedPreferences(ctx).getBoolean(PREF_ENABLED, true);
   }
 
-  /** Last result for the settings diagnostics line, empty before the first request. */
+  /** Last result for the settings diagnostics line (survives restarts), empty before the first request. */
   @NonNull
   public String getStatus(@NonNull Context ctx)
   {
     final int n = getRequestsToday(ctx);
-    if (mStatus.isEmpty())
-      return n > 0 ? "requests today: " + n : "";
-    return mStatus + " | requests today: " + n;
+    String last = mStatus;
+    if (last.isEmpty())
+      last = PreferenceManager.getDefaultSharedPreferences(ctx).getString(PREF_LAST_STATUS, "");
+    if (last.isEmpty() && n == 0)
+      return "";
+    return ctx.getString(app.organicmaps.R.string.pimaps_status_google, last.isEmpty() ? "-" : last, n);
+  }
+
+  /**
+   * Delay to show for the trip. Google's figure is used when it is fresh and the trip has no intermediate stops
+   * (Google is asked for the direct trip); otherwise PiMaps' own estimate from the route colours.
+   */
+  @MainThread
+  public int effectiveDelaySec(int ownDelaySec, boolean hasIntermediateStops)
+  {
+    if (hasIntermediateStops || mGoogleDelaySec < 0
+        || SystemClock.elapsedRealtime() - mGoogleDelayAt > DELAY_FRESH_MS)
+      return ownDelaySec;
+    return mGoogleDelaySec;
   }
 
   /** Called on every location update while navigating. */
@@ -138,6 +162,7 @@ public final class PiMapsGoogleTraffic
       return;
 
     mBusy = true;
+    mAppContext = ctx.getApplicationContext();
     mLastDestLat = end.getLat();
     mLastDestLon = end.getLon();
     final double oLat = location.getLatitude();
@@ -155,6 +180,7 @@ public final class PiMapsGoogleTraffic
   @MainThread
   public void clear()
   {
+    mGoogleDelaySec = -1;
     mLastDestLat = Double.NaN;
     mLastDestLon = Double.NaN;
     mNextFetchAt = 0;
@@ -169,7 +195,21 @@ public final class PiMapsGoogleTraffic
   private void onResult(@NonNull Result r)
   {
     mBusy = false;
-    mStatus = r.status;
+    // The log keeps the technical line; the settings show a localized one with the time of the answer.
+    if (mAppContext != null)
+    {
+      final String time = new java.text.SimpleDateFormat("HH:mm", Locale.getDefault()).format(new java.util.Date());
+      mStatus = r.ok ? mAppContext.getString(app.organicmaps.R.string.pimaps_status_google_ok, time, r.slowStretches,
+                                             Math.round(Math.max(0, r.delaySec) / 60f))
+                     : mAppContext.getString(app.organicmaps.R.string.pimaps_status_google_error, time, r.status);
+    }
+    if (!mStatus.isEmpty() && mAppContext != null)
+      PreferenceManager.getDefaultSharedPreferences(mAppContext).edit().putString(PREF_LAST_STATUS, mStatus).apply();
+    if (r.ok)
+    {
+      mGoogleDelaySec = r.delaySec;
+      mGoogleDelayAt = SystemClock.elapsedRealtime();
+    }
     // One line per request so a shared log shows whether Google answers (no coordinates are logged).
     Logger.i(TAG, "Google traffic: " + (r.ok ? "" : "failed, ") + r.status);
     mNextFetchAt = SystemClock.elapsedRealtime() + (r.ok ? REFRESH_MS : RETRY_AFTER_ERROR_MS);
@@ -183,6 +223,8 @@ public final class PiMapsGoogleTraffic
   private static final class Result
   {
     boolean ok;
+    int delaySec = -1;
+    int slowStretches;
     @NonNull
     String status = "";
     @NonNull
@@ -216,7 +258,7 @@ public final class PiMapsGoogleTraffic
       {
         // A refused session is often fixed by a fresh one.
         mWarmed = false;
-        r.status = "Google HTTP " + resp.code;
+        r.status = "HTTP " + resp.code;
         return r;
       }
       parse(stripGuard(resp.body), r);
@@ -225,7 +267,7 @@ public final class PiMapsGoogleTraffic
     catch (Exception e)
     {
       Logger.w(TAG, "Google traffic failed: " + e.getClass().getSimpleName());
-      r.status = "Google: " + e.getClass().getSimpleName();
+      r.status = e.getClass().getSimpleName();
     }
     return r;
   }
@@ -308,8 +350,10 @@ public final class PiMapsGoogleTraffic
       r.counts[i] = counts.get(i);
       r.groups[i] = groups.get(i);
     }
-    final long delayMin = Math.round(Math.max(0, inTraffic - typical) / 60.0);
-    r.status = String.format(Locale.US, "Google HTTP 200, %d slow stretches, +%d min", counts.size(), delayMin);
+    r.delaySec = (int) Math.round(Math.max(0, inTraffic - typical));
+    final long delayMin = Math.round(r.delaySec / 60.0);
+    r.slowStretches = counts.size();
+    r.status = String.format(Locale.US, "HTTP 200, %d slow stretches, +%d min", counts.size(), delayMin);
   }
 
   /** Appends the part of the polyline between {@code from} and {@code to} metres as lat,lon pairs. */

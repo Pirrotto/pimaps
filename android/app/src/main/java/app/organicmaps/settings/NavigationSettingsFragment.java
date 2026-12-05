@@ -126,20 +126,22 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
                         : R.string.pimaps_share_logs_off);
   }
 
+  /** PiMaps: one localized line per source, so it reads the same whatever the core reports. */
   private void updateTrafficStatus()
   {
     final Preference status = getPreference(getString(R.string.pref_traffic_status));
-    status.setSummary(TrafficManager.INSTANCE.getDiagnostics() + " | "
-                      + getString(R.string.pimaps_incident_requests_today,
-                                  app.organicmaps.routing.PiMapsIncidents.get().getRequestsToday())
-                      + googleTrafficStatus());
-  }
-
-  @NonNull
-  private String googleTrafficStatus()
-  {
+    String tomtom = TrafficManager.INSTANCE.getDiagnostics();
+    if ("Traffic layer off".equals(tomtom))
+      tomtom = getString(R.string.pimaps_status_layer_off);
+    else if ("Waiting for the first update".equals(tomtom))
+      tomtom = getString(R.string.pimaps_status_waiting);
+    final StringBuilder sb = new StringBuilder(getString(R.string.pimaps_status_tomtom, tomtom));
+    sb.append('\n').append(getString(R.string.pimaps_status_incidents,
+                                      app.organicmaps.routing.PiMapsIncidents.get().getRequestsToday()));
     final String google = app.organicmaps.routing.PiMapsGoogleTraffic.get().getStatus(requireContext());
-    return google.isEmpty() ? "" : " | " + google;
+    if (!google.isEmpty())
+      sb.append('\n').append(google);
+    status.setSummary(sb.toString());
   }
 
   private void updateTrafficApiKeySummary(@NonNull Preference pref)

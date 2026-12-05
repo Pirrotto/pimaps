@@ -32,6 +32,9 @@ public final class PiMapsReroutePrompt
 
   private final List<Listener> mListeners = new CopyOnWriteArrayList<>();
   private long mLastAskedMs = -MIN_INTERVAL_MS;
+  /** Not in the first minutes of a trip: the route was just planned with the traffic of that moment. */
+  private static final long QUIET_AFTER_START_MS = 3 * 60_000;
+  private long mStartedMs = -1;
   private int mDeclinedAtDelay = -1;
 
   private PiMapsReroutePrompt() {}
@@ -57,7 +60,12 @@ public final class PiMapsReroutePrompt
   @MainThread
   public void onLocation()
   {
-    final int delay = Framework.nativeGetTrafficDelaySeconds();
+    final long nowMs = SystemClock.elapsedRealtime();
+    if (mStartedMs < 0)
+      mStartedMs = nowMs;
+    if (nowMs - mStartedMs < QUIET_AFTER_START_MS)
+      return;
+    final int delay = currentDelay();
     if (delay < MIN_DELAY_SEC || mListeners.isEmpty())
       return;
     if (mDeclinedAtDelay >= 0 && delay < mDeclinedAtDelay + GROWTH_SEC)
@@ -83,13 +91,22 @@ public final class PiMapsReroutePrompt
   @MainThread
   public void decline()
   {
-    mDeclinedAtDelay = Math.max(0, Framework.nativeGetTrafficDelaySeconds());
+    mDeclinedAtDelay = Math.max(0, currentDelay());
+  }
+
+  /** Same delay the driver sees in the bottom panel (Google's when it applies). */
+  private static int currentDelay()
+  {
+    final app.organicmaps.sdk.routing.RoutingInfo info = Framework.nativeGetRouteFollowingInfo();
+    final boolean hasStops = info != null && info.indexOfNextStop > 0;
+    return PiMapsGoogleTraffic.get().effectiveDelaySec(Framework.nativeGetTrafficDelaySeconds(), hasStops);
   }
 
   /** Navigation ended. */
   @MainThread
   public void reset()
   {
+    mStartedMs = -1;
     mLastAskedMs = -MIN_INTERVAL_MS;
     mDeclinedAtDelay = -1;
   }

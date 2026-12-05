@@ -278,7 +278,7 @@
     <item name="tabIndicatorColor">@color/md_theme_primary</item>
     <item name="tabIndicatorHeight">3dp</item>
     <item name="tabIndicatorFullWidth">false</item>
-    <item name="tabIndicator">@drawable/pimaps_tab_indicator</item>
+    <item name="tabIndicator">@drawable/pimaps_tab_line_indicator</item>
     <item name="tabTextColor">?colorOnSurfaceVariant</item>
     <item name="tabSelectedTextColor">@color/md_theme_primary</item>
     <item name="tabRippleColor">?colorControlHighlight</item>
