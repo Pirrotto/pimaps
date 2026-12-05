@@ -89,4 +89,19 @@
   <string name="pimaps_status_incidents">Richieste incidenti TomTom oggi: %1$d</string>
   <string name="pimaps_status_layer_off">livello traffico spento</string>
   <string name="pimaps_status_waiting">in attesa del primo aggiornamento</string>
+  <string name="pimaps_profile_title">Il tuo profilo</string>
+  <string name="pimaps_profile_signed_out">Tocca per accedere a OpenStreetMap (correggi la mappa, vedi le tue modifiche)</string>
+  <string name="pimaps_profile_signed_in">Account OpenStreetMap · tocca per gestirlo</string>
+  <string name="pimaps_profile_osm">Account OpenStreetMap</string>
+  <string name="pimaps_profile_home">Casa</string>
+  <string name="pimaps_profile_work">Lavoro</string>
+  <string name="pimaps_profile_saved">Luoghi salvati</string>
+  <string name="pimaps_profile_reports">Le mie segnalazioni</string>
+  <string name="pimaps_profile_backup">Backup dei luoghi salvati</string>
+  <string name="pimaps_profile_no_reports">Non hai segnalazioni attive.</string>
+  <string name="pimaps_profile_reports_title">Le mie segnalazioni</string>
+  <string name="pimaps_profile_delete_all">Elimina tutte</string>
+  <string name="pimaps_profile_close">Chiudi</string>
+  <string name="pimaps_profile_report_row">%1$s · scade tra %2$d min</string>
+  <string name="pimaps_profile_report_removed">Segnalazione eliminata</string>
 </resources>

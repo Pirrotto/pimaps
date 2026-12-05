@@ -67,7 +67,7 @@
         android:layout_marginStart="2dp"
         android:layout_marginEnd="4dp"
         android:background="@drawable/pimaps_avatar_bg"
-        android:contentDescription="@string/menu"
+        android:contentDescription="@string/pimaps_profile_title"
         android:scaleType="center"
         android:src="@drawable/ic_pimaps_person"
         app:tint="@android:color/white" />

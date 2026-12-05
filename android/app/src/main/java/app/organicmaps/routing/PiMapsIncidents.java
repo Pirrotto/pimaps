@@ -633,6 +633,21 @@ public final class PiMapsIncidents
     return true;
   }
 
+  /** The user's own reports that have not expired yet, newest first. */
+  @MainThread
+  @NonNull
+  public List<Incident> getMyReports(@NonNull Context context)
+  {
+    mAppContext = context.getApplicationContext();
+    loadMine(context);
+    final long now = System.currentTimeMillis();
+    final List<Incident> out = new ArrayList<>();
+    for (int i = mMine.size() - 1; i >= 0; i--)
+      if (mMine.get(i).expiresAtMs > now)
+        out.add(mMine.get(i));
+    return out;
+  }
+
   @MainThread
   public void removeReport(@NonNull Context context, @NonNull String id)
   {

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PiMaps: header card of the profile sheet (opened from the avatar), OpenStreetMap account state. -->
+<com.google.android.material.card.MaterialCardView
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  android:id="@+id/pimaps_profile_card"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:layout_marginStart="16dp"
+  android:layout_marginEnd="16dp"
+  android:layout_marginTop="8dp"
+  android:layout_marginBottom="12dp"
+  android:clickable="true"
+  android:focusable="true"
+  app:cardBackgroundColor="?colorSurfaceContainerHigh"
+  app:cardCornerRadius="24dp"
+  app:cardElevation="0dp"
+  app:strokeWidth="0dp">
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="16dp">
+    <FrameLayout
+      android:layout_width="52dp"
+      android:layout_height="52dp"
+      android:background="@drawable/pimaps_avatar_bg">
+      <TextView
+        android:id="@+id/pimaps_profile_initial"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:textColor="@android:color/white"
+        android:textSize="22sp"
+        android:fontFamily="sans-serif-medium"
+        android:visibility="gone" />
+      <ImageView
+        android:id="@+id/pimaps_profile_icon"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_gravity="center"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_pimaps_profile_osm"
+        app:tint="@android:color/white" />
+    </FrameLayout>
+    <LinearLayout
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="16dp"
+      android:layout_weight="1"
+      android:orientation="vertical">
+      <TextView
+        android:id="@+id/pimaps_profile_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/pimaps_profile_title"
+        android:textColor="?colorOnSurface"
+        android:textSize="20sp"
+        android:fontFamily="sans-serif-medium" />
+      <TextView
+        android:id="@+id/pimaps_profile_state"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="@string/pimaps_profile_signed_out"
+        android:textColor="?colorOnSurfaceVariant"
+        android:textSize="14sp" />
+    </LinearLayout>
+  </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

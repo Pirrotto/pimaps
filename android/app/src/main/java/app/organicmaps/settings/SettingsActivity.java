@@ -25,9 +25,14 @@ public class SettingsActivity
     return R.layout.activity_settings;
   }
 
+  /** PiMaps: open straight on "Data management" (backup of saved places), e.g. from the profile sheet. */
+  public static final String EXTRA_PIMAPS_DATA = "pimaps_open_data_management";
+
   @Override
   protected Class<? extends Fragment> getFragmentClass()
   {
+    if (getIntent() != null && getIntent().getBooleanExtra(EXTRA_PIMAPS_DATA, false))
+      return DataManagementSettingsFragment.class;
     return SettingsPrefsFragment.class;
   }
 

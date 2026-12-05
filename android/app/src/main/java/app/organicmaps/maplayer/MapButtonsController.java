@@ -243,7 +243,8 @@ public class MapButtonsController extends Fragment
     setClick(R.id.pimaps_chip_food, v -> mwm.pimapsShowSearch(getString(R.string.category_food) + " "));
     setClick(R.id.pimaps_chip_pharmacy, v -> mwm.pimapsShowSearch(getString(R.string.category_pharmacy) + " "));
     setClick(R.id.pimaps_chip_hotel, v -> mwm.pimapsShowSearch(getString(R.string.category_hotel) + " "));
-    setClick(R.id.pimaps_menu_icon, v -> mMapButtonClickListener.onMapButtonClick(MapButtons.menu));
+    // Avatar: the profile sheet (OpenStreetMap account, Home/Work, saved, reports, backup); "More" keeps the app menu.
+    setClick(R.id.pimaps_menu_icon, v -> mwm.pimapsShowProfile());
     setClick(R.id.pimaps_chip_home, v -> mwm.pimapsRouteTo(app.organicmaps.util.HomeWork.HOME));
     setClick(R.id.pimaps_chip_work, v -> mwm.pimapsRouteTo(app.organicmaps.util.HomeWork.WORK));
     setClick(R.id.pimaps_chip_fuel, v -> mwm.pimapsShowSearch(getString(R.string.category_fuel) + " "));

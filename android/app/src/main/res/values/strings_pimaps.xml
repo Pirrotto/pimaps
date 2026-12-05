@@ -94,4 +94,19 @@
   <string name="pimaps_status_incidents">TomTom incident requests today: %1$d</string>
   <string name="pimaps_status_layer_off">traffic layer off</string>
   <string name="pimaps_status_waiting">waiting for the first update</string>
+  <string name="pimaps_profile_title">Your profile</string>
+  <string name="pimaps_profile_signed_out">Tap to sign in to OpenStreetMap (edit the map, see your edits)</string>
+  <string name="pimaps_profile_signed_in">OpenStreetMap account · tap to manage</string>
+  <string name="pimaps_profile_osm">OpenStreetMap account</string>
+  <string name="pimaps_profile_home">Home</string>
+  <string name="pimaps_profile_work">Work</string>
+  <string name="pimaps_profile_saved">Saved places</string>
+  <string name="pimaps_profile_reports">My reports</string>
+  <string name="pimaps_profile_backup">Back up saved places</string>
+  <string name="pimaps_profile_no_reports">You have no active reports.</string>
+  <string name="pimaps_profile_reports_title">My reports</string>
+  <string name="pimaps_profile_delete_all">Delete all</string>
+  <string name="pimaps_profile_close">Close</string>
+  <string name="pimaps_profile_report_row">%1$s · expires in %2$d min</string>
+  <string name="pimaps_profile_report_removed">Report removed</string>
 </resources>

@@ -170,6 +170,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
       });
 
   private static final String MAIN_MENU_ID = "MAIN_MENU_BOTTOM_SHEET";
+  // PiMaps: profile sheet opened from the avatar (separate from the "More" menu).
+  private static final String PROFILE_MENU_ID = "PIMAPS_PROFILE_BOTTOM_SHEET";
   private static final String LAYERS_MENU_ID = "LAYERS_MENU_BOTTOM_SHEET";
 
   private static final String POWER_SAVE_DISCLAIMER_SHOWN = "POWER_SAVE_DISCLAIMER_SHOWN";
@@ -1540,7 +1542,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
   public void onBackPressed()
   {
     final RoutingController routingController = RoutingController.get();
-    if (!closeBottomSheet(MAIN_MENU_ID) && !closeBottomSheet(LAYERS_MENU_ID) && !collapseNavMenu() && !closePlacePage()
+    if (!closeBottomSheet(MAIN_MENU_ID) && !closeBottomSheet(PROFILE_MENU_ID) && !closeBottomSheet(LAYERS_MENU_ID) && !collapseNavMenu() && !closePlacePage()
         && !closeSearchToolbar(true, true) && !closeSidePanel() && !closePositionChooser()
         && !exitRoutePreviewIfPreviewing()
         && !routingController.resetToPlanningStateIfNavigating() && !routingController.cancel())
@@ -2842,7 +2844,81 @@ public class MwmActivity extends BaseMwmFragmentActivity
       items.add(new MenuBottomSheetItem(R.string.about_help, R.drawable.ic_logo_monochrome, this::showHelp));
       return items;
     }
+    if (id.equals(PROFILE_MENU_ID))
+    {
+      ArrayList<MenuBottomSheetItem> items = new ArrayList<>();
+      items.add(new MenuBottomSheetItem(R.string.pimaps_profile_osm, R.drawable.ic_pimaps_profile_osm, () -> {
+        closeBottomSheet(PROFILE_MENU_ID);
+        startActivity(new Intent(this, app.organicmaps.editor.ProfileActivity.class));
+      }));
+      items.add(new MenuBottomSheetItem(R.string.pimaps_profile_home, R.drawable.ic_pimaps_home, () -> {
+        closeBottomSheet(PROFILE_MENU_ID);
+        pimapsRouteTo(app.organicmaps.util.HomeWork.HOME);
+      }));
+      items.add(new MenuBottomSheetItem(R.string.pimaps_profile_work, R.drawable.ic_pimaps_work, () -> {
+        closeBottomSheet(PROFILE_MENU_ID);
+        pimapsRouteTo(app.organicmaps.util.HomeWork.WORK);
+      }));
+      items.add(new MenuBottomSheetItem(R.string.pimaps_profile_saved, R.drawable.ic_star, () -> {
+        closeBottomSheet(PROFILE_MENU_ID);
+        showBookmarks();
+      }));
+      items.add(new MenuBottomSheetItem(R.string.pimaps_profile_reports, R.drawable.ic_pimaps_report, () -> {
+        closeBottomSheet(PROFILE_MENU_ID);
+        pimapsShowMyReports();
+      }));
+      items.add(new MenuBottomSheetItem(R.string.pimaps_profile_backup, R.drawable.ic_pimaps_profile_backup, () -> {
+        closeBottomSheet(PROFILE_MENU_ID);
+        startActivity(new Intent(this, SettingsActivity.class).putExtra(SettingsActivity.EXTRA_PIMAPS_DATA, true));
+      }));
+      return items;
+    }
     return null;
+  }
+
+  /** PiMaps: avatar in the search bar: the user's own things, separate from the app menu ("More"). */
+  public void pimapsShowProfile()
+  {
+    closeFloatingPanels();
+    if (!closeBottomSheet(PROFILE_MENU_ID))
+      showBottomSheet(PROFILE_MENU_ID);
+  }
+
+  /** PiMaps: list of the user's active reports; a tap deletes one, or all at once. */
+  private void pimapsShowMyReports()
+  {
+    final app.organicmaps.routing.PiMapsIncidents incidents = app.organicmaps.routing.PiMapsIncidents.get();
+    final java.util.List<app.organicmaps.routing.PiMapsIncidents.Incident> mine = incidents.getMyReports(this);
+    final com.google.android.material.dialog.MaterialAlertDialogBuilder builder =
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.pimaps_profile_reports_title)
+            .setNegativeButton(R.string.pimaps_profile_close, null);
+    if (mine.isEmpty())
+    {
+      builder.setMessage(R.string.pimaps_profile_no_reports).show();
+      return;
+    }
+    final long now = System.currentTimeMillis();
+    final CharSequence[] rows = new CharSequence[mine.size()];
+    for (int i = 0; i < mine.size(); i++)
+    {
+      final app.organicmaps.routing.PiMapsIncidents.Incident inc = mine.get(i);
+      final int minutes = (int) Math.max(1, (inc.expiresAtMs - now) / 60_000L);
+      rows[i] = getString(R.string.pimaps_profile_report_row,
+                          getString(app.organicmaps.routing.PiMapsIncidents.titleRes(inc.kind)), minutes);
+    }
+    builder
+        .setItems(rows,
+                  (d, which) -> {
+                    incidents.removeReport(this, mine.get(which).id);
+                    Toast.makeText(this, R.string.pimaps_profile_report_removed, Toast.LENGTH_SHORT).show();
+                  })
+        .setPositiveButton(R.string.pimaps_profile_delete_all,
+                           (d, w) -> {
+                             for (app.organicmaps.routing.PiMapsIncidents.Incident inc : mine)
+                               incidents.removeReport(this, inc.id);
+                           })
+        .show();
   }
 
   @Override
@@ -2853,6 +2929,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
       return new ToggleMapLayerFragment();
     if (id.equals(MAIN_MENU_ID))
       return new app.organicmaps.widget.menu.PiMapsMenuHeaderFragment();
+    if (id.equals(PROFILE_MENU_ID))
+      return new app.organicmaps.widget.menu.PiMapsProfileHeaderFragment();
     return null;
   }
 
