@@ -1021,7 +1021,8 @@ UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsTrafficDelayJamAndDi
     m2::PointD const mid = (routePoints[1] + routePoints[2]) * 0.5;
     m2::PointD const side = mercator::FromLatLon(mercator::YToLat(mid.y), mercator::XToLon(mid.x) + 0.00018);
     double const along = m_session->GetDistanceAheadOnRoute(side, 40.0, 0.0 /* north */, 5000.0);
-    TEST_ALMOST_EQUAL_ABS(along, mercator::DistanceOnEarth(routePoints[0], mid), 10.0, ());
+    // Same counting as above: segment distances start at routePoints[1].
+    TEST_ALMOST_EQUAL_ABS(along, mercator::DistanceOnEarth(routePoints[1], mid), 10.0, ());
     // Opposite carriageway (southbound): ignored.
     TEST_EQUAL(m_session->GetDistanceAheadOnRoute(side, 40.0, 180.0, 5000.0), -1.0, ());
     // Unknown direction: accepted.

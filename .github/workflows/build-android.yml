@@ -127,13 +127,19 @@ jobs:
           fi
 
       - name: Roboto Flex font (SIL OFL 1.1)
+        # Optional: without it the app uses the system font, so a failed download never stops the build.
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          set -e
           mkdir -p android/app/src/main/assets/fonts
-          curl -fsSL -o android/app/src/main/assets/fonts/RobotoFlex.ttf \
-            "https://github.com/google/fonts/raw/main/ofl/robotoflex/RobotoFlex%5BGRAD,XOPQ,XTRA,YOPQ,YTAS,YTDE,YTFI,YTLC,YTUC,opsz,slnt,wdth,wght%5D.ttf"
-          curl -fsSL -o android/app/src/main/assets/fonts/RobotoFlex-OFL.txt \
-            "https://github.com/google/fonts/raw/main/ofl/robotoflex/OFL.txt"
+          URL=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/google/fonts/contents/ofl/robotoflex \
+                | jq -r '[.[] | select(.name | endswith(".ttf")) | select(.name | test("Italic") | not)][0].download_url' || true)
+          echo "Font URL: $URL"
+          if [ -n "$URL" ] && [ "$URL" != "null" ]; then
+            curl -fsSL -o android/app/src/main/assets/fonts/RobotoFlex.ttf "$URL" || rm -f android/app/src/main/assets/fonts/RobotoFlex.ttf
+            curl -fsSL -o android/app/src/main/assets/fonts/RobotoFlex-OFL.txt \
+              https://raw.githubusercontent.com/google/fonts/main/ofl/robotoflex/OFL.txt || true
+          fi
           ls -la android/app/src/main/assets/fonts
 
       - name: Build APK
