@@ -511,37 +511,107 @@ public class MwmActivity extends BaseMwmFragmentActivity
   private void pimapsShowIncidentCard(@NonNull app.organicmaps.routing.PiMapsIncidents.Incident incident,
                                       int meters)
   {
+    String subtitle = getString(R.string.pimaps_incident_distance, meters);
+    if (incident.mine)
+      subtitle += " · " + getString(R.string.pimaps_report_mine);
+    else if (!incident.description.isEmpty())
+      subtitle += " · " + incident.description;
+    if (incident.mine)
+    {
+      pimapsShowCard(app.organicmaps.routing.PiMapsIncidents.iconRes(incident.kind),
+                     getString(app.organicmaps.routing.PiMapsIncidents.titleRes(incident.kind)), subtitle,
+                     getString(R.string.pimaps_report_gone),
+                     () -> app.organicmaps.routing.PiMapsIncidents.get().removeReport(this, incident.id),
+                     getString(R.string.pimaps_report_still_there), null, 10_000, null);
+    }
+    else
+    {
+      pimapsShowCard(app.organicmaps.routing.PiMapsIncidents.iconRes(incident.kind),
+                     getString(app.organicmaps.routing.PiMapsIncidents.titleRes(incident.kind)), subtitle, null, null,
+                     null, null, 10_000, null);
+    }
+  }
+
+  private final app.organicmaps.routing.PiMapsReroutePrompt.Listener mPimapsRerouteListener =
+      this::pimapsShowRerouteCard;
+
+  /** Traffic on the route: ask before re-planning, with the reason. A timeout counts as no. */
+  private void pimapsShowRerouteCard(int delaySec)
+  {
+    final int minutes = Math.max(1, Math.round(delaySec / 60f));
+    final app.organicmaps.routing.PiMapsReroutePrompt prompt = app.organicmaps.routing.PiMapsReroutePrompt.get();
+    pimapsShowCard(app.organicmaps.routing.PiMapsIncidents.iconRes(app.organicmaps.routing.PiMapsIncidents.KIND_JAM),
+                   getString(R.string.pimaps_reroute_title, minutes), getString(R.string.pimaps_reroute_why),
+                   getString(R.string.pimaps_reroute_no), prompt::decline, getString(R.string.pimaps_reroute_yes),
+                   prompt::accept, 15_000, prompt::decline);
+  }
+
+  /**
+   * One popup card below the turn panel (glass surface). Buttons are optional; a tap on the card or the timeout
+   * closes it and runs {@code onTimeout} (if any) only for the timeout or the tap.
+   */
+  private void pimapsShowCard(int iconRes, @NonNull CharSequence title, @NonNull CharSequence subtitle,
+                              @Nullable CharSequence secondaryText, @Nullable Runnable onSecondary,
+                              @Nullable CharSequence primaryText, @Nullable Runnable onPrimary, long timeoutMs,
+                              @Nullable Runnable onTimeout)
+  {
     final android.view.ViewGroup root = findViewById(android.R.id.content);
     if (root == null || isFinishing())
       return;
     if (mPimapsIncidentCard != null)
       root.removeView(mPimapsIncidentCard);
     final View card = getLayoutInflater().inflate(R.layout.pimaps_incident_card, root, false);
-    ((android.widget.ImageView) card.findViewById(R.id.pimaps_incident_icon))
-        .setImageResource(app.organicmaps.routing.PiMapsIncidents.iconRes(incident.kind));
-    ((android.widget.TextView) card.findViewById(R.id.pimaps_incident_title))
-        .setText(app.organicmaps.routing.PiMapsIncidents.titleRes(incident.kind));
-    String subtitle = getString(R.string.pimaps_incident_distance, meters);
-    if (incident.mine)
-      subtitle += " · " + getString(R.string.pimaps_report_mine);
-    else if (!incident.description.isEmpty())
-      subtitle += " · " + incident.description;
+    // Eco mode: opaque surface instead of glass.
+    if (app.organicmaps.util.PiMapsMotion.isEco(this) && card instanceof com.google.android.material.card.MaterialCardView)
+      ((com.google.android.material.card.MaterialCardView) card)
+          .setCardBackgroundColor(com.google.android.material.color.MaterialColors.getColor(
+              card, com.google.android.material.R.attr.colorSurface));
+    ((android.widget.ImageView) card.findViewById(R.id.pimaps_incident_icon)).setImageResource(iconRes);
+    ((android.widget.TextView) card.findViewById(R.id.pimaps_incident_title)).setText(title);
     ((android.widget.TextView) card.findViewById(R.id.pimaps_incident_subtitle)).setText(subtitle);
-    final Runnable dismiss = () -> {
-      root.removeView(card);
-      if (mPimapsIncidentCard == card)
-        mPimapsIncidentCard = null;
+    final boolean[] closed = {false};
+    final Runnable remove = () -> {
+      if (closed[0])
+        return;
+      closed[0] = true;
+      app.organicmaps.util.PiMapsMotion.springOut(card, () -> {
+        root.removeView(card);
+        if (mPimapsIncidentCard == card)
+          mPimapsIncidentCard = null;
+      });
     };
-    if (incident.mine)
+    final Runnable expire = () -> {
+      if (!closed[0] && onTimeout != null)
+        onTimeout.run();
+      remove.run();
+    };
+    if (secondaryText != null || primaryText != null)
     {
       card.findViewById(R.id.pimaps_incident_actions).setVisibility(View.VISIBLE);
-      card.findViewById(R.id.pimaps_incident_keep).setOnClickListener(v -> dismiss.run());
-      card.findViewById(R.id.pimaps_incident_gone).setOnClickListener(v -> {
-        app.organicmaps.routing.PiMapsIncidents.get().removeReport(this, incident.id);
-        dismiss.run();
-      });
+      final android.widget.Button secondary = card.findViewById(R.id.pimaps_incident_gone);
+      final android.widget.Button primary = card.findViewById(R.id.pimaps_incident_keep);
+      secondary.setVisibility(secondaryText != null ? View.VISIBLE : View.GONE);
+      primary.setVisibility(primaryText != null ? View.VISIBLE : View.GONE);
+      if (secondaryText != null)
+      {
+        secondary.setText(secondaryText);
+        secondary.setOnClickListener(v -> {
+          if (onSecondary != null && !closed[0])
+            onSecondary.run();
+          remove.run();
+        });
+      }
+      if (primaryText != null)
+      {
+        primary.setText(primaryText);
+        primary.setOnClickListener(v -> {
+          if (onPrimary != null && !closed[0])
+            onPrimary.run();
+          remove.run();
+        });
+      }
     }
-    card.setOnClickListener(v -> dismiss.run());
+    card.setOnClickListener(v -> expire.run());
     // Just below the turn panel when navigating, otherwise below the status bar.
     final android.widget.FrameLayout.LayoutParams lp = (android.widget.FrameLayout.LayoutParams) card.getLayoutParams();
     final float density = getResources().getDisplayMetrics().density;
@@ -559,7 +629,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
     card.setLayoutParams(lp);
     root.addView(card);
     mPimapsIncidentCard = card;
-    card.postDelayed(dismiss, 10_000);
+    app.organicmaps.util.PiMapsMotion.springIn(card);
+    card.postDelayed(expire, timeoutMs);
   }
 
   private void showSearch(String query)
@@ -1417,6 +1488,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
     mSearchController.attach(this);
     Utils.keepScreenOn(Config.isKeepScreenOnEnabled() || RoutingController.get().isNavigating(), getWindow());
     app.organicmaps.routing.PiMapsIncidents.get().addListener(mPimapsIncidentListener);
+    app.organicmaps.routing.PiMapsReroutePrompt.get().addListener(mPimapsRerouteListener);
   }
 
   @Override
@@ -1424,6 +1496,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
   {
     super.onStop();
     app.organicmaps.routing.PiMapsIncidents.get().removeListener(mPimapsIncidentListener);
+    app.organicmaps.routing.PiMapsReroutePrompt.get().removeListener(mPimapsRerouteListener);
     Framework.nativeRemovePlacePageActivationListener(this);
     BookmarkManager.INSTANCE.removeLoadingListener(this);
     MwmApplication.from(this).getLocationHelper().removeListener(this);

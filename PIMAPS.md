@@ -22,3 +22,32 @@ reports today, and any future speed-camera function — must go through one gate
   add its map region-id prefix to `kEnforcementProhibitedCountries`.
 
 CoMaps' own speed-camera data is already removed from Swiss and German maps at map generation.
+
+## Traffic sources
+
+- **TomTom** (official API, the user's own key): flow tiles for the map and the route colours, and incidents.
+- **Google** (`PiMapsGoogleTraffic`, optional, on by default, Settings → Navigation): while navigating, every
+  2 minutes, the app asks Google's public Maps web endpoint for a driving route from the current position to the
+  destination, logged out, the way the Google Maps website does (approach studied from Vela Maps; our own code).
+  The congested stretches of that route are matched onto PiMaps' route in the core
+  (`RoutingSession::SetExternalTraffic`: same road within 30 m, same direction within 50°), and the worse of
+  TomTom and Google wins. Not an official API: it can stop working when Google changes its site, and Google may
+  block it. Google sees position and destination of each request.
+- While driving, traffic never changes the route by itself: `PiMapsReroutePrompt` asks first (phone card,
+  Android Auto alert) when the delay on the rest of the route reaches 5 minutes.
+
+## Driving alerts
+
+`PiMapsAlertGate` speaks one alert at a time (20 s apart unless more important): road closed, accident, jam,
+speed limit, others. Minor hazards and roadworks from TomTom stay on the map only. `PiMapsSpeedWarning` warns when
+the speed stays above the OpenStreetMap limit by 5 km/h or 5 % for 4 s.
+
+## Design: depth and glass
+
+- Glass surfaces: `pimaps_glass` / `pimaps_glass_stroke` (translucent fill and light border). There is no real blur
+  behind panels over the map, which is drawn with OpenGL. Eco mode (`PiMapsMotion.isEco`) makes them opaque and
+  turns animations off.
+- Motion: `PiMapsMotion` (spring in 450 ms, out 180 ms; only translation, scale and alpha); skipped when the
+  system animations are off.
+- Typography: `PiMapsType` with Roboto Flex (variable font, SIL Open Font License 1.1, downloaded by the build into
+  `assets/fonts`); high-legibility mode makes it heavier and wider.

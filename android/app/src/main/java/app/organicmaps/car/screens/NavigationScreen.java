@@ -183,6 +183,67 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
     }
   }
 
+  private final app.organicmaps.routing.PiMapsReroutePrompt.Listener mRerouteListener = this::showRerouteAlert;
+
+  /** PiMaps: traffic on the route; re-plan only on "Find faster route". No answer counts as no. */
+  private void showRerouteAlert(int delaySec)
+  {
+    final CarContext ctx = getCarContext();
+    if (ctx.getCarAppApiLevel() < androidx.car.app.versioning.CarAppApiLevels.LEVEL_5)
+      return;
+    final app.organicmaps.routing.PiMapsReroutePrompt prompt = app.organicmaps.routing.PiMapsReroutePrompt.get();
+    final int minutes = Math.max(1, Math.round(delaySec / 60f));
+    final int alertId = 0x7069_6d61;  // "pima"
+    try
+    {
+      final androidx.car.app.AppManager appManager = ctx.getCarService(androidx.car.app.AppManager.class);
+      final boolean[] answered = {false};
+      final androidx.car.app.model.Alert alert =
+          new androidx.car.app.model.Alert
+              .Builder(alertId, androidx.car.app.model.CarText.create(ctx.getString(R.string.pimaps_reroute_title, minutes)),
+                       15_000)
+              .setSubtitle(androidx.car.app.model.CarText.create(ctx.getString(R.string.pimaps_reroute_why)))
+              .setIcon(new CarIcon.Builder(IconCompat.createWithResource(
+                                               ctx, app.organicmaps.routing.PiMapsIncidents.iconRes(
+                                                        app.organicmaps.routing.PiMapsIncidents.KIND_JAM)))
+                           .build())
+              .addAction(new Action.Builder()
+                             .setTitle(ctx.getString(R.string.pimaps_reroute_yes))
+                             .setOnClickListener(() -> {
+                               answered[0] = true;
+                               prompt.accept();
+                               appManager.dismissAlert(alertId);
+                             })
+                             .build())
+              .addAction(new Action.Builder()
+                             .setTitle(ctx.getString(R.string.pimaps_reroute_no))
+                             .setOnClickListener(() -> {
+                               answered[0] = true;
+                               prompt.decline();
+                               appManager.dismissAlert(alertId);
+                             })
+                             .build())
+              .setCallback(new androidx.car.app.model.AlertCallback() {
+                @Override
+                public void onCancel(int reason)
+                {
+                  if (!answered[0])
+                    prompt.decline();
+                }
+
+                @Override
+                public void onDismiss()
+                {}
+              })
+              .build();
+      appManager.showAlert(alert);
+    }
+    catch (Exception e)
+    {
+      app.organicmaps.sdk.util.log.Logger.w("NavigationScreen", "Reroute alert failed: " + e);
+    }
+  }
+
   @Override
   public void onCreate(@NonNull LifecycleOwner owner)
   {
@@ -195,6 +256,7 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
 
     MwmApplication.from(getCarContext()).getLocationHelper().addListener(mLocationListener);
     app.organicmaps.routing.PiMapsIncidents.get().addListener(mIncidentListener);
+    app.organicmaps.routing.PiMapsReroutePrompt.get().addListener(mRerouteListener);
     if (LocationUtils.checkFineLocationPermission(getCarContext()))
       NavigationService.startForegroundService(getCarContext(),
                                                CarAppService.getCarNotificationExtender(getCarContext()));
@@ -214,6 +276,7 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
     super.onDestroy(owner);
     MwmApplication.from(getCarContext()).getLocationHelper().removeListener(mLocationListener);
     app.organicmaps.routing.PiMapsIncidents.get().removeListener(mIncidentListener);
+    app.organicmaps.routing.PiMapsReroutePrompt.get().removeListener(mRerouteListener);
 
     if (mRoutingController.isNavigating())
       mRoutingController.onSaveState();

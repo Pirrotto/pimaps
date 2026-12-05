@@ -1875,6 +1875,47 @@ JNIEXPORT jdoubleArray JNICALL Java_app_organicmaps_sdk_Framework_nativeGetNextT
   return result;
 }
 
+// PiMaps: congested stretches from Google directions. latLons holds lat,lon pairs of every span one after the other;
+// counts[i] is the number of points of span i and groups[i] its traffic::SpeedGroup value. Empty arrays clear them.
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeSetExternalTraffic(JNIEnv * env, jclass,
+                                                                                jdoubleArray latLons,
+                                                                                jintArray counts, jintArray groups)
+{
+  jsize const n = env->GetArrayLength(counts);
+  if (env->GetArrayLength(groups) != n)
+    return;
+  jsize const coords = env->GetArrayLength(latLons);
+  std::vector<jint> c(n), g(n);
+  std::vector<jdouble> ll(coords);
+  if (n > 0)
+  {
+    env->GetIntArrayRegion(counts, 0, n, c.data());
+    env->GetIntArrayRegion(groups, 0, n, g.data());
+  }
+  if (coords > 0)
+    env->GetDoubleArrayRegion(latLons, 0, coords, ll.data());
+
+  std::vector<routing::RoutingSession::ExternalTrafficSpan> spans;
+  spans.reserve(n);
+  size_t pos = 0;
+  for (jsize i = 0; i < n; ++i)
+  {
+    if (c[i] < 0 || pos + 2 * static_cast<size_t>(c[i]) > ll.size())
+      return;
+    routing::RoutingSession::ExternalTrafficSpan span;
+    if (g[i] < 0 || g[i] > static_cast<jint>(traffic::SpeedGroup::TempBlock))
+    {
+      pos += 2 * static_cast<size_t>(c[i]);
+      continue;
+    }
+    span.m_group = static_cast<traffic::SpeedGroup>(g[i]);
+    for (jint k = 0; k < c[i]; ++k, pos += 2)
+      span.m_points.push_back(mercator::FromLatLon(ll[pos], ll[pos + 1]));
+    spans.push_back(std::move(span));
+  }
+  frm()->GetRoutingManager().RoutingSession().SetExternalTraffic(std::move(spans));
+}
+
 // PiMaps: incident marks (TomTom + own reports). kinds[] use pimaps::IncidentKind values.
 JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeSetIncidents(JNIEnv * env, jclass, jdoubleArray lats,
                                                                           jdoubleArray lons, jintArray kinds)
@@ -1937,6 +1978,12 @@ JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeOnTunnelExit(JNI
   if (bearing > 0.0f)
     info.m_bearing = bearing;
   frm()->GetRoutingManager().RoutingSession().OnTunnelExit(info);
+}
+
+// PiMaps: the driver agreed to look for a faster way around traffic.
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeRebuildRouteForTraffic(JNIEnv *, jclass)
+{
+  frm()->GetRoutingManager().RoutingSession().RebuildRouteForTraffic();
 }
 
 // PiMaps: seconds lost to traffic on the rest of the active route.

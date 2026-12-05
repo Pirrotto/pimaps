@@ -105,6 +105,13 @@ public class NavigationController implements TrafficManager.TrafficCallback, Nav
     mStreetFrame = topFrame.findViewById(R.id.street_frame);
     mNextStreet = mStreetFrame.findViewById(R.id.street);
 
+    // PiMaps: glanceable variable typography (Roboto Flex), heavier in high-legibility mode.
+    final boolean night = app.organicmaps.util.ThemeUtils.isNightTheme();
+    app.organicmaps.util.PiMapsType.apply(mNextTurnDistance, app.organicmaps.util.PiMapsType.ROLE_DISPLAY, night);
+    app.organicmaps.util.PiMapsType.scaleForLegibility(mNextTurnDistance);
+    app.organicmaps.util.PiMapsType.apply(mNextStreet, app.organicmaps.util.PiMapsType.ROLE_TITLE, night);
+    app.organicmaps.util.PiMapsType.scaleForLegibility(mNextStreet);
+
     mLanesView = topFrame.findViewById(R.id.lanes);
 
     mSpeedLimit = topFrame.findViewById(R.id.nav_speed_limit);

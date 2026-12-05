@@ -5,7 +5,6 @@ import android.os.SystemClock;
 import androidx.annotation.NonNull;
 import app.organicmaps.R;
 import app.organicmaps.sdk.Framework;
-import app.organicmaps.sdk.sound.TtsPlayer;
 import app.organicmaps.sdk.util.log.Logger;
 
 /**
@@ -45,9 +44,6 @@ final class TrafficAlerts
     if (now - sLastAnnounceMs < MIN_INTERVAL_MS)
       return;
 
-    sAnnouncedJamStart = jamStart;
-    sLastAnnounceMs = now;
-
     final int minutes = Math.max(1, (int) Math.round(delaySec / 60.0));
     final String delayText = context.getResources().getQuantityString(R.plurals.pimaps_minutes, minutes, minutes);
     final String text;
@@ -61,7 +57,10 @@ final class TrafficAlerts
       final int km = (int) Math.round(distanceM / 1000.0);
       text = context.getString(R.string.pimaps_jam_alert_km, km, delayText);
     }
+    if (!PiMapsAlertGate.speak(text, PiMapsAlertGate.PRIORITY_JAM))
+      return;
+    sAnnouncedJamStart = jamStart;
+    sLastAnnounceMs = now;
     Logger.i(TAG, "Traffic jam alert: " + text);
-    TtsPlayer.INSTANCE.playTurnNotifications(new String[] {text});
   }
 }

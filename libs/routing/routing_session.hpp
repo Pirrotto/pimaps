@@ -194,6 +194,20 @@ public:
   void SetNumMwmIds(std::shared_ptr<NumMwmIds> numMwmIds) { m_numMwmIds = std::move(numMwmIds); }
   void SetRouteTrafficChangedListener(std::function<void()> const & fn) { m_routeTrafficChangedFn = fn; }
 
+  /// PiMaps: congested stretches from an outside source (Google directions), as lines on the map. Route segments
+  /// that run along one of them, in the same direction, get its speed group unless the map traffic is worse.
+  /// They are kept across rebuilds; an empty list clears them. Gui thread.
+  struct ExternalTrafficSpan
+  {
+    std::vector<m2::PointD> m_points;  // mercator, in driving direction
+    traffic::SpeedGroup m_group = traffic::SpeedGroup::Unknown;
+  };
+  void SetExternalTraffic(std::vector<ExternalTrafficSpan> && spans);
+
+  /// PiMaps: while driving on the route, a traffic update does not change the route by itself; the app asks the
+  /// driver and calls RebuildRouteForTraffic() on a yes. Off-route and before departure it still re-plans freely.
+  void RebuildRouteForTraffic();
+
   bool IsFollowing() const;
   void Reset();
 
@@ -334,11 +348,19 @@ private:
   std::shared_ptr<Route> m_route;
   /** PiMaps: last rebuild caused by a traffic update while driving (throttled). */
   std::chrono::steady_clock::time_point m_lastTrafficRebuild;
+  void DoTrafficRebuild(m2::PointD const & startPoint);
   std::shared_ptr<NumMwmIds> m_numMwmIds;
   std::vector<double> m_freeFlowTimeSec;  // per route segment, see UpdateFreeFlowTimes()
   void UpdateFreeFlowTimes();
   size_t FirstSegmentAhead(double passedM) const;
   std::function<void()> m_routeTrafficChangedFn;
+  std::vector<ExternalTrafficSpan> m_externalSpans;
+  /// Per route segment: speed group from the map traffic, and from |m_externalSpans|.
+  std::vector<traffic::SpeedGroup> m_baseGroups;
+  std::vector<traffic::SpeedGroup> m_externalGroups;
+  void UpdateExternalGroups();
+  /// Writes Worse(base, external) on every segment; true if a colour changed.
+  bool ApplyTrafficGroups();
   bool RecolorRoute(MwmSet::MwmId const & mwmId, traffic::TrafficInfo::Coloring const & coloring);
   SessionState m_state;
   bool m_isFollowing;

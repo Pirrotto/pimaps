@@ -61,6 +61,30 @@
     android:summary="@string/pimaps_traffic_only_nav_summary"
     app:singleLineTitle="false" />
   <SwitchPreferenceCompat
+    android:key="@string/pref_pimaps_google_traffic"
+    android:defaultValue="true"
+    android:title="@string/pimaps_google_traffic_title"
+    android:summary="@string/pimaps_google_traffic_summary"
+    app:singleLineTitle="false" />
+  <SwitchPreferenceCompat
+    android:key="@string/pref_pimaps_speed_warning"
+    android:defaultValue="true"
+    android:title="@string/pimaps_speed_warning_title"
+    android:summary="@string/pimaps_speed_warning_summary"
+    app:singleLineTitle="false" />
+  <SwitchPreferenceCompat
+    android:key="@string/pref_pimaps_high_legibility"
+    android:defaultValue="false"
+    android:title="@string/pimaps_high_legibility_title"
+    android:summary="@string/pimaps_high_legibility_summary"
+    app:singleLineTitle="false" />
+  <SwitchPreferenceCompat
+    android:key="@string/pref_pimaps_eco"
+    android:defaultValue="false"
+    android:title="@string/pimaps_eco_title"
+    android:summary="@string/pimaps_eco_summary"
+    app:singleLineTitle="false" />
+  <SwitchPreferenceCompat
     android:key="@string/pref_pimaps_enforcement_alerts"
     android:defaultValue="false"
     android:title="@string/pimaps_enforcement_title"

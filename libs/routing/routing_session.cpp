@@ -16,6 +16,7 @@
 
 #include "geometry/angles.hpp"
 #include "geometry/mercator.hpp"
+#include "geometry/rect2d.hpp"
 
 #include "base/assert.hpp"
 #include "base/logging.hpp"
@@ -143,6 +144,8 @@ void RoutingSession::RemoveRoute()
 
   m_route = std::make_shared<Route>(std::string{} /* router */, 0 /* route id */);
   m_freeFlowTimeSec.clear();
+  m_baseGroups.clear();
+  m_externalGroups.clear();
   m_speedCameraManager.Reset();
   m_speedCameraManager.SetRoute(m_route);
 }
@@ -171,24 +174,36 @@ void RoutingSession::RebuildRouteOnTrafficUpdate()
     case SessionState::RouteNoFollowing:
     case SessionState::RouteRebuilding: startPoint = m_checkpoints.GetPointFrom(); break;
 
-    case SessionState::OnRoute:
-    {
-      // PiMaps: while driving, re-plan for traffic at most every 5 minutes so the route does not keep
-      // flipping with every small change in the flow data.
-      auto const now = std::chrono::steady_clock::now();
-      if (now - m_lastTrafficRebuild < std::chrono::minutes(5))
-        return;
-      m_lastTrafficRebuild = now;
-      break;
-    }
+    // PiMaps: while driving the route never changes by itself for traffic: the driver confirms first
+    // (RebuildRouteForTraffic), so a new way is never a surprise.
+    case SessionState::OnRoute: return;
     case SessionState::OffRoute:
     case SessionState::RouteNeedsRebuild: break;
     }
-
-    // Cancel current route building.
-    m_router->ClearState();
   }
 
+  DoTrafficRebuild(startPoint);
+}
+
+void RoutingSession::RebuildRouteForTraffic()
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (!m_router || m_checkpoints.GetPoints().size() < 2 || m_checkpoints.IsFinished())
+    return;
+  if (m_state != SessionState::OnRoute && m_state != SessionState::OffRoute)
+    return;
+  // Not more often than every 2 minutes, whatever the taps.
+  auto const now = std::chrono::steady_clock::now();
+  if (now - m_lastTrafficRebuild < std::chrono::minutes(2))
+    return;
+  m_lastTrafficRebuild = now;
+  DoTrafficRebuild(m_lastGoodPosition);
+}
+
+void RoutingSession::DoTrafficRebuild(m2::PointD const & startPoint)
+{
+  // Cancel current route building.
+  m_router->ClearState();
   RebuildRoute(startPoint, m_rebuildReadyCallback, nullptr /* needMoreMapsCallback */,
                nullptr /* removeRouteCallback */, RouterDelegate::kNoTimeout, SessionState::RouteRebuilding,
                false /* adjustToPrevRoute */);
@@ -956,6 +971,12 @@ void RoutingSession::AssignRoute(std::shared_ptr<Route> const & route, RouterRes
   route->SetRoutingSettings(m_routingSettings);
   m_route = route;
   UpdateFreeFlowTimes();
+  // PiMaps: keep the groups the route was built with as the map traffic, then add the outside source.
+  m_baseGroups.clear();
+  for (auto const & s : m_route->GetRouteSegments())
+    m_baseGroups.push_back(s.GetTraffic());
+  UpdateExternalGroups();
+  ApplyTrafficGroups();
   m_speedCameraManager.Reset();
   m_speedCameraManager.SetRoute(m_route);
 }
@@ -1288,19 +1309,145 @@ bool RoutingSession::RecolorRoute(MwmSet::MwmId const & mwmId, TrafficInfo::Colo
     return false;
   NumMwmId const numId = m_numMwmIds->GetId(countryFile);
 
-  bool changed = false;
-  for (auto & s : m_route->GetRouteSegments())
+  auto const & segs = m_route->GetRouteSegments();
+  if (m_baseGroups.size() != segs.size())
+    return false;
+  for (size_t i = 0; i < segs.size(); ++i)
   {
-    Segment const & seg = s.GetSegment();
+    Segment const & seg = segs[i].GetSegment();
     if (seg.GetMwmId() != numId || seg.GetSegmentIdx() > 0x7FFF /* RoadSegmentId::m_idx has 15 bits */)
       continue;
     auto const it = coloring.find(TrafficInfo::RoadSegmentId(
         seg.GetFeatureId(), static_cast<uint16_t>(seg.GetSegmentIdx()),
         seg.IsForward() ? TrafficInfo::RoadSegmentId::kForwardDirection : TrafficInfo::RoadSegmentId::kReverseDirection));
-    SpeedGroup const group = it == coloring.cend() ? SpeedGroup::Unknown : it->second;
-    if (s.GetTraffic() != group)
+    m_baseGroups[i] = it == coloring.cend() ? SpeedGroup::Unknown : it->second;
+  }
+  return ApplyTrafficGroups();
+}
+
+namespace
+{
+// PiMaps: how bad a speed group is; higher is worse, -1 for Unknown.
+int Severity(SpeedGroup g)
+{
+  switch (g)
+  {
+  case SpeedGroup::TempBlock: return 7;
+  case SpeedGroup::G0: return 6;
+  case SpeedGroup::G1: return 5;
+  case SpeedGroup::G2: return 4;
+  case SpeedGroup::G3: return 3;
+  case SpeedGroup::G4: return 2;
+  case SpeedGroup::G5: return 1;
+  default: return -1;
+  }
+}
+
+SpeedGroup Worse(SpeedGroup a, SpeedGroup b) { return Severity(b) > Severity(a) ? b : a; }
+
+// Squared mercator distance from |p| to segment |a|-|b|, and the segment's direction in |dir|.
+double DistSqToSegment(m2::PointD const & p, m2::PointD const & a, m2::PointD const & b)
+{
+  m2::PointD const ab = b - a;
+  double const len2 = ab.SquaredLength();
+  double t = len2 > 0.0 ? m2::DotProduct(p - a, ab) / len2 : 0.0;
+  t = std::clamp(t, 0.0, 1.0);
+  return (a + ab * t - p).SquaredLength();
+}
+}  // namespace
+
+void RoutingSession::SetExternalTraffic(std::vector<ExternalTrafficSpan> && spans)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  m_externalSpans = std::move(spans);
+  UpdateExternalGroups();
+  if (ApplyTrafficGroups() && m_routeTrafficChangedFn)
+    m_routeTrafficChangedFn();
+}
+
+void RoutingSession::UpdateExternalGroups()
+{
+  m_externalGroups.clear();
+  if (!m_route || !m_route->IsValid())
+    return;
+  auto const & segs = m_route->GetRouteSegments();
+  m_externalGroups.assign(segs.size(), SpeedGroup::Unknown);
+  if (m_externalSpans.empty())
+    return;
+
+  // A route segment takes a span's group when its middle lies within kMaxOffsetM of the span and both run the
+  // same way (within kMaxAngleDeg), so the opposite carriageway and crossing roads stay uncoloured.
+  double constexpr kMaxOffsetM = 30.0;
+  double constexpr kMaxAngleDeg = 50.0;
+  std::vector<m2::RectD> rects;
+  rects.reserve(m_externalSpans.size());
+  for (auto const & span : m_externalSpans)
+  {
+    m2::RectD r;
+    for (auto const & p : span.m_points)
+      r.Add(p);
+    rects.push_back(r);
+  }
+
+  m2::PointD prev = m_route->GetPoly().Front();
+  for (size_t i = 0; i < segs.size(); ++i)
+  {
+    m2::PointD const cur = segs[i].GetJunction().GetPoint();
+    m2::PointD const a = prev;
+    prev = cur;
+    if (a.EqualDxDy(cur, mercator::kPointEqualityEps))
+      continue;
+    m2::PointD const mid = (a + cur) * 0.5;
+    // Mercator metres per unit at this latitude.
+    double const unitsPerM = mercator::MetersToMercator(1.0) / std::cos(math::DegToRad(mercator::YToLat(mid.y)));
+    double const maxOffset = kMaxOffsetM * unitsPerM;
+    double const segBearing = BearingDeg(a, cur);
+    for (size_t k = 0; k < m_externalSpans.size(); ++k)
     {
-      s.SetTraffic(group);
+      auto const & span = m_externalSpans[k];
+      if (span.m_points.size() < 2 || Severity(span.m_group) <= Severity(m_externalGroups[i]))
+        continue;
+      m2::RectD r = rects[k];
+      r.Inflate(maxOffset, maxOffset);
+      if (!r.IsPointInside(mid))
+        continue;
+      double best = std::numeric_limits<double>::max();
+      size_t bestJ = 0;
+      for (size_t j = 0; j + 1 < span.m_points.size(); ++j)
+      {
+        double const d = DistSqToSegment(mid, span.m_points[j], span.m_points[j + 1]);
+        if (d < best)
+        {
+          best = d;
+          bestJ = j;
+        }
+      }
+      if (best > maxOffset * maxOffset)
+        continue;
+      double diff = std::fabs(segBearing - BearingDeg(span.m_points[bestJ], span.m_points[bestJ + 1]));
+      if (diff > 180.0)
+        diff = 360.0 - diff;
+      if (diff <= kMaxAngleDeg)
+        m_externalGroups[i] = span.m_group;
+    }
+  }
+}
+
+bool RoutingSession::ApplyTrafficGroups()
+{
+  if (!m_route || !m_route->IsValid())
+    return false;
+  auto & segs = m_route->GetRouteSegments();
+  if (m_baseGroups.size() != segs.size())
+    return false;
+  bool const hasExternal = m_externalGroups.size() == segs.size();
+  bool changed = false;
+  for (size_t i = 0; i < segs.size(); ++i)
+  {
+    SpeedGroup const group = hasExternal ? Worse(m_baseGroups[i], m_externalGroups[i]) : m_baseGroups[i];
+    if (segs[i].GetTraffic() != group)
+    {
+      segs[i].SetTraffic(group);
       changed = true;
     }
   }

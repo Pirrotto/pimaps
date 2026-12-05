@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- PiMaps: tag marking a TextView already enlarged by PiMapsType.scaleForLegibility(). -->
+  <item name="pimaps_type_scaled" type="id" />
+</resources>

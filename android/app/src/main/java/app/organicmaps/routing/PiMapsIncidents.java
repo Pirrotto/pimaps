@@ -15,7 +15,6 @@ import app.organicmaps.R;
 import app.organicmaps.sdk.Framework;
 import app.organicmaps.sdk.maplayer.traffic.TrafficManager;
 import app.organicmaps.sdk.routing.RoutingController;
-import app.organicmaps.sdk.sound.TtsPlayer;
 import app.organicmaps.sdk.util.log.Logger;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -552,7 +551,8 @@ public final class PiMapsIncidents
     final float[] dist = new float[1];
     for (Incident inc : all)
     {
-      if (mAnnounced.contains(inc.id) || (!enforcement && isEnforcementKind(inc.kind)))
+      if (mAnnounced.contains(inc.id) || (!enforcement && isEnforcementKind(inc.kind))
+          || !PiMapsAlertGate.isImportant(inc))
         continue;
       // Cheap straight-line filter first; the route maths only runs for nearby incidents.
       Location.distanceBetween(location.getLatitude(), location.getLongitude(), inc.lat, inc.lon, dist);
@@ -577,11 +577,13 @@ public final class PiMapsIncidents
     }
     if (best == null)
       return;
-    mAnnounced.add(best.id);
     final int meters = Math.max(50, (int) (Math.round(bestDist / 50.0) * 50));
     final String text = context.getString(R.string.pimaps_incident_alert, context.getString(titleRes(best.kind)), meters);
+    // One alert at a time: if something more important was just said, try again on the next fix.
+    if (!PiMapsAlertGate.speak(text, PiMapsAlertGate.priorityOf(best.kind)))
+      return;
+    mAnnounced.add(best.id);
     Logger.i(TAG, "Incident alert: " + text);
-    TtsPlayer.INSTANCE.playTurnNotifications(new String[] {text});
     for (Listener l : mListeners)
       l.onIncidentAhead(best, meters);
   }

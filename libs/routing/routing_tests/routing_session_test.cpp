@@ -1008,7 +1008,9 @@ UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsTrafficDelayJamAndDi
     TEST_ALMOST_EQUAL_ABS(m_session->GetRemainingTrafficDelaySec(), expectedDelay, 0.5, ());
 
     double distance = 0.0, delay = 0.0, start = 0.0;
-    double const jamStart = mercator::DistanceOnEarth(routePoints[0], routePoints[2]);
+    // FillSegmentInfo counts segment distances from the first junction (routePoints[1]), so the third
+    // segment starts where the second one ends: one segment length from the beginning.
+    double const jamStart = mercator::DistanceOnEarth(routePoints[1], routePoints[2]);
     TEST(m_session->GetNextTrafficJam(distance, delay, start, 5000.0), ());
     TEST_ALMOST_EQUAL_ABS(distance, jamStart, 5.0, ());
     TEST_ALMOST_EQUAL_ABS(delay, expectedDelay, 0.5, ());
@@ -1029,6 +1031,21 @@ UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsTrafficDelayJamAndDi
     TEST_EQUAL(m_session->GetDistanceAheadOnRoute(far, 40.0, 0.0, 5000.0), -1.0, ());
     // Beyond the look-ahead distance.
     TEST_EQUAL(m_session->GetDistanceAheadOnRoute(side, 40.0, 0.0, 500.0), -1.0, ());
+
+    // Outside traffic (Google): a northbound jam along the fourth segment adds its delay; a southbound one along
+    // the fifth (opposite carriageway) is ignored; clearing restores the map traffic only.
+    using Span = RoutingSession::ExternalTrafficSpan;
+    std::vector<Span> spans(2);
+    spans[0].m_points = {routePoints[3], routePoints[4]};
+    spans[0].m_group = traffic::SpeedGroup::G1;
+    spans[1].m_points = {routePoints[5], routePoints[4]};
+    spans[1].m_group = traffic::SpeedGroup::G0;
+    m_session->SetExternalTraffic(std::move(spans));
+    double const ratioG1 = 0.01 * traffic::kSpeedGroupThresholdPercentage[static_cast<size_t>(traffic::SpeedGroup::G1)];
+    double const extra = 60.0 / ratioG1 - 60.0;
+    TEST_ALMOST_EQUAL_ABS(m_session->GetRemainingTrafficDelaySec(), expectedDelay + extra, 0.5, ());
+    m_session->SetExternalTraffic({});
+    TEST_ALMOST_EQUAL_ABS(m_session->GetRemainingTrafficDelaySec(), expectedDelay, 0.5, ());
     checkedSignal.Signal();
   });
   TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks timed out."));

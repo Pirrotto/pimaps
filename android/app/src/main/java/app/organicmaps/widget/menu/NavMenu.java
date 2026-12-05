@@ -148,6 +148,16 @@ public class NavMenu
     mDistanceViewContainer = bottomFrame.findViewById(R.id.distance_container);
     mDistanceValue = bottomFrame.findViewById(R.id.distance_value);
     mDistanceUnits = bottomFrame.findViewById(R.id.distance_dimen);
+    // PiMaps: arrival time, remaining time and distance in the glanceable display style.
+    final boolean night = app.organicmaps.util.ThemeUtils.isNightTheme();
+    for (android.widget.TextView tv : new android.widget.TextView[] {mEtaValue, mTimeHourValue, mTimeMinuteValue,
+                                                                     mDistanceValue})
+    {
+      if (tv == null)
+        continue;
+      app.organicmaps.util.PiMapsType.apply(tv, app.organicmaps.util.PiMapsType.ROLE_DISPLAY, night);
+      app.organicmaps.util.PiMapsType.scaleForLegibility(tv);
+    }
     mDotsSwitch = bottomFrame.findViewById(R.id.dots_switch);
     mRouteProgress = bottomFrame.findViewById(R.id.navigation_progress);
     mRouteProgress.setOnClickListener(view -> toggleInfoDisplay());

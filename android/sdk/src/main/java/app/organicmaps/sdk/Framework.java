@@ -356,6 +356,13 @@ public class Framework
   /** PiMaps: {distanceM, delaySec, startFromBeginM} of the next traffic jam on the route, or null. */
   @Nullable
   public static native double[] nativeGetNextTrafficJam(double maxAheadM);
+  /**
+   * PiMaps: congested stretches from Google directions. latLons: lat,lon pairs of all spans in order; counts: points
+   * per span; groups: traffic SpeedGroup value per span (0 = G0 worst .. 5 = G5, 6 = closed). Empty arrays clear.
+   */
+  public static native void nativeSetExternalTraffic(double[] latLons, int[] counts, int[] groups);
+  /** PiMaps: while driving, traffic never changes the route by itself; call this when the driver says yes. */
+  public static native void nativeRebuildRouteForTraffic();
 
   /** PiMaps: incident marks on the map; kinds use pimaps::IncidentKind values. */
   public static native void nativeSetIncidents(double[] lats, double[] lons, int[] kinds);

@@ -67,4 +67,17 @@
   <string name="pimaps_enforcement_title">Avvisi controlli e autovelox</string>
   <string name="pimaps_enforcement_summary">Spento di default. Mai attivo dove questi avvisi sono vietati (Svizzera, Germania), anche se acceso</string>
   <string name="pimaps_incident_requests_today">richieste incidenti oggi: %1$d</string>
+  <string name="pimaps_google_traffic_title">Traffico Google (sperimentale)</string>
+  <string name="pimaps_google_traffic_summary">In navigazione chiede a Google il traffico sul percorso, come il sito di Google Maps senza account. Non è un servizio ufficiale: può smettere di funzionare. Google vede posizione e destinazione.</string>
+  <string name="pimaps_speed_warning">Limite di velocità %1$d</string>
+  <string name="pimaps_speed_warning_title">Avviso limite di velocità</string>
+  <string name="pimaps_speed_warning_summary">Avviso a voce quando resti chiaramente sopra il limite della strada (OpenStreetMap). Consentito in tutti i paesi.</string>
+  <string name="pimaps_reroute_title">+%1$d min di traffico sul percorso</string>
+  <string name="pimaps_reroute_why">Perché: traffico lento più avanti sul percorso. Cerco una strada più veloce?</string>
+  <string name="pimaps_reroute_no">No, resta così</string>
+  <string name="pimaps_reroute_yes">Cerca percorso</string>
+  <string name="pimaps_high_legibility_title">Alta leggibilità</string>
+  <string name="pimaps_high_legibility_summary">Testo più spesso, largo e grande per distanze, tempi e nomi delle strade in guida.</string>
+  <string name="pimaps_eco_title">Modalità Eco</string>
+  <string name="pimaps_eco_summary">Niente animazioni e pannelli opachi, per telefoni datati e schermi auto.</string>
 </resources>

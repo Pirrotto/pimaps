@@ -72,4 +72,17 @@
   <string name="pimaps_enforcement_title">Police check and speed camera alerts</string>
   <string name="pimaps_enforcement_summary">Off by default. Never active where these alerts are illegal (Switzerland, Germany), even when switched on</string>
   <string name="pimaps_incident_requests_today">incident requests today: %1$d</string>
+  <string name="pimaps_google_traffic_title">Google traffic (experimental)</string>
+  <string name="pimaps_google_traffic_summary">While navigating, asks Google for live traffic on your route, like the Google Maps website without an account. Not an official service: it may stop working. Google sees your position and destination.</string>
+  <string name="pimaps_speed_warning">Speed limit %1$d</string>
+  <string name="pimaps_speed_warning_title">Speed limit warning</string>
+  <string name="pimaps_speed_warning_summary">Spoken warning when you stay clearly above the limit of the road (OpenStreetMap). Allowed in every country.</string>
+  <string name="pimaps_reroute_title">+%1$d min of traffic on your route</string>
+  <string name="pimaps_reroute_why">Why: slow traffic ahead on the route. Look for a faster way?</string>
+  <string name="pimaps_reroute_no">No, keep route</string>
+  <string name="pimaps_reroute_yes">Find faster route</string>
+  <string name="pimaps_high_legibility_title">High legibility</string>
+  <string name="pimaps_high_legibility_summary">Heavier, wider and larger text for distances, times and street names while driving.</string>
+  <string name="pimaps_eco_title">Eco mode</string>
+  <string name="pimaps_eco_summary">No animations and opaque panels, for older phones and car screens.</string>
 </resources>

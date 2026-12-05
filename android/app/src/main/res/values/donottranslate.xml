@@ -57,6 +57,10 @@
   <string name="pref_pimaps_share_logs" translatable="false">pref_pimaps_share_logs</string>
   <string name="pref_pimaps_traffic_only_nav" translatable="false">pref_pimaps_traffic_only_nav</string>
   <string name="pref_pimaps_enforcement_alerts" translatable="false">pref_pimaps_enforcement_alerts</string>
+  <string name="pref_pimaps_google_traffic" translatable="false">pref_pimaps_google_traffic</string>
+  <string name="pref_pimaps_speed_warning" translatable="false">pref_pimaps_speed_warning</string>
+  <string name="pref_pimaps_high_legibility" translatable="false">pref_pimaps_high_legibility</string>
+  <string name="pref_pimaps_eco" translatable="false">pref_pimaps_eco</string>
 
   <string name="notification_ticker_ltr" translatable="false">%1$s: %2$s</string>
   <string name="notification_ticker_rtl" translatable="false">%2$s :%1$s</string>

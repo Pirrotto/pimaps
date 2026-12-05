@@ -75,6 +75,12 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
       updateTrafficStatus();
       return true;
     });
+    final Preference google = getPreference(getString(R.string.pref_pimaps_google_traffic));
+    google.setOnPreferenceChangeListener((p, value) -> {
+      if (!(Boolean) value)
+        requireView().post(() -> app.organicmaps.routing.PiMapsGoogleTraffic.get().clear());
+      return true;
+    });
     final Preference enforcement = getPreference(getString(R.string.pref_pimaps_enforcement_alerts));
     enforcement.setOnPreferenceChangeListener((p, value) -> {
       // Redraw the pins once the new value is stored.
@@ -125,7 +131,15 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
     final Preference status = getPreference(getString(R.string.pref_traffic_status));
     status.setSummary(TrafficManager.INSTANCE.getDiagnostics() + " | "
                       + getString(R.string.pimaps_incident_requests_today,
-                                  app.organicmaps.routing.PiMapsIncidents.get().getRequestsToday()));
+                                  app.organicmaps.routing.PiMapsIncidents.get().getRequestsToday())
+                      + googleTrafficStatus());
+  }
+
+  @NonNull
+  private String googleTrafficStatus()
+  {
+    final String google = app.organicmaps.routing.PiMapsGoogleTraffic.get().getStatus(requireContext());
+    return google.isEmpty() ? "" : " | " + google;
   }
 
   private void updateTrafficApiKeySummary(@NonNull Preference pref)

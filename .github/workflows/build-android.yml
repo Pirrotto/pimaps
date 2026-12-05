@@ -126,6 +126,16 @@ jobs:
             echo "::warning::PiMaps signing secrets missing - signing with the public CoMaps debug key"
           fi
 
+      - name: Roboto Flex font (SIL OFL 1.1)
+        run: |
+          set -e
+          mkdir -p android/app/src/main/assets/fonts
+          curl -fsSL -o android/app/src/main/assets/fonts/RobotoFlex.ttf \
+            "https://github.com/google/fonts/raw/main/ofl/robotoflex/RobotoFlex%5BGRAD,XOPQ,XTRA,YOPQ,YTAS,YTDE,YTFI,YTLC,YTUC,opsz,slnt,wdth,wght%5D.ttf"
+          curl -fsSL -o android/app/src/main/assets/fonts/RobotoFlex-OFL.txt \
+            "https://github.com/google/fonts/raw/main/ofl/robotoflex/OFL.txt"
+          ls -la android/app/src/main/assets/fonts
+
       - name: Build APK
         working-directory: android
         env:
