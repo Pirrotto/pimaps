@@ -174,6 +174,8 @@ public final class CarAppSession extends Session implements DefaultLifecycleObse
   @Override
   public void onDestroy(@NonNull LifecycleOwner owner)
   {
+    // PiMaps: car switched off near the destination: the trip is over.
+    app.organicmaps.routing.PiMapsArrivalWatch.onCarDisconnected(getCarContext());
     mDisplayManager.removeListener(DisplayType.Car, this);
     Framework.nativeSetCarScreenMode(false);
   }

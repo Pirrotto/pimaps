@@ -61,7 +61,8 @@ public class LocationHelper implements BaseLocationProvider.Listener
 
   // PiMaps (tunnels): when GPS disappears during car navigation, keep moving along the route.
   private static final long TUNNEL_TICK_MS = 1000;
-  private static final long TUNNEL_START_GAP_MS = 2500;
+  // Fixes come about once a second: after 1.5 s without one the arrow starts moving on its own.
+  private static final long TUNNEL_START_GAP_MS = 1500;
   private static final long TUNNEL_MAX_GAP_MS = 3 * 60 * 1000;
   private static final float TUNNEL_MIN_SPEED_MPS = 4.0f; // ~15 km/h: stopped in a queue = no prediction.
   // Never estimate more than this far from the last real fix: a queue in the tunnel would otherwise put the
@@ -69,6 +70,12 @@ public class LocationHelper implements BaseLocationProvider.Listener
   private static final double TUNNEL_MAX_DISTANCE_M = 1800;
   private double mTunnelDistanceM;
   private boolean mTunnelActive;
+  // PiMaps: a coarse fix (cell towers / Wi-Fi, hundreds of metres) inside a tunnel would make the arrow jump
+  // ahead and end the estimate; only fixes at least this good end it.
+  private static final float TUNNEL_EXIT_MAX_ACCURACY_M = 50f;
+  // PiMaps: a source this precise replaces a much worse current one at once, instead of being rejected until the
+  // next provider decision (the car's GPS coming back after a tunnel was ignored for 3 s).
+  private static final float PRECISE_SOURCE_ACCURACY_M = 20f;
   public static final String TUNNEL_PROVIDER = "pimaps_tunnel";
   @Nullable
   private Location mLastRealLocation;
@@ -225,7 +232,27 @@ public class LocationHelper implements BaseLocationProvider.Listener
       return;
     }
 
+    // PiMaps (tunnels): while estimating, ignore coarse fixes; keep estimating until a usable one arrives.
+    if (mTunnelActive && location.getAccuracy() > TUNNEL_EXIT_MAX_ACCURACY_M && mLastRealLocation != null
+        && (SystemClock.elapsedRealtimeNanos() - mLastRealLocation.getElapsedRealtimeNanos()) / 1_000_000L
+               < TUNNEL_MAX_GAP_MS)
+    {
+      Logger.d(TAG, "Tunnel: ignored coarse fix, accuracy " + Math.round(location.getAccuracy()) + " m");
+      return;
+    }
+
     updateProviderDecision(location);
+    // PiMaps: switch at once to a precise source when the current one is much worse (or silent).
+    if (mCurrentProvider != null && !mCurrentProvider.equals(location.getProvider())
+        && location.getAccuracy() <= PRECISE_SOURCE_ACCURACY_M
+        && (mSavedLocation == null || mTunnelActive || mSavedLocation.getAccuracy() > 2 * location.getAccuracy()))
+    {
+      Logger.d(TAG, "Switched to precise source " + location.getProvider());
+      mCurrentProvider = location.getProvider();
+      mTimeAtLastProviderChange = location.getElapsedRealtimeNanos();
+      mProviderLocationCounts.clear();
+      mProviderAccuracyMeans.clear();
+    }
     if (mCurrentProvider != null && !mCurrentProvider.equals(location.getProvider()))
     {
       Logger.d(TAG, "REJECTED: provider = " + mLocationProvider.getClass().getSimpleName() + " location = " + location);
