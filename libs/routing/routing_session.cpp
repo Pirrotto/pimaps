@@ -468,7 +468,7 @@ double RoutingSession::GetDistanceAheadOnRoute(m2::PointD const & pt, double max
         continue;
     }
     double const along = segStartDist + t * segLen - passedM;
-    if (along < 0.0)
+    if (along < 0.0 || along > maxAheadM)
       continue;
     bestOffset = offset;
     best = along;
