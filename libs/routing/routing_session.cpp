@@ -18,6 +18,8 @@
 #include "geometry/mercator.hpp"
 #include "geometry/rect2d.hpp"
 
+#include <unordered_map>
+
 #include "base/assert.hpp"
 #include "base/logging.hpp"
 #include "base/math.hpp"
@@ -1373,10 +1375,11 @@ double DistSqToSegment(m2::PointD const & p, m2::PointD const & a, m2::PointD co
 }
 }  // namespace
 
-void RoutingSession::SetExternalTraffic(std::vector<ExternalTrafficSpan> && spans)
+void RoutingSession::SetExternalTraffic(std::vector<ExternalTrafficSpan> && spans, bool primary)
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   m_externalSpans = std::move(spans);
+  m_externalPrimary = primary && !m_externalSpans.empty();
   UpdateExternalGroups();
   if (ApplyTrafficGroups() && m_routeTrafficChangedFn)
     m_routeTrafficChangedFn();
@@ -1396,17 +1399,37 @@ void RoutingSession::UpdateExternalGroups()
   // same way (within kMaxAngleDeg), so the opposite carriageway and crossing roads stay uncoloured.
   double constexpr kMaxOffsetM = 30.0;
   double constexpr kMaxAngleDeg = 50.0;
-  std::vector<m2::RectD> rects;
-  rects.reserve(m_externalSpans.size());
-  for (auto const & span : m_externalSpans)
+  m2::PointD const front = m_route->GetPoly().Front();
+  // Mercator units per metre near the route; routes are local enough for one value.
+  double const unitsPerM = mercator::MetersToMercator(1.0) / std::cos(math::DegToRad(mercator::YToLat(front.y)));
+  double const maxOffset = kMaxOffsetM * unitsPerM;
+  double const cell = 4.0 * maxOffset;
+
+  // Grid of span pieces, so each route segment only looks at the pieces near it (a Google route can have
+  // thousands of points and a long route tens of thousands of segments).
+  auto const key = [](int64_t cx, int64_t cy) { return (cx << 32) ^ (cy & 0xFFFFFFFF); };
+  std::unordered_map<int64_t, std::vector<std::pair<uint32_t, uint32_t>>> grid;
+  for (uint32_t k = 0; k < m_externalSpans.size(); ++k)
   {
-    m2::RectD r;
-    for (auto const & p : span.m_points)
-      r.Add(p);
-    rects.push_back(r);
+    auto const & pts = m_externalSpans[k].m_points;
+    for (uint32_t j = 0; j + 1 < pts.size(); ++j)
+    {
+      m2::RectD r(pts[j], pts[j + 1]);
+      r.Inflate(maxOffset, maxOffset);
+      auto const x0 = static_cast<int64_t>(std::floor(r.minX() / cell));
+      auto const x1 = static_cast<int64_t>(std::floor(r.maxX() / cell));
+      auto const y0 = static_cast<int64_t>(std::floor(r.minY() / cell));
+      auto const y1 = static_cast<int64_t>(std::floor(r.maxY() / cell));
+      // A piece longer than a few hundred cells is a data error; skip it rather than fill the grid.
+      if ((x1 - x0 + 1) * (y1 - y0 + 1) > 400)
+        continue;
+      for (auto cx = x0; cx <= x1; ++cx)
+        for (auto cy = y0; cy <= y1; ++cy)
+          grid[key(cx, cy)].emplace_back(k, j);
+    }
   }
 
-  m2::PointD prev = m_route->GetPoly().Front();
+  m2::PointD prev = front;
   for (size_t i = 0; i < segs.size(); ++i)
   {
     m2::PointD const cur = segs[i].GetJunction().GetPoint();
@@ -1415,33 +1438,19 @@ void RoutingSession::UpdateExternalGroups()
     if (a.EqualDxDy(cur, mercator::kPointEqualityEps))
       continue;
     m2::PointD const mid = (a + cur) * 0.5;
-    // Mercator metres per unit at this latitude.
-    double const unitsPerM = mercator::MetersToMercator(1.0) / std::cos(math::DegToRad(mercator::YToLat(mid.y)));
-    double const maxOffset = kMaxOffsetM * unitsPerM;
+    auto const it = grid.find(key(static_cast<int64_t>(std::floor(mid.x / cell)),
+                                  static_cast<int64_t>(std::floor(mid.y / cell))));
+    if (it == grid.end())
+      continue;
     double const segBearing = BearingDeg(a, cur);
-    for (size_t k = 0; k < m_externalSpans.size(); ++k)
+    for (auto const & [k, j] : it->second)
     {
       auto const & span = m_externalSpans[k];
-      if (span.m_points.size() < 2 || Severity(span.m_group) <= Severity(m_externalGroups[i]))
+      if (Severity(span.m_group) <= Severity(m_externalGroups[i]))
         continue;
-      m2::RectD r = rects[k];
-      r.Inflate(maxOffset, maxOffset);
-      if (!r.IsPointInside(mid))
+      if (DistSqToSegment(mid, span.m_points[j], span.m_points[j + 1]) > maxOffset * maxOffset)
         continue;
-      double best = std::numeric_limits<double>::max();
-      size_t bestJ = 0;
-      for (size_t j = 0; j + 1 < span.m_points.size(); ++j)
-      {
-        double const d = DistSqToSegment(mid, span.m_points[j], span.m_points[j + 1]);
-        if (d < best)
-        {
-          best = d;
-          bestJ = j;
-        }
-      }
-      if (best > maxOffset * maxOffset)
-        continue;
-      double diff = std::fabs(segBearing - BearingDeg(span.m_points[bestJ], span.m_points[bestJ + 1]));
+      double diff = std::fabs(segBearing - BearingDeg(span.m_points[j], span.m_points[j + 1]));
       if (diff > 180.0)
         diff = 360.0 - diff;
       if (diff <= kMaxAngleDeg)
@@ -1461,7 +1470,13 @@ bool RoutingSession::ApplyTrafficGroups()
   bool changed = false;
   for (size_t i = 0; i < segs.size(); ++i)
   {
-    SpeedGroup const group = hasExternal ? Worse(m_baseGroups[i], m_externalGroups[i]) : m_baseGroups[i];
+    SpeedGroup group = m_baseGroups[i];
+    if (hasExternal && m_externalGroups[i] != SpeedGroup::Unknown)
+    {
+      // Primary source: where it covers the route its answer wins, free flow included; elsewhere (Unknown) the map
+      // traffic stays as the fallback. Otherwise: the worse of the two.
+      group = m_externalPrimary ? m_externalGroups[i] : Worse(m_baseGroups[i], m_externalGroups[i]);
+    }
     if (segs[i].GetTraffic() != group)
     {
       segs[i].SetTraffic(group);

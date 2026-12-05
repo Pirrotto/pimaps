@@ -359,8 +359,9 @@ public class Framework
   /**
    * PiMaps: congested stretches from Google directions. latLons: lat,lon pairs of all spans in order; counts: points
    * per span; groups: traffic SpeedGroup value per span (0 = G0 worst .. 5 = G5, 6 = closed). Empty arrays clear.
+   * primary: the spans replace the map (TomTom) traffic where they cover the route; TomTom stays elsewhere.
    */
-  public static native void nativeSetExternalTraffic(double[] latLons, int[] counts, int[] groups);
+  public static native void nativeSetExternalTraffic(double[] latLons, int[] counts, int[] groups, boolean primary);
   /** PiMaps: while driving, traffic never changes the route by itself; call this when the driver says yes. */
   public static native void nativeRebuildRouteForTraffic();
 

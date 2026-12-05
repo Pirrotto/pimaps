@@ -69,6 +69,7 @@ public final class PiMapsGoogleTraffic
   private static final int GROUP_G1 = 1;
   private static final int GROUP_G2 = 2;
   private static final int GROUP_G3 = 3;
+  private static final int GROUP_G5 = 5;
 
   private static final PiMapsGoogleTraffic sInstance = new PiMapsGoogleTraffic();
 
@@ -187,7 +188,7 @@ public final class PiMapsGoogleTraffic
     if (mHasSpans)
     {
       mHasSpans = false;
-      Framework.nativeSetExternalTraffic(new double[0], new int[0], new int[0]);
+      Framework.nativeSetExternalTraffic(new double[0], new int[0], new int[0], false);
     }
   }
 
@@ -214,9 +215,21 @@ public final class PiMapsGoogleTraffic
     Logger.i(TAG, "Google traffic: " + (r.ok ? "" : "failed, ") + r.status);
     mNextFetchAt = SystemClock.elapsedRealtime() + (r.ok ? REFRESH_MS : RETRY_AFTER_ERROR_MS);
     // Navigation may have stopped while the request was out.
-    if (!r.ok || !RoutingController.get().isNavigating())
+    if (!RoutingController.get().isNavigating())
       return;
-    Framework.nativeSetExternalTraffic(r.latLons, r.counts, r.groups);
+    if (!r.ok)
+    {
+      // Google is the main source; when its last good answer is too old, TomTom takes over on the whole route.
+      if (mHasSpans && SystemClock.elapsedRealtime() - mGoogleDelayAt > DELAY_FRESH_MS)
+      {
+        mHasSpans = false;
+        mGoogleDelaySec = -1;
+        Framework.nativeSetExternalTraffic(new double[0], new int[0], new int[0], false);
+        Logger.i(TAG, "Google traffic stale: TomTom is used on the whole route");
+      }
+      return;
+    }
+    Framework.nativeSetExternalTraffic(r.latLons, r.counts, r.groups, true /* primary */);
     mHasSpans = r.counts.length > 0;
   }
 
@@ -312,6 +325,22 @@ public final class PiMapsGoogleTraffic
     final List<Double> coords = new ArrayList<>();
     final List<Integer> counts = new ArrayList<>();
     final List<Integer> groups = new ArrayList<>();
+    // Google's whole route as free flow first: where PiMaps' route follows it, Google's answer replaces TomTom
+    // (the congested stretches below then override it). Points closer than 25 m are dropped to keep it light.
+    int coverage = 0;
+    double lastLat = Double.NaN, lastLon = Double.NaN;
+    for (int i = 0; i < n; i++)
+    {
+      if (i > 0 && i < n - 1 && distance(lastLat, lastLon, lat[i], lon[i]) < 25)
+        continue;
+      coords.add(lat[i]);
+      coords.add(lon[i]);
+      lastLat = lat[i];
+      lastLon = lon[i];
+      coverage++;
+    }
+    counts.add(coverage);
+    groups.add(GROUP_G5);
     final JSONArray block = route.optJSONArray(3);
     final JSONArray spans = block != null && block.optJSONArray(5) != null ? block.getJSONArray(5).optJSONArray(0) : null;
     if (spans != null)
@@ -352,8 +381,8 @@ public final class PiMapsGoogleTraffic
     }
     r.delaySec = (int) Math.round(Math.max(0, inTraffic - typical));
     final long delayMin = Math.round(r.delaySec / 60.0);
-    r.slowStretches = counts.size();
-    r.status = String.format(Locale.US, "HTTP 200, %d slow stretches, +%d min", counts.size(), delayMin);
+    r.slowStretches = counts.size() - 1;
+    r.status = String.format(Locale.US, "HTTP 200, %d slow stretches, +%d min", r.slowStretches, delayMin);
   }
 
   /** Appends the part of the polyline between {@code from} and {@code to} metres as lat,lon pairs. */

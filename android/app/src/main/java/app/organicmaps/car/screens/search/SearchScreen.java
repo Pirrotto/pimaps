@@ -72,12 +72,29 @@ public class SearchScreen extends BaseMapScreen implements SearchTemplate.Search
     return builder.build();
   }
 
+  /**
+   * PiMaps: typing only edits the text; the search runs when the driver presses search on the car keyboard or
+   * finishes dictating (onSearchSubmitted), so the list does not reload at every letter. Clearing the text brings
+   * back the recent searches.
+   */
   @Override
   public void onSearchTextChanged(@NonNull String searchText)
   {
-    if (mQuery.equals(searchText))
+    if (searchText.isEmpty() && !mQuery.isEmpty())
+      runSearch("");
+  }
+
+  @Override
+  public void onSearchSubmitted(@NonNull String searchText)
+  {
+    runSearch(searchText.trim());
+  }
+
+  private void runSearch(@NonNull String query)
+  {
+    if (mQuery.equals(query) && mResults != null)
       return;
-    mQuery = searchText;
+    mQuery = query;
     mLocale = Language.getKeyboardLocale(getCarContext());
     mResults = null;
 
@@ -96,12 +113,6 @@ public class SearchScreen extends BaseMapScreen implements SearchTemplate.Search
 
     SearchEngine.INSTANCE.search(getCarContext(), mQuery, false, System.nanoTime(), hasLocation, lat, lon);
     invalidate();
-  }
-
-  @Override
-  public void onSearchSubmitted(@NonNull String searchText)
-  {
-    onSearchTextChanged(searchText);
   }
 
   @Override

@@ -1047,6 +1047,18 @@ UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsTrafficDelayJamAndDi
     TEST_ALMOST_EQUAL_ABS(m_session->GetRemainingTrafficDelaySec(), expectedDelay + extra, 0.5, ());
     m_session->SetExternalTraffic({});
     TEST_ALMOST_EQUAL_ABS(m_session->GetRemainingTrafficDelaySec(), expectedDelay, 0.5, ());
+
+    // Outside traffic as the primary source: its whole route as free flow replaces the map jam on the third
+    // segment, and only its own jam (fourth segment) counts.
+    std::vector<Span> primary(2);
+    primary[0].m_points = {routePoints.begin(), routePoints.end()};
+    primary[0].m_group = traffic::SpeedGroup::G5;
+    primary[1].m_points = {routePoints[3], routePoints[4]};
+    primary[1].m_group = traffic::SpeedGroup::G1;
+    m_session->SetExternalTraffic(std::move(primary), true /* primary */);
+    TEST_ALMOST_EQUAL_ABS(m_session->GetRemainingTrafficDelaySec(), extra, 0.5, ());
+    m_session->SetExternalTraffic({}, true /* primary */);
+    TEST_ALMOST_EQUAL_ABS(m_session->GetRemainingTrafficDelaySec(), expectedDelay, 0.5, ());
     checkedSignal.Signal();
   });
   TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks timed out."));

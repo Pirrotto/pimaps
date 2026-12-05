@@ -73,7 +73,7 @@
   <string name="pimaps_enforcement_summary">Off by default. Never active where these alerts are illegal (Switzerland, Germany), even when switched on</string>
   <string name="pimaps_incident_requests_today">incident requests today: %1$d</string>
   <string name="pimaps_google_traffic_title">Google traffic (experimental)</string>
-  <string name="pimaps_google_traffic_summary">While navigating, asks Google for live traffic on your route, like the Google Maps website without an account. Not an official service: it may stop working. Google sees your position and destination.</string>
+  <string name="pimaps_google_traffic_summary">Main source of traffic on your route while navigating (like the Google Maps website, no account); TomTom is the fallback and colours the map. Not an official service: it may stop working. Google sees your position and destination.</string>
   <string name="pimaps_speed_warning">Speed limit %1$d</string>
   <string name="pimaps_speed_warning_title">Speed limit warning</string>
   <string name="pimaps_speed_warning_summary">Spoken warning when you stay clearly above the limit of the road (OpenStreetMap). Allowed in every country.</string>

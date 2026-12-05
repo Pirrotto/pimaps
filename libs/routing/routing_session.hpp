@@ -196,15 +196,16 @@ public:
   void SetNumMwmIds(std::shared_ptr<NumMwmIds> numMwmIds) { m_numMwmIds = std::move(numMwmIds); }
   void SetRouteTrafficChangedListener(std::function<void()> const & fn) { m_routeTrafficChangedFn = fn; }
 
-  /// PiMaps: congested stretches from an outside source (Google directions), as lines on the map. Route segments
-  /// that run along one of them, in the same direction, get its speed group unless the map traffic is worse.
-  /// They are kept across rebuilds; an empty list clears them. Gui thread.
+  /// PiMaps: traffic from an outside source (Google directions), as lines on the map: its whole route as free flow
+  /// (G5) plus the congested stretches. Route segments that run along one of them, in the same direction, take its
+  /// speed group: as the primary source it replaces the map traffic where it covers the route (the map traffic
+  /// stays where it does not), otherwise the worse of the two wins. Kept across rebuilds; empty clears. Gui thread.
   struct ExternalTrafficSpan
   {
     std::vector<m2::PointD> m_points;  // mercator, in driving direction
     traffic::SpeedGroup m_group = traffic::SpeedGroup::Unknown;
   };
-  void SetExternalTraffic(std::vector<ExternalTrafficSpan> && spans);
+  void SetExternalTraffic(std::vector<ExternalTrafficSpan> && spans, bool primary = false);
 
   /// PiMaps: while driving on the route, a traffic update does not change the route by itself; the app asks the
   /// driver and calls RebuildRouteForTraffic() on a yes. Off-route and before departure it still re-plans freely.
@@ -359,6 +360,7 @@ private:
   double TrafficDelayUntilSegment(size_t endSegmentIdx) const;
   std::function<void()> m_routeTrafficChangedFn;
   std::vector<ExternalTrafficSpan> m_externalSpans;
+  bool m_externalPrimary = false;
   /// Per route segment: speed group from the map traffic, and from |m_externalSpans|.
   std::vector<traffic::SpeedGroup> m_baseGroups;
   std::vector<traffic::SpeedGroup> m_externalGroups;

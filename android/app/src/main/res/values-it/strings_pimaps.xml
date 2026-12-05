@@ -68,7 +68,7 @@
   <string name="pimaps_enforcement_summary">Spento di default. Mai attivo dove questi avvisi sono vietati (Svizzera, Germania), anche se acceso</string>
   <string name="pimaps_incident_requests_today">richieste incidenti oggi: %1$d</string>
   <string name="pimaps_google_traffic_title">Traffico Google (sperimentale)</string>
-  <string name="pimaps_google_traffic_summary">In navigazione chiede a Google il traffico sul percorso, come il sito di Google Maps senza account. Non è un servizio ufficiale: può smettere di funzionare. Google vede posizione e destinazione.</string>
+  <string name="pimaps_google_traffic_summary">Fonte principale del traffico sul percorso in navigazione (come il sito di Google Maps, senza account); TomTom fa da riserva e colora la mappa. Non è un servizio ufficiale: può smettere di funzionare. Google vede posizione e destinazione.</string>
   <string name="pimaps_speed_warning">Limite di velocità %1$d</string>
   <string name="pimaps_speed_warning_title">Avviso limite di velocità</string>
   <string name="pimaps_speed_warning_summary">Avviso a voce quando resti chiaramente sopra il limite della strada (OpenStreetMap). Consentito in tutti i paesi.</string>

@@ -1877,9 +1877,11 @@ JNIEXPORT jdoubleArray JNICALL Java_app_organicmaps_sdk_Framework_nativeGetNextT
 
 // PiMaps: congested stretches from Google directions. latLons holds lat,lon pairs of every span one after the other;
 // counts[i] is the number of points of span i and groups[i] its traffic::SpeedGroup value. Empty arrays clear them.
+// primary: these spans replace the map traffic where they cover the route (TomTom stays the fallback elsewhere).
 JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeSetExternalTraffic(JNIEnv * env, jclass,
                                                                                 jdoubleArray latLons,
-                                                                                jintArray counts, jintArray groups)
+                                                                                jintArray counts, jintArray groups,
+                                                                                jboolean primary)
 {
   jsize const n = env->GetArrayLength(counts);
   if (env->GetArrayLength(groups) != n)
@@ -1913,7 +1915,7 @@ JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeSetExternalTraff
       span.m_points.push_back(mercator::FromLatLon(ll[pos], ll[pos + 1]));
     spans.push_back(std::move(span));
   }
-  frm()->GetRoutingManager().RoutingSession().SetExternalTraffic(std::move(spans));
+  frm()->GetRoutingManager().RoutingSession().SetExternalTraffic(std::move(spans), primary == JNI_TRUE);
 }
 
 // PiMaps: incident marks (TomTom + own reports). kinds[] use pimaps::IncidentKind values.
