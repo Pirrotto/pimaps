@@ -170,6 +170,16 @@ public:
 
   /** PiMaps: seconds lost to traffic on the rest of the route (time with traffic minus free-flow time). */
   double GetRemainingTrafficDelaySec() const;
+  /// PiMaps: the next turns of the route, for a list of steps (Android Auto "Route" screen).
+  struct UpcomingTurn
+  {
+    double m_distM = 0.0;  // from the current position
+    turns::CarDirection m_direction = turns::CarDirection::None;
+    uint32_t m_exitNum = 0;
+    std::string m_street;
+  };
+  std::vector<UpcomingTurn> GetUpcomingTurns(size_t maxCount) const;
+
   /// PiMaps: traffic delay only up to the next intermediate stop (the whole rest of the route if there is none).
   double GetTrafficDelayToNextStopSec() const;
 

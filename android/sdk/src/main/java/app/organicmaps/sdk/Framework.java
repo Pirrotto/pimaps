@@ -385,6 +385,11 @@ public class Framework
   public static native int nativeGetTrafficDelaySeconds();
   /** PiMaps: traffic delay up to the next intermediate stop, or to the destination when there is none. */
   public static native int nativeGetTrafficDelaySecondsToNextStop();
+  /**
+   * PiMaps: the next turns of the active route, nearest first, each as
+   * "distanceMetres|carDirectionOrdinal|exitNumber|street" (street may be empty).
+   */
+  public static native String[] nativeGetUpcomingTurns(int maxCount);
 
   /** PiMaps (tunnels): {lat, lon, bearing} |distance| metres ahead on the followed route, or null. */
   @Nullable

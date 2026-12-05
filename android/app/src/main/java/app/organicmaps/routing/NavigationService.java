@@ -294,6 +294,8 @@ public class NavigationService extends Service implements LocationListener
     PiMapsGoogleTraffic.get().onLocation(this, location);
     // PiMaps: ask before re-planning around traffic.
     PiMapsReroutePrompt.get().onLocation();
+    // PiMaps: parked near the destination and walking away: end the trip.
+    PiMapsArrivalWatch.onLocation(this, location);
 
     // TODO: consider to create callback mechanism to transfer 'ROUTE_IS_FINISHED' event from
     // the core to the platform code (https://github.com/organicmaps/organicmaps/issues/3589),

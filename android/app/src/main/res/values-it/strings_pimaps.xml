@@ -104,4 +104,10 @@
   <string name="pimaps_profile_close">Chiudi</string>
   <string name="pimaps_profile_report_row">%1$s · scade tra %2$d min</string>
   <string name="pimaps_profile_report_removed">Segnalazione eliminata</string>
+  <string name="pimaps_route_title">Percorso</string>
+  <string name="pimaps_route_arrival">Arrivo</string>
+  <string name="pimaps_route_turn">Svolta</string>
+  <string name="pimaps_route_exit">Uscita %1$d</string>
+  <string name="pimaps_route_summary">%1$d min · %2$s · arrivo %3$s</string>
+  <string name="pimaps_arrived_parked">Sei arrivato: navigazione terminata</string>
 </resources>

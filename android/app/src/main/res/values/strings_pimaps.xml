@@ -109,4 +109,10 @@
   <string name="pimaps_profile_close">Close</string>
   <string name="pimaps_profile_report_row">%1$s · expires in %2$d min</string>
   <string name="pimaps_profile_report_removed">Report removed</string>
+  <string name="pimaps_route_title">Route</string>
+  <string name="pimaps_route_arrival">Arrival</string>
+  <string name="pimaps_route_turn">Turn</string>
+  <string name="pimaps_route_exit">Exit %1$d</string>
+  <string name="pimaps_route_summary">%1$d min · %2$s · arrival %3$s</string>
+  <string name="pimaps_arrived_parked">You have arrived: navigation ended</string>
 </resources>

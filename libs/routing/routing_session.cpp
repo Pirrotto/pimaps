@@ -367,6 +367,39 @@ double RoutingSession::GetRemainingTrafficDelaySec() const
   return TrafficDelayUntilSegment(std::numeric_limits<size_t>::max());
 }
 
+std::vector<RoutingSession::UpcomingTurn> RoutingSession::GetUpcomingTurns(size_t maxCount) const
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  std::vector<UpcomingTurn> out;
+  if (!m_route || !m_route->IsValid())
+    return out;
+  auto const & segs = m_route->GetRouteSegments();
+  double const passedM = m_route->GetCurrentDistanceFromBeginMeters();
+  for (size_t i = FirstSegmentAhead(passedM); i < segs.size() && out.size() < maxCount; ++i)
+  {
+    auto const & turn = segs[i].GetTurn();
+    using turns::CarDirection;
+    // Only real manoeuvres: "keep going" and "stay on the roundabout" are not steps a driver looks for.
+    if (turn.m_turn == CarDirection::None || turn.m_turn == CarDirection::GoStraight ||
+        turn.m_turn == CarDirection::StayOnRoundAbout || turn.m_turn == CarDirection::StartAtEndOfStreet)
+      continue;
+    UpcomingTurn t;
+    t.m_distM = std::max(0.0, segs[i].GetDistFromBeginningMeters() - passedM);
+    t.m_direction = turn.m_turn;
+    t.m_exitNum = turn.m_exitNum;
+    RouteSegment::RoadNameInfo name;
+    m_route->GetClosestStreetNameAfterIdx(turn.m_index, name);
+    if (!name.m_name.empty())
+      t.m_street = name.m_name;
+    else if (!name.m_ref.empty())
+      t.m_street = name.m_ref;
+    else if (!name.m_destination.empty())
+      t.m_street = name.m_destination;
+    out.push_back(std::move(t));
+  }
+  return out;
+}
+
 double RoutingSession::GetTrafficDelayToNextStopSec() const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());

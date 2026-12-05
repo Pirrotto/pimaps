@@ -1988,6 +1988,25 @@ JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeRebuildRouteForT
   frm()->GetRoutingManager().RoutingSession().RebuildRouteForTraffic();
 }
 
+// PiMaps: the next turns as "distanceMetres|carDirectionOrdinal|exitNumber|street" strings, nearest first.
+JNIEXPORT jobjectArray JNICALL Java_app_organicmaps_sdk_Framework_nativeGetUpcomingTurns(JNIEnv * env, jclass,
+                                                                                        jint maxCount)
+{
+  auto const turns =
+      frm()->GetRoutingManager().RoutingSession().GetUpcomingTurns(static_cast<size_t>(std::max(0, maxCount)));
+  jobjectArray result = env->NewObjectArray(static_cast<jsize>(turns.size()), jni::GetStringClass(env), nullptr);
+  for (size_t i = 0; i < turns.size(); ++i)
+  {
+    auto const & t = turns[i];
+    std::string const row = std::to_string(static_cast<long>(t.m_distM + 0.5)) + "|" +
+                            std::to_string(static_cast<int>(t.m_direction)) + "|" + std::to_string(t.m_exitNum) + "|" +
+                            t.m_street;
+    jni::TScopedLocalRef jRow(env, jni::ToJavaString(env, row));
+    env->SetObjectArrayElement(result, static_cast<jsize>(i), jRow.get());
+  }
+  return result;
+}
+
 // PiMaps: seconds lost to traffic up to the next intermediate stop (or the destination).
 JNIEXPORT jint JNICALL Java_app_organicmaps_sdk_Framework_nativeGetTrafficDelaySecondsToNextStop(JNIEnv *, jclass)
 {
