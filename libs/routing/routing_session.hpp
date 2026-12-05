@@ -176,10 +176,18 @@ public:
    * @return false if there is none. distanceM is from the current position to its start, delaySec the time it
    * costs, startFromBeginM its start measured from the route beginning (stable id for "already announced").
    */
-  bool GetNextTrafficJam(double & distanceM, double & delaySec, double & startFromBeginM) const;
+  /// Only jams starting within |maxAheadM| are looked for.
+  bool GetNextTrafficJam(double & distanceM, double & delaySec, double & startFromBeginM, double maxAheadM) const;
   /// PiMaps: metres from the current position along the route to |pt| (mercator), or -1 when |pt| is not
-  /// within |maxOffsetM| of the part of the route still ahead.
-  double GetDistanceAheadOnRoute(m2::PointD const & pt, double maxOffsetM) const;
+  /// within |maxOffsetM| of the route polyline in the next |maxAheadM|. |headingDeg| >= 0: direction the point
+  /// applies to; stretches of route going the other way (opposite carriageway) are ignored.
+  double GetDistanceAheadOnRoute(m2::PointD const & pt, double maxOffsetM, double headingDeg, double maxAheadM) const;
+
+  /// PiMaps (tunnels): expected speed on the next few hundred metres from traffic, or -1 when unknown.
+  double GetExpectedSpeedAheadMps() const;
+  /// PiMaps (tunnels): first real fix after a tunnel; if it is behind the estimated position, move back onto the
+  /// route instead of counting it as leaving the route. Call before OnLocationPositionChanged().
+  bool OnTunnelExit(location::GpsInfo const & info);
 
   /// PiMaps: fresh traffic is written onto the current route's segments without rebuilding it, so the
   /// route line colours follow the live flow. |fn| is called (gui thread) when the colours changed.
@@ -327,6 +335,9 @@ private:
   /** PiMaps: last rebuild caused by a traffic update while driving (throttled). */
   std::chrono::steady_clock::time_point m_lastTrafficRebuild;
   std::shared_ptr<NumMwmIds> m_numMwmIds;
+  std::vector<double> m_freeFlowTimeSec;  // per route segment, see UpdateFreeFlowTimes()
+  void UpdateFreeFlowTimes();
+  size_t FirstSegmentAhead(double passedM) const;
   std::function<void()> m_routeTrafficChangedFn;
   bool RecolorRoute(MwmSet::MwmId const & mwmId, traffic::TrafficInfo::Coloring const & coloring);
   SessionState m_state;

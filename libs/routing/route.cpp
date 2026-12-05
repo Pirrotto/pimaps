@@ -414,6 +414,13 @@ bool Route::MoveIterator(location::GpsInfo const & info)
   return m_poly.UpdateMatchingProjection(rect);
 }
 
+bool Route::RewindIterator(location::GpsInfo const & info, double maxBackM)
+{
+  m2::RectD const rect = mercator::MetersToXY(info.m_longitude, info.m_latitude,
+                                              max(m_routingSettings.m_matchingThresholdM, info.m_horizontalAccuracy));
+  return m_poly.RewindMatchingProjection(rect, maxBackM);
+}
+
 double Route::GetPolySegAngle(size_t ind) const
 {
   size_t const polySz = m_poly.GetPolyline().GetSize();

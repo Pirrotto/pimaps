@@ -285,7 +285,7 @@ public class NavigationService extends Service implements LocationListener
     TrafficAlerts.onLocationUpdated(this);
     // PiMaps: incidents (TomTom + own reports) on the road ahead.
     PiMapsIncidents.get().onLocation(this, location);
-    PiMapsIncidents.get().checkAhead(this);
+    PiMapsIncidents.get().checkAhead(this, location);
 
     // TODO: consider to create callback mechanism to transfer 'ROUTE_IS_FINISHED' event from
     // the core to the platform code (https://github.com/organicmaps/organicmaps/issues/3589),

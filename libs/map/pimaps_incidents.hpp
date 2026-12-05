@@ -31,6 +31,15 @@ struct Incident
 void SetIncidents(BookmarkManager & bmManager, std::vector<Incident> const & incidents);
 
 std::string SymbolName(IncidentKind kind);
+
+/// True for police checks and speed cameras (fixed or mobile): the kinds whose warnings are illegal in some
+/// countries. Every enforcement-related feature must go through IsEnforcementAlertProhibited().
+bool IsEnforcementKind(IncidentKind kind);
+
+/// Countries where warning about police checks / speed cameras is forbidden (Switzerland: SVG art. 98a;
+/// Germany: StVO §23 (1c) while driving). |regionId| is a map region id such as "Switzerland_Eastern" or
+/// "Germany_Berlin". To add a country, add its region-id prefix to kEnforcementProhibitedCountries.
+bool IsEnforcementAlertProhibited(std::string const & regionId);
 }  // namespace pimaps
 
 class PiMapsIncidentMark : public UserMark

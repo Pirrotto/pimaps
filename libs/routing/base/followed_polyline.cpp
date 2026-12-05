@@ -161,6 +161,25 @@ bool FollowedPolyline::UpdateMatchingProjection(m2::RectD const & posRect)
   return false;
 }
 
+bool FollowedPolyline::RewindMatchingProjection(m2::RectD const & posRect, double maxBackM)
+{
+  if (!m_current.IsValid() || m_segDistance.empty())
+    return false;
+  size_t const curIdx = std::min(m_current.m_ind, m_segDistance.size() - 1);
+  double const curDist = m_segDistance[curIdx];
+  size_t fromIdx = curIdx;
+  while (fromIdx > 0 && curDist - m_segDistance[fromIdx - 1] <= maxBackM)
+    --fromIdx;
+  size_t const toIdx = std::min(curIdx + 1, m_segProj.size());
+  if (fromIdx >= toIdx)
+    return false;
+  auto const iter = GetClosestMatchingProjectionInInterval(posRect, fromIdx, toIdx);
+  if (!iter.IsValid())
+    return false;
+  m_current = iter;
+  return true;
+}
+
 Iter FollowedPolyline::UpdateProjection(m2::RectD const & posRect)
 {
   ASSERT(m_current.IsValid(), ());

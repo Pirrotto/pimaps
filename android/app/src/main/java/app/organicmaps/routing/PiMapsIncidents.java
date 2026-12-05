@@ -14,6 +14,7 @@ import androidx.annotation.StringRes;
 import app.organicmaps.R;
 import app.organicmaps.sdk.Framework;
 import app.organicmaps.sdk.maplayer.traffic.TrafficManager;
+import app.organicmaps.sdk.routing.RoutingController;
 import app.organicmaps.sdk.sound.TtsPlayer;
 import app.organicmaps.sdk.util.log.Logger;
 import java.io.ByteArrayOutputStream;
@@ -60,6 +61,12 @@ public final class PiMapsIncidents
   private static final double REFRESH_MOVE_M = 8000;
   private static final double HALF_LAT_DEG = 0.12;  // about 13 km
   private static final double ALERT_DISTANCE_M = 800;
+  /** Incidents farther than this in a straight line are skipped before any route maths. */
+  private static final double PREFILTER_M = 1200;
+  /** Re-check the country for enforcement warnings after moving this far. */
+  private static final double COUNTRY_RECHECK_M = 2000;
+  private static final String BASE_CLASSIC = "https://api.tomtom.com/traffic/services/5/incidentDetails?";
+  private static final String BASE_ORBIS = "https://api.tomtom.com/maps/orbis/traffic/incidentDetails?apiVersion=1&";
   private static final int MAX_TOMTOM = 80;
   private static final String PREFS = "pimaps_reports";
   private static final String PREFS_KEY = "reports";
@@ -75,10 +82,19 @@ public final class PiMapsIncidents
     public final String description;
     public final long expiresAtMs;  // wall clock; 0 = from TomTom (no own expiry)
     public final boolean mine;
+    /** Direction of travel the incident applies to, degrees from north; NaN when unknown. */
+    public final double headingDeg;
 
     Incident(@NonNull String id, double lat, double lon, int kind, @NonNull String description, long expiresAtMs,
              boolean mine)
     {
+      this(id, lat, lon, kind, description, expiresAtMs, mine, Double.NaN);
+    }
+
+    Incident(@NonNull String id, double lat, double lon, int kind, @NonNull String description, long expiresAtMs,
+             boolean mine, double headingDeg)
+    {
+      this.headingDeg = headingDeg;
       this.id = id;
       this.lat = lat;
       this.lon = lon;
@@ -116,6 +132,22 @@ public final class PiMapsIncidents
   private long mLastFetchMs = -REFRESH_MS;
   @Nullable
   private Location mLastFetchCenter;
+  @Nullable
+  private Location mLastLocation;
+  // Enforcement (police / speed camera) country check cache.
+  @Nullable
+  private Location mCountryCheckedAt;
+  private boolean mEnforcementProhibitedHere = true;
+  // TomTom endpoint memory: per key, which endpoint works, or that the key is refused by both.
+  @Nullable
+  private volatile String mWorkingKey;
+  @Nullable
+  private volatile String mWorkingBase;
+  @Nullable
+  private volatile String mDeniedKey;
+  // Requests sent today (shown in the traffic diagnostics).
+  private volatile int mRequestsToday;
+  private volatile long mRequestsDay;
 
   private PiMapsIncidents() {}
 
@@ -140,6 +172,13 @@ public final class PiMapsIncidents
     loadMine(context);
     if (location == null || !coreReady(context))
       return;
+    mLastLocation = new Location(location);
+    // "Traffic only while navigating": no incident downloads outside navigation either.
+    if (TrafficManager.INSTANCE.isOnlyInNavigation() && !RoutingController.get().isNavigating())
+    {
+      pushMarks();
+      return;
+    }
     final long now = SystemClock.elapsedRealtime();
     final boolean moved = mLastFetchCenter == null || mLastFetchCenter.distanceTo(location) > REFRESH_MOVE_M;
     if (mFetching || (!moved && now - mLastFetchMs < REFRESH_MS))
@@ -187,20 +226,61 @@ public final class PiMapsIncidents
     }
   }
 
+  /** Worker thread. Classic Traffic API first, then Orbis; the working endpoint is remembered per key. */
   @Nullable
-  private static List<Incident> fetchTomTom(@NonNull String key, double lat, double lon, @NonNull String lang)
+  private List<Incident> fetchTomTom(@NonNull String key, double lat, double lon, @NonNull String lang)
   {
-    // Classic Traffic API first, then the Orbis one (some newer keys only allow Orbis).
-    List<Incident> r = fetchTomTom(key, lat, lon, lang, "https://api.tomtom.com/traffic/services/5/incidentDetails?");
-    if (r == null)
-      r = fetchTomTom(key, lat, lon, lang, "https://api.tomtom.com/maps/orbis/traffic/incidentDetails?apiVersion=1&");
-    return r;
+    if (key.equals(mDeniedKey))
+      return null;  // both endpoints refused this key: wait for a new one
+    if (!key.equals(mWorkingKey))
+    {
+      mWorkingKey = key;
+      mWorkingBase = null;
+    }
+    final String[] bases = mWorkingBase != null ? new String[] {mWorkingBase} : new String[] {BASE_CLASSIC, BASE_ORBIS};
+    boolean allDenied = true;
+    for (String base : bases)
+    {
+      final int[] code = new int[1];
+      final List<Incident> r = fetchTomTom(key, lat, lon, lang, base, code);
+      if (r != null)
+      {
+        mWorkingBase = base;
+        return r;
+      }
+      if (code[0] < 0)
+        return null;  // network error: try again next cycle, same endpoint, no fallback
+      allDenied &= code[0] == 401 || code[0] == 403;
+      if (code[0] != 400 && code[0] != 401 && code[0] != 403 && code[0] != 404)
+        return null;  // server-side error (5xx, 429): not an endpoint problem
+    }
+    if (allDenied && bases.length == 2)
+      mDeniedKey = key;
+    return null;
+  }
+
+  private void countRequest()
+  {
+    final long day = System.currentTimeMillis() / 86_400_000L;
+    if (day != mRequestsDay)
+    {
+      mRequestsDay = day;
+      mRequestsToday = 0;
+    }
+    mRequestsToday++;
+  }
+
+  /** Incident requests sent today (UTC day). */
+  public int getRequestsToday()
+  {
+    return System.currentTimeMillis() / 86_400_000L == mRequestsDay ? mRequestsToday : 0;
   }
 
   @Nullable
-  private static List<Incident> fetchTomTom(@NonNull String key, double lat, double lon, @NonNull String lang,
-                                            @NonNull String base)
+  private List<Incident> fetchTomTom(@NonNull String key, double lat, double lon, @NonNull String lang,
+                                     @NonNull String base, @NonNull int[] outCode)
   {
+    outCode[0] = -1;
     final double halfLon = HALF_LAT_DEG / Math.max(0.2, Math.cos(Math.toRadians(lat)));
     final String bbox = String.format(Locale.US, "%.5f,%.5f,%.5f,%.5f", lon - halfLon, lat - HALF_LAT_DEG,
                                       lon + halfLon, lat + HALF_LAT_DEG);
@@ -216,7 +296,9 @@ public final class PiMapsIncidents
       conn = (HttpURLConnection) new URL(url).openConnection();
       conn.setConnectTimeout(10_000);
       conn.setReadTimeout(15_000);
+      countRequest();
       final int code = conn.getResponseCode();
+      outCode[0] = code;
       if (code != 200)
       {
         String err = "";
@@ -249,12 +331,13 @@ public final class PiMapsIncidents
         final double[] start = firstCoordinate(geom);
         if (start == null)
           continue;
+        final double heading = lineHeading(geom);
         String description = "";
         final JSONArray events = props.optJSONArray("events");
         if (events != null && events.length() > 0 && events.optJSONObject(0) != null)
           description = events.optJSONObject(0).optString("description", "");
         final String id = "tt:" + props.optString("id", start[0] + "," + start[1]);
-        out.add(new Incident(id, start[0], start[1], kind, description, 0, false));
+        out.add(new Incident(id, start[0], start[1], kind, description, 0, false, heading));
       }
       Logger.i(TAG, "TomTom incidents: " + out.size());
       return out;
@@ -262,6 +345,8 @@ public final class PiMapsIncidents
     catch (Exception e)
     {
       Logger.w(TAG, "TomTom incidents failed: " + e);
+      if (outCode[0] == 200)
+        outCode[0] = 500;  // bad body: not a network problem
       return null;
     }
     finally
@@ -321,6 +406,37 @@ public final class PiMapsIncidents
     return null;
   }
 
+  /**
+   * Direction of a LineString incident (TomTom draws it in the driving direction it applies to), from its first
+   * point to a point about 50 m further on; NaN for points or very short lines.
+   */
+  private static double lineHeading(@NonNull JSONObject geom)
+  {
+    if (!"LineString".equals(geom.optString("type")))
+      return Double.NaN;
+    final JSONArray coords = geom.optJSONArray("coordinates");
+    if (coords == null || coords.length() < 2)
+      return Double.NaN;
+    final JSONArray a = coords.optJSONArray(0);
+    if (a == null || a.length() < 2)
+      return Double.NaN;
+    final Location from = new Location("tt");
+    from.setLatitude(a.optDouble(1));
+    from.setLongitude(a.optDouble(0));
+    for (int i = 1; i < coords.length(); i++)
+    {
+      final JSONArray b = coords.optJSONArray(i);
+      if (b == null || b.length() < 2)
+        continue;
+      final Location to = new Location("tt");
+      to.setLatitude(b.optDouble(1));
+      to.setLongitude(b.optDouble(0));
+      if (from.distanceTo(to) >= 50 || i == coords.length() - 1)
+        return (from.bearingTo(to) + 360) % 360;
+    }
+    return Double.NaN;
+  }
+
   @NonNull
   private static String readAll(@NonNull InputStream in) throws java.io.IOException
   {
@@ -335,7 +451,59 @@ public final class PiMapsIncidents
     }
   }
 
+  // ---------------------------------------------------------------- police / speed camera warnings
+
+  public static boolean isEnforcementKind(int kind)
+  {
+    return kind == KIND_POLICE || kind == KIND_CAMERA;
+  }
+
+  /**
+   * The single gate for every police / speed-camera feature (reports, voice, popup, map pins, and any future
+   * speed-camera function): the user must have opted in, and the current country must allow it.
+   */
+  @MainThread
+  public boolean isEnforcementAllowed(@NonNull Context context)
+  {
+    if (!androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getBoolean(
+            context.getString(R.string.pref_pimaps_enforcement_alerts), false))
+      return false;
+    final Location here = mLastLocation != null
+                            ? mLastLocation
+                            : app.organicmaps.MwmApplication.from(context).getLocationHelper().getSavedLocation();
+    if (here == null || !coreReady(context))
+      return false;  // unknown position: stay on the safe side
+    if (mCountryCheckedAt == null || mCountryCheckedAt.distanceTo(here) > COUNTRY_RECHECK_M)
+    {
+      mEnforcementProhibitedHere = Framework.nativeIsEnforcementAlertProhibited(here.getLatitude(), here.getLongitude());
+      mCountryCheckedAt = new Location(here);
+    }
+    return !mEnforcementProhibitedHere;
+  }
+
+  /** Kinds offered in the report menus right now. */
+  @NonNull
+  public int[] reportableKinds(@NonNull Context context)
+  {
+    final boolean enforcement = isEnforcementAllowed(context);
+    final List<Integer> out = new ArrayList<>();
+    for (int k : REPORTABLE)
+      if (enforcement || !isEnforcementKind(k))
+        out.add(k);
+    final int[] arr = new int[out.size()];
+    for (int i = 0; i < arr.length; i++)
+      arr[i] = out.get(i);
+    return arr;
+  }
+
   // ---------------------------------------------------------------- map marks
+
+  /** After a settings change (e.g. police / speed camera alerts switched on or off). */
+  @MainThread
+  public void refreshMarks()
+  {
+    pushMarks();
+  }
 
   @MainThread
   private void pushMarks()
@@ -345,6 +513,10 @@ public final class PiMapsIncidents
       return;
     final List<Incident> all = new ArrayList<>(mTomTom);
     all.addAll(mMine);
+    if (!isEnforcementAllowed(mAppContext))
+      for (int i = all.size() - 1; i >= 0; i--)
+        if (isEnforcementKind(all.get(i).kind))
+          all.remove(i);
     final double[] lats = new double[all.size()];
     final double[] lons = new double[all.size()];
     final int[] kinds = new int[all.size()];
@@ -368,17 +540,27 @@ public final class PiMapsIncidents
 
   /** Navigation only: voice + popup for incidents on the road ahead. */
   @MainThread
-  public void checkAhead(@NonNull Context context)
+  public void checkAhead(@NonNull Context context, @Nullable Location location)
   {
+    if (location == null)
+      return;
     Incident best = null;
     double bestDist = Double.MAX_VALUE;
+    final boolean enforcement = isEnforcementAllowed(context);
     final List<Incident> all = new ArrayList<>(mTomTom);
     all.addAll(mMine);
+    final float[] dist = new float[1];
     for (Incident inc : all)
     {
-      if (mAnnounced.contains(inc.id))
+      if (mAnnounced.contains(inc.id) || (!enforcement && isEnforcementKind(inc.kind)))
         continue;
-      final double d = Framework.nativeGetDistanceAheadOnRoute(inc.lat, inc.lon);
+      // Cheap straight-line filter first; the route maths only runs for nearby incidents.
+      Location.distanceBetween(location.getLatitude(), location.getLongitude(), inc.lat, inc.lon, dist);
+      if (dist[0] > PREFILTER_M)
+        continue;
+      final double d = Framework.nativeGetDistanceAheadOnRoute(inc.lat, inc.lon,
+                                                               Double.isNaN(inc.headingDeg) ? -1 : inc.headingDeg,
+                                                               ALERT_DISTANCE_M + 200);
       if (d < 0 || d > ALERT_DISTANCE_M)
         continue;
       if (d < 100)
@@ -413,9 +595,12 @@ public final class PiMapsIncidents
     loadMine(context);
     if (where == null)
       return false;
+    if (isEnforcementKind(kind) && !isEnforcementAllowed(context))
+      return false;
     final long expires = System.currentTimeMillis() + lifetimeMs(kind);
+    final double heading = where.hasBearing() && where.getSpeed() > 2 ? where.getBearing() : Double.NaN;
     mMine.add(new Incident("me:" + UUID.randomUUID(), where.getLatitude(), where.getLongitude(), kind, "", expires,
-                           true));
+                           true, heading));
     saveMine(context);
     pushMarks();
     return true;
@@ -469,7 +654,7 @@ public final class PiMapsIncidents
       {
         final JSONObject o = arr.getJSONObject(i);
         mMine.add(new Incident(o.getString("id"), o.getDouble("lat"), o.getDouble("lon"), o.getInt("kind"), "",
-                               o.getLong("exp"), true));
+                               o.getLong("exp"), true, o.optDouble("hdg", Double.NaN)));
       }
       dropExpired();
     }
@@ -493,6 +678,8 @@ public final class PiMapsIncidents
         o.put("lon", inc.lon);
         o.put("kind", inc.kind);
         o.put("exp", inc.expiresAtMs);
+        if (!Double.isNaN(inc.headingDeg))
+          o.put("hdg", inc.headingDeg);
         arr.put(o);
       }
       prefs(context).edit().putString(PREFS_KEY, arr.toString()).apply();

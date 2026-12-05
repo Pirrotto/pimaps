@@ -355,13 +355,23 @@ public class Framework
 
   /** PiMaps: {distanceM, delaySec, startFromBeginM} of the next traffic jam on the route, or null. */
   @Nullable
-  public static native double[] nativeGetNextTrafficJam();
+  public static native double[] nativeGetNextTrafficJam(double maxAheadM);
 
   /** PiMaps: incident marks on the map; kinds use pimaps::IncidentKind values. */
   public static native void nativeSetIncidents(double[] lats, double[] lons, int[] kinds);
 
+  /** PiMaps: police / speed-camera warnings are forbidden at this position (Switzerland, Germany, ...). */
+  public static native boolean nativeIsEnforcementAlertProhibited(double lat, double lon);
+
   /** PiMaps: metres along the active route to the point, or -1 when it is not on the road ahead. */
-  public static native double nativeGetDistanceAheadOnRoute(double lat, double lon);
+  public static native double nativeGetDistanceAheadOnRoute(double lat, double lon, double headingDeg,
+                                                            double maxAheadM);
+
+  /** PiMaps (tunnels): expected speed ahead from traffic in m/s, or -1 when unknown. */
+  public static native double nativeGetExpectedSpeedAhead();
+
+  /** PiMaps (tunnels): first real fix after an estimate; keeps it on the route if it is behind the estimate. */
+  public static native void nativeOnTunnelExit(double lat, double lon, float accuracy, float speed, float bearing);
 
   /** PiMaps: seconds lost to traffic on the rest of the active route. */
   public static native int nativeGetTrafficDelaySeconds();

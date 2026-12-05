@@ -1,6 +1,7 @@
 #pragma once
 
 #include "traffic/speed_groups.hpp"
+#include "traffic/tomtom_flow.hpp"
 #include "traffic/traffic_info.hpp"
 
 #include "indexer/mwm_set.hpp"
@@ -26,56 +27,17 @@ class DataSource;
  */
 namespace tomtom_traffic
 {
-struct TileId
-{
-  int m_zoom = 0;
-  int m_x = 0;
-  int m_y = 0;
-
-  bool operator<(TileId const & o) const
-  {
-    if (m_zoom != o.m_zoom)
-      return m_zoom < o.m_zoom;
-    if (m_x != o.m_x)
-      return m_x < o.m_x;
-    return m_y < o.m_y;
-  }
-  bool operator==(TileId const & o) const { return m_zoom == o.m_zoom && m_x == o.m_x && m_y == o.m_y; }
-};
-
-/** A piece of road with uniform traffic, in mercator coordinates, ordered in the direction of travel. */
-struct FlowLine
-{
-  std::vector<m2::PointD> m_points;
-  traffic::SpeedGroup m_group = traffic::SpeedGroup::Unknown;
-  /** Legacy API "full" coverage: the value applies to both directions and the geometry order is arbitrary. */
-  bool m_bothDirections = false;
-};
-
 /** Details of one download, for the diagnostics line in settings. */
 struct FetchInfo
 {
+  /** Requests actually sent for this tile (0 when the endpoints were skipped, up to 2 with the fallback). */
+  int m_requests = 0;
   int m_httpCode = 0;
   bool m_legacyApi = false;
   size_t m_bytes = 0;
 };
 
 using ColoringByMwm = std::map<MwmSet::MwmId, traffic::TrafficInfo::Coloring>;
-
-/** Zoom used for flow tiles: detailed enough for every road class we colour, few enough tiles per screen. */
-int constexpr kTileZoom = 13;
-
-/** Tiles at |zoom| covering |rect| (mercator), at most |maxTiles|, nearest to the rect centre first. */
-std::vector<TileId> TilesForRect(m2::RectD const & rect, int zoom, size_t maxTiles);
-
-/** Mercator bounds of a tile. */
-m2::RectD TileRect(TileId const & tile);
-
-/** Converts TomTom's relative speed (0..1) and closure flag into a CoMaps speed group. */
-traffic::SpeedGroup ToSpeedGroup(double relativeSpeed, bool closed);
-
-/** Decodes a TomTom flow tile (protobuf body). @return std::nullopt if the data is malformed. */
-std::optional<std::vector<FlowLine>> DecodeFlowTile(TileId const & tile, std::string_view data);
 
 enum class FetchResult
 {

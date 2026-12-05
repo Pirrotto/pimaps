@@ -66,6 +66,21 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
       return true;
     });
     updateTrafficStatus();
+
+    // PiMaps: traffic only while navigating (kept by the core, not in SharedPreferences).
+    final androidx.preference.TwoStatePreference onlyNav = getPreference(getString(R.string.pref_pimaps_traffic_only_nav));
+    onlyNav.setChecked(TrafficManager.INSTANCE.isOnlyInNavigation());
+    onlyNav.setOnPreferenceChangeListener((p, value) -> {
+      TrafficManager.INSTANCE.setOnlyInNavigation((Boolean) value);
+      updateTrafficStatus();
+      return true;
+    });
+    final Preference enforcement = getPreference(getString(R.string.pref_pimaps_enforcement_alerts));
+    enforcement.setOnPreferenceChangeListener((p, value) -> {
+      // Redraw the pins once the new value is stored.
+      requireView().post(() -> app.organicmaps.routing.PiMapsIncidents.get().refreshMarks());
+      return true;
+    });
   }
 
   // PiMaps: one entry to turn logging on and, later, share the zipped log.
@@ -108,7 +123,9 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
   private void updateTrafficStatus()
   {
     final Preference status = getPreference(getString(R.string.pref_traffic_status));
-    status.setSummary(TrafficManager.INSTANCE.getDiagnostics());
+    status.setSummary(TrafficManager.INSTANCE.getDiagnostics() + " | "
+                      + getString(R.string.pimaps_incident_requests_today,
+                                  app.organicmaps.routing.PiMapsIncidents.get().getRequestsToday()));
   }
 
   private void updateTrafficApiKeySummary(@NonNull Preference pref)

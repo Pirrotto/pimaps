@@ -1863,10 +1863,11 @@ JNIEXPORT jboolean JNICALL Java_app_organicmaps_sdk_Framework_nativeIsRouteFinis
 }
 
 // PiMaps: {distanceM, delaySec, startFromBeginM} of the next traffic jam on the route, or null.
-JNIEXPORT jdoubleArray JNICALL Java_app_organicmaps_sdk_Framework_nativeGetNextTrafficJam(JNIEnv * env, jclass)
+JNIEXPORT jdoubleArray JNICALL Java_app_organicmaps_sdk_Framework_nativeGetNextTrafficJam(JNIEnv * env, jclass,
+                                                                                         jdouble maxAheadM)
 {
   double distance = 0.0, delay = 0.0, start = 0.0;
-  if (!frm()->GetRoutingManager().RoutingSession().GetNextTrafficJam(distance, delay, start))
+  if (!frm()->GetRoutingManager().RoutingSession().GetNextTrafficJam(distance, delay, start, maxAheadM))
     return nullptr;
   jdouble const values[] = {distance, delay, start};
   jdoubleArray result = env->NewDoubleArray(3);
@@ -1896,11 +1897,46 @@ JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeSetIncidents(JNI
   pimaps::SetIncidents(frm()->GetBookmarkManager(), incidents);
 }
 
+// PiMaps: police / speed-camera warnings are forbidden in the country at (lat, lon).
+JNIEXPORT jboolean JNICALL Java_app_organicmaps_sdk_Framework_nativeIsEnforcementAlertProhibited(JNIEnv *, jclass,
+                                                                                              jdouble lat, jdouble lon)
+{
+  auto const regionId = frm()->GetCountryInfoGetter().GetRegionCountryId(mercator::FromLatLon(lat, lon));
+  return static_cast<jboolean>(pimaps::IsEnforcementAlertProhibited(regionId));
+}
+
 // PiMaps: metres along the active route to (lat, lon), or -1 if it is not on the road ahead.
 JNIEXPORT jdouble JNICALL Java_app_organicmaps_sdk_Framework_nativeGetDistanceAheadOnRoute(JNIEnv *, jclass,
-                                                                                        jdouble lat, jdouble lon)
+                                                                                        jdouble lat, jdouble lon,
+                                                                                        jdouble headingDeg,
+                                                                                        jdouble maxAheadM)
 {
-  return frm()->GetRoutingManager().RoutingSession().GetDistanceAheadOnRoute(mercator::FromLatLon(lat, lon), 60.0);
+  return frm()->GetRoutingManager().RoutingSession().GetDistanceAheadOnRoute(mercator::FromLatLon(lat, lon), 40.0,
+                                                                             headingDeg, maxAheadM);
+}
+
+// PiMaps (tunnels): expected speed on the road ahead from traffic, m/s, or -1.
+JNIEXPORT jdouble JNICALL Java_app_organicmaps_sdk_Framework_nativeGetExpectedSpeedAhead(JNIEnv *, jclass)
+{
+  return frm()->GetRoutingManager().RoutingSession().GetExpectedSpeedAheadMps();
+}
+
+// PiMaps (tunnels): first real fix after a dead-reckoning estimate.
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeOnTunnelExit(JNIEnv *, jclass, jdouble lat,
+                                                                          jdouble lon, jfloat accuracy, jfloat speed,
+                                                                          jfloat bearing)
+{
+  location::GpsInfo info;
+  info.m_source = location::EAndroidNative;
+  info.m_latitude = lat;
+  info.m_longitude = lon;
+  if (accuracy > 0.0f)
+    info.m_horizontalAccuracy = accuracy;
+  if (speed > 0.0f)
+    info.m_speed = speed;
+  if (bearing > 0.0f)
+    info.m_bearing = bearing;
+  frm()->GetRoutingManager().RoutingSession().OnTunnelExit(info);
 }
 
 // PiMaps: seconds lost to traffic on the rest of the active route.

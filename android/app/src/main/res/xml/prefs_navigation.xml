@@ -54,6 +54,18 @@
     android:dialogMessage="@string/pimaps_traffic_key_dialog"
     app:icon="@drawable/ic_layers_traffic"
     app:singleLineTitle="false" />
+  <SwitchPreferenceCompat
+    android:key="@string/pref_pimaps_traffic_only_nav"
+    android:persistent="false"
+    android:title="@string/pimaps_traffic_only_nav_title"
+    android:summary="@string/pimaps_traffic_only_nav_summary"
+    app:singleLineTitle="false" />
+  <SwitchPreferenceCompat
+    android:key="@string/pref_pimaps_enforcement_alerts"
+    android:defaultValue="false"
+    android:title="@string/pimaps_enforcement_title"
+    android:summary="@string/pimaps_enforcement_summary"
+    app:singleLineTitle="false" />
   <Preference
     android:key="@string/pref_traffic_status"
     android:persistent="false"

@@ -31,7 +31,7 @@ final class TrafficAlerts
 
   static void onLocationUpdated(@NonNull Context context)
   {
-    final double[] jam = Framework.nativeGetNextTrafficJam();
+    final double[] jam = Framework.nativeGetNextTrafficJam(ANNOUNCE_DISTANCE_M);
     if (jam == null || jam.length < 3)
       return;
     final double distanceM = jam[0];

@@ -80,6 +80,17 @@ public enum TrafficManager {
     return TrafficState.nativeGetDiagnostics();
   }
 
+  /** PiMaps: download traffic only while a route is active. */
+  public void setOnlyInNavigation(boolean onlyInNavigation)
+  {
+    TrafficState.nativeSetOnlyInNavigation(onlyInNavigation);
+  }
+
+  public boolean isOnlyInNavigation()
+  {
+    return TrafficState.nativeIsOnlyInNavigation();
+  }
+
   public boolean hasApiKey()
   {
     return !getApiKey().isEmpty();

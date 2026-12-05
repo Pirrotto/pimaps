@@ -18,6 +18,8 @@
 
 #include "base/logging.hpp"
 
+#include "traffic/speed_groups.hpp"
+
 #include <algorithm>
 #include <chrono>
 #include <initializer_list>
@@ -960,5 +962,75 @@ UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, TestRouteRebuildingError)
     vector<double> const latitudes = {0.003, 0.0035, 0.004};
     TestMovingByUpdatingLat(sessionStateTest, latitudes, info, *m_session);
   }
+}
+// PiMaps: traffic delay, next jam and distance along the route on a fake 5-segment route going north.
+UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsTrafficDelayJamAndDistanceAhead)
+{
+  vector<m2::PointD> const routePoints = {{0.0, 0.0}, {0.0, 0.01}, {0.0, 0.02}, {0.0, 0.03}, {0.0, 0.04}, {0.0, 0.05}};
+
+  TimedSignal routeBuiltSignal;
+  size_t buildCounter = 0;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    InitRoutingSession();
+
+    Route masterRoute("dummy", routePoints.begin(), routePoints.end(), 74 /* route id */);
+    vector<RouteSegment> routeSegments;
+    vector<turns::TurnItem> const turns = {{1, turns::CarDirection::None},
+                                           {2, turns::CarDirection::None},
+                                           {3, turns::CarDirection::None},
+                                           {4, turns::CarDirection::None},
+                                           {5, turns::CarDirection::ReachedYourDestination}};
+    RouteSegmentsFrom({}, routePoints, turns, {}, routeSegments);
+    // 60 s per segment; the third one was built with traffic G2 (speed ratio 0.33).
+    FillSegmentInfo({60.0, 120.0, 180.0, 240.0, 300.0}, routeSegments);
+    routeSegments[2].SetTraffic(traffic::SpeedGroup::G2);
+    masterRoute.SetRouteSegments(std::move(routeSegments));
+    masterRoute.SetSubroteAttrs(vector<Route::SubrouteAttrs>{Route::SubrouteAttrs(
+        geometry::PointWithAltitude(routePoints.front(), geometry::kDefaultAltitudeMeters),
+        geometry::PointWithAltitude(routePoints.back(), geometry::kDefaultAltitudeMeters), 0,
+        routePoints.size() - 1)});
+
+    m_session->SetRouter(make_unique<DummyRouter>(masterRoute, RouterResultCode::NoError, buildCounter), nullptr);
+    m_session->SetRoutingCallbacks(
+        [&routeBuiltSignal](Route const &, RouterResultCode) { routeBuiltSignal.Signal(); },
+        nullptr /* rebuildReadyCallback */, nullptr /* needMoreMapsCallback */, nullptr /* removeRouteCallback */);
+    m_session->BuildRoute(Checkpoints(routePoints.front(), routePoints.back()), RouterDelegate::kNoTimeout);
+  });
+  TEST(routeBuiltSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Route was not built."));
+
+  TimedSignal checkedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    double const ratio = 0.01 * traffic::kSpeedGroupThresholdPercentage[static_cast<size_t>(traffic::SpeedGroup::G2)];
+    double const freeFlow = 60.0 * ratio;
+    double const expectedDelay = freeFlow / ratio - freeFlow;  // = 60 - freeFlow
+    TEST_ALMOST_EQUAL_ABS(m_session->GetRemainingTrafficDelaySec(), expectedDelay, 0.5, ());
+
+    double distance = 0.0, delay = 0.0, start = 0.0;
+    double const jamStart = mercator::DistanceOnEarth(routePoints[0], routePoints[2]);
+    TEST(m_session->GetNextTrafficJam(distance, delay, start, 5000.0), ());
+    TEST_ALMOST_EQUAL_ABS(distance, jamStart, 5.0, ());
+    TEST_ALMOST_EQUAL_ABS(delay, expectedDelay, 0.5, ());
+    // A jam beyond the look-ahead distance is not reported.
+    TEST(!m_session->GetNextTrafficJam(distance, delay, start, 1000.0), ());
+
+    // A point 20 m east of the middle of the second segment, applying to northbound traffic.
+    m2::PointD const mid = (routePoints[1] + routePoints[2]) * 0.5;
+    m2::PointD const side = mercator::FromLatLon(mercator::YToLat(mid.y), mercator::XToLon(mid.x) + 0.00018);
+    double const along = m_session->GetDistanceAheadOnRoute(side, 40.0, 0.0 /* north */, 5000.0);
+    TEST_ALMOST_EQUAL_ABS(along, mercator::DistanceOnEarth(routePoints[0], mid), 10.0, ());
+    // Opposite carriageway (southbound): ignored.
+    TEST_EQUAL(m_session->GetDistanceAheadOnRoute(side, 40.0, 180.0, 5000.0), -1.0, ());
+    // Unknown direction: accepted.
+    TEST_GREATER(m_session->GetDistanceAheadOnRoute(side, 40.0, -1.0, 5000.0), 0.0, ());
+    // Too far from the route.
+    m2::PointD const far = mercator::FromLatLon(mercator::YToLat(mid.y), mercator::XToLon(mid.x) + 0.002);
+    TEST_EQUAL(m_session->GetDistanceAheadOnRoute(far, 40.0, 0.0, 5000.0), -1.0, ());
+    // Beyond the look-ahead distance.
+    TEST_EQUAL(m_session->GetDistanceAheadOnRoute(side, 40.0, 0.0, 500.0), -1.0, ());
+    checkedSignal.Signal();
+  });
+  TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks timed out."));
 }
 }  // namespace routing_session_test

@@ -59,7 +59,7 @@ public final class IntentUtils
     final Uri uri = intent.getData();
     if (uri == null)
       return;
-    Logger.i(TAG, "Navigation intent: " + uri);
+    Logger.i(TAG, "Navigation intent: " + uri.getScheme());  // no coordinates: logs can be shared
 
     final ScreenManager screenManager = carContext.getCarService(ScreenManager.class);
     switch (Framework.nativeParseAndSetApiUrl(uri.toString()))

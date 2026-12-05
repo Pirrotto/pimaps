@@ -496,6 +496,9 @@ public:
 
   bool MoveIterator(location::GpsInfo const & info);
 
+  /// PiMaps (tunnels): see FollowedPolyline::RewindMatchingProjection().
+  bool RewindIterator(location::GpsInfo const & info, double maxBackM);
+
   /// \brief Finds projection of |location| to the nearest route and sets |routeMatchingInfo|.
   /// fields accordingly.
   bool MatchLocationToRoute(location::GpsInfo & location, location::RouteMatchingInfo & routeMatchingInfo) const;

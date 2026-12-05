@@ -106,7 +106,7 @@ public final class CarAppSession extends Session implements DefaultLifecycleObse
     // message), handle it once the first screens are in place instead of dropping it.
     if (!mInitFailed && CarContext.ACTION_NAVIGATE.equals(intent.getAction()))
     {
-      Logger.i(TAG, "Start intent: " + intent);
+      Logger.i(TAG, "Start intent: " + intent.getAction());  // no coordinates: logs can be shared
       new android.os.Handler(android.os.Looper.getMainLooper())
           .postDelayed(() -> IntentUtils.processIntent(getCarContext(), mSurfaceRenderer, intent), 700);
     }

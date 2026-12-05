@@ -107,4 +107,9 @@ enum TrafficState {
 
   @NonNull
   static native String nativeGetDiagnostics();
+
+  // PiMaps: "traffic only while navigating".
+  static native void nativeSetOnlyInNavigation(boolean onlyInNavigation);
+
+  static native boolean nativeIsOnlyInNavigation();
 }

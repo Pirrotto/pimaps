@@ -16,6 +16,8 @@
 
 #include "base/logging.hpp"
 
+#include <mutex>
+
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -27,7 +29,6 @@ namespace tomtom_traffic
 {
 namespace
 {
-std::string_view constexpr kFlowLayer = "Traffic flow";
 std::string_view constexpr kUrlPrefix = "https://api.tomtom.com/maps/orbis/traffic/flow/vector/tile/";
 // Older "TomTom Maps" Traffic API v4, used when the key is not enabled for Orbis.
 std::string_view constexpr kLegacyUrlPrefix = "https://api.tomtom.com/traffic/map/4/tile/flow/relative/";
@@ -58,39 +59,7 @@ int ReadScale(int tileZoom)
 /** cos(35°): bearing tolerance between a road segment and a flow line. */
 double constexpr kMinBearingCos = 0.82;
 
-// CoMaps mercator: x in [-180, 180] (= longitude), y in [-180, 180] (web mercator scaled to degrees).
-double constexpr kMercatorSpan = 360.0;
 
-double TileCount(int zoom)
-{
-  return static_cast<double>(1u << zoom);
-}
-
-int ClampTile(double v, int zoom)
-{
-  int const n = 1 << zoom;
-  return std::clamp(static_cast<int>(std::floor(v)), 0, n - 1);
-}
-
-double ToTileX(double mercX, int zoom)
-{
-  return (mercX + 180.0) / kMercatorSpan * TileCount(zoom);
-}
-
-double ToTileY(double mercY, int zoom)
-{
-  return (180.0 - mercY) / kMercatorSpan * TileCount(zoom);
-}
-
-m2::PointD TileLocalToMercator(TileId const & tile, double px, double py, double extent)
-{
-  double const n = TileCount(tile.m_zoom);
-  double const x = (tile.m_x + px / extent) / n * kMercatorSpan - 180.0;
-  double const y = 180.0 - (tile.m_y + py / extent) / n * kMercatorSpan;
-  return {x, y};
-}
-
-/** Free-flowing traffic is only drawn on main roads; on minor ones only slowdowns, to keep the map readable. */
 bool ShowsFreeFlow(ftypes::HighwayClass hc)
 {
   using ftypes::HighwayClass;
@@ -128,6 +97,20 @@ double DistanceToSegmentSq(m2::PointD const & p, m2::PointD const & a, m2::Point
   return p.SquaredLength(proj);
 }
 
+/** PiMaps: 0 motorway/trunk, 1 primary/secondary, 2 smaller roads, -1 unknown. */
+int RoadLevel(ftypes::HighwayClass hc)
+{
+  using ftypes::HighwayClass;
+  switch (hc)
+  {
+  case HighwayClass::Motorway:
+  case HighwayClass::Trunk: return 0;
+  case HighwayClass::Primary:
+  case HighwayClass::Secondary: return 1;
+  default: return 2;
+  }
+}
+
 /** Uniform grid over flow-line segments for fast nearest-segment lookup. */
 class SegmentGrid
 {
@@ -139,11 +122,13 @@ public:
     m2::PointD m_dir;  // Unit vector a -> b.
     traffic::SpeedGroup m_group;
     bool m_bothDirections;
+    int m_roadLevel;
   };
 
   explicit SegmentGrid(double cellSize) : m_cellSize(cellSize) {}
 
-  void Add(m2::PointD const & a, m2::PointD const & b, traffic::SpeedGroup group, bool bothDirections, double margin)
+  void Add(m2::PointD const & a, m2::PointD const & b, traffic::SpeedGroup group, bool bothDirections, int roadLevel,
+           double margin)
   {
     m2::PointD d = b - a;
     double const len = d.Length();
@@ -151,7 +136,7 @@ public:
       return;
     d = d / len;
     size_t const idx = m_segs.size();
-    m_segs.push_back({a, b, d, group, bothDirections});
+    m_segs.push_back({a, b, d, group, bothDirections, roadLevel});
 
     int const x0 = Cell(std::min(a.x, b.x) - margin);
     int const x1 = Cell(std::max(a.x, b.x) + margin);
@@ -186,95 +171,6 @@ private:
   std::unordered_map<int64_t, std::vector<size_t>> m_cells;
 };
 }  // namespace
-
-std::vector<TileId> TilesForRect(m2::RectD const & rect, int zoom, size_t maxTiles)
-{
-  std::vector<TileId> tiles;
-  if (rect.IsEmptyInterior())
-    return tiles;
-
-  int const x0 = ClampTile(ToTileX(rect.minX(), zoom), zoom);
-  int const x1 = ClampTile(ToTileX(rect.maxX(), zoom), zoom);
-  // Tile Y grows southwards.
-  int const y0 = ClampTile(ToTileY(rect.maxY(), zoom), zoom);
-  int const y1 = ClampTile(ToTileY(rect.minY(), zoom), zoom);
-
-  for (int x = x0; x <= x1; ++x)
-    for (int y = y0; y <= y1; ++y)
-      tiles.push_back({zoom, x, y});
-
-  if (tiles.size() > maxTiles)
-  {
-    double const cx = ToTileX(rect.Center().x, zoom);
-    double const cy = ToTileY(rect.Center().y, zoom);
-    auto const dist = [&](TileId const & t)
-    {
-      double const dx = t.m_x + 0.5 - cx;
-      double const dy = t.m_y + 0.5 - cy;
-      return dx * dx + dy * dy;
-    };
-    std::sort(tiles.begin(), tiles.end(), [&](TileId const & a, TileId const & b) { return dist(a) < dist(b); });
-    tiles.resize(maxTiles);
-  }
-  return tiles;
-}
-
-m2::RectD TileRect(TileId const & tile)
-{
-  m2::PointD const topLeft = TileLocalToMercator(tile, 0.0, 0.0, 1.0);
-  m2::PointD const bottomRight = TileLocalToMercator(tile, 1.0, 1.0, 1.0);
-  return m2::RectD(topLeft.x, bottomRight.y, bottomRight.x, topLeft.y);
-}
-
-traffic::SpeedGroup ToSpeedGroup(double relativeSpeed, bool closed)
-{
-  if (closed)
-    return traffic::SpeedGroup::TempBlock;
-  double const percentage = std::clamp(relativeSpeed, 0.0, 1.0) * 100.0;
-  return traffic::GetSpeedGroupByPercentage(percentage);
-}
-
-std::optional<std::vector<FlowLine>> DecodeFlowTile(TileId const & tile, std::string_view data)
-{
-  auto const layers = traffic::mvt::ReadTile(data);
-  if (!layers)
-    return std::nullopt;
-
-  std::vector<FlowLine> lines;
-  for (auto const & layer : *layers)
-  {
-    if (layer.m_name != kFlowLayer)
-      continue;
-    double const extent = layer.m_extent > 0 ? layer.m_extent : 4096.0;
-    for (auto const & f : layer.m_features)
-    {
-      if (f.m_type != traffic::mvt::Feature::GeomType::LineString)
-        continue;
-      // Orbis: relative_speed. Legacy v4 "relative" style: traffic_level (also 0..1).
-      auto rel = f.GetNumber("relative_speed");
-      if (!rel)
-        rel = f.GetNumber("traffic_level");
-      bool const closed = f.GetBool("road_closure");
-      if (!rel && !closed)
-        continue;
-      auto const group = ToSpeedGroup(rel.value_or(0.0), closed);
-      bool const bothDirections = f.GetString("traffic_road_coverage") == "full";
-      for (auto const & part : f.m_parts)
-      {
-        if (part.size() < 2)
-          continue;
-        FlowLine line;
-        line.m_group = group;
-        line.m_bothDirections = bothDirections;
-        line.m_points.reserve(part.size());
-        for (auto const & p : part)
-          line.m_points.push_back(TileLocalToMercator(tile, p.x, p.y, extent));
-        lines.push_back(std::move(line));
-      }
-    }
-  }
-  return lines;
-}
 
 namespace
 {
@@ -337,26 +233,82 @@ FetchResult FetchOnce(std::string const & apiKey, TileId const & tile, bool lega
 }
 }  // namespace
 
+namespace
+{
+// PiMaps: which endpoint refused the current key (401/403), remembered until the key changes, so a rejected
+// endpoint is not asked again on every cycle.
+std::mutex g_endpointMutex;
+std::string g_endpointKey;
+bool g_orbisDenied = false;
+bool g_legacyDenied = false;
+}  // namespace
+
 FetchResult FetchFlowTile(std::string const & apiKey, TileId const & tile, std::vector<FlowLine> & out,
                           FetchInfo & info)
 {
-  if (g_useLegacyApi)
-    return FetchOnce(apiKey, tile, true /* legacy */, out, info);
+  bool orbisDenied, legacyDenied;
+  {
+    std::lock_guard<std::mutex> lock(g_endpointMutex);
+    if (apiKey != g_endpointKey)
+    {
+      g_endpointKey = apiKey;
+      g_orbisDenied = g_legacyDenied = false;
+      g_useLegacyApi = false;
+    }
+    orbisDenied = g_orbisDenied;
+    legacyDenied = g_legacyDenied;
+  }
+  auto const remember = [&apiKey](bool legacy)
+  {
+    std::lock_guard<std::mutex> lock(g_endpointMutex);
+    if (apiKey == g_endpointKey)
+      (legacy ? g_legacyDenied : g_orbisDenied) = true;
+  };
+
+  int requests = 0;
+  if (orbisDenied && legacyDenied)
+  {
+    info = {};
+    info.m_httpCode = 403;
+    info.m_requests = 0;
+    return FetchResult::Unauthorized;
+  }
+
+  if (g_useLegacyApi || orbisDenied)
+  {
+    auto const r = FetchOnce(apiKey, tile, true /* legacy */, out, info);
+    info.m_requests = 1;
+    if (r == FetchResult::Unauthorized)
+      remember(true /* legacy */);
+    return r;
+  }
 
   auto const result = FetchOnce(apiKey, tile, false /* legacy */, out, info);
-  if (result != FetchResult::Unauthorized && !(result == FetchResult::NetworkError && info.m_httpCode == 400))
+  ++requests;
+  if (result == FetchResult::Unauthorized)
+    remember(false /* legacy */);
+  if ((result != FetchResult::Unauthorized && !(result == FetchResult::NetworkError && info.m_httpCode == 400)) ||
+      legacyDenied)
+  {
+    info.m_requests = requests;
     return result;
+  }
 
   // The key may only be enabled for the older TomTom Maps products.
   FetchInfo legacyInfo;
   auto const legacyResult = FetchOnce(apiKey, tile, true /* legacy */, out, legacyInfo);
+  ++requests;
   if (legacyResult == FetchResult::Ok || legacyResult == FetchResult::NoData)
   {
     LOG(LINFO, ("TomTom traffic: using the legacy v4 flow API"));
     g_useLegacyApi = true;
     info = legacyInfo;
+    info.m_requests = requests;
     return legacyResult;
   }
+  if (legacyResult == FetchResult::Unauthorized)
+    remember(true /* legacy */);
+  info.m_requests = requests;
   return result;
 }
 
@@ -377,6 +329,10 @@ size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, int
   // Coarse tiles: only main roads, both to keep matching fast and to avoid snapping to parallel streets.
   bool const mainRoadsOnly = tileZoom < 11;
   double const radiusSq = radius * radius;
+  // PiMaps: a closure weighs 1e4 in routing, so it needs a tight match (half the radius), a compatible road level
+  // and TomTom closure lines covering at least half of the road segment.
+  double const closureRadiusSq = radiusSq / 4.0;
+  double constexpr kMinClosureCoverage = 0.5;
 
   SegmentGrid grid(radius * 2.0);
   for (auto const & line : lines)
@@ -384,7 +340,7 @@ size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, int
     if (line.m_group == traffic::SpeedGroup::Unknown)
       continue;
     for (size_t i = 0; i + 1 < line.m_points.size(); ++i)
-      grid.Add(line.m_points[i], line.m_points[i + 1], line.m_group, line.m_bothDirections, radius);
+      grid.Add(line.m_points[i], line.m_points[i + 1], line.m_group, line.m_bothDirections, line.m_roadLevel, radius);
   }
   if (grid.Empty())
     return matched;
@@ -400,6 +356,7 @@ size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, int
     if (!IsColoredRoad(highwayClass))
       return;
     bool const showFreeFlow = ShowsFreeFlow(highwayClass);
+    int const roadLevel = RoadLevel(highwayClass);
     if (mainRoadsOnly && highwayClass != ftypes::HighwayClass::Motorway && highwayClass != ftypes::HighwayClass::Trunk &&
         highwayClass != ftypes::HighwayClass::Primary)
       return;
@@ -433,6 +390,7 @@ size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, int
       double bestRev = std::numeric_limits<double>::max();
       auto groupFwd = traffic::SpeedGroup::Unknown;
       auto groupRev = traffic::SpeedGroup::Unknown;
+      double closureFwd = 0.0, closureRev = 0.0;  // covered length of the road segment
 
       grid.ForEachNear(mid, [&](SegmentGrid::Seg const & s)
       {
@@ -444,6 +402,20 @@ size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, int
         bool const reverse = cosAngle <= -kMinBearingCos;
         if (!forward && !reverse)
           return;
+        if (s.m_group == traffic::SpeedGroup::TempBlock)
+        {
+          if (d2 > closureRadiusSq || (s.m_roadLevel >= 0 && s.m_roadLevel != roadLevel))
+            return;
+          // Overlap of the TomTom piece projected on the road segment.
+          double const t1 = m2::DotProduct(s.m_a - a, dir);
+          double const t2 = m2::DotProduct(s.m_b - a, dir);
+          double const overlap = std::max(0.0, std::min(std::max(t1, t2), len) - std::max(std::min(t1, t2), 0.0));
+          if (forward || s.m_bothDirections)
+            closureFwd += overlap;
+          if (reverse || s.m_bothDirections)
+            closureRev += overlap;
+          return;
+        }
         // A "both directions" line colours the road whichever way its geometry runs.
         if ((forward || s.m_bothDirections) && d2 < bestFwd)
         {
@@ -456,6 +428,11 @@ size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, int
           groupRev = s.m_group;
         }
       });
+
+      if (closureFwd >= kMinClosureCoverage * len)
+        groupFwd = traffic::SpeedGroup::TempBlock;
+      if (closureRev >= kMinClosureCoverage * len)
+        groupRev = traffic::SpeedGroup::TempBlock;
 
       if (!showFreeFlow)
       {

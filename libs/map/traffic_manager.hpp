@@ -118,6 +118,10 @@ public:
   /** PiMaps: one-line, human-readable status of the last traffic update (for the settings screen). */
   std::string GetDiagnostics() const;
 
+  /// PiMaps: download traffic only while a route is active (saves the TomTom quota). Persisted.
+  void SetOnlyInNavigation(bool onlyInNavigation);
+  bool IsOnlyInNavigation() const;
+
 private:
   struct CachedTile
   {
@@ -162,6 +166,11 @@ private:
 
   std::string m_apiKey;
   std::string m_diagnostics;
+  bool m_onlyInNavigation = false;
+  // TomTom requests sent today (local calendar day), for the diagnostics line.
+  int m_requestsToday = 0;
+  int m_requestsDay = -1;
+  void CountRequests(int n);
   std::vector<m2::PointD> m_route;
   bool m_wakeUp = false;
   std::chrono::steady_clock::time_point m_lastPositionUpdate;

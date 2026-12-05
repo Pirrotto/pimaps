@@ -142,6 +142,7 @@ void RoutingSession::RemoveRoute()
   m_turnNotificationsMgr.Reset();
 
   m_route = std::make_shared<Route>(std::string{} /* router */, 0 /* route id */);
+  m_freeFlowTimeSec.clear();
   m_speedCameraManager.Reset();
   m_speedCameraManager.SetRoute(m_route);
 }
@@ -292,69 +293,182 @@ bool RoutingSession::GetPointAheadOnRoute(double distanceM, m2::PointD & point, 
   return true;
 }
 
+namespace
+{
+// Speed ratio (real / free flow) the edge estimator uses for a group: time = freeFlowTime / ratio.
+double SpeedRatio(traffic::SpeedGroup g)
+{
+  if (g == traffic::SpeedGroup::TempBlock)
+    return 1e-4;  // CalcTrafficFactor(): 1e4
+  return 0.01 * traffic::kSpeedGroupThresholdPercentage[static_cast<size_t>(g)];
+}
+
+// Slowdowns that are also drawn on the route line.
+bool IsDrawnSlowdown(traffic::SpeedGroup g)
+{
+  return g == traffic::SpeedGroup::G0 || g == traffic::SpeedGroup::G1 || g == traffic::SpeedGroup::G2 ||
+         g == traffic::SpeedGroup::G3;
+}
+
+double BearingDeg(m2::PointD const & from, m2::PointD const & to)
+{
+  // Mercator is conformal: the screen angle equals the true bearing.
+  double deg = math::RadToDeg(std::atan2(to.x - from.x, to.y - from.y));
+  return deg < 0.0 ? deg + 360.0 : deg;
+}
+}  // namespace
+
+void RoutingSession::UpdateFreeFlowTimes()
+{
+  // PiMaps: free-flow time of each segment, from the time and traffic group it was built with. Delays computed
+  // from it stay right after RecolorRoute() changes the groups (segment times only change on a rebuild).
+  m_freeFlowTimeSec.clear();
+  if (!m_route || !m_route->IsValid())
+    return;
+  auto const & segs = m_route->GetRouteSegments();
+  m_freeFlowTimeSec.reserve(segs.size());
+  double prevTime = 0.0;
+  for (auto const & s : segs)
+  {
+    double const segTime = std::max(0.0, s.GetTimeFromBeginningSec() - prevTime);
+    prevTime = s.GetTimeFromBeginningSec();
+    m_freeFlowTimeSec.push_back(segTime * SpeedRatio(s.GetTraffic()));
+  }
+}
+
+size_t RoutingSession::FirstSegmentAhead(double passedM) const
+{
+  auto const & segs = m_route->GetRouteSegments();
+  auto const it = std::upper_bound(segs.begin(), segs.end(), passedM, [](double d, RouteSegment const & s)
+  { return d < s.GetDistFromBeginningMeters(); });
+  return static_cast<size_t>(std::distance(segs.begin(), it));
+}
+
 double RoutingSession::GetRemainingTrafficDelaySec() const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   if (!m_route || !m_route->IsValid())
     return 0.0;
+  auto const & segs = m_route->GetRouteSegments();
+  if (m_freeFlowTimeSec.size() != segs.size())
+    return 0.0;
 
   double const passedM = m_route->GetCurrentDistanceFromBeginMeters();
   double delay = 0.0;
-  double prevTime = 0.0;
-  double prevDist = 0.0;
-  for (auto const & s : m_route->GetRouteSegments())
+  for (size_t i = FirstSegmentAhead(passedM); i < segs.size(); ++i)
   {
-    double const segTime = s.GetTimeFromBeginningSec() - prevTime;
-    double const segEnd = s.GetDistFromBeginningMeters();
-    double const segLen = segEnd - prevDist;
-    prevTime = s.GetTimeFromBeginningSec();
-    prevDist = segEnd;
-    if (segEnd <= passedM || segTime <= 0.0)
+    auto const group = segs[i].GetTraffic();
+    // Only the slowdowns drawn on the route line (G0..G3), so a red ETA always has a coloured stretch behind it.
+    if (!IsDrawnSlowdown(group))
       continue;
-    auto const group = s.GetTraffic();
-    // PiMaps: count only the slowdowns that are also drawn on the route line (G0..G3), so a red ETA
-    // always has a visible coloured stretch behind it.
-    if (group == traffic::SpeedGroup::Unknown || group == traffic::SpeedGroup::G4 ||
-        group == traffic::SpeedGroup::G5 || group == traffic::SpeedGroup::TempBlock)
-      continue;
-    // Edge estimator: time = freeFlowTime / (upper bound of the group's speed ratio).
-    double const ratio = 0.01 * traffic::kSpeedGroupThresholdPercentage[static_cast<size_t>(group)];
-    double segDelay = segTime * (1.0 - ratio);
+    double const freeFlow = m_freeFlowTimeSec[i];
+    double segDelay = freeFlow / SpeedRatio(group) - freeFlow;
     // Only the part of the current segment that is still ahead.
-    if (segLen > 0.0 && passedM > prevDist - segLen)
+    double const segEnd = segs[i].GetDistFromBeginningMeters();
+    double const segStart = i > 0 ? segs[i - 1].GetDistFromBeginningMeters() : 0.0;
+    double const segLen = segEnd - segStart;
+    if (segLen > 0.0 && passedM > segStart)
       segDelay *= (segEnd - passedM) / segLen;
     delay += segDelay;
   }
   return delay;
 }
 
-double RoutingSession::GetDistanceAheadOnRoute(m2::PointD const & pt, double maxOffsetM) const
+double RoutingSession::GetExpectedSpeedAheadMps() const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   if (!m_route || !m_route->IsValid())
     return -1.0;
+  auto const & segs = m_route->GetRouteSegments();
+  if (m_freeFlowTimeSec.size() != segs.size())
+    return -1.0;
+  // Average over the next ~300 m: traffic speed = free-flow speed x current ratio.
+  double constexpr kWindowM = 300.0;
+  double const passedM = m_route->GetCurrentDistanceFromBeginMeters();
+  double len = 0.0, time = 0.0;
+  bool known = false;
+  for (size_t i = FirstSegmentAhead(passedM); i < segs.size() && len < kWindowM; ++i)
+  {
+    double const segStart = i > 0 ? segs[i - 1].GetDistFromBeginningMeters() : 0.0;
+    double const segLen = segs[i].GetDistFromBeginningMeters() - segStart;
+    auto const group = segs[i].GetTraffic();
+    known |= group != traffic::SpeedGroup::Unknown;
+    len += segLen;
+    time += m_freeFlowTimeSec[i] / SpeedRatio(group);
+  }
+  if (!known || time <= 0.0)
+    return -1.0;
+  return len / time;
+}
+
+bool RoutingSession::OnTunnelExit(location::GpsInfo const & info)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (!m_route || !m_route->IsValid())
+    return false;
+  double constexpr kMaxBackM = 2500.0;
+  if (!m_route->RewindIterator(info, kMaxBackM))
+    return false;
+  // The fix is on the route (behind the estimate): not a move away.
+  m_moveAwayCounter = 0;
+  m_moveAwayCounterSinceLastAnnounce = 0;
+  m_lastDistance = 0.0;
+  return true;
+}
+
+double RoutingSession::GetDistanceAheadOnRoute(m2::PointD const & pt, double maxOffsetM, double headingDeg,
+                                               double maxAheadM) const
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (!m_route || !m_route->IsValid())
+    return -1.0;
+  auto const & segs = m_route->GetRouteSegments();
+  if (segs.empty())
+    return -1.0;
   double const passedM = m_route->GetCurrentDistanceFromBeginMeters();
   double best = -1.0;
   double bestOffset = maxOffsetM;
-  for (auto const & s : m_route->GetRouteSegments())
+  // Distance to the route polyline (segment by segment), not to its nodes: motorway nodes can be far apart.
+  for (size_t i = FirstSegmentAhead(passedM); i < segs.size(); ++i)
   {
-    double const d = s.GetDistFromBeginningMeters();
-    if (d <= passedM)
+    double const segStartDist = i > 0 ? segs[i - 1].GetDistFromBeginningMeters() : 0.0;
+    if (segStartDist - passedM > maxAheadM)
+      break;
+    m2::PointD const b = segs[i].GetJunction().GetPoint();
+    m2::PointD const a = i > 0 ? segs[i - 1].GetJunction().GetPoint() : b;
+    double const segLen = segs[i].GetDistFromBeginningMeters() - segStartDist;
+    m2::PointD const ab = b - a;
+    double const len2 = ab.SquaredLength();
+    double t = len2 > 0.0 ? std::clamp(m2::DotProduct(pt - a, ab) / len2, 0.0, 1.0) : 0.0;
+    double const offset = mercator::DistanceOnEarth(pt, a + ab * t);
+    if (offset > bestOffset)
       continue;
-    double const offset = mercator::DistanceOnEarth(pt, s.GetJunction().GetPoint());
-    if (offset <= bestOffset)
+    // An incident for the opposite carriageway must not trigger a warning.
+    if (headingDeg >= 0.0 && len2 > 0.0)
     {
-      bestOffset = offset;
-      best = d - passedM;
+      double diff = std::fabs(BearingDeg(a, b) - headingDeg);
+      if (diff > 180.0)
+        diff = 360.0 - diff;
+      if (diff > 90.0)
+        continue;
     }
+    double const along = segStartDist + t * segLen - passedM;
+    if (along < 0.0)
+      continue;
+    bestOffset = offset;
+    best = along;
   }
   return best;
 }
 
-bool RoutingSession::GetNextTrafficJam(double & distanceM, double & delaySec, double & startFromBeginM) const
+bool RoutingSession::GetNextTrafficJam(double & distanceM, double & delaySec, double & startFromBeginM,
+                                       double maxAheadM) const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   if (!m_route || !m_route->IsValid())
+    return false;
+  auto const & segs = m_route->GetRouteSegments();
+  if (m_freeFlowTimeSec.size() != segs.size())
     return false;
 
   using traffic::SpeedGroup;
@@ -362,25 +476,24 @@ bool RoutingSession::GetNextTrafficJam(double & distanceM, double & delaySec, do
   auto const isSlow = [&isJam](SpeedGroup g) { return isJam(g) || g == SpeedGroup::G3; };
   // A jam ends after this much free-flowing road.
   double constexpr kJamGapM = 300.0;
+  // Longest jam worth measuring: past this the delay is announced as it is.
+  double constexpr kMaxJamLengthM = 20000.0;
 
   double const passedM = m_route->GetCurrentDistanceFromBeginMeters();
   bool inJam = false;
   double jamStart = 0.0;
   double lastSlowEnd = 0.0;
   double delay = 0.0;
-  double prevTime = 0.0;
-  double prevDist = 0.0;
-  for (auto const & s : m_route->GetRouteSegments())
+  for (size_t i = FirstSegmentAhead(passedM); i < segs.size(); ++i)
   {
-    double const segStart = prevDist;
-    double const segEnd = s.GetDistFromBeginningMeters();
-    double const segTime = s.GetTimeFromBeginningSec() - prevTime;
-    prevTime = s.GetTimeFromBeginningSec();
-    prevDist = segEnd;
-    if (segEnd <= passedM)
-      continue;
+    double const segStart = i > 0 ? segs[i - 1].GetDistFromBeginningMeters() : 0.0;
+    double const segEnd = segs[i].GetDistFromBeginningMeters();
+    if (!inJam && segStart - passedM > maxAheadM)
+      break;
+    if (inJam && segStart - jamStart > kMaxJamLengthM)
+      break;
 
-    auto const g = s.GetTraffic();
+    auto const g = segs[i].GetTraffic();
     if (!inJam)
     {
       if (!isJam(g))
@@ -395,10 +508,10 @@ bool RoutingSession::GetNextTrafficJam(double & distanceM, double & delaySec, do
       continue;
     }
 
-    if (isSlow(g) && segTime > 0.0)
+    if (isSlow(g))
     {
-      double const ratio = 0.01 * traffic::kSpeedGroupThresholdPercentage[static_cast<size_t>(g)];
-      delay += segTime * (1.0 - ratio);
+      double const freeFlow = m_freeFlowTimeSec[i];
+      delay += freeFlow / SpeedRatio(g) - freeFlow;
       lastSlowEnd = segEnd;
     }
   }
@@ -842,6 +955,7 @@ void RoutingSession::AssignRoute(std::shared_ptr<Route> const & route, RouterRes
 
   route->SetRoutingSettings(m_routingSettings);
   m_route = route;
+  UpdateFreeFlowTimes();
   m_speedCameraManager.Reset();
   m_speedCameraManager.SetRoute(m_route);
 }
@@ -1178,7 +1292,7 @@ bool RoutingSession::RecolorRoute(MwmSet::MwmId const & mwmId, TrafficInfo::Colo
   for (auto & s : m_route->GetRouteSegments())
   {
     Segment const & seg = s.GetSegment();
-    if (seg.GetMwmId() != numId || seg.GetSegmentIdx() > std::numeric_limits<uint16_t>::max())
+    if (seg.GetMwmId() != numId || seg.GetSegmentIdx() > 0x7FFF /* RoadSegmentId::m_idx has 15 bits */)
       continue;
     auto const it = coloring.find(TrafficInfo::RoadSegmentId(
         seg.GetFeatureId(), static_cast<uint16_t>(seg.GetSegmentIdx()),

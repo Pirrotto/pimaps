@@ -47,7 +47,7 @@ public class ReportScreen extends BaseMapScreen
                               .setTitle(getCarContext().getString(R.string.pimaps_report_title))
                               .build();
     final ItemList.Builder list = new ItemList.Builder();
-    for (int kind : PiMapsIncidents.REPORTABLE)
+    for (int kind : PiMapsIncidents.get().reportableKinds(getCarContext()))
       list.addItem(createItem(kind));
     return new GridTemplate.Builder().setHeader(header).setSingleList(list.build()).build();
   }

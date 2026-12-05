@@ -5,6 +5,8 @@ set(SRC
   mvt_reader.hpp
   speed_groups.cpp
   speed_groups.hpp
+  tomtom_flow.cpp
+  tomtom_flow.hpp
   traffic_cache.cpp
   traffic_cache.hpp
   traffic_info.cpp

@@ -55,6 +55,8 @@
   <string name="pref_tomtom_api_key" translatable="false">pref_tomtom_api_key</string>
   <string name="pref_traffic_status" translatable="false">pref_traffic_status</string>
   <string name="pref_pimaps_share_logs" translatable="false">pref_pimaps_share_logs</string>
+  <string name="pref_pimaps_traffic_only_nav" translatable="false">pref_pimaps_traffic_only_nav</string>
+  <string name="pref_pimaps_enforcement_alerts" translatable="false">pref_pimaps_enforcement_alerts</string>
 
   <string name="notification_ticker_ltr" translatable="false">%1$s: %2$s</string>
   <string name="notification_ticker_rtl" translatable="false">%2$s :%1$s</string>

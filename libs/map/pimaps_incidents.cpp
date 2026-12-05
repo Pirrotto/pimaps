@@ -19,6 +19,29 @@ std::string SymbolName(IncidentKind kind)
   return "pimaps-incident-hazard";
 }
 
+namespace
+{
+// Region-id prefixes (the country part of map region ids). Easy to extend.
+char const * const kEnforcementProhibitedCountries[] = {"Switzerland", "Germany"};
+}  // namespace
+
+bool IsEnforcementKind(IncidentKind kind)
+{
+  return kind == IncidentKind::Police || kind == IncidentKind::MobileCamera;
+}
+
+bool IsEnforcementAlertProhibited(std::string const & regionId)
+{
+  for (char const * country : kEnforcementProhibitedCountries)
+  {
+    std::string const prefix(country);
+    if (regionId.compare(0, prefix.size(), prefix) == 0 &&
+        (regionId.size() == prefix.size() || regionId[prefix.size()] == '_'))
+      return true;
+  }
+  return false;
+}
+
 void SetIncidents(BookmarkManager & bmManager, std::vector<Incident> const & incidents)
 {
   auto es = bmManager.GetEditSession();

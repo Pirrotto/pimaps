@@ -1,0 +1,73 @@
+name: Core tests (C++)
+
+# PiMaps: builds and runs the C++ unit tests touched by PiMaps (traffic decoding, TomTom tiles, RoutingSession).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+
+      - name: Submodules (cached)
+        uses: actions/cache@v4
+        with:
+          path: |
+            .git/modules
+            3party
+          key: submodules-${{ hashFiles('.gitmodules') }}-${{ github.sha }}
+          restore-keys: submodules-${{ hashFiles('.gitmodules') }}-
+
+      - name: Update submodules
+        run: |
+          sed -i 's#url = \.\./#url = https://codeberg.org/comaps/#' .gitmodules
+          git submodule sync --recursive
+          git submodule update --depth 1 --init --recursive --jobs 8
+
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qt6-base-dev qt6-svg-dev qt6-positioning-dev libicu-dev libfreetype-dev \
+            libharfbuzz-dev libgl-dev libglvnd-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev \
+            libwayland-dev libxkbcommon-dev wayland-protocols extra-cmake-modules ninja-build python3-venv ccache >/dev/null
+          if [ ! -d 3party/boost/boost ]; then (cd 3party/boost && ./bootstrap.sh >/dev/null && ./b2 headers >/dev/null); fi
+
+      - name: ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-core-tests-${{ github.sha }}
+          restore-keys: ccache-core-tests-
+
+      - name: Configure
+        run: |
+          source ./tools/unix/activate_venv.sh
+          [ -f libs/platform/localized_types_map.cpp ] || python3 ./tools/python/generate_desktop_ui_strings.py
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+      - name: Build tests
+        run: cmake --build build --target traffic_tests routing_tests
+
+      - name: Run tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          set -e
+          T=$(find build -name traffic_tests -type f -perm -u+x | head -1)
+          R=$(find build -name routing_tests -type f -perm -u+x | head -1)
+          "$T" --data_path=data --user_resource_path=data --filter='PiMaps'
+          "$R" --data_path=data --user_resource_path=data \
+            --filter='PiMaps|TestRouteBuilding|TestRouteRebuildingMovingAway|TestRouteRebuildingMovingToRoute|TestFollowingTurnIdentity'

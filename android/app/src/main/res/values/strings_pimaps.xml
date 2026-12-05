@@ -67,4 +67,9 @@
   <string name="pimaps_cat_groceries">Groceries</string>
   <string name="pimaps_cat_saved">Saved</string>
   <string name="pimaps_menu_subtitle">Offline maps · live traffic</string>
+  <string name="pimaps_traffic_only_nav_title">Traffic only while navigating</string>
+  <string name="pimaps_traffic_only_nav_summary">Download traffic and incidents only with an active route, to save the TomTom quota</string>
+  <string name="pimaps_enforcement_title">Police check and speed camera alerts</string>
+  <string name="pimaps_enforcement_summary">Off by default. Never active where these alerts are illegal (Switzerland, Germany), even when switched on</string>
+  <string name="pimaps_incident_requests_today">incident requests today: %1$d</string>
 </resources>

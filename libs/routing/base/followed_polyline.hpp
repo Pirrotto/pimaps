@@ -84,6 +84,11 @@ public:
 
   Iter UpdateProjection(m2::RectD const & posRect);
 
+  /// PiMaps (tunnels): matches |posRect| on the part of the route up to |maxBackM| behind the current position
+  /// and moves the current position back there. Used when the real GPS fix after a tunnel is behind the
+  /// estimated position, so it is not treated as leaving the route.
+  bool RewindMatchingProjection(m2::RectD const & posRect, double maxBackM);
+
   Iter Begin() const;
   Iter End() const;
   Iter GetIterToIndex(size_t index) const;

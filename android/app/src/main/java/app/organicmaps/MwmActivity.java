@@ -489,7 +489,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
   /** "!" button during navigation: one tap on a kind saves a report at the current position. */
   public void pimapsShowReportDialog()
   {
-    final int[] kinds = app.organicmaps.routing.PiMapsIncidents.REPORTABLE;
+    final int[] kinds = app.organicmaps.routing.PiMapsIncidents.get().reportableKinds(this);
     final CharSequence[] titles = new CharSequence[kinds.length];
     for (int i = 0; i < kinds.length; i++)
       titles[i] = getString(app.organicmaps.routing.PiMapsIncidents.titleRes(kinds[i]));

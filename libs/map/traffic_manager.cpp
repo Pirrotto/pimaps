@@ -61,6 +61,7 @@ int TileZoomForViewport(int viewportZoom)
 }
 
 std::string_view constexpr kApiKeySetting = "PiMapsTomTomApiKey";
+std::string_view constexpr kOnlyInNavigationSetting = "PiMapsTrafficOnlyNav";
 }  // namespace
 
 TrafficManager::TrafficManager(DataSource const & dataSource, GetMwmsByRectFn const & getMwmsByRectFn,
@@ -76,6 +77,39 @@ TrafficManager::TrafficManager(DataSource const & dataSource, GetMwmsByRectFn co
 {
   CHECK(m_getMwmsByRectFn != nullptr, ());
   settings::TryGet(kApiKeySetting, m_apiKey);
+  settings::TryGet(kOnlyInNavigationSetting, m_onlyInNavigation);
+}
+
+void TrafficManager::SetOnlyInNavigation(bool onlyInNavigation)
+{
+  {
+    std::lock_guard<std::mutex> lock(m_mutex);
+    if (m_onlyInNavigation == onlyInNavigation)
+      return;
+    m_onlyInNavigation = onlyInNavigation;
+  }
+  settings::Set(kOnlyInNavigationSetting, onlyInNavigation);
+  WakeUp();
+}
+
+bool TrafficManager::IsOnlyInNavigation() const
+{
+  std::lock_guard<std::mutex> lock(const_cast<std::mutex &>(m_mutex));
+  return m_onlyInNavigation;
+}
+
+void TrafficManager::CountRequests(int n)
+{
+  auto const now = std::time(nullptr);
+  std::tm tm{};
+  localtime_r(&now, &tm);
+  std::lock_guard<std::mutex> lock(m_mutex);
+  if (tm.tm_yday != m_requestsDay)
+  {
+    m_requestsDay = tm.tm_yday;
+    m_requestsToday = 0;
+  }
+  m_requestsToday += n;
 }
 
 TrafficManager::~TrafficManager()
@@ -294,6 +328,7 @@ void TrafficManager::ThreadRoutine()
     std::vector<int> zooms;
     std::vector<m2::PointD> route;
     std::optional<m2::PointD> position;
+    bool onlyInNavigation = false;
     {
       std::unique_lock<std::mutex> lock(m_mutex);
       m_condition.wait_for(lock, kUpdateInterval, [this]() { return !m_isRunning || m_wakeUp; });
@@ -314,8 +349,10 @@ void TrafficManager::ThreadRoutine()
         continue;
 
       apiKey = m_apiKey;
+      // PiMaps: "traffic only while navigating": without a route nothing is downloaded.
+      onlyInNavigation = m_onlyInNavigation;
 
-      if (!m_isPaused && m_currentModelView.second)
+      if (!m_isPaused && m_currentModelView.second && !(onlyInNavigation && m_route.empty()))
       {
         int const viewportZoom = df::GetZoomLevel(m_currentModelView.first.GetScale());
         if (viewportZoom >= df::kRoadClass0ZoomLevel)
@@ -327,7 +364,7 @@ void TrafficManager::ThreadRoutine()
 
       bool const positionFresh = m_currentPosition.second && m_currentPosition.first.m_knownPosition &&
                                  now - m_lastPositionUpdate < kPositionRelevance;
-      if (positionFresh)
+      if (positionFresh && !(onlyInNavigation && m_route.empty()))
         position = m_currentPosition.first.m_position;
       route = m_route;
     }
@@ -383,7 +420,8 @@ void TrafficManager::ThreadRoutine()
     }
     if (areas.empty() && routeTiles.empty())
     {
-      SetDiagnostics("nothing to update: zoom in on the map or start moving");
+      SetDiagnostics(onlyInNavigation ? "traffic only while navigating: start a route"
+                                      : "nothing to update: zoom in on the map or start moving");
       continue;
     }
 
@@ -447,6 +485,7 @@ void TrafficManager::UpdateTraffic(std::string const & apiKey, std::vector<tomto
 
     std::vector<tomtom_traffic::FlowLine> lines;
     auto const result = tomtom_traffic::FetchFlowTile(apiKey, tile, lines, lastInfo);
+    CountRequests(lastInfo.m_requests);
     anyFetched = true;
 
     if (result == FetchResult::Unauthorized)
@@ -536,6 +575,10 @@ void TrafficManager::UpdateTraffic(std::string const & apiKey, std::vector<tomto
           std::to_string(linesTotal) + " TomTom lines | " + std::to_string(segments) + " road segments coloured";
   if (!error.empty())
     diag += " | error: " + error;
+  {
+    std::lock_guard<std::mutex> lock(m_mutex);
+    diag += " | requests today: " + std::to_string(m_requestsToday);
+  }
   SetDiagnostics(diag);
 
   if (networkError && m_tileCache.empty())

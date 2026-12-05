@@ -67,4 +67,19 @@ JNIEXPORT jstring JNICALL Java_app_organicmaps_sdk_maplayer_traffic_TrafficState
   CHECK(g_framework, ("Framework isn't created yet!"));
   return jni::ToJavaString(env, g_framework->NativeFramework()->GetTrafficManager().GetDiagnostics());
 }
+
+// PiMaps: "traffic only while navigating".
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_maplayer_traffic_TrafficState_nativeSetOnlyInNavigation(
+    JNIEnv *, jclass, jboolean onlyInNavigation)
+{
+  CHECK(g_framework, ("Framework isn't created yet!"));
+  g_framework->NativeFramework()->GetTrafficManager().SetOnlyInNavigation(static_cast<bool>(onlyInNavigation));
+}
+
+JNIEXPORT jboolean JNICALL Java_app_organicmaps_sdk_maplayer_traffic_TrafficState_nativeIsOnlyInNavigation(JNIEnv *,
+                                                                                                         jclass)
+{
+  CHECK(g_framework, ("Framework isn't created yet!"));
+  return static_cast<jboolean>(g_framework->NativeFramework()->GetTrafficManager().IsOnlyInNavigation());
+}
 }  // extern "C"

@@ -62,4 +62,9 @@
   <string name="pimaps_cat_groceries">Spesa</string>
   <string name="pimaps_cat_saved">Salvati</string>
   <string name="pimaps_menu_subtitle">Mappe offline · traffico in tempo reale</string>
+  <string name="pimaps_traffic_only_nav_title">Traffico solo in navigazione</string>
+  <string name="pimaps_traffic_only_nav_summary">Scarica traffico e incidenti solo con un percorso attivo, per risparmiare la quota TomTom</string>
+  <string name="pimaps_enforcement_title">Avvisi controlli e autovelox</string>
+  <string name="pimaps_enforcement_summary">Spento di default. Mai attivo dove questi avvisi sono vietati (Svizzera, Germania), anche se acceso</string>
+  <string name="pimaps_incident_requests_today">richieste incidenti oggi: %1$d</string>
 </resources>

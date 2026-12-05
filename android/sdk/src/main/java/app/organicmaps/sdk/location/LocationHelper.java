@@ -64,6 +64,11 @@ public class LocationHelper implements BaseLocationProvider.Listener
   private static final long TUNNEL_START_GAP_MS = 2500;
   private static final long TUNNEL_MAX_GAP_MS = 3 * 60 * 1000;
   private static final float TUNNEL_MIN_SPEED_MPS = 4.0f; // ~15 km/h: stopped in a queue = no prediction.
+  // Never estimate more than this far from the last real fix: a queue in the tunnel would otherwise put the
+  // position kilometres ahead of the car (early turn announcements, reroute when GPS comes back).
+  private static final double TUNNEL_MAX_DISTANCE_M = 1800;
+  private double mTunnelDistanceM;
+  private boolean mTunnelActive;
   public static final String TUNNEL_PROVIDER = "pimaps_tunnel";
   @Nullable
   private Location mLastRealLocation;
@@ -248,6 +253,16 @@ public class LocationHelper implements BaseLocationProvider.Listener
     mSavedLocation = location;
     mLastRealLocation = location;
     mMyPosition = null;
+    if (mTunnelActive)
+    {
+      // PiMaps (tunnels): first real fix after an estimate. If it is behind the estimated position, the core
+      // moves back onto the route instead of treating it as leaving the route.
+      mTunnelActive = false;
+      mTunnelDistanceM = 0;
+      if (!mInFirstRun)
+        Framework.nativeOnTunnelExit(location.getLatitude(), location.getLongitude(), location.getAccuracy(),
+                                     location.getSpeed(), location.getBearing());
+    }
     notifyLocationUpdated();
   }
 
@@ -273,10 +288,19 @@ public class LocationHelper implements BaseLocationProvider.Listener
     if (speed < TUNNEL_MIN_SPEED_MPS)
       return;
 
+    if (mTunnelDistanceM >= TUNNEL_MAX_DISTANCE_M)
+      return;  // hold the last estimate until GPS comes back
+
     final double dtSec = (now - mLastNotifyElapsedMs) / 1000.0;
     if (dtSec <= 0)
       return;
-    final double[] predicted = Framework.nativePredictPositionOnRoute(speed * dtSec);
+    // Traffic on the road ahead (e.g. a queue in the tunnel) wins when it is slower than the last fix.
+    float useSpeed = speed;
+    final double trafficSpeed = Framework.nativeGetExpectedSpeedAhead();
+    if (trafficSpeed > 0 && trafficSpeed < useSpeed)
+      useSpeed = (float) trafficSpeed;
+    final double step = Math.min(useSpeed * dtSec, TUNNEL_MAX_DISTANCE_M - mTunnelDistanceM);
+    final double[] predicted = Framework.nativePredictPositionOnRoute(step);
     if (predicted == null || predicted.length < 3)
       return;
 
@@ -284,13 +308,17 @@ public class LocationHelper implements BaseLocationProvider.Listener
     loc.setLatitude(predicted[0]);
     loc.setLongitude(predicted[1]);
     loc.setBearing((float) predicted[2]);
-    loc.setSpeed(speed);
+    loc.setSpeed(useSpeed);
     loc.setAccuracy(Math.min(30f, Math.max(10f, real.getAccuracy())));
     if (real.hasAltitude())
       loc.setAltitude(real.getAltitude());
     loc.setTime(System.currentTimeMillis());
     loc.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
-    Logger.d(TAG, "Tunnel prediction " + Math.round(sinceReal / 1000.0) + " s without GPS: " + loc);
+    mTunnelDistanceM += step;
+    mTunnelActive = true;
+    // No exact coordinates in the log: logs can be shared from the settings.
+    Logger.d(TAG, "Tunnel prediction " + Math.round(sinceReal / 1000.0) + " s without GPS, "
+                      + Math.round(mTunnelDistanceM) + " m estimated, " + Math.round(useSpeed * 3.6) + " km/h");
     mSavedLocation = loc;
     mMyPosition = null;
     notifyLocationUpdated();
