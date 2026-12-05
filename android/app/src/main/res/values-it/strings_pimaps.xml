@@ -81,5 +81,5 @@
   <string name="pimaps_eco_title">Modalità Eco</string>
   <string name="pimaps_eco_summary">Niente animazioni e pannelli opachi, per telefoni datati e schermi auto.</string>
   <string name="pimaps_aa_summary_yes">Pronta: PiMaps compare tra le app di navigazione in auto.</string>
-  <string name="pimaps_aa_summary_no">Android Auto mostra solo le app installate dal Play Store: aggiorna PiMaps con UnknownAuto per vederla in auto.</string>
+  <string name="pimaps_aa_summary_no">Android Auto mostra solo le app installate dal Play Store: installa o aggiorna PiMaps con KingInstaller (installatore impostato su Google Play) per vederla in auto.</string>
 </resources>

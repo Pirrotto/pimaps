@@ -86,5 +86,5 @@
   <string name="pimaps_eco_title">Eco mode</string>
   <string name="pimaps_eco_summary">No animations and opaque panels, for older phones and car screens.</string>
   <string name="pimaps_aa_summary_yes">Ready: PiMaps shows up among the navigation apps in your car.</string>
-  <string name="pimaps_aa_summary_no">Android Auto only lists apps installed from the Play Store: update PiMaps with UnknownAuto to see it in the car.</string>
+  <string name="pimaps_aa_summary_no">Android Auto only lists apps installed from the Play Store: install or update PiMaps with KingInstaller (installer set to Google Play) to see it in the car.</string>
 </resources>
