@@ -537,6 +537,15 @@ public class MwmActivity extends BaseMwmFragmentActivity
   private final app.organicmaps.routing.PiMapsReroutePrompt.Listener mPimapsRerouteListener =
       this::pimapsShowRerouteCard;
 
+  // PiMaps: "Have you arrived?" near the destination; a timeout counts as Continue.
+  private final app.organicmaps.routing.PiMapsArrivalWatch.Listener mPimapsArrivalListener =
+      () -> pimapsShowCard(R.drawable.ic_pimaps_home, getString(R.string.pimaps_arrived_question),
+                           getString(R.string.pimaps_arrived_question_why), getString(R.string.pimaps_arrived_continue),
+                           app.organicmaps.routing.PiMapsArrivalWatch::continueTrip,
+                           getString(R.string.pimaps_arrived_end),
+                           () -> app.organicmaps.routing.PiMapsArrivalWatch.endTrip(this), 20_000,
+                           app.organicmaps.routing.PiMapsArrivalWatch::continueTrip);
+
   /** Traffic on the route: ask before re-planning, with the reason. A timeout counts as no. */
   private void pimapsShowRerouteCard(int delaySec)
   {
@@ -1491,6 +1500,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
     Utils.keepScreenOn(Config.isKeepScreenOnEnabled() || RoutingController.get().isNavigating(), getWindow());
     app.organicmaps.routing.PiMapsIncidents.get().addListener(mPimapsIncidentListener);
     app.organicmaps.routing.PiMapsReroutePrompt.get().addListener(mPimapsRerouteListener);
+    app.organicmaps.routing.PiMapsArrivalWatch.addListener(mPimapsArrivalListener);
   }
 
   @Override
@@ -1499,6 +1509,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
     super.onStop();
     app.organicmaps.routing.PiMapsIncidents.get().removeListener(mPimapsIncidentListener);
     app.organicmaps.routing.PiMapsReroutePrompt.get().removeListener(mPimapsRerouteListener);
+    app.organicmaps.routing.PiMapsArrivalWatch.removeListener(mPimapsArrivalListener);
     Framework.nativeRemovePlacePageActivationListener(this);
     BookmarkManager.INSTANCE.removeLoadingListener(this);
     MwmApplication.from(this).getLocationHelper().removeListener(this);

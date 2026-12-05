@@ -2013,6 +2013,12 @@ JNIEXPORT jint JNICALL Java_app_organicmaps_sdk_Framework_nativeGetTrafficDelayS
   return static_cast<jint>(frm()->GetRoutingManager().RoutingSession().GetTrafficDelayToNextStopSec() + 0.5);
 }
 
+// PiMaps: metres left along the active route, -1 without one.
+JNIEXPORT jdouble JNICALL Java_app_organicmaps_sdk_Framework_nativeGetRemainingRouteMeters(JNIEnv *, jclass)
+{
+  return frm()->GetRoutingManager().RoutingSession().GetRemainingRouteMeters();
+}
+
 // PiMaps: seconds lost to traffic on the rest of the active route.
 JNIEXPORT jint JNICALL Java_app_organicmaps_sdk_Framework_nativeGetTrafficDelaySeconds(JNIEnv * env, jclass)
 {

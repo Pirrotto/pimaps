@@ -383,6 +383,8 @@ public class Framework
 
   /** PiMaps: seconds lost to traffic on the rest of the active route. */
   public static native int nativeGetTrafficDelaySeconds();
+  /** PiMaps: metres left along the active route to the destination, -1 without a route. */
+  public static native double nativeGetRemainingRouteMeters();
   /** PiMaps: traffic delay up to the next intermediate stop, or to the destination when there is none. */
   public static native int nativeGetTrafficDelaySecondsToNextStop();
   /**

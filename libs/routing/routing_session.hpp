@@ -180,6 +180,9 @@ public:
   };
   std::vector<UpcomingTurn> GetUpcomingTurns(size_t maxCount) const;
 
+  /// PiMaps: metres left along the route to the destination, or -1 without a route.
+  double GetRemainingRouteMeters() const;
+
   /// PiMaps: traffic delay only up to the next intermediate stop (the whole rest of the route if there is none).
   double GetTrafficDelayToNextStopSec() const;
 

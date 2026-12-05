@@ -367,6 +367,14 @@ double RoutingSession::GetRemainingTrafficDelaySec() const
   return TrafficDelayUntilSegment(std::numeric_limits<size_t>::max());
 }
 
+double RoutingSession::GetRemainingRouteMeters() const
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (!m_route || !m_route->IsValid())
+    return -1.0;
+  return m_route->GetCurrentDistanceToEndMeters();
+}
+
 std::vector<RoutingSession::UpcomingTurn> RoutingSession::GetUpcomingTurns(size_t maxCount) const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());

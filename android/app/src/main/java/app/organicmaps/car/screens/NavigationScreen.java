@@ -184,6 +184,61 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
 
   private final app.organicmaps.routing.PiMapsReroutePrompt.Listener mRerouteListener = this::showRerouteAlert;
 
+  private final app.organicmaps.routing.PiMapsArrivalWatch.Listener mArrivalListener = this::showArrivalAlert;
+
+  /** PiMaps: "Have you arrived? End / Continue"; no answer counts as Continue. */
+  private void showArrivalAlert()
+  {
+    final CarContext ctx = getCarContext();
+    if (ctx.getCarAppApiLevel() < androidx.car.app.versioning.CarAppApiLevels.LEVEL_5)
+      return;
+    final int alertId = 0x7069_6d62;  // "pimb"
+    try
+    {
+      final androidx.car.app.AppManager appManager = ctx.getCarService(androidx.car.app.AppManager.class);
+      final boolean[] answered = {false};
+      final androidx.car.app.model.Alert alert =
+          new androidx.car.app.model.Alert
+              .Builder(alertId, androidx.car.app.model.CarText.create(ctx.getString(R.string.pimaps_arrived_question)),
+                       20_000)
+              .setSubtitle(androidx.car.app.model.CarText.create(ctx.getString(R.string.pimaps_arrived_question_why)))
+              .addAction(new Action.Builder()
+                             .setTitle(ctx.getString(R.string.pimaps_arrived_end))
+                             .setOnClickListener(() -> {
+                               answered[0] = true;
+                               appManager.dismissAlert(alertId);
+                               app.organicmaps.routing.PiMapsArrivalWatch.endTrip(ctx);
+                             })
+                             .build())
+              .addAction(new Action.Builder()
+                             .setTitle(ctx.getString(R.string.pimaps_arrived_continue))
+                             .setOnClickListener(() -> {
+                               answered[0] = true;
+                               appManager.dismissAlert(alertId);
+                               app.organicmaps.routing.PiMapsArrivalWatch.continueTrip();
+                             })
+                             .build())
+              .setCallback(new androidx.car.app.model.AlertCallback() {
+                @Override
+                public void onCancel(int reason)
+                {
+                  if (!answered[0])
+                    app.organicmaps.routing.PiMapsArrivalWatch.continueTrip();
+                }
+
+                @Override
+                public void onDismiss()
+                {}
+              })
+              .build();
+      appManager.showAlert(alert);
+    }
+    catch (Exception e)
+    {
+      app.organicmaps.sdk.util.log.Logger.w("NavigationScreen", "Arrival alert failed: " + e);
+    }
+  }
+
   /** PiMaps: traffic on the route; re-plan only on "Find faster route". No answer counts as no. */
   private void showRerouteAlert(int delaySec)
   {
@@ -256,6 +311,7 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
     MwmApplication.from(getCarContext()).getLocationHelper().addListener(mLocationListener);
     app.organicmaps.routing.PiMapsIncidents.get().addListener(mIncidentListener);
     app.organicmaps.routing.PiMapsReroutePrompt.get().addListener(mRerouteListener);
+    app.organicmaps.routing.PiMapsArrivalWatch.addListener(mArrivalListener);
     if (LocationUtils.checkFineLocationPermission(getCarContext()))
       NavigationService.startForegroundService(getCarContext(),
                                                CarAppService.getCarNotificationExtender(getCarContext()));
@@ -276,6 +332,7 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
     MwmApplication.from(getCarContext()).getLocationHelper().removeListener(mLocationListener);
     app.organicmaps.routing.PiMapsIncidents.get().removeListener(mIncidentListener);
     app.organicmaps.routing.PiMapsReroutePrompt.get().removeListener(mRerouteListener);
+    app.organicmaps.routing.PiMapsArrivalWatch.removeListener(mArrivalListener);
 
     if (mRoutingController.isNavigating())
       mRoutingController.onSaveState();

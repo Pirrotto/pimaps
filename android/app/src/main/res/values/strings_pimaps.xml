@@ -121,4 +121,8 @@
   <string name="pimaps_google_consent_message">While you navigate, PiMaps sends your position and your destination to Google every 2 minutes, the way the Google Maps website does without an account, to get the traffic on your route.\n\nThis is not an official Google service: it can stop working at any time. If it fails, TomTom traffic is used.\n\nYou can turn it off here whenever you like.</string>
   <string name="pimaps_google_consent_accept">Accept</string>
   <string name="pimaps_google_consent_cancel">Cancel</string>
+  <string name="pimaps_arrived_question">Have you arrived?</string>
+  <string name="pimaps_arrived_question_why">You have been stopped near the destination for a while.</string>
+  <string name="pimaps_arrived_end">End</string>
+  <string name="pimaps_arrived_continue">Continue</string>
 </resources>
