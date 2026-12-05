@@ -1,45 +1,3 @@
-  private static final String PREF_COUNT_DAY = "pimaps_incident_count_day";
-  private static final String PREF_COUNT = "pimaps_incident_count";
-
-  /** Counts a TomTom incident request; kept across app restarts so "today" really means today. */
-  private synchronized void countRequest()
-  {
-    final long day = System.currentTimeMillis() / 86_400_000L;
-    if (day != mRequestsDay)
-    {
-      mRequestsDay = day;
-      mRequestsToday = 0;
-      final Context ctx = mAppContext;
-      if (ctx != null)
-      {
-        final SharedPreferences p = androidx.preference.PreferenceManager.getDefaultSharedPreferences(ctx);
-        if (p.getLong(PREF_COUNT_DAY, -1) == day)
-          mRequestsToday = p.getInt(PREF_COUNT, 0);
-      }
-    }
-    mRequestsToday++;
-    final Context ctx = mAppContext;
-    if (ctx != null)
-      androidx.preference.PreferenceManager.getDefaultSharedPreferences(ctx)
-          .edit()
-          .putLong(PREF_COUNT_DAY, day)
-          .putInt(PREF_COUNT, mRequestsToday)
-          .apply();
-  }
-
-  /** Incident requests sent today (UTC day), including before the last app restart. */
-  public int getRequestsToday()
-  {
-    final long day = System.currentTimeMillis() / 86_400_000L;
-    if (day == mRequestsDay)
-      return mRequestsToday;
-    final Context ctx = mAppContext;
-    if (ctx == null)
-      return 0;
-    final SharedPreferences p = androidx.preference.PreferenceManager.getDefaultSharedPreferences(ctx);
-    return p.getLong(PREF_COUNT_DAY, -1) == day ? p.getInt(PREF_COUNT, 0) : 0;
-  }
-
 package app.organicmaps.routing;
 
 import android.content.Context;
@@ -300,21 +258,46 @@ public final class PiMapsIncidents
     return null;
   }
 
-  private void countRequest()
+  private static final String PREF_COUNT_DAY = "pimaps_incident_count_day";
+  private static final String PREF_COUNT = "pimaps_incident_count";
+
+  /** Counts a TomTom incident request; kept across app restarts so "today" really means today. */
+  private synchronized void countRequest()
   {
     final long day = System.currentTimeMillis() / 86_400_000L;
     if (day != mRequestsDay)
     {
       mRequestsDay = day;
       mRequestsToday = 0;
+      final Context ctx = mAppContext;
+      if (ctx != null)
+      {
+        final SharedPreferences p = androidx.preference.PreferenceManager.getDefaultSharedPreferences(ctx);
+        if (p.getLong(PREF_COUNT_DAY, -1) == day)
+          mRequestsToday = p.getInt(PREF_COUNT, 0);
+      }
     }
     mRequestsToday++;
+    final Context ctx = mAppContext;
+    if (ctx != null)
+      androidx.preference.PreferenceManager.getDefaultSharedPreferences(ctx)
+          .edit()
+          .putLong(PREF_COUNT_DAY, day)
+          .putInt(PREF_COUNT, mRequestsToday)
+          .apply();
   }
 
-  /** Incident requests sent today (UTC day). */
+  /** Incident requests sent today (UTC day), including before the last app restart. */
   public int getRequestsToday()
   {
-    return System.currentTimeMillis() / 86_400_000L == mRequestsDay ? mRequestsToday : 0;
+    final long day = System.currentTimeMillis() / 86_400_000L;
+    if (day == mRequestsDay)
+      return mRequestsToday;
+    final Context ctx = mAppContext;
+    if (ctx == null)
+      return 0;
+    final SharedPreferences p = androidx.preference.PreferenceManager.getDefaultSharedPreferences(ctx);
+    return p.getLong(PREF_COUNT_DAY, -1) == day ? p.getInt(PREF_COUNT, 0) : 0;
   }
 
   @Nullable
