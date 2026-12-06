@@ -2,4 +2,6 @@
 <full-backup-content>
   <include domain="file" path="bookmarks/"/>
   <include domain="file" path="settings.ini"/>
+  <!-- PiMaps: the TomTom key stays on the device only. -->
+  <exclude domain="sharedpref" path="pimaps_private.xml"/>
 </full-backup-content>

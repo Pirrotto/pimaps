@@ -1,5 +1,7 @@
 package app.organicmaps.sdk.maplayer.traffic;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
 import app.organicmaps.sdk.util.log.Logger;
@@ -27,11 +29,27 @@ public enum TrafficManager {
   @NonNull
   private final List<Runnable> mPiMapsEnabledListeners = new ArrayList<>();
 
-  public void initialize()
+  // PiMaps: the TomTom key lives in its own preferences file, left out of cloud backup and device transfer
+  // (res/xml/backup_content*.xml list only bookmarks/ and settings.ini).
+  private static final String KEY_PREFS = "pimaps_private";
+  private static final String KEY_TOMTOM = "tomtom_api_key";
+  @androidx.annotation.Nullable
+  private SharedPreferences mKeyPrefs;
+
+  public void initialize(@NonNull Context context)
   {
     Logger.d(TAG, "Initialization of traffic manager and setting the listener for traffic state changes");
     TrafficState.nativeSetListener(mStateChangeListener);
     mInitialized = true;
+    mKeyPrefs = context.getApplicationContext().getSharedPreferences(KEY_PREFS, Context.MODE_PRIVATE);
+    // Older versions kept the key in settings.ini (backed up): move it here once.
+    final String legacy = TrafficState.nativeTakeLegacyApiKey();
+    if (!legacy.isEmpty() && mKeyPrefs.getString(KEY_TOMTOM, "").isEmpty())
+    {
+      mKeyPrefs.edit().putString(KEY_TOMTOM, legacy.trim()).apply();
+      Logger.i(TAG, "TomTom key moved out of settings.ini");
+    }
+    TrafficState.nativeSetApiKey(mKeyPrefs.getString(KEY_TOMTOM, ""));
   }
 
   public void toggle()
@@ -67,7 +85,10 @@ public enum TrafficManager {
   /** PiMaps: TomTom API key used for real-time traffic. An empty key turns downloads off. */
   public void setApiKey(@NonNull String key)
   {
-    TrafficState.nativeSetApiKey(key.trim());
+    final String trimmed = key.trim();
+    if (mKeyPrefs != null)
+      mKeyPrefs.edit().putString(KEY_TOMTOM, trimmed).apply();
+    TrafficState.nativeSetApiKey(trimmed);
   }
 
   @NonNull

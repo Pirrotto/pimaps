@@ -115,6 +115,9 @@ public:
   /** PiMaps: TomTom API key used for real-time traffic. Empty disables downloads. */
   void SetApiKey(std::string const & apiKey);
   std::string GetApiKey() const;
+  /// PiMaps: the key that older versions kept in settings.ini (cloud backup), removed from there. The app now keeps
+  /// it in its own non-backed-up storage and passes it with SetApiKey; empty when there was none.
+  static std::string TakeLegacyApiKey();
   /** PiMaps: one-line, human-readable status of the last traffic update (for the settings screen). */
   std::string GetDiagnostics() const;
 

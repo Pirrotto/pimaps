@@ -104,6 +104,9 @@ enum TrafficState {
 
   @NonNull
   static native String nativeGetApiKey();
+  /** PiMaps: the key older versions kept in settings.ini, removed from there; "" when none. */
+  @NonNull
+  static native String nativeTakeLegacyApiKey();
 
   @NonNull
   static native String nativeGetDiagnostics();

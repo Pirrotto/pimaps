@@ -55,6 +55,13 @@ JNIEXPORT void JNICALL Java_app_organicmaps_sdk_maplayer_traffic_TrafficState_na
   g_framework->NativeFramework()->GetTrafficManager().SetApiKey(jni::ToNativeString(env, key));
 }
 
+// PiMaps: key left in settings.ini by older versions (removed from there), or "".
+JNIEXPORT jstring JNICALL Java_app_organicmaps_sdk_maplayer_traffic_TrafficState_nativeTakeLegacyApiKey(JNIEnv * env,
+                                                                                                        jclass)
+{
+  return jni::ToJavaString(env, TrafficManager::TakeLegacyApiKey());
+}
+
 JNIEXPORT jstring JNICALL Java_app_organicmaps_sdk_maplayer_traffic_TrafficState_nativeGetApiKey(JNIEnv * env,
                                                                                                  jclass clazz)
 {

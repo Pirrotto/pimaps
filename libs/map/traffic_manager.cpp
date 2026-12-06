@@ -76,7 +76,7 @@ TrafficManager::TrafficManager(DataSource const & dataSource, GetMwmsByRectFn co
   , m_thread(&TrafficManager::ThreadRoutine, this)
 {
   CHECK(m_getMwmsByRectFn != nullptr, ());
-  settings::TryGet(kApiKeySetting, m_apiKey);
+  // PiMaps: the API key is not read from settings.ini (backed up to the cloud); the app sets it at start.
   settings::TryGet(kOnlyInNavigationSetting, m_onlyInNavigation);
 }
 
@@ -190,8 +190,16 @@ void TrafficManager::SetApiKey(std::string const & apiKey)
     if (m_state == TrafficState::NetworkError || m_state == TrafficState::NoData)
       ChangeState(IsEnabled() ? TrafficState::Enabled : TrafficState::Disabled);
   }
-  settings::Set(kApiKeySetting, apiKey);
   WakeUp();
+}
+
+// static
+std::string TrafficManager::TakeLegacyApiKey()
+{
+  std::string key;
+  if (settings::TryGet(kApiKeySetting, key))
+    settings::Delete(kApiKeySetting);
+  return key;
 }
 
 std::string TrafficManager::GetDiagnostics() const

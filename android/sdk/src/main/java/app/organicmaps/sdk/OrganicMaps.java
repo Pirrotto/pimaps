@@ -191,7 +191,7 @@ public final class OrganicMaps implements DefaultLifecycleObserver
     TtsPlayer.INSTANCE.initialize(mContext);
     RoutingController.get().initialize(mLocationHelper);
 
-    TrafficManager.INSTANCE.initialize();
+    TrafficManager.INSTANCE.initialize(mContext);
     mSubwayManager.initialize();
     mIsolinesManager.initialize();
     ProcessLifecycleOwner.get().getLifecycle().addObserver(this);
