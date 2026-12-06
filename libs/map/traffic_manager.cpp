@@ -206,7 +206,7 @@ int TrafficManager::GetRequestsToday() const
 std::string TrafficManager::TakeLegacyApiKey()
 {
   std::string key;
-  if (settings::TryGet(kApiKeySetting, key))
+  if (settings::Get(kApiKeySetting, key))
     settings::Delete(kApiKeySetting);
   return key;
 }
