@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- PiMaps: only the paths below are backed up, so the TomTom key (shared prefs "pimaps_private") stays on the device. -->
 <data-extraction-rules>
   <cloud-backup>
     <include domain="file" path="bookmarks/"/>
     <include domain="file" path="settings.ini"/>
-    <!-- PiMaps: the TomTom key stays on the device only. -->
-    <exclude domain="sharedpref" path="pimaps_private.xml"/>
   </cloud-backup>
   <device-transfer>
     <include domain="file" path="bookmarks/"/>
     <include domain="file" path="settings.ini"/>
-    <exclude domain="sharedpref" path="pimaps_private.xml"/>
   </device-transfer>
 </data-extraction-rules>
