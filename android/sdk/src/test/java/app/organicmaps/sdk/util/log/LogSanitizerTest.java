@@ -105,6 +105,11 @@ public final class LogSanitizerTest
       "12-05 20:03:35.745 (main) I/PiMapsIncidents: PiMapsIncidents.java:611 checkAhead(): Incident alert: Attenzione:"
           + " Strada chiusa tra 800 metri",
       "12-05 19:59:11.243 (main) D/LocationState: vel=8.9800005 bear=3.4 hAcc=2.44 vAcc=1.123 sAcc=0.456 alt=489.0",
+      // Technical names that help debugging stay.
+      "12-06 13:51:28.092 (Thread-7) I/OMcore: routing/async_router.cpp:324 CalculateRoute(): passed: 0 router name:"
+          + " vehicle",
+      "12-06 13:35:31.917 (main) I/OMcore: platform/platform.cpp:12 Initialize(): Flavor name: web",
+      "12-06 13:35:31.918 (main) I/OMcore: platform/platform.cpp:13 Initialize(): Build type name: beta",
   };
 
   /** A short simulated navigation (invented data), as it would be written to the log file: 20 lines. */

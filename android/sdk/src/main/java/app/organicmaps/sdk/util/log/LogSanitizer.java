@@ -50,7 +50,7 @@ public final class LogSanitizer
       // ---- personal texts (also removed at the source where the app or the core logs them)
       new Rule("[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}", TEXT),
       new Rule("(?i)\\b(query|search query|address|title|bookmark|bookmarks|destination|display_name|user ?name"
-                   + "|username|user|email|name)(\\s*[:=]\\s*)(\"[^\"]*\"|'[^']*'|[^,;)\\[\\]\\n]+)",
+                   + "|username|user|email|(?<!router )(?<!Flavor )(?<!type )name)(\\s*[:=]\\s*)(\"[^\"]*\"|'[^']*'|[^,;)\\[\\]\\n]+)",
                "$1$2" + TEXT),
 
       // ---- IP and MAC addresses (before positions: "192.168.1.20" is not a coordinate)
