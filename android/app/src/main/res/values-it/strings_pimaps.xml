@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="pimaps_traffic_key_title">Traffico in tempo reale (chiave TomTom)</string>
-  <string name="pimaps_traffic_key_dialog">Incolla la tua chiave API gratuita di developer.tomtom.com. Resta salvata solo su questo dispositivo.</string>
+  <string name="pimaps_traffic_key_dialog">Incolla la tua chiave API TomTom gratuita di developer.tomtom.com. Resta salvata solo su questo dispositivo.</string>
   <string name="pimaps_traffic_key_set">Chiave impostata: il traffico viene scaricato da TomTom</string>
   <string name="pimaps_traffic_key_missing">Nessuna chiave: traffico in tempo reale disattivato</string>
   <string name="pimaps_traffic_need_key">Imposta la chiave TomTom in Impostazioni › Navigazione per vedere il traffico in tempo reale</string>
@@ -91,7 +91,6 @@
   <string name="pimaps_status_google">Google: %1$s · richieste oggi: %2$d</string>
   <string name="pimaps_status_google_ok">ultima risposta %1$s, %2$d tratti lenti, +%3$d min</string>
   <string name="pimaps_status_google_error">ultimo tentativo %1$s fallito (%2$s)</string>
-  <string name="pimaps_status_tomtom">TomTom: %1$s</string>
   <string name="pimaps_status_incidents">Richieste incidenti TomTom oggi: %1$d</string>
   <string name="pimaps_status_layer_off">livello traffico spento</string>
   <string name="pimaps_status_waiting">in attesa del primo aggiornamento</string>
@@ -132,9 +131,7 @@
   <string name="pimaps_about_github">PiMaps su GitHub</string>
   <string name="pimaps_about_report">Segnala un problema</string>
   <string name="pimaps_about_credits">Crediti</string>
-  <string name="pimaps_attribution_osm">© OpenStreetMap</string>
   <string name="pimaps_attribution_tomtom">Traffico © TomTom</string>
-  <string name="pimaps_attribution_google">Google</string>
   <string name="pimaps_attribution_description">Fonti dei dati della mappa. Tocca per i crediti.</string>
   <string name="pimaps_key_step_1">1. Crea l’account gratuito per sviluppatori TomTom.</string>
   <string name="pimaps_key_register">Crea l’account gratuito</string>

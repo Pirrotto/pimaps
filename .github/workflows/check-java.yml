@@ -71,6 +71,9 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - name: PiMaps translations check
+        run: python3 tools/pimaps/check_translations.py
+
       - name: Log sanitizer test (plain JVM)
         run: |
           mkdir -p /tmp/logsanitizer

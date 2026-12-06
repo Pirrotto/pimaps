@@ -38,7 +38,7 @@
   <string name="pimaps_theme_light">Light</string>
   <string name="pimaps_theme_dark">Dark</string>
   <string name="pimaps_theme_system">Automatic (same as the phone)</string>
-  <string-array name="pimaps_theme_entries">
+  <string-array name="pimaps_theme_entries" translatable="false">
     <item>@string/pimaps_theme_light</item>
     <item>@string/pimaps_theme_dark</item>
     <item>@string/pimaps_theme_system</item>
@@ -96,7 +96,7 @@
   <string name="pimaps_status_google">Google: %1$s · requests today: %2$d</string>
   <string name="pimaps_status_google_ok">last answer %1$s, %2$d slow stretches, +%3$d min</string>
   <string name="pimaps_status_google_error">last try %1$s failed (%2$s)</string>
-  <string name="pimaps_status_tomtom">TomTom: %1$s</string>
+  <string name="pimaps_status_tomtom" translatable="false">TomTom: %1$s</string>
   <string name="pimaps_status_incidents">TomTom incident requests today: %1$d</string>
   <string name="pimaps_status_layer_off">traffic layer off</string>
   <string name="pimaps_status_waiting">waiting for the first update</string>
@@ -137,9 +137,9 @@
   <string name="pimaps_about_github">PiMaps on GitHub</string>
   <string name="pimaps_about_report">Report a problem</string>
   <string name="pimaps_about_credits">Credits</string>
-  <string name="pimaps_attribution_osm">© OpenStreetMap</string>
+  <string name="pimaps_attribution_osm" translatable="false">© OpenStreetMap</string>
   <string name="pimaps_attribution_tomtom">Traffic © TomTom</string>
-  <string name="pimaps_attribution_google">Google</string>
+  <string name="pimaps_attribution_google" translatable="false">Google</string>
   <string name="pimaps_attribution_description">Map data sources. Tap for the credits.</string>
   <string name="pimaps_key_step_1">1. Create the free TomTom developer account.</string>
   <string name="pimaps_key_register">Create the free account</string>
