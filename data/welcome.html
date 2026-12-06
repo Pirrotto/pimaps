@@ -6,12 +6,35 @@
         html {
           -webkit-text-size-adjust: none;
         }
+        .lang { display: none; }
     </style>
   </head>
   <body>
-    <center><h1>PiMaps — offline maps and navigation</h1></center>
-    <p>PiMaps works offline: download the regions you need, then no internet access is needed.</p>
-    <p>PiMaps is an independent open source project based on CoMaps and OpenStreetMap.</p>
-    <p>Project page, releases and issue reports: <a href="https://github.com/Pirrotto/pimaps">https://github.com/Pirrotto/pimaps</a></p>
+    <div class="lang" id="welcome-it" lang="it" dir="ltr">
+      <center><h1>PiMaps — mappe e navigazione offline</h1></center>
+      <p>PiMaps funziona offline: scarica le regioni che ti servono, poi non serve internet.</p>
+      <p>PiMaps è un progetto open source indipendente basato su CoMaps e OpenStreetMap.</p>
+      <p>Pagina del progetto, release e segnalazioni: <a href="https://github.com/Pirrotto/pimaps">https://github.com/Pirrotto/pimaps</a></p>
+    </div>
+    <div class="lang" id="welcome-en" lang="en" dir="ltr">
+      <center><h1>PiMaps — offline maps and navigation</h1></center>
+      <p>PiMaps works offline: download the regions you need, then no internet access is needed.</p>
+      <p>PiMaps is an independent open source project based on CoMaps and OpenStreetMap.</p>
+      <p>Project page, releases and issue reports: <a href="https://github.com/Pirrotto/pimaps">https://github.com/Pirrotto/pimaps</a></p>
+    </div>
+    <div class="lang" id="welcome-de" lang="de" dir="ltr">
+      <center><h1>PiMaps — Offline-Karten und Navigation</h1></center>
+      <p>PiMaps funktioniert offline: Lade die Regionen herunter, die du brauchst, danach ist kein Internet nötig.</p>
+      <p>PiMaps ist ein unabhängiges Open-Source-Projekt auf Basis von CoMaps und OpenStreetMap.</p>
+      <p>Projektseite, Versionen und Fehlermeldungen: <a href="https://github.com/Pirrotto/pimaps">https://github.com/Pirrotto/pimaps</a></p>
+    </div>
+    <script>
+    (function () {
+      var lang = (navigator.language || navigator.userLanguage || "en").toLowerCase();
+      var code = lang.split("-")[0];
+      var el = document.getElementById("welcome-" + code) || document.getElementById("welcome-en");
+      el.style.display = "block";
+    })();
+  </script>
   </body>
 </html>

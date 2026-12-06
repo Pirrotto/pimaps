@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- PiMaps: local privacy page (Settings → About → Privacy). Same content as PRIVACY.md in the repository. -->
+<!-- PiMaps: local privacy page (Settings → About → Privacy), one block per language, picked by the phone language
+     (English fallback). Same content as PRIVACY.md. Generated texts: see docs/pimaps/TRANSLATIONS.md. -->
 <html>
 <head>
   <meta charset="UTF-8"/>
@@ -19,7 +20,7 @@
   </style>
 </head>
 <body>
-<div class="lang" id="privacy-it">
+<div class="lang" id="privacy-it" lang="it" dir="ltr">
   <h2>Privacy in PiMaps</h2>
   <h3>Resta sul telefono</h3>
   <ul>
@@ -41,7 +42,7 @@
   <p>Nessun account, nessuna pubblicità, nessuna statistica inviata a PiMaps.</p>
   <p>Codice e segnalazioni: <a href="https://github.com/Pirrotto/pimaps">github.com/Pirrotto/pimaps</a></p>
 </div>
-<div class="lang" id="privacy-en">
+<div class="lang" id="privacy-en" lang="en" dir="ltr">
   <h2>Privacy in PiMaps</h2>
   <h3>Stays on your phone</h3>
   <ul>
@@ -63,11 +64,35 @@
   <p>No account, no ads, no statistics sent to PiMaps.</p>
   <p>Code and issue reports: <a href="https://github.com/Pirrotto/pimaps">github.com/Pirrotto/pimaps</a></p>
 </div>
+<div class="lang" id="privacy-de" lang="de" dir="ltr">
+  <h2>Datenschutz in PiMaps</h2>
+  <h3>Bleibt auf deinem Telefon</h3>
+  <ul>
+    <li>Deine Position und deine Routen.</li>
+    <li>Deine Meldungen, Lesezeichen, Zuhause und Arbeit.</li>
+    <li>Dein TomTom-Schlüssel (nicht in der Cloud-Sicherung).</li>
+  </ul>
+  <h3>Wird nur gesendet, wenn du es einschaltest</h3>
+  <ul>
+    <li><b>TomTom</b> (mit deinem Schlüssel, nur mit eingeschaltetem Verkehr): die Karten- und Routenbereiche für den Verkehr, der Bereich um dich für Ereignisse.</li>
+    <li><b>Google</b> (optional, in jeder Version, standardmäßig aus, nur nach deiner Zustimmung; inoffizielle Funktion, nicht mit Google verbunden): Position und Ziel alle 2 Minuten während der Navigation, mit gerundeten Koordinaten; jede Fahrt ist eine neue Sitzung.</li>
+    <li><b>CoMaps-Server</b>: Herunterladen und Aktualisieren der Karten.</li>
+    <li><b>OpenStreetMap</b>: nur wenn du dich zum Bearbeiten der Karte anmeldest.</li>
+    <li><b>Spracherkennung des Telefons</b>: Beim Diktieren kann deine Stimme an den Sprachdienst des Telefons gehen (meist Google).</li>
+  </ul>
+  <h3>Protokolle</h3>
+  <p>Protokolle sind standardmäßig aus. Wenn du sie einschaltest, werden Positionen, Schlüssel und persönliche Daten (Suchen, Namen, Adressen, Lesezeichen, Konten) vor dem Schreiben und Exportieren entfernt.</p>
+  <h3>Sonst nichts</h3>
+  <p>Kein Konto, keine Werbung, keine Statistiken an PiMaps.</p>
+  <p>Code und Fehlermeldungen: <a href="https://github.com/Pirrotto/pimaps">github.com/Pirrotto/pimaps</a></p>
+</div>
 <script>
-  (function () {
-    var it = (navigator.language || navigator.userLanguage || "").toLowerCase().indexOf("it") === 0;
-    document.getElementById(it ? "privacy-it" : "privacy-en").style.display = "block";
-  })();
-</script>
+    (function () {
+      var lang = (navigator.language || navigator.userLanguage || "en").toLowerCase();
+      var code = lang.split("-")[0];
+      var el = document.getElementById("privacy-" + code) || document.getElementById("privacy-en");
+      el.style.display = "block";
+    })();
+  </script>
 </body>
 </html>
