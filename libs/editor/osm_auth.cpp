@@ -100,6 +100,15 @@ OsmOAuth OsmOAuth::ServerAuth()
 #endif
 }
 // static
+bool OsmOAuth::IsConfigured()
+{
+#ifdef DEBUG
+  return !std::string_view(OSM_OAUTH2_CLIENT_ID_DEV).empty();
+#else
+  return !std::string_view(OSM_OAUTH2_CLIENT_ID_PROD).empty();
+#endif
+}
+// static
 OsmOAuth OsmOAuth::ServerAuth(string const & oauthToken)
 {
   OsmOAuth auth = ServerAuth();

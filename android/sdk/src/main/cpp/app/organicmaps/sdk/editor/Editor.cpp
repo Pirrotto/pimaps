@@ -370,7 +370,8 @@ JNIEXPORT void JNICALL Java_app_organicmaps_sdk_editor_Editor_nativeUploadChange
 {
   // TODO: Handle upload status in callback
   Editor::Instance().UploadChanges(jni::ToNativeString(env, token),
-                                   {{"created_by", "CoMaps " OMIM_OS_NAME " " + jni::ToNativeString(env, appVersion)},
+                                   // PiMaps: own name in the changeset tags.
+                                   {{"created_by", "PiMaps " + jni::ToNativeString(env, appVersion) + " (basato su CoMaps)"},
                                     {"bundle_id", jni::ToNativeString(env, appId)}},
                                    nullptr);
 }

@@ -131,4 +131,5 @@
   <string name="pimaps_arrived_question_why">You have been stopped near the destination for a while.</string>
   <string name="pimaps_arrived_end">End</string>
   <string name="pimaps_arrived_continue">Continue</string>
+  <string name="pimaps_osm_editing_unavailable">Map editing is not available in this version</string>
 </resources>

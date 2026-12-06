@@ -825,7 +825,9 @@ public class PlacePageView extends Fragment
     else
       UiUtils.hide(mTvLastChecked);
 
-    if (RoutingController.get().isNavigating() || RoutingController.get().isPlanning())
+    // PiMaps: no editor without the PiMaps OSM client id in the build.
+    if (RoutingController.get().isNavigating() || RoutingController.get().isPlanning()
+        || !app.organicmaps.sdk.editor.OsmOAuth.isAvailable())
     {
       UiUtils.hide(mEditPlace, mAddPlace, mEditTopSpace, mMapTooOld);
     }

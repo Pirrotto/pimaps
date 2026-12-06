@@ -42,7 +42,8 @@ public class SettingsPrefsFragment extends BaseXmlSettingsFragment
     final String key = preference.getKey();
     if (key != null && key.equals(getString(R.string.pref_osm_profile)))
     {
-      startActivity(new Intent(requireActivity(), ProfileActivity.class));
+      if (app.organicmaps.editor.PiMapsOsmAvailability.check(requireContext()))
+        startActivity(new Intent(requireActivity(), ProfileActivity.class));
     }
     else if (key != null && key.equals(getString(R.string.pref_about)))
     {
@@ -54,7 +55,9 @@ public class SettingsPrefsFragment extends BaseXmlSettingsFragment
   private void updateProfileSettingsPrefsSummary()
   {
     final Preference pref = getPreference(getString(R.string.pref_osm_profile));
-    if (OsmOAuth.isAuthorized())
+    if (!OsmOAuth.isAvailable())
+      pref.setSummary(R.string.pimaps_osm_editing_unavailable);
+    else if (OsmOAuth.isAuthorized())
       pref.setSummary(OsmOAuth.getUsername());
     else
       pref.setSummary(R.string.not_signed_in);

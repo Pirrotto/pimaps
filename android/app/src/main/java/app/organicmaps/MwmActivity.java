@@ -1043,6 +1043,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
 
   public void showPositionChooserForEditor(boolean isBusiness, boolean applyPosition)
   {
+    if (!app.organicmaps.editor.PiMapsOsmAvailability.check(this))
+      return;
     showPositionChooser(ChoosePositionMode.Editor, isBusiness, applyPosition);
   }
 
@@ -2924,7 +2926,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
       ArrayList<MenuBottomSheetItem> items = new ArrayList<>();
       items.add(new MenuBottomSheetItem(R.string.pimaps_profile_osm, R.drawable.ic_pimaps_profile_osm, () -> {
         closeBottomSheet(PROFILE_MENU_ID);
-        startActivity(new Intent(this, app.organicmaps.editor.ProfileActivity.class));
+        if (app.organicmaps.editor.PiMapsOsmAvailability.check(this))
+          startActivity(new Intent(this, app.organicmaps.editor.ProfileActivity.class));
       }));
       items.add(new MenuBottomSheetItem(R.string.pimaps_profile_home, R.drawable.ic_pimaps_home, () -> {
         closeBottomSheet(PROFILE_MENU_ID);

@@ -1,9 +1,18 @@
 #pragma once
 
-#define OSM_OAUTH2_REDIRECT_URI "cm://oauth2/osm/callback"
+// PiMaps: own OpenStreetMap OAuth2 application. The client ids come from the build (CMake -DPIMAPS_OSM_CLIENT_ID=...
+// and -DPIMAPS_OSM_CLIENT_ID_DEV=..., filled by Gradle from the properties or environment variables with the same
+// names). Empty: OSM login and the editor are hidden in the app; there is no fallback to the CoMaps application.
+#ifndef PIMAPS_OSM_CLIENT_ID
+#define PIMAPS_OSM_CLIENT_ID ""
+#endif
+#ifndef PIMAPS_OSM_CLIENT_ID_DEV
+#define PIMAPS_OSM_CLIENT_ID_DEV ""
+#endif
+#define OSM_OAUTH2_REDIRECT_URI "pimaps://oauth2/osm/callback"
 #define OSM_OAUTH2_SCOPE "read_prefs write_api write_notes"
-#define OSM_OAUTH2_CLIENT_ID_PROD "feHq7fMSmKzZD6XLgPPah3whHPbavSTrJCgwhLMmqT0"
-#define OSM_OAUTH2_CLIENT_ID_DEV "Tj8yyx3FWy_N5wz6sUTAXTM6YBAiwVgM7sRLrLix2u8"
+#define OSM_OAUTH2_CLIENT_ID_PROD PIMAPS_OSM_CLIENT_ID
+#define OSM_OAUTH2_CLIENT_ID_DEV PIMAPS_OSM_CLIENT_ID_DEV
 #define OSM_OAUTH2_BASE_URL_PROD "https://www.openstreetmap.org"
 #define OSM_OAUTH2_API_URL_PROD "https://api.openstreetmap.org"
 #define OSM_OAUTH2_BASE_URL_DEV "https://master.apis.dev.openstreetmap.org"

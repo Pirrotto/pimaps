@@ -65,6 +65,8 @@ public:
   /// Should be used everywhere in production code instead of servers below.
   static OsmOAuth ServerAuth();
   static OsmOAuth ServerAuth(std::string const & oauthToken);
+  /// PiMaps: false when the build has no OSM client id; then login and editing are not offered.
+  static bool IsConfigured();
 
   /// master.apis.dev.openstreetmap.org
   static OsmOAuth DevServerAuth();

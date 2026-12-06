@@ -120,6 +120,16 @@
         <data android:scheme="comaps"/>
       </intent-filter>
 
+      <!-- PiMaps: OpenStreetMap OAuth2 callback (OSM_OAUTH2_REDIRECT_URI in private.h). -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+
+        <data android:scheme="pimaps" android:host="oauth2" android:path="/osm/callback"/>
+      </intent-filter>
+
       <intent-filter>
         <action android:name="android.intent.action.VIEW"/>
 

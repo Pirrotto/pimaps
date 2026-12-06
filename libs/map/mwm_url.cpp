@@ -74,7 +74,10 @@ std::string_view constexpr kHighlight = "highlight";
 }  // namespace highlight_feature
 
 // See also kGe0Prefixes in ge0/parser.hpp
-constexpr std::array<std::string_view, 3> kLegacyMwmPrefixes = {{"mapsme://", "mwm://", "mapswithme://"}};
+// PiMaps: "pimaps://" carries the OSM OAuth2 callback (OSM_OAUTH2_REDIRECT_URI) and the usual API methods.
+constexpr std::array<std::string_view, 4> kLegacyMwmPrefixes = {{"mapsme://", "mwm://", "mapswithme://", "pimaps://"}};
+// PiMaps: the only scheme accepted for the OSM OAuth2 callback.
+constexpr std::string_view kOAuth2Prefix = "pimaps://";
 
 bool ParseLatLon(std::string const & key, std::string const & value, double & lat, double & lon)
 {
@@ -184,7 +187,7 @@ ParsedMapApi::UrlType ParsedMapApi::SetUrlAndParse(std::string const & raw)
     }
     else if (type == "oauth2")
     {
-      if (url.GetPath() != "osm/callback")
+      if (!raw.starts_with(kOAuth2Prefix) || url.GetPath() != "osm/callback")
         return m_requestType = UrlType::Incorrect;
 
       url.ForEachParam([this](auto const & key, auto const & value)

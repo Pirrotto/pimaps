@@ -126,4 +126,5 @@
   <string name="pimaps_arrived_question_why">Sei fermo vicino alla destinazione da un po\'.</string>
   <string name="pimaps_arrived_end">Termina</string>
   <string name="pimaps_arrived_continue">Continua</string>
+  <string name="pimaps_osm_editing_unavailable">Modifica della mappa non disponibile in questa versione</string>
 </resources>

@@ -31,7 +31,10 @@ public class PiMapsProfileHeaderFragment extends Fragment
   @Override
   public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState)
   {
-    view.setOnClickListener(v -> startActivity(new Intent(requireActivity(), ProfileActivity.class)));
+    view.setOnClickListener(v -> {
+      if (app.organicmaps.editor.PiMapsOsmAvailability.check(requireContext()))
+        startActivity(new Intent(requireActivity(), ProfileActivity.class));
+    });
   }
 
   @Override

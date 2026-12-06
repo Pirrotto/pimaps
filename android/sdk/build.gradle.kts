@@ -13,6 +13,10 @@ private fun Project.getPropertyValueForCMake(propertyName: String): String {
     return if (propertyValue == "ON" || propertyValue == "OFF") propertyValue else "OFF"
 }
 
+/** PiMaps: a build setting from the Gradle property or, if missing, the environment variable; "" when neither. */
+private fun Project.pimapsSetting(name: String): String =
+    (findProperty(name) as? String) ?: System.getenv(name) ?: ""
+
 kotlin {
     compilerOptions {
         // TODO: Remove after upgrading to Gradle 9.0 or higher.
@@ -47,6 +51,9 @@ android {
                     "-DUSE_PCH=${project.getPropertyValueForCMake("enablePCH")}",
                     "-DENABLE_TRACE=${project.getPropertyValueForCMake("enableTrace")}",
                     "-DENABLE_VULKAN_DIAGNOSTICS=${project.getPropertyValueForCMake("enableVulkanDiagnostics")}",
+                    // PiMaps: OSM OAuth2 client ids of the PiMaps application, from Gradle properties or environment.
+                    "-DPIMAPS_OSM_CLIENT_ID=${project.pimapsSetting("PIMAPS_OSM_CLIENT_ID")}",
+                    "-DPIMAPS_OSM_CLIENT_ID_DEV=${project.pimapsSetting("PIMAPS_OSM_CLIENT_ID_DEV")}",
                 )
                 targets += "organicmaps"
             }

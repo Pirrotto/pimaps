@@ -25,6 +25,12 @@ bool LoadOsmUserPreferences(std::string const & oauthToken, UserPreferences & ou
 
 extern "C"
 {
+// PiMaps: false when the build has no OSM client id (login and editor hidden).
+JNIEXPORT jboolean JNICALL Java_app_organicmaps_sdk_editor_OsmOAuth_nativeIsConfigured(JNIEnv *, jclass)
+{
+  return static_cast<jboolean>(OsmOAuth::IsConfigured());
+}
+
 JNIEXPORT jstring JNICALL Java_app_organicmaps_sdk_editor_OsmOAuth_nativeGetOAuth2Url(JNIEnv * env, jclass)
 {
   auto const auth = OsmOAuth::ServerAuth();

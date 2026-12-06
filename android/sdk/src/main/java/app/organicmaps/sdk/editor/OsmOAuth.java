@@ -44,6 +44,17 @@ public final class OsmOAuth
     mPrefs = prefs;
   }
 
+  /**
+   * PiMaps: true when this build has its own OpenStreetMap client id. Without it, OSM login and map editing are not
+   * offered (there is no fallback to the CoMaps application).
+   */
+  public static boolean isAvailable()
+  {
+    return nativeIsConfigured();
+  }
+
+  private static native boolean nativeIsConfigured();
+
   public static boolean isAuthorized()
   {
     return mPrefs.contains(PREF_OSM_OAUTH2_TOKEN);

@@ -99,6 +99,11 @@ if (PLATFORM_WIN)
   )
 endif()
 
+# PiMaps: OpenStreetMap OAuth2 client ids of the PiMaps application (see private.h). Empty = editor hidden.
+set(PIMAPS_OSM_CLIENT_ID "" CACHE STRING "PiMaps OSM OAuth2 client id (production)")
+set(PIMAPS_OSM_CLIENT_ID_DEV "" CACHE STRING "PiMaps OSM OAuth2 client id (dev server)")
+add_compile_definitions(PIMAPS_OSM_CLIENT_ID="${PIMAPS_OSM_CLIENT_ID}" PIMAPS_OSM_CLIENT_ID_DEV="${PIMAPS_OSM_CLIENT_ID_DEV}")
+
 # Built-in CMake configurations: Debug, Release, RelWithDebInfo, MinSizeRel
 if (${CMAKE_BUILD_TYPE} STREQUAL "Debug")
   add_definitions(-DDEBUG)

@@ -563,16 +563,21 @@ UNIT_TEST(AppNameTest)
 UNIT_TEST(OAuth2Test)
 {
   {
-    ParsedMapApi api("cm://oauth2/osm/callback?code=THE_MEGA_CODE");
+    ParsedMapApi api("pimaps://oauth2/osm/callback?code=THE_MEGA_CODE");
     TEST_EQUAL(api.GetRequestType(), UrlType::OAuth2, ());
     TEST_EQUAL(api.GetOAuth2Code(), "THE_MEGA_CODE", ());
   }
   {
-    ParsedMapApi api("cm://oauth2/google/callback?code=THE_MEGA_CODE");
+    // PiMaps: the OAuth2 callback is only accepted on the pimaps:// scheme.
+    ParsedMapApi api("cm://oauth2/osm/callback?code=THE_MEGA_CODE");
     TEST_EQUAL(api.GetRequestType(), UrlType::Incorrect, ());
   }
   {
-    ParsedMapApi api("cm://oauth2/osm/callback?code=");
+    ParsedMapApi api("pimaps://oauth2/google/callback?code=THE_MEGA_CODE");
+    TEST_EQUAL(api.GetRequestType(), UrlType::Incorrect, ());
+  }
+  {
+    ParsedMapApi api("pimaps://oauth2/osm/callback?code=");
     TEST_EQUAL(api.GetRequestType(), UrlType::Incorrect, ());
   }
 }
