@@ -147,7 +147,7 @@
     <string name="description">Σημειώσεις</string>
     <!-- Email Subject when sharing bookmark list -->
     <string name="share_bookmarks_email_subject">Τα Αγαπημένα μου στο PiMaps</string>
-    <string name="share_bookmarks_email_body">Γειά σου! \n \nΣου επισυνάπτω τα Αγαπημένα μου. Παρακαλώ άνοιξε τα με το PiMaps. Αν δεν το έχεις εγκατεστημένο, μπορείς να το κατεβάσεις από εδώ: https://www.comaps.app/download/ \n \nΚαλή διασκέδαση ταξιδεύοντας με το PiMaps!</string>
+    <string name="share_bookmarks_email_body">Γειά σου! \n \nΣου επισυνάπτω τα Αγαπημένα μου. Παρακαλώ άνοιξε τα με το PiMaps. Αν δεν το έχεις εγκατεστημένο, μπορείς να το κατεβάσεις από εδώ: https://github.com/Pirrotto/pimaps/releases \n \nΚαλή διασκέδαση ταξιδεύοντας με το PiMaps!</string>
     <!-- message title of loading file -->
     <string name="load_kmz_title">Φορτώνονται τα Αγαπημένα</string>
     <!-- Kmz file successful loading -->
@@ -167,7 +167,7 @@
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">Η λήψη χάρτη βρίσκεται σε εξέλιξη</string>
     <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://comaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">Δες την τρέχουσα τοποθεσία μου στο PiMaps! %1$s ή %2$s Αν δεν έχεις τους χάρτες εκτός σύνδεσης, μπορείς να τους κατεβάσεις εδώ: https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">Δες την τρέχουσα τοποθεσία μου στο PiMaps! %1$s ή %2$s Αν δεν έχεις τους χάρτες εκτός σύνδεσης, μπορείς να τους κατεβάσεις εδώ: https://github.com/Pirrotto/pimaps/releases</string>
     <!-- Subject for emailed position -->
     <string name="my_position_share_email_subject">Γεια, δες την τρέχουσα τοποθεσία μου στο χάρτη του PiMaps!</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
@@ -551,7 +551,7 @@
     <string name="placepage_remove_stop">Αφαίρεση στάσης</string>
     <string name="placepage_add_stop">Προσθήκη στάσης</string>
     <string name="dialog_error_storage_title">Πρόβλημα πρόσβασης στον αποθηκευτικό χώρο</string>
-    <string name="dialog_error_storage_message">Ο εξωτερικός απθηκευτικός χώρος δεν είναι διαθέσιμος, πιθανότατα έχει αφαιρεθεί η κάρτα SD, είναι κατεστραμμένη ή το σύστημα αρχείων είναι μόνο για ανάγνωση. Ελέγξτε το και επικοινωνήστε μαζί μας στη διεύθυνση support@comaps.app</string>
+    <string name="dialog_error_storage_message">Ο εξωτερικός απθηκευτικός χώρος δεν είναι διαθέσιμος, πιθανότατα έχει αφαιρεθεί η κάρτα SD, είναι κατεστραμμένη ή το σύστημα αρχείων είναι μόνο για ανάγνωση. Ελέγξτε το και επικοινωνήστε μαζί μας στη διεύθυνση https://github.com/Pirrotto/pimaps/issues</string>
     <string name="setting_emulate_bad_storage">Εξομείωση κακού αποθηκευτικού χώρου</string>
     <string name="error_enter_correct_name">Εισάγετε ένα σωστό όνομα</string>
     <string name="bookmark_lists">Λίστες Αγαπημένων</string>
@@ -806,17 +806,14 @@
     <string name="nav_auto">Αυτόματο στην πλοήγηση</string>
     <string name="wikimedia_commons">Κοινά της Wikimedia</string>
     <string name="comma_separated_pair">%1$s, %2$s</string>
-    <string name="translated_om_site_url">https://comaps.app/</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
     <string name="level_value_generic">Όροφος: %s</string>
     <string name="miles_per_hour">μλ/ώ</string>
     <string name="minute">λεπ</string>
     <string name="day">η</string>
     <string name="hour">ώ</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
     <string name="panoramax">εικόνα Panoramax</string>
-    <string name="app_site_url">https://comaps.app/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="saved">Αποθηκεύτηκε</string>
     <string name="opens_at">Ανοίγει %s</string>
     <string name="closes_at">Κλείνει %s</string>

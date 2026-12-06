@@ -145,7 +145,7 @@
     <string name="description">Notas</string>
     <!-- Email Subject when sharing bookmark list -->
     <string name="share_bookmarks_email_subject">Os meus Favoritos do PiMaps</string>
-    <string name="share_bookmarks_email_body">Olá! \n \nSegue em anexo os meus Favoritos; por favor abra-os com o PiMaps. Caso não tenha, descarregue a aplicação aqui: https://www.comaps.app/download/ \n \nDivirta-se a viajar com o PiMaps!</string>
+    <string name="share_bookmarks_email_body">Olá! \n \nSegue em anexo os meus Favoritos; por favor abra-os com o PiMaps. Caso não tenha, descarregue a aplicação aqui: https://github.com/Pirrotto/pimaps/releases \n \nDivirta-se a viajar com o PiMaps!</string>
     <!-- message title of loading file -->
     <string name="load_kmz_title">A Carregar Favoritos</string>
     <!-- Kmz file successful loading -->
@@ -165,7 +165,7 @@
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">O descarregamento do país está a ser feito neste momento</string>
     <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://comaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">Veja onde estou agora. Abra a hiperligação: %1$s ou %2$s Não tem um mapa offline instalado? Descarregue em https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">Veja onde estou agora. Abra a hiperligação: %1$s ou %2$s Não tem um mapa offline instalado? Descarregue em https://github.com/Pirrotto/pimaps/releases</string>
     <!-- Subject for emailed position -->
     <string name="my_position_share_email_subject">Veja a minha localização atual no mapa PiMaps!</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
@@ -539,7 +539,7 @@
     <string name="placepage_remove_stop">Remover paragem</string>
     <string name="placepage_add_stop">Adicionar paragem</string>
     <string name="dialog_error_storage_title">Problema de acesso ao armazenamento</string>
-    <string name="dialog_error_storage_message">O armazenamento externo não está disponível. Provavelmente porque o cartão SD foi removido, danificado ou o sistema de ficheiros é apenas para leitura. Verifique e contacte-nos através do email support@comaps.app</string>
+    <string name="dialog_error_storage_message">O armazenamento externo não está disponível. Provavelmente porque o cartão SD foi removido, danificado ou o sistema de ficheiros é apenas para leitura. Verifique e contacte-nos através do email https://github.com/Pirrotto/pimaps/issues</string>
     <string name="setting_emulate_bad_storage">Emular o armazenamento defeituoso</string>
     <string name="error_enter_correct_name">Introduza um nome correto</string>
     <string name="bookmark_lists">Listas de Favoritos</string>
@@ -784,7 +784,7 @@
     <!-- preference string for using auto theme only in navigation mode -->
     <string name="nav_auto">Auto na navegação</string>
     <string name="menu">Menu</string>
-    <string name="app_site_url">https://comaps.app/pt/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="editor_level">Piso (0 é o rés de chão)</string>
     <string name="maps_storage_free_size">%1$s disponíveis de %2$s</string>
     <string name="move_maps_error">Erro ao mover os ficheiros dos mapas</string>
@@ -811,10 +811,7 @@
     <string name="disconnect_usb_cable_title">Desconecte o cabo USB</string>
     <string name="enable_show_on_lock_screen">Mostrar no ecrã de bloqueio</string>
     <string name="change_map_locale">Idioma do mapa</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
-    <string name="translated_om_site_url">https://comaps.app/pt/</string>
     <string name="comma_separated_pair">%1$s, %2$s</string>
     <string name="pref_left_button_title">Configuração do botão esquerdo</string>
     <string name="error_enter_correct_line_page">Insira um ID de LINE ou endereço da web válido</string>

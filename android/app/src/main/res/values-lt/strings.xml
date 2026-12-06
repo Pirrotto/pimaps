@@ -141,7 +141,7 @@
     <string name="description">Pastabos</string>
     <!-- Email Subject when sharing bookmark list -->
     <string name="share_bookmarks_email_subject">Mano „PiMaps“ žymės</string>
-    <string name="share_bookmarks_email_body">Labas! \n \nČia prisegtas mano „PiMaps“ programėlės žymių failas. Jei jos neturi, gali ją parsisiųsti iš https://www.comaps.app/download/ \n \nSmagių kelionių su „PiMaps“!</string>
+    <string name="share_bookmarks_email_body">Labas! \n \nČia prisegtas mano „PiMaps“ programėlės žymių failas. Jei jos neturi, gali ją parsisiųsti iš https://github.com/Pirrotto/pimaps/releases \n \nSmagių kelionių su „PiMaps“!</string>
     <!-- message title of loading file -->
     <string name="load_kmz_title">Žymės įkeliamos</string>
     <!-- Kmz file successful loading -->
@@ -161,7 +161,7 @@
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">Vyksta žemėlapio atsiuntimas</string>
     <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://comaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">Pažiūrėk, kur dabar esu „PiMaps“ autonominių žemėlapių programėlėje! %1$s arba %2$s . Neturi jos? Atsisiųsk čia: https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">Pažiūrėk, kur dabar esu „PiMaps“ autonominių žemėlapių programėlėje! %1$s arba %2$s . Neturi jos? Atsisiųsk čia: https://github.com/Pirrotto/pimaps/releases</string>
     <!-- Subject for emailed position -->
     <string name="my_position_share_email_subject">Žvilgtelk, kur dabar esu, „PiMaps“ žemėlapyje!</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
@@ -543,7 +543,7 @@
     <string name="placepage_remove_stop">Šalinti stotelę</string>
     <string name="placepage_add_stop">Pridėti stotelę</string>
     <string name="dialog_error_storage_title">Prieigos prie saugyklos problema</string>
-    <string name="dialog_error_storage_message">Išorinė saugykla yra nepasiekiama. SD kortelė galimai yra pašalinta, pažeista, arba failų sistema joje yra nustatyta tik skaitymui. Patikrinkite SD kortelę arba susisiekite su mumis adresu support@comaps.app</string>
+    <string name="dialog_error_storage_message">Išorinė saugykla yra nepasiekiama. SD kortelė galimai yra pašalinta, pažeista, arba failų sistema joje yra nustatyta tik skaitymui. Patikrinkite SD kortelę arba susisiekite su mumis adresu https://github.com/Pirrotto/pimaps/issues</string>
     <string name="setting_emulate_bad_storage">Emuliuoti blogą saugyklą</string>
     <string name="error_enter_correct_name">Įveskite teisingą pavadinimą</string>
     <string name="bookmark_lists">Žymių sąrašai</string>
@@ -793,10 +793,7 @@
     <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/About_OpenStreetMap</string>
     <string name="comma_separated_pair">%1$s %2$s</string>
     <string name="aa_grant_permissions">Suteikti leidimą</string>
-    <string name="translated_om_site_url">https://comaps.app/</string>
-    <string name="app_site_url">https://comaps.app/</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="panoramax">Panoramax vaizdas</string>
     <string name="saved">Įrašyta</string>
     <string name="ruler">Liniuotė</string>

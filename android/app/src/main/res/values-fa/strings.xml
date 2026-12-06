@@ -523,7 +523,7 @@
     <string name="placepage_remove_stop">توقف را بستردانید</string>
     <string name="placepage_add_stop">افزودن توقف</string>
     <string name="dialog_error_storage_title">مشکل دسترسی به ذخیره‌سازی</string>
-    <string name="dialog_error_storage_message">ذخیره سازی خارجی در دسترس نیست کارت SD ممکن است برداشته شده باشد، آسیب دیده باشد یا سیستم فایل فقط خواندنی باشد. لطفا کارت SD خود را بررسی کنید یا با ما در support@comaps.app تماس بگیرید</string>
+    <string name="dialog_error_storage_message">ذخیره سازی خارجی در دسترس نیست کارت SD ممکن است برداشته شده باشد، آسیب دیده باشد یا سیستم فایل فقط خواندنی باشد. لطفا کارت SD خود را بررسی کنید یا با ما در https://github.com/Pirrotto/pimaps/issues تماس بگیرید</string>
     <string name="setting_emulate_bad_storage">شبیه سازی ذخیره سازی بد</string>
     <string name="error_enter_correct_name">لطفا نام صحیح را وارد کنید</string>
     <string name="bookmark_lists">سیاهه‌های دلخواه</string>
@@ -762,13 +762,10 @@
     <string name="uri_open_location_failed">هیچ برنامه ای نصب نشده است که بتواند مکان را باز کند</string>
     <!-- preference string for using auto theme only in navigation mode -->
     <string name="nav_auto">خودکار در ناوبری</string>
-    <string name="telegram_url">https://t.me/CoMapsApp</string>
-    <string name="translated_om_site_url">https://comaps.app</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app</string>
     <string name="wikimedia_commons">ویکی‌انبار</string>
     <string name="panoramax">تصویر Panoramax</string>
-    <string name="app_site_url">https://comaps.app</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="saved">ذخیره شد</string>
     <string name="about_headline">پروژه‌ای باز نیرو گرفته از انجمن</string>
     <string name="pedestrian">پیاده</string>

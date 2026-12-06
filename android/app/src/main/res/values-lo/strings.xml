@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_site_url">https://comaps.app/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="back">ກັບຄືນ</string>
     <string name="cancel">ຍົກເລີກ</string>
     <string name="delete">ລຶບ</string>
@@ -79,7 +79,7 @@
     <string name="category_rv">ສິ່ງອຳນວຍຄວາມສະດວກສຳລັບລົດບ້ານ</string>
     <string name="description">ໝາຍເຫດ</string>
     <string name="share_bookmarks_email_subject">ລາຍການທີ່ມັກໃນ PiMaps ຂອງຂ້ອຍ</string>
-    <string name="share_bookmarks_email_body">ສະບາຍດີ! \n \nນີ້ແມ່ນລາຍການທີ່ມັກຂອງຂ້ອຍ; ກະລຸນາເປີດພວກມັນໃນ PiMaps. ຖ້າທ່ານຍັງບໍ່ທັນຕິດຕັ້ງແອັບ, ທ່ານສາມາດດາວໂຫຼດໄດ້ທີ່ນີ້: https://www.comaps.app/download/ \n \nຂໍໃຫ້ມີຄວາມສຸກໃນການເດີນທາງກັບ PiMaps!</string>
+    <string name="share_bookmarks_email_body">ສະບາຍດີ! \n \nນີ້ແມ່ນລາຍການທີ່ມັກຂອງຂ້ອຍ; ກະລຸນາເປີດພວກມັນໃນ PiMaps. ຖ້າທ່ານຍັງບໍ່ທັນຕິດຕັ້ງແອັບ, ທ່ານສາມາດດາວໂຫຼດໄດ້ທີ່ນີ້: https://github.com/Pirrotto/pimaps/releases \n \nຂໍໃຫ້ມີຄວາມສຸກໃນການເດີນທາງກັບ PiMaps!</string>
     <string name="load_kmz_title">ກຳລັງໂຫຼດລາຍການທີ່ມັກ</string>
     <string name="load_kmz_successful">ໂຫຼດລາຍການທີ່ມັກສຳເລັດແລ້ວ! ທ່ານສາມາດເບິ່ງໄດ້ໃນແຜນທີ່ ຫຼື ໃນໜ້າຈັດການລາຍການທີ່ມັກ.</string>
     <string name="load_kmz_failed">ໂຫຼດລາຍການທີ່ມັກບໍ່ສຳເລັດ. ໄຟລ໌ອາດຈະເສຍຫາຍ ຫຼື ຜິດພາດ.</string>
@@ -89,7 +89,7 @@
     <string name="unknown_current_position">ຍັງບໍ່ສາມາດລະບຸຕຳແໜ່ງຂອງທ່ານໄດ້ເທື່ອ</string>
     <string name="cant_change_this_setting">ຂໍອະໄພ, ການຕັ້ງຄ່າບ່ອນເກັບຂໍ້ມູນແຜນທີ່ຖືກປິດໃຊ້ງານຢູ່ໃນຂະນະນີ້</string>
     <string name="downloading_is_active">ກຳລັງດາວໂຫຼດແຜນທີ່ຢູ່ໃນຂະນະນີ້</string>
-    <string name="my_position_share_sms">ເບິ່ງຕຳແໜ່ງປັດຈຸບັນຂອງຂ້ອຍໃນ PiMaps! %1$s ຫຼື %2$s ຖ້າຍັງບໍ່ມີແຜນທີ່ອອບລາຍ? ດາວໂຫຼດໄດ້ທີ່ນີ້: https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">ເບິ່ງຕຳແໜ່ງປັດຈຸບັນຂອງຂ້ອຍໃນ PiMaps! %1$s ຫຼື %2$s ຖ້າຍັງບໍ່ມີແຜນທີ່ອອບລາຍ? ດາວໂຫຼດໄດ້ທີ່ນີ້: https://github.com/Pirrotto/pimaps/releases</string>
     <string name="bookmark_share_email_subject">ເຂົ້າເບິ່ງລິ້ງນີ້ %1$s ຫຼື ວາງພິກັດ %2$s ເຫຼົ່ານີ້ລົງໃນແອັບແຜນທີ່ຂອງທ່ານເພື່ອເບິ່ງສະຖານທີ່ນີ້.</string>
     <string name="my_position_share_email_subject">ສະບາຍດີ, ເບິ່ງຕຳແໜ່ງປັດຈຸບັນຂອງຂ້ອຍໃນແຜນທີ່ PiMaps!</string>
     <string name="my_position_share_email">ເຂົ້າເບິ່ງລິ້ງນີ້ %1$s ຫຼື ວາງພິກັດ %2$s ເຫຼົ່ານີ້ລົງໃນແອັບແຜນທີ່ຂອງທ່ານເພື່ອເບິ່ງຕຳແໜ່ງຂອງຂ້ອຍ.</string>
@@ -425,7 +425,7 @@
     <string name="placepage_add_stop">ເພີ່ມຈຸດຈອດ</string>
     <string name="saved">ບັນທຶກແລ້ວ</string>
     <string name="dialog_error_storage_title">ບັນຫາການເຂົ້າເຖິງບ່ອນເກັບຂໍ້ມູນ</string>
-    <string name="dialog_error_storage_message">ບໍ່ສາມາດເຂົ້າເຖິງບ່ອນເກັບຂໍ້ມູນພາຍນອກໄດ້. SD card ອາດຈະຖືກຖອດອອກ, ເສຍຫາຍ ຫຼື ລະບົບໄຟລ໌ເປັນແບບອ່ານຢ່າງດຽວ. ກະລຸນາກວດເບິ່ງ SD card ຂອງທ່ານ ຫຼື ຕິດຕໍ່ຫາພວກເຮົາທີ່ support@comaps.app</string>
+    <string name="dialog_error_storage_message">ບໍ່ສາມາດເຂົ້າເຖິງບ່ອນເກັບຂໍ້ມູນພາຍນອກໄດ້. SD card ອາດຈະຖືກຖອດອອກ, ເສຍຫາຍ ຫຼື ລະບົບໄຟລ໌ເປັນແບບອ່ານຢ່າງດຽວ. ກະລຸນາກວດເບິ່ງ SD card ຂອງທ່ານ ຫຼື ຕິດຕໍ່ຫາພວກເຮົາທີ່ https://github.com/Pirrotto/pimaps/issues</string>
     <string name="setting_emulate_bad_storage">ຈຳລອງບ່ອນເກັບຂໍ້ມູນທີ່ເສຍ</string>
     <string name="error_enter_correct_name">ກະລຸນາປ້ອນຊື່ທີ່ຖືກຕ້ອງ</string>
     <string name="bookmark_lists">ລາຍການທີ່ມັກ</string>
@@ -569,10 +569,7 @@
     <string name="change_app_locale">ພາສາຂອງແອັບ</string>
     <string name="pref_maplanguage_local">ພາສາທ້ອງຖິ່ນ</string>
     <string name="splash_subtitle">ຂໍ້ມູນແຜນທີ່ຈາກ OpenStreetMap</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
-    <string name="translated_om_site_url">https://comaps.app/</string>
     <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/About_OpenStreetMap</string>
     <string name="comma_separated_pair">%1$s, %2$s</string>
     <string name="app_tip_00">ຂອບໃຈທີ່ໃຊ້ແຜນທີ່ທີ່ສ້າງຂຶ້ນໂດຍຊຸມຊົນຂອງພວກເຮົາ!</string>

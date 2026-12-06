@@ -149,7 +149,7 @@
     <string name="description">メモ</string>
     <!-- Email Subject when sharing bookmark list -->
     <string name="share_bookmarks_email_subject">PiMapsお気に入りリスト</string>
-    <string name="share_bookmarks_email_body">"こんにちは！ \n \nお気に入りリストをファイルに添付しました。PiMapsで開いてください。もしPiMapsをインストールしていない場合は、https://www.comaps.app/download/  からダウンロードができます。\n \nPiMapsでの旅を楽しんでください！"</string>
+    <string name="share_bookmarks_email_body">"こんにちは！ \n \nお気に入りリストをファイルに添付しました。PiMapsで開いてください。もしPiMapsをインストールしていない場合は、https://github.com/Pirrotto/pimaps/releases  からダウンロードができます。\n \nPiMapsでの旅を楽しんでください！"</string>
     <!-- message title of loading file -->
     <string name="load_kmz_title">お気に入りを読み込み中</string>
     <!-- Kmz file successful loading -->
@@ -169,7 +169,7 @@
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">マップのダウンロード中です</string>
     <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://comaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">PiMaps で私の現在地が見れます！%1$s または %2$s オフラインマップはまだインストールしていないですか？ここからダウンロード： https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">PiMaps で私の現在地が見れます！%1$s または %2$s オフラインマップはまだインストールしていないですか？ここからダウンロード： https://github.com/Pirrotto/pimaps/releases</string>
     <!-- Subject for emailed position -->
     <string name="my_position_share_email_subject">PiMapsで現在地を確認！</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
@@ -554,7 +554,7 @@
     <string name="placepage_remove_stop">停留所を削除</string>
     <string name="placepage_add_stop">中間地点を追加</string>
     <string name="dialog_error_storage_title">ストレージアクセスの問題</string>
-    <string name="dialog_error_storage_message">外部ストレージは使用できません。おそらく SD カードが取り外されたか、破損しているか、あるいはファイルシステムが読み取り専用になっています。SD カードを確認するか、support@comaps.app までご連絡ください</string>
+    <string name="dialog_error_storage_message">外部ストレージは使用できません。おそらく SD カードが取り外されたか、破損しているか、あるいはファイルシステムが読み取り専用になっています。SD カードを確認するか、https://github.com/Pirrotto/pimaps/issues までご連絡ください</string>
     <string name="setting_emulate_bad_storage">壊れたストレージをシミュレートする</string>
     <string name="error_enter_correct_name">正しい名前を入力してください</string>
     <string name="bookmark_lists">リスト</string>
@@ -805,15 +805,12 @@
     <!-- preference string for using auto theme only in navigation mode -->
     <string name="nav_auto">ナビゲーションオート</string>
     <string name="level_value_generic">階層：%s</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
     <string name="comma_separated_pair">%1$s, %2$s</string>
-    <string name="translated_om_site_url">https://comaps.app/</string>
     <string name="error_enter_correct_bluesky_page">有効なBlueskyのユーザー名またはウェブアドレスを入力してください</string>
     <string name="saved">保存しました</string>
     <string name="error_enter_correct_fediverse_page">有効なMastodonのユーザー名またはウェブアドレスを入力してください</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
-    <string name="app_site_url">https://comaps.app/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="pref_left_button_title">左ボタンの設定</string>
     <string name="pref_left_button_disable">無効にする</string>
     <string name="vehicle">車両</string>

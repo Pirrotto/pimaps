@@ -147,7 +147,7 @@
     <string name="description">Poznámky</string>
     <!-- Email Subject when sharing bookmark list -->
     <string name="share_bookmarks_email_subject">Zdielané záložky PiMaps</string>
-    <string name="share_bookmarks_email_body">Ahoj! \n \nV prílohe sú moje záložky z aplikácie PiMaps. Ak ju nemáš nainštalovanú, môžeš si ju stiahnuť tu: https://www.comaps.app/download/ \n \nPrajem šťastnú cestu s PiMaps!</string>
+    <string name="share_bookmarks_email_body">Ahoj! \n \nV prílohe sú moje záložky z aplikácie PiMaps. Ak ju nemáš nainštalovanú, môžeš si ju stiahnuť tu: https://github.com/Pirrotto/pimaps/releases \n \nPrajem šťastnú cestu s PiMaps!</string>
     <!-- message title of loading file -->
     <string name="load_kmz_title">Načítavanie záložiek</string>
     <!-- Kmz file successful loading -->
@@ -547,7 +547,7 @@
     <string name="placepage_remove_stop">Odstrániť zastávku</string>
     <string name="placepage_add_stop">Pridať zastávku</string>
     <string name="dialog_error_storage_title">Problém s prístupom k úložisku</string>
-    <string name="dialog_error_storage_message">Externý úložný priestor nie je dostupný, pravdepodobne je vytiahnutá alebo poškodená SD karta alebo je systém súborov určený iba na čítanie. Skontrolujte to, prosím, a kontaktujte nás na support@comaps.app</string>
+    <string name="dialog_error_storage_message">Externý úložný priestor nie je dostupný, pravdepodobne je vytiahnutá alebo poškodená SD karta alebo je systém súborov určený iba na čítanie. Skontrolujte to, prosím, a kontaktujte nás na https://github.com/Pirrotto/pimaps/issues</string>
     <string name="setting_emulate_bad_storage">Imitovať poškodené úložisko</string>
     <string name="error_enter_correct_name">Prosím, zadajte správne meno</string>
     <string name="bookmark_lists">Zoznamy</string>
@@ -799,12 +799,9 @@
     <string name="uri_open_location_failed">Nie je nainštalovaná žiadna aplikácia, ktorá by mohla otvoriť umiestnenie</string>
     <!-- preference string for using auto theme only in navigation mode -->
     <string name="nav_auto">Automaticky v navigácii</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
     <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/About_OpenStreetMap</string>
-    <string name="translated_om_site_url">https://comaps.app/</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
     <string name="panoramax">Obrázok Panoramax</string>
-    <string name="app_site_url">https://comaps.app/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="saved">Uložené</string>
 </resources>

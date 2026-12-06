@@ -2,7 +2,7 @@
 <resources>
     <!-- Project only name, app_name is added to strings in build.gradle & can contain "Debug" etc. prefixes. -->
     <string name="project_name" translatable="false">PiMaps</string>
-    <string name="app_site_url">https://comaps.app/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <!-- SECTION: Strings -->
     <!-- Button text (should be short) -->
     <string name="back">Back</string>
@@ -163,7 +163,7 @@
     <string name="share_bookmarks_email_subject">My PiMaps Favorites</string>
     <string name="share_bookmarks_email_body">Hello!
 \n
-\nAttached are my Favorites; please open them in PiMaps. If you don\'t have it installed you can download it here: https://www.comaps.app/download/
+\nAttached are my Favorites; please open them in PiMaps. If you don\'t have it installed you can download it here: https://github.com/Pirrotto/pimaps/releases
 \n
 \nEnjoy travelling with PiMaps!</string>
     <!-- message title of loading file -->
@@ -188,7 +188,7 @@
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">Map download is in progress now</string>
     <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://comaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">Check out my current location in PiMaps! %1$s or %2$s Don\'t have offline maps? Download here: https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">Check out my current location in PiMaps! %1$s or %2$s Don\'t have offline maps? Download here: https://github.com/Pirrotto/pimaps/releases</string>
     <!-- Share a position using EMail, %1$@ is https://comaps.at link WITH NAME and %2$@ is the geo url containing only coordinates.  -->
     <string name="bookmark_share_email_subject">Follow this link %1$s or paste these coordinates %2$s into your maps app to see this location.</string>
     <!-- Subject for emailed position -->
@@ -666,7 +666,7 @@
     <string name="placepage_add_stop">Add Stop</string>
     <string name="saved">Saved</string>
     <string name="dialog_error_storage_title">Storage access problem</string>
-    <string name="dialog_error_storage_message">External storage is not accessible. The SD card may have been removed, damaged, or the file system is read-only. Please, check your SD card or contact us at support@comaps.app</string>
+    <string name="dialog_error_storage_message">External storage is not accessible. The SD card may have been removed, damaged, or the file system is read-only. Please, check your SD card or contact us at https://github.com/Pirrotto/pimaps/issues</string>
     <string name="setting_emulate_bad_storage">Emulate bad storage</string>
     <string name="error_enter_correct_name">Please enter a correct name</string>
     <string name="bookmark_lists">Favorite Lists</string>
@@ -853,13 +853,9 @@
     <!-- OpenStreetMap text on splash screen -->
     <string name="splash_subtitle">Map data from OpenStreetMap</string>
     <!-- Telegram group url for the "?" About page -->
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
     <!-- Instagram account url for the "?" About page -->
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
     <!-- A link to the TTS FAQ -->
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
-    <!-- Translated CoMaps site, add new translations here: https://translate.codeberg.org/projects/comaps/website -->
-    <string name="translated_om_site_url">https://comaps.app/</string>
     <!-- Link to OSM wiki for Editor, Profile and About pages -->
     <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/About_OpenStreetMap</string>
     <!-- A number of places and a number of tracks, separated by comma, like: 1 saved place, 5 tracks -->
@@ -1082,6 +1078,6 @@
     <string name="crashed">PiMaps needs to restart</string>
     <string name="restart">Restart PiMaps now</string>
     <string name="send_report">Send bug report</string>
-    <string name="crash_explainer"><![CDATA[An error occurred in PiMaps. Please consider sending a bug report to our developers to help resolve the issue. All bug reports contain your current location and recent search history. Your emailed log file will be handled according to our <a href="https://www.comaps.app/privacy/">privacy policy</a>.]]></string>
+    <string name="crash_explainer"><![CDATA[An error occurred in PiMaps. Please consider reporting it on <a href="https://github.com/Pirrotto/pimaps/issues">GitHub</a> to help resolve the issue. Logs exported by the app have positions, keys and personal texts removed; see the <a href="https://github.com/Pirrotto/pimaps/blob/main/PRIVACY.md">privacy page</a>.]]></string>
     <string name="crash_enable_logging">You can also enable logging so that more information is available next time a crash occurs. Logs will remain on your device until you choose to send them. Logging can be turned back off in PiMaps Settings.</string>
 </resources>

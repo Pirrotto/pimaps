@@ -147,7 +147,7 @@
     <string name="description">הערות</string>
     <!-- Email Subject when sharing bookmark list -->
     <string name="share_bookmarks_email_subject">הסימניות שלי ב־PiMaps</string>
-    <string name="share_bookmarks_email_body">שלום! \n \nמצורפים המועדפים שלי; נא לפתוח אותם ב־PiMaps. אם צריך, ניתן להוריד את היישום מכאן: https://www.comaps.app/download/ \n \nניווט נעים עם PiMaps!</string>
+    <string name="share_bookmarks_email_body">שלום! \n \nמצורפים המועדפים שלי; נא לפתוח אותם ב־PiMaps. אם צריך, ניתן להוריד את היישום מכאן: https://github.com/Pirrotto/pimaps/releases \n \nניווט נעים עם PiMaps!</string>
     <!-- message title of loading file -->
     <string name="load_kmz_title">המועדפים נטענים</string>
     <!-- Kmz file successful loading -->
@@ -167,7 +167,7 @@
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">הורדת המפה מתבצעת כעת</string>
     <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://comaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">כאן אפשר לצפות במיקום הנוכחי שלי עם PiMaps!‏ %1$s או %2$s, אין לכם מפות ללא חיבור לרשת? אפשר להוריד מכאן: https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">כאן אפשר לצפות במיקום הנוכחי שלי עם PiMaps!‏ %1$s או %2$s, אין לכם מפות ללא חיבור לרשת? אפשר להוריד מכאן: https://github.com/Pirrotto/pimaps/releases</string>
     <!-- Subject for emailed position -->
     <string name="my_position_share_email_subject">היי, בדקו את המיקום הנוכחי שלי במפה של PiMaps!</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
@@ -544,7 +544,7 @@
     <string name="placepage_remove_stop">הסר עצירה</string>
     <string name="placepage_add_stop">הוספת עצירה</string>
     <string name="dialog_error_storage_title">בעיית גישה לאחסון</string>
-    <string name="dialog_error_storage_message">לא ניתן לגשת לאחסון החיצוני. ייתכן כי כרטיס הזיכרון הוסר, נפגם, או שמערכת הקבצים היא לקריאה בלבד. נא לבדוק את כרטיס הזיכרון או ליצור איתנו קשר בכתובת support@comaps.app</string>
+    <string name="dialog_error_storage_message">לא ניתן לגשת לאחסון החיצוני. ייתכן כי כרטיס הזיכרון הוסר, נפגם, או שמערכת הקבצים היא לקריאה בלבד. נא לבדוק את כרטיס הזיכרון או ליצור איתנו קשר בכתובת https://github.com/Pirrotto/pimaps/issues</string>
     <string name="setting_emulate_bad_storage">בצע אמולציה לאחסון רע</string>
     <string name="error_enter_correct_name">נא להזין שם תקין</string>
     <string name="bookmark_lists">רשימות מועדפים</string>
@@ -798,14 +798,11 @@
     <string name="uri_open_location_failed">לא מותקנת אפליקציה שיכולה לפתוח את המיקום</string>
     <!-- preference string for using auto theme only in navigation mode -->
     <string name="nav_auto">אוטומטי בניווט</string>
-    <string name="telegram_url">https://t.me/CoMapsApp</string>
     <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/About_OpenStreetMap</string>
-    <string name="translated_om_site_url">https://comaps.app</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app</string>
     <string name="wikimedia_commons">ויקישיתוף</string>
     <string name="panoramax">תמונת Panoramax</string>
-    <string name="app_site_url">https://comaps.app/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="saved">נשמר</string>
     <string name="osm_note_toast">ההערה תישלח אל OpenStreetMap</string>
     <string name="offline_explanation_title">מפות ללא חיבור לרשת</string>

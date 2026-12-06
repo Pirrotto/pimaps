@@ -4,7 +4,7 @@
     <string name="cancel">Nuligi</string>
     <string name="bookmarks_and_tracks">Favoratoj</string>
     <string name="back">Reen</string>
-    <string name="app_site_url">https://comaps.app/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="delete">Forigi</string>
     <string name="download_maps">Elŝuti mapojn</string>
     <string name="download_has_failed">Elŝutado malsukcesis, frapu por provi denove</string>
@@ -63,7 +63,7 @@
     <string name="address">Adreso</string>
     <string name="cant_change_this_setting">Agordoj de mapstokado estas nuntempe malŝaltitaj</string>
     <string name="downloading_is_active">Mapo elŝutiĝas nun</string>
-    <string name="my_position_share_sms">Vidu mian pozicion per PiMaps! %1$s aŭ %2$s. Ĉu vi ne havas senretajn mapojn? Elŝutu je https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">Vidu mian pozicion per PiMaps! %1$s aŭ %2$s. Ĉu vi ne havas senretajn mapojn? Elŝutu je https://github.com/Pirrotto/pimaps/releases</string>
     <string name="bookmark_share_email_subject">Sekvu la ligilo %1$s aŭ enigu la koordinatojn %2$s en vian mapan apon por vidi tiun ĉi pozicion.</string>
     <string name="my_position_share_email">Sekvu la ligilo %1$s aŭ enigu la koordinatojn %2$s en vian mapan apon por vidi mian pozicion.</string>
     <string name="dialog_routing_error_location_not_found">Ne povas krei vojon. Viaj nunaj koordinatoj ne troviĝis per GPS.</string>
@@ -109,7 +109,7 @@
     <string name="downloader_check_updates_eol">Map-aktualigaĵojn ne plu disponigas por tiu ĉi versio de la apo. Bonvolu aktualigi la apon!</string>
     <string name="downloader_check_updates_error">Eraro okazis dum eltrovado de aktualigaĵoj</string>
     <string name="description">Notoj</string>
-    <string name="share_bookmarks_email_body">Saluton!\n\nMi sendas miajn favoratojn. Bonvolu malfermi ilin per PiMaps. Se ĝi ne estas instalita, vi povas elŝuti ĝin ĉi tie: https://www.comaps.app/download/\n\nĜuu vojaĝadon per PiMaps!</string>
+    <string name="share_bookmarks_email_body">Saluton!\n\nMi sendas miajn favoratojn. Bonvolu malfermi ilin per PiMaps. Se ĝi ne estas instalita, vi povas elŝuti ĝin ĉi tie: https://github.com/Pirrotto/pimaps/releases\n\nĜuu vojaĝadon per PiMaps!</string>
     <string name="load_kmz_title">Ŝargante favoratojn</string>
     <string name="load_kmz_successful">Ŝargado de favoratoj sukcesis! Vi povas trovi ilin sur la mapo aŭ en la fenestro de favoratoj.</string>
     <string name="pref_backup_now_summary_empty_lists">Neniu favorato por sekurkopii</string>
@@ -320,10 +320,7 @@
     <string name="comma_separated_pair">%1$s, %2$s</string>
     <string name="pref_left_button_disable">Malŝalti</string>
     <string name="pref_maplanguage_local">Loka lingvo</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
-    <string name="translated_om_site_url">https://comaps.app/</string>
     <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/About_OpenStreetMap</string>
     <string name="volume">Volumo</string>
     <string name="open_in_app">Malfermi en alia aplikaĵo</string>
@@ -577,7 +574,7 @@
     <string name="routing_add_start_point">Serĉu aŭ frapu la mapon por aldoni deirpunkton de la itinero</string>
     <string name="routing_add_finish_point">Serĉu aŭ frapu la mapon por aldoni celpunkton</string>
     <string name="dialog_error_storage_title">Problemo pri aliro al la stokado</string>
-    <string name="dialog_error_storage_message">Ekstera stokado ne estas alirebla. La SD-karto eble estis forigita aŭ difektita, aŭ ĝia dosiersistemo estas nurlegebla. Bonvolu kontroli vian SD-karton aŭ kontakti nin ĉe support@comaps.app</string>
+    <string name="dialog_error_storage_message">Ekstera stokado ne estas alirebla. La SD-karto eble estis forigita aŭ difektita, aŭ ĝia dosiersistemo estas nurlegebla. Bonvolu kontroli vian SD-karton aŭ kontakti nin ĉe https://github.com/Pirrotto/pimaps/issues</string>
     <string name="notification_channel_downloader">Map-elŝutilo</string>
     <string name="pref_tts_speedcams_auto">Averti pri troa rapideco</string>
     <string name="pref_tts_speedcams_always">Ĉiam averti</string>

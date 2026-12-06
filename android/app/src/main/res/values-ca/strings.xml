@@ -147,7 +147,7 @@
     <string name="description">Notes</string>
     <!-- Email Subject when sharing bookmark list -->
     <string name="share_bookmarks_email_subject">Els meus preferits de PiMaps</string>
-    <string name="share_bookmarks_email_body">Hola! \n \nAdjunto els meus marcadors de l\'aplicació PiMaps. Obriu-los si teniu el PiMaps instal·lat. O, si no teniu l\'aplicació, baixeu-la per al vostre dispositiu iOS o Android seguint aquest enllaç: https://www.comaps.app/download/ \n \nGaudiu viatjant amb PiMaps!</string>
+    <string name="share_bookmarks_email_body">Hola! \n \nAdjunto els meus marcadors de l\'aplicació PiMaps. Obriu-los si teniu el PiMaps instal·lat. O, si no teniu l\'aplicació, baixeu-la per al vostre dispositiu iOS o Android seguint aquest enllaç: https://github.com/Pirrotto/pimaps/releases \n \nGaudiu viatjant amb PiMaps!</string>
     <!-- message title of loading file -->
     <string name="load_kmz_title">Carregant Preferits</string>
     <!-- Kmz file successful loading -->
@@ -167,7 +167,7 @@
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">La baixada del mapa és en curs</string>
     <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://comaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">Mira la meva ubicació en l\'PiMaps! %1$s o %2$s No teniu mapes sense connexió? Baixeu-los aquí: https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">Mira la meva ubicació en l\'PiMaps! %1$s o %2$s No teniu mapes sense connexió? Baixeu-los aquí: https://github.com/Pirrotto/pimaps/releases</string>
     <!-- Subject for emailed position -->
     <string name="my_position_share_email_subject">Ep, mireu la meva ubicació actual en el mapa del PiMaps!</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
@@ -554,7 +554,7 @@
     <string name="placepage_remove_stop">Elimina parada</string>
     <string name="placepage_add_stop">Afegeix una parada</string>
     <string name="dialog_error_storage_title">S\'ha produït un problema en l\'accés a l\'emmagatzematge</string>
-    <string name="dialog_error_storage_message">L\'emmagatzematg extern no és accessible. La targeta SD potser s\'ha retirat, malmès, o el sistema de fitxer és de només lectura. Comproveu la targeta SD o contacteu amb nosaltres a support@comaps.app</string>
+    <string name="dialog_error_storage_message">L\'emmagatzematg extern no és accessible. La targeta SD potser s\'ha retirat, malmès, o el sistema de fitxer és de només lectura. Comproveu la targeta SD o contacteu amb nosaltres a https://github.com/Pirrotto/pimaps/issues</string>
     <string name="setting_emulate_bad_storage">Emula un emmagatzematge malmès</string>
     <string name="error_enter_correct_name">Introduïu un nom correcte</string>
     <string name="bookmark_lists">Llista de Preferits</string>
@@ -722,8 +722,6 @@
     <string name="change_map_locale">Llengua del mapa</string>
     <!-- OpenStreetMap text on splash screen -->
     <string name="splash_subtitle">Dades del mapa de l\'OpenStreetMap</string>
-    <!-- Translated CoMaps site -->
-    <string name="translated_om_site_url">https://comaps.app/ca/</string>
     <!-- Link to OSM wiki for Editor, Profile and About pages -->
     <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/Ca:About_OpenStreetMap</string>
     <!-- App Tip #00 -->
@@ -815,12 +813,10 @@
     <string name="level_value_generic">Nivell: %s</string>
     <string name="login_osm">Inicia sessió a l’OpenStreetMap</string>
     <string name="wikimedia_commons">Wikimedia Commons</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
     <string name="comma_separated_pair">%1$s, %2$s</string>
     <string name="panoramax">Imatge Panoramax</string>
-    <string name="app_site_url">https://comaps.app/ca/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="saved">S\'ha desat</string>
     <string name="about_headline">Projecte obert, desenvolupat per la comunitat</string>
     <string name="error_enter_correct_level">Introdueix un valor de pis vàlid</string>

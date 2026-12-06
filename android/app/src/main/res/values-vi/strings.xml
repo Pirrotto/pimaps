@@ -162,7 +162,7 @@
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">Đang tải xuống bản đồ</string>
     <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://comaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">Này, hãy xem vị trí hiện tại của tôi tại PiMaps! %1$s hoặc %2$s Bạn không có bản đồ ngoại tuyến? Tải xuống tại đây: https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">Này, hãy xem vị trí hiện tại của tôi tại PiMaps! %1$s hoặc %2$s Bạn không có bản đồ ngoại tuyến? Tải xuống tại đây: https://github.com/Pirrotto/pimaps/releases</string>
     <!-- Subject for emailed position -->
     <string name="my_position_share_email_subject">Này, hãy xem vị trí hiện tại của tôi trên ứng dụng PiMaps!</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
@@ -532,7 +532,7 @@
     <string name="placepage_remove_stop">Xóa điểm dừng</string>
     <string name="placepage_add_stop">Thêm điểm dừng</string>
     <string name="dialog_error_storage_title">Vấn đề truy cập bộ nhớ</string>
-    <string name="dialog_error_storage_message">Bộ nhớ bên ngoài không truy cập được. Thẻ SD có thể đã bị tháo, bị hỏng hoặc hệ thống tập tin được thiết lập chỉ đọc. Vui lòng kiểm tra thẻ SD hoặc liên hệ với chúng tôi qua support@comaps.app</string>
+    <string name="dialog_error_storage_message">Bộ nhớ bên ngoài không truy cập được. Thẻ SD có thể đã bị tháo, bị hỏng hoặc hệ thống tập tin được thiết lập chỉ đọc. Vui lòng kiểm tra thẻ SD hoặc liên hệ với chúng tôi qua https://github.com/Pirrotto/pimaps/issues</string>
     <string name="setting_emulate_bad_storage">Giả lập bộ nhớ hỏng</string>
     <string name="error_enter_correct_name">Vui lòng nhập một tên chính xác</string>
     <string name="bookmark_lists">Danh sách Ưa thích</string>
@@ -762,18 +762,15 @@
     <string name="uri_open_location_failed">Không có ứng dụng nào được cài đặt có thể mở vị trí</string>
     <!-- preference string for using auto theme only in navigation mode -->
     <string name="nav_auto">Tự động điều hướng</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
-    <string name="app_site_url">https://comaps.app/</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/About_OpenStreetMap</string>
-    <string name="translated_om_site_url">https://comaps.app/</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
     <string name="panoramax">Ảnh Panoramax</string>
     <string name="saved">Đã lưu</string>
     <string name="about_headline">Dự án mở được vận hành bởi cộng đồng</string>
     <string name="maps_storage_free_size">%1$s trống của %2$s</string>
     <string name="move_maps_error">Lỗi khi chuyển các tệp bản đồ</string>
-    <string name="share_bookmarks_email_body">Xin chào! \n \nĐính kèm là các điểm Ưa thích của tôi; vui lòng mở chúng trong PiMaps. Nếu bạn chưa cài đặt nó thì bạn có thể tải nó xuống ở đây: https://www.comaps.app/download/ \n \nTận hưởng hành trình với PiMaps nhé!</string>
+    <string name="share_bookmarks_email_body">Xin chào! \n \nĐính kèm là các điểm Ưa thích của tôi; vui lòng mở chúng trong PiMaps. Nếu bạn chưa cài đặt nó thì bạn có thể tải nó xuống ở đây: https://github.com/Pirrotto/pimaps/releases \n \nTận hưởng hành trình với PiMaps nhé!</string>
     <string name="bookmark_share_email_subject">Theo đường dẫn này %1$s hoặc dán tọa độ này %2$s vào ứng dụng bản đồ của bạn để xem vị trí này.</string>
     <string name="my_position_share_email">Theo đường dẫn này %1$s hoặc dán tọa độ này %2$s vào ứng dụng bản đồ của bạn để xem vị trí của tôi.</string>
     <string name="prefs_group_information">Thông tin</string>

@@ -113,7 +113,7 @@
     <string name="trip_finished">Stigli ste!</string>
     <string name="sort">Sortiraj…</string>
     <string name="money">Novac</string>
-    <string name="app_site_url">https://comaps.app/hr/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="location_is_disabled_long_text">Trenutno su vam sve lokacijske usluge onemogućene za ovaj uređaj ili aplikaciju. Omogućite ih u Postavkama.</string>
     <string name="precise_location_is_disabled_long_text">Kako biste osigurali točnu navigaciju, uključite Preciznu lokaciju u postavkama</string>
     <string name="about_menu_title">O PiMapsu</string>
@@ -129,11 +129,8 @@
     <string name="zoom_out">Umanji</string>
     <string name="shops">Trgovine</string>
     <string name="parkings">Parkiralište</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
-    <string name="translated_om_site_url">https://comaps.app/hr/</string>
     <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/About_OpenStreetMap</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
     <string name="wikimedia_commons">Zajednički poslužitelj</string>
     <string name="self_service">Samoposluživanje</string>
     <string name="panoramax">Panoramax slika</string>
@@ -173,7 +170,7 @@
     <string name="category_water">Voda</string>
     <string name="category_rv">Objekti za kampere</string>
     <string name="share_bookmarks_email_subject">Moji PiMaps favoriti</string>
-    <string name="share_bookmarks_email_body">Pozdrav!\n\nU privitku su moji favoriti; molim vas otvorite ih u PiMaps aplikaciji. Ako je nemate instaliranu, možete je preuzeti ovdje: https://www.comaps.app/download/\n\nUživajte u putovanju s PiMapsom!</string>
+    <string name="share_bookmarks_email_body">Pozdrav!\n\nU privitku su moji favoriti; molim vas otvorite ih u PiMaps aplikaciji. Ako je nemate instaliranu, možete je preuzeti ovdje: https://github.com/Pirrotto/pimaps/releases\n\nUživajte u putovanju s PiMapsom!</string>
     <string name="load_kmz_title">Učitavanje favorita</string>
     <string name="load_kmz_successful">Favoriti su uspješno učitani! Možete ih pronaći na karti ili na zaslonu Upravitelj favorita.</string>
     <string name="load_kmz_failed">Učitavanje favorita nije uspjelo. Datoteka je možda oštećena ili neispravna.</string>
@@ -182,7 +179,7 @@
     <string name="unknown_current_position">Vaša lokacija još nije utvrđena</string>
     <string name="cant_change_this_setting">Žao nam je, postavke Pohrane karata trenutno su onemogućene</string>
     <string name="downloading_is_active">Preuzimanje karte je trenutno u tijeku</string>
-    <string name="my_position_share_sms">Pogledajte moju trenutnu lokaciju u PiMapsu! %1$s ili %2$s Nemate offline karte? Preuzmite ih ovdje: https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">Pogledajte moju trenutnu lokaciju u PiMapsu! %1$s ili %2$s Nemate offline karte? Preuzmite ih ovdje: https://github.com/Pirrotto/pimaps/releases</string>
     <string name="my_position_share_email_subject">Hej, pogledaj moju trenutnu lokaciju na PiMaps karti!</string>
     <string name="copied_to_clipboard">Kopirano u međuspremnik: %s</string>
     <string name="data_version">OpenStreetMap podaci: %s</string>
@@ -414,7 +411,7 @@
     <string name="placepage_remove_stop">Ukloni zaustavljanje</string>
     <string name="placepage_add_stop">Dodaj zaustavljanje</string>
     <string name="dialog_error_storage_title">Problem s pristupom pohrani</string>
-    <string name="dialog_error_storage_message">Vanjska pohrana nije dostupna. SD kartica je možda uklonjena, oštećena ili je datotečni sustav samo za čitanje. Molimo provjerite svoju SD karticu ili nas kontaktirajte na support@comaps.app</string>
+    <string name="dialog_error_storage_message">Vanjska pohrana nije dostupna. SD kartica je možda uklonjena, oštećena ili je datotečni sustav samo za čitanje. Molimo provjerite svoju SD karticu ili nas kontaktirajte na https://github.com/Pirrotto/pimaps/issues</string>
     <string name="setting_emulate_bad_storage">Emuliraj lošu pohranu</string>
     <string name="error_enter_correct_name">Molimo unesite točno ime</string>
     <string name="bookmarks_error_title_share_empty">Pogreška dijeljenja</string>

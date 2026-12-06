@@ -354,7 +354,7 @@
     <string name="track_recording_alert_title">பிடித்தவைகளில் சேமிக்கவா?</string>
     <string name="track_recording_toast_nothing_to_save">ட்ராக் காலியாக உள்ளது - சேமிக்க எதுவும் இல்லை</string>
     <string name="edit_track">தடத்தை திருத்து</string>
-    <string name="app_site_url">https://comaps.app/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="back">பின்</string>
     <string name="download_has_failed">பதிவிறக்கம் தோல்வியடைந்தது, மீண்டும் முயற்சிக்க தட்டவும்</string>
     <string name="search_map">தேடு வரைபடம்</string>
@@ -390,12 +390,12 @@
     <string name="measurement_units_summary">மைல்கள் மற்றும் கிலோமீட்டர்களுக்கு இடையே தேர்வு செய்யவும்</string>
     <string name="description">குறிப்புகள்</string>
     <string name="share_bookmarks_email_subject">எனது PiMaps பிடித்தவை</string>
-    <string name="share_bookmarks_email_body">வணக்கம்! \n\nஎனக்குப் பிடித்தவை இணைக்கப்பட்டுள்ளன; அவற்றை PiMaps இல் திறக்கவும். நீங்கள் அதை நிறுவவில்லை என்றால், அதை இங்கே பதிவிறக்கம் செய்யலாம்: https://www.comaps.app/download/ \n\nPiMaps மூலம் பயணம் செய்து மகிழுங்கள்!</string>
+    <string name="share_bookmarks_email_body">வணக்கம்! \n\nஎனக்குப் பிடித்தவை இணைக்கப்பட்டுள்ளன; அவற்றை PiMaps இல் திறக்கவும். நீங்கள் அதை நிறுவவில்லை என்றால், அதை இங்கே பதிவிறக்கம் செய்யலாம்: https://github.com/Pirrotto/pimaps/releases \n\nPiMaps மூலம் பயணம் செய்து மகிழுங்கள்!</string>
     <string name="unknown_file_type">பயன்பாட்டால் கோப்பு வகை அங்கீகரிக்கப்படவில்லை: \n%1$s</string>
     <string name="failed_to_open_file">%1$s கோப்பைத் திறக்க முடியவில்லை \n\n%2$s</string>
     <string name="cant_change_this_setting">மன்னிக்கவும், வரைபட சேமிப்பக அமைப்புகள் தற்போது முடக்கப்பட்டுள்ளன</string>
     <string name="downloading_is_active">வரைபடப் பதிவிறக்கம் இப்போது செயலில் உள்ளது</string>
-    <string name="my_position_share_sms">PiMaps இல் எனது தற்போதைய இருப்பிடத்தைப் பார்க்கவும்! %1$s அல்லது %2$s இணைப்பில்லாத வரைபடங்கள் இல்லையா? இங்கே பதிவிறக்கவும்: https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">PiMaps இல் எனது தற்போதைய இருப்பிடத்தைப் பார்க்கவும்! %1$s அல்லது %2$s இணைப்பில்லாத வரைபடங்கள் இல்லையா? இங்கே பதிவிறக்கவும்: https://github.com/Pirrotto/pimaps/releases</string>
     <string name="share">பகிர்</string>
     <string name="copied_to_clipboard">இடைநிலைப்பலகைக்கு நகலெடுக்கப்பட்டது: %s</string>
     <string name="data_version">OpenStreetMap தரவு: %s</string>
@@ -506,7 +506,7 @@
     <string name="prefs_languages_information_off_link">மேலும் தகவலுக்கு, இந்த வழிகாட்டியைப் பார்க்கவும்</string>
     <string name="learn_more">மேலும் அறிக</string>
     <string name="dialog_error_storage_title">சேமிப்பக அணுகல் சிக்கல்</string>
-    <string name="dialog_error_storage_message">வெளிப்புற சேமிப்பகத்தை அணுக முடியாது. SD அட்டை அகற்றப்பட்டிருக்கலாம், சேதமடைந்திருக்கலாம் அல்லது கோப்பு முறைமை படிக்க மட்டுமே. தயவுசெய்து, உங்கள் SD கார்டைச் சரிபார்க்கவும் அல்லது support@comaps.app இல் எங்களைத் தொடர்பு கொள்ளவும்</string>
+    <string name="dialog_error_storage_message">வெளிப்புற சேமிப்பகத்தை அணுக முடியாது. SD அட்டை அகற்றப்பட்டிருக்கலாம், சேதமடைந்திருக்கலாம் அல்லது கோப்பு முறைமை படிக்க மட்டுமே. தயவுசெய்து, உங்கள் SD கார்டைச் சரிபார்க்கவும் அல்லது https://github.com/Pirrotto/pimaps/issues இல் எங்களைத் தொடர்பு கொள்ளவும்</string>
     <string name="setting_emulate_bad_storage">மோசமான சேமிப்பகத்தைப் பின்பற்றவும்</string>
     <plurals name="bookmarks_places">
         <item quantity="one">%d சேமிக்கப்பட்ட இடம்</item>
@@ -556,10 +556,7 @@
     <string name="enable_show_on_lock_screen_description">இயக்கப்பட்டால், சாதனம் பூட்டப்பட்டிருந்தாலும் கூட பூட்டுத் திரையில் பயன்பாடு செயல்படும்.</string>
     <string name="change_map_locale">வரைபட மொழி</string>
     <string name="splash_subtitle">OpenStreetMap இலிருந்து வரைபடத் தரவு</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
-    <string name="translated_om_site_url">https://comaps.app/</string>
     <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/About_OpenStreetMap</string>
     <string name="comma_separated_pair">%1$s, %2$s</string>
     <string name="aa_connected_title">நீங்கள் ஆண்ட்ராய்டு தானி உடன் இணைக்கப்பட்டுள்ளீர்கள்</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_site_url">https://comaps.app/kw/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="back">Dehweles</string>
     <string name="cancel">Hedhi</string>
     <string name="delete">Dilea</string>
@@ -315,8 +315,6 @@
     <string name="connection_failure">Defowt kevren</string>
     <string name="change_map_locale">Yeth an mappa</string>
     <string name="splash_subtitle">Data mappa dhyworth OpenStreetMap</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
     <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/About_OpenStreetMap</string>
     <string name="comma_separated_pair">%1$s, %2$s</string>
@@ -376,7 +374,6 @@
     <string name="category_shopping">Gwerthjiow</string>
     <string name="edit">Golegi</string>
     <string name="downloader_no_space_title">Nyns eus dalghuster lowr</string>
-    <string name="translated_om_site_url">https://comaps.app/kw/</string>
     <string name="download_has_failed">Iskarg re fyllis, tevewgh rag assaya arta</string>
     <string name="downloading">Owth Iskarga…</string>
     <string name="location_is_disabled_long_text">Oll Gonisyow Tyller yw marowhes a-lemmyn rag an devis po app ma. Bywhewgh dhedha y\'n Settyansow mar pleg.</string>
@@ -404,7 +401,7 @@
     <string name="category_secondhand">Gwarennow Wortaswerth</string>
     <string name="category_nightlife">Delit dres Nos</string>
     <string name="share_bookmarks_email_subject">Ow Drudh PiMaps</string>
-    <string name="share_bookmarks_email_body">Dydh da!\n\nOw drudh yw stag; ygerewgh dhedha yn PiMaps mar pleg. Mar nyns yw PiMaps war agas devis, hwi a yll iskarga omma: https://www.comaps.app/kw/download/ \n\nOmlowenhewgh ow viajya gans PiMaps!</string>
+    <string name="share_bookmarks_email_body">Dydh da!\n\nOw drudh yw stag; ygerewgh dhedha yn PiMaps mar pleg. Mar nyns yw PiMaps war agas devis, hwi a yll iskarga omma: https://github.com/Pirrotto/pimaps/releases \n\nOmlowenhewgh ow viajya gans PiMaps!</string>
     <string name="load_kmz_successful">Drudhow kargys yn sewen! I vydh war\'n mappa po war\'n skrin Dyghtyer Drudhow.</string>
     <string name="load_kmz_failed">Ny yllir karga Drudhow. Martesen an restren yw anewn.</string>
     <string name="unknown_file_type">An eghen restren nag yw aswonys gans an app: \n%1$s</string>
@@ -412,7 +409,7 @@
     <string name="unknown_current_position">Agas tyller determys nag yw determys na hwath</string>
     <string name="cant_change_this_setting">Soweth, settyansyow Gwithyans Mappa yw marowhes y\'n eur ma</string>
     <string name="downloading_is_active">Iskarg mappa yn avonsyans lemmyn</string>
-    <string name="my_position_share_sms">Mires orth ow dyller y\'n eur ma yn PiMaps! %1$s po %2$s Nyns eus mappys dhywarlinen dhywgh? Iskargewgh omma: https://www.comaps.app/kw/download/</string>
+    <string name="my_position_share_sms">Mires orth ow dyller y\'n eur ma yn PiMaps! %1$s po %2$s Nyns eus mappys dhywarlinen dhywgh? Iskargewgh omma: https://github.com/Pirrotto/pimaps/releases</string>
     <string name="copied_to_clipboard">Kopys war astel glypp: %s</string>
     <string name="pref_zoom_title">Botonyow moghhe/lehe</string>
     <string name="off">Marow</string>
@@ -542,7 +539,7 @@
     <string name="planning_route_manage_route">Dyghtya Kerdh</string>
     <string name="saved">Sawys</string>
     <string name="dialog_error_storage_title">Kudyn hedhas dalghuster</string>
-    <string name="dialog_error_storage_message">Dalghuster a-ves nag yw hedhadow. An garten SD re beu removys, shyndys, po an system restrennow yw redya-hepken. Mar pleg, checkyewgh agas karten SD po kestava dhyn gans support@comaps.app</string>
+    <string name="dialog_error_storage_message">Dalghuster a-ves nag yw hedhadow. An garten SD re beu removys, shyndys, po an system restrennow yw redya-hepken. Mar pleg, checkyewgh agas karten SD po kestava dhyn gans https://github.com/Pirrotto/pimaps/issues</string>
     <string name="setting_emulate_bad_storage">Hevelebi dalghuster drog</string>
     <plurals name="bookmarks_places">
         <item quantity="zero">%d tylleryow sawys</item>

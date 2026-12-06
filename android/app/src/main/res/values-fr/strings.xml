@@ -149,7 +149,7 @@
     <string name="description">Notes</string>
     <!-- Email Subject when sharing bookmark list -->
     <string name="share_bookmarks_email_subject">Mes Favoris PiMaps</string>
-    <string name="share_bookmarks_email_body">Bonjour,\n \nVous trouverez ci-joint mes Favoris, veuillez les ouvrir dans l’application PiMaps. Si vous ne l’avez pas encore installée, vous pouvez télécharger l\'application depuis : https://www.comaps.app/download/ \n \nBon voyage avec PiMaps !</string>
+    <string name="share_bookmarks_email_body">Bonjour,\n \nVous trouverez ci-joint mes Favoris, veuillez les ouvrir dans l’application PiMaps. Si vous ne l’avez pas encore installée, vous pouvez télécharger l\'application depuis : https://github.com/Pirrotto/pimaps/releases \n \nBon voyage avec PiMaps !</string>
     <!-- message title of loading file -->
     <string name="load_kmz_title">Chargement des favoris</string>
     <!-- Kmz file successful loading -->
@@ -169,7 +169,7 @@
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">Le téléchargement de la carte est en cours</string>
     <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://comaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">Hé, regardez ma position actuelle sur PiMaps ! %1$s ou %2$s. Les cartes hors ligne ne sont pas installées ? Téléchargez-les ici : https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">Hé, regardez ma position actuelle sur PiMaps ! %1$s ou %2$s. Les cartes hors ligne ne sont pas installées ? Téléchargez-les ici : https://github.com/Pirrotto/pimaps/releases</string>
     <!-- Share a position using EMail, %1$@ is https://comaps.at link WITH NAME and %2$@ is the geo url containing only coordinates  -->
   <string name="bookmark_share_email_subject">Suis ce lien %1$s ou copie ces coordonnées %2$s dans ton appli de cartes pour voir cette position.</string>
     <!-- Subject for emailed position -->
@@ -561,7 +561,7 @@
     <string name="placepage_remove_stop">Supprimer l’arrêt</string>
     <string name="placepage_add_stop">Ajouter un arrêt</string>
     <string name="dialog_error_storage_title">Problème d’accès au stockage</string>
-    <string name="dialog_error_storage_message">Le stockage externe n’est pas disponible. La carte SD a probablement été enlevée, endommagée ou le système est en lecture seule. Veuillez vérifier votre carte SD ou nous contacter via support@comaps.app</string>
+    <string name="dialog_error_storage_message">Le stockage externe n’est pas disponible. La carte SD a probablement été enlevée, endommagée ou le système est en lecture seule. Veuillez vérifier votre carte SD ou nous contacter via https://github.com/Pirrotto/pimaps/issues</string>
     <string name="setting_emulate_bad_storage">Émuler le mauvais stockage</string>
     <string name="error_enter_correct_name">Veuillez saisir un nom correct</string>
     <string name="bookmark_lists">Listes de favoris</string>
@@ -729,8 +729,6 @@
     <string name="change_map_locale">Langue de la carte</string>
     <!-- OpenStreetMap text on splash screen -->
     <string name="splash_subtitle">Données cartographiques d’OpenStreetMap</string>
-    <!-- Translated CoMaps site, add new translations here: https://translate.codeberg.org/projects/comaps/website -->
-    <string name="translated_om_site_url">https://comaps.app/fr/</string>
     <!-- Link to OSM wiki for Editor, Profile and About pages -->
     <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/FR:À_propos_d’OpenStreetMap</string>
     <!-- App Tip #00 -->
@@ -823,9 +821,7 @@
     <string name="wikimedia_commons">Wikimedia Commons</string>
     <string name="comma_separated_pair">%1$s, %2$s</string>
     <string name="navigation_stop_button">Stop</string>
-    <string name="telegram_url">https://t.me/CoMapsApp</string>
-    <string name="app_site_url">https://comaps.app/fr/</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="error_enter_correct_bluesky_page">Saisissez un nom d’utilisateur ou une adresse web Bluesky correct</string>
     <string name="error_enter_correct_fediverse_page">Saisissez un nom d’utilisateur ou une adresse web Mastodon correct</string>
     <string name="saved">Enregistré</string>

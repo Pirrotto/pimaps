@@ -149,7 +149,7 @@
     <string name="description">Примітка</string>
     <!-- Email Subject when sharing bookmark list -->
     <string name="share_bookmarks_email_subject">Мої улюблені місця в PiMaps</string>
-    <string name="share_bookmarks_email_body">Привіт! \n \nДодаю мої улюблені; відкрийте їх у PiMaps. Якщо застосунок не встановлено, ви можете завантажити його тут: https://www.comaps.app/download/ \n \nНасолоджуйтесь подорожами з PiMaps!</string>
+    <string name="share_bookmarks_email_body">Привіт! \n \nДодаю мої улюблені; відкрийте їх у PiMaps. Якщо застосунок не встановлено, ви можете завантажити його тут: https://github.com/Pirrotto/pimaps/releases \n \nНасолоджуйтесь подорожами з PiMaps!</string>
     <!-- message title of loading file -->
     <string name="load_kmz_title">Завантаження улюблених</string>
     <!-- Kmz file successful loading -->
@@ -169,7 +169,7 @@
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">Зараз відбувається завантаження мапи</string>
     <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://comaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">Перевірте моє поточне розташування в PiMaps! %1$s або %2$s Немає автономних мап? Завантаж тут: https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">Перевірте моє поточне розташування в PiMaps! %1$s або %2$s Немає автономних мап? Завантаж тут: https://github.com/Pirrotto/pimaps/releases</string>
     <!-- Subject for emailed position -->
     <string name="my_position_share_email_subject">Поглянь на моє поточне розташування на мапі PiMaps!</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
@@ -552,7 +552,7 @@
     <string name="placepage_remove_stop">Видалити зупинку</string>
     <string name="placepage_add_stop">Додати зупинку</string>
     <string name="dialog_error_storage_title">Не вдалося отримати доступ до сховища</string>
-    <string name="dialog_error_storage_message">Зовнішнє сховище не доступно. Ймовірно, SD-картку пам\'яті було вилучено, пошкоджено, або система файлів доступна тільки для читання. Перевірте та зв\'яжіться з нами, написавши на поштову адресу support@comaps.app</string>
+    <string name="dialog_error_storage_message">Зовнішнє сховище не доступно. Ймовірно, SD-картку пам\'яті було вилучено, пошкоджено, або система файлів доступна тільки для читання. Перевірте та зв\'яжіться з нами, написавши на поштову адресу https://github.com/Pirrotto/pimaps/issues</string>
     <string name="setting_emulate_bad_storage">Емулювати проблемне сховище</string>
     <string name="error_enter_correct_name">Будь ласка, введіть коректне ім\'я</string>
     <string name="bookmark_lists">Списки улюблених</string>
@@ -723,8 +723,6 @@
     <string name="change_map_locale">Мова мапи</string>
     <!-- OpenStreetMap text on splash screen -->
     <string name="splash_subtitle">Картографічні дані з OpenStreetMap</string>
-    <!-- Translated CoMaps site, add new translations here: https://translate.codeberg.org/projects/comaps/website -->
-    <string name="translated_om_site_url">https://comaps.app/uk/</string>
     <!-- Link to OSM wiki for Editor, Profile and About pages -->
     <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/Uk:Про_проект</string>
     <!-- App Tip #00 -->
@@ -818,10 +816,8 @@
     <string name="wikimedia_commons">Вікісховище</string>
     <string name="editor_add_phone">Додати телефон</string>
     <string name="comma_separated_pair">%1$s, %2$s</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
     <string name="panoramax">Фото Panoramax</string>
-    <string name="app_site_url">https://comaps.app/uk/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="saved">Збережено</string>
     <string name="opens_at">Відчиняється о %s</string>
     <string name="unknown_power_output">невідомо</string>

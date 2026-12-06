@@ -2,13 +2,10 @@
 <resources>
     <!-- SECTION: Strings for downloading map from search -->
     <string name="transliteration_title">Translittération vers l\'alphabet latin</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
-    <string name="translated_om_site_url">https://comaps.app/fr/</string>
     <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/FR:About_OpenStreetMap</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
     <string name="panoramax">Image Panoramax</string>
-    <string name="app_site_url">https://www.comaps.app/fr/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="about_proposition_3">• Hors ligne, rapide et compact</string>
     <string name="back">Retour</string>
     <string name="cancel">Annuler</string>

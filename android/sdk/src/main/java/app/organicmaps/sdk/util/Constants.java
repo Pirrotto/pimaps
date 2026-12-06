@@ -31,6 +31,12 @@ public final class Constants
     public static final String PIXELFED = "https://pixelfed.social/comaps";
     public static final String CODE_REPO = "https://codeberg.org/comaps/comaps";
 
+    // PiMaps: project pages on GitHub and the local privacy page.
+    public static final String PIMAPS_GITHUB = "https://github.com/Pirrotto/pimaps";
+    public static final String PIMAPS_RELEASES = PIMAPS_GITHUB + "/releases";
+    public static final String PIMAPS_ISSUES = PIMAPS_GITHUB + "/issues/new/choose";
+    public static final String PRIVACY = "file:///android_asset/privacy.html";
+
     public static final String COPYRIGHT = "file:///android_asset/copyright.html";
     public static final String FAQ = "file:///android_asset/faq.html";
     public static final String OPENING_HOURS_MANUAL = "file:///android_asset/opening_hours_how_to_edit.html";

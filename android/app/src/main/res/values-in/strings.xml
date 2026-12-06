@@ -162,7 +162,7 @@
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">Unduhan peta sedang berlangsung</string>
     <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://comaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">Lihat lokasi saya saat ini di PiMaps! %1$s atau %2$s Belum punya peta offline? Unduh di sini: https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">Lihat lokasi saya saat ini di PiMaps! %1$s atau %2$s Belum punya peta offline? Unduh di sini: https://github.com/Pirrotto/pimaps/releases</string>
     <!-- Subject for emailed position -->
     <string name="my_position_share_email_subject">Hei, lihat lokasi saya saat ini di peta PiMaps!</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
@@ -532,7 +532,7 @@
     <string name="placepage_remove_stop">Hapus Pemberhentian</string>
     <string name="placepage_add_stop">Tambah Pemberhentian</string>
     <string name="dialog_error_storage_title">Masalah akses penyimpanan</string>
-    <string name="dialog_error_storage_message">Penyimpanan eksternal tidak dapat diakses. Kartu SD mungkin telah dilepas, rusak, atau sistem file hanya-baca. Silakan periksa kartu SD Anda atau hubungi kami di support@comaps.app</string>
+    <string name="dialog_error_storage_message">Penyimpanan eksternal tidak dapat diakses. Kartu SD mungkin telah dilepas, rusak, atau sistem file hanya-baca. Silakan periksa kartu SD Anda atau hubungi kami di https://github.com/Pirrotto/pimaps/issues</string>
     <string name="setting_emulate_bad_storage">Emulasi penyimpanan buruk</string>
     <string name="error_enter_correct_name">Silakan masukkan nama yang benar</string>
     <string name="bookmark_lists">Daftar Favorit</string>
@@ -679,8 +679,6 @@
     <string name="enable_keep_screen_on_description">Jika diaktifkan, layar akan selalu menyala saat menampilkan peta.</string>
     <!-- OpenStreetMap text on splash screen -->
     <string name="splash_subtitle">Data peta dari OpenStreetMap</string>
-    <!-- Translated CoMaps site, add new translations here: https://translate.codeberg.org/projects/comaps/website -->
-    <string name="translated_om_site_url">https://comaps.app/</string>
     <!-- App Tip #00 -->
     <string name="app_tip_00">Terima kasih telah menggunakan peta buatan komunitas kami!</string>
     <!-- App tip #01 -->
@@ -767,12 +765,10 @@
     <string name="uri_open_location_failed">Tidak ada aplikasi terpasang yang dapat membuka lokasi</string>
     <!-- preference string for using auto theme only in navigation mode -->
     <string name="nav_auto">Otomatis saat navigasi</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
     <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/About_OpenStreetMap</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
     <string name="panoramax">Gambar Panoramax</string>
-    <string name="app_site_url">https://comaps.app/id/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="saved">Tersimpan</string>
     <string name="offline_explanation_text">Peta perlu diunduh untuk melihat dan menavigasi area tersebut.\nUnduh peta untuk area yang ingin Anda kunjungi.</string>
     <string name="offline_explanation_title">Peta Offline</string>
@@ -785,7 +781,7 @@
     <string name="read_in_wikipedia">Wikipedia</string>
     <string name="opens_in">Buka dalam %s</string>
     <string name="closes_in">Tutup dalam %s</string>
-    <string name="share_bookmarks_email_body">Halo! \n \nTerlampir adalah Favorit saya; silakan buka di PiMaps. Jika Anda belum memasangnya, Anda dapat mengunduhnya di sini: https://www.comaps.app/download/ \n \nSelamat melakukan perjalanan dengan PiMaps!</string>
+    <string name="share_bookmarks_email_body">Halo! \n \nTerlampir adalah Favorit saya; silakan buka di PiMaps. Jika Anda belum memasangnya, Anda dapat mengunduhnya di sini: https://github.com/Pirrotto/pimaps/releases \n \nSelamat melakukan perjalanan dengan PiMaps!</string>
     <string name="bookmark_share_email_subject">Ikuti tautan ini %1$s atau tempel koordinat ini %2$s ke aplikasi peta Anda untuk melihat lokasi ini.</string>
     <string name="my_position_share_email">Ikuti tautan ini %1$s atau tempel koordinat ini %2$s ke aplikasi peta Anda untuk melihat lokasi saya.</string>
     <string name="wikimedia_commons">Wikimedia Commons</string>

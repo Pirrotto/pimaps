@@ -32,7 +32,6 @@
     <string name="details">Detalles</string>
     <string name="editor_reset_edits_button">Desbotar cambios</string>
     <string name="category_parking">Aparcamento</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
     <string name="select_cuisine">Seleccionar cociña</string>
     <string name="comma_separated_pair">%1$s, %2$s</string>
@@ -189,7 +188,7 @@
     <string name="category_rv">Instalacións para autocaravanas</string>
     <string name="description">Notas</string>
     <string name="share_bookmarks_email_subject">Lugares favoritos en PiMaps</string>
-    <string name="share_bookmarks_email_body">Ola! \n \nAdxunto os meus lugares favoritos. Por favor, ábreos en PiMaps. Se non tes esta app instalada podes descargala aquí: https://www.comaps.app/download/ \n \nDesfruta viaxando con PiMaps!</string>
+    <string name="share_bookmarks_email_body">Ola! \n \nAdxunto os meus lugares favoritos. Por favor, ábreos en PiMaps. Se non tes esta app instalada podes descargala aquí: https://github.com/Pirrotto/pimaps/releases \n \nDesfruta viaxando con PiMaps!</string>
     <string name="load_kmz_successful">Os favoritos cargáronse con éxito! Podes atopalos no mapa ou na pantalla de xestión de favoritos.</string>
     <string name="load_kmz_failed">Non se puideron cargar os Favoritos. O arquivo podería ter danos ou defectos.</string>
     <string name="unknown_file_type">A aplicación non recoñece o tipo de arquivo: \n%1$s</string>
@@ -197,7 +196,7 @@
     <string name="unknown_current_position">Aínda non se determinou a súa localización</string>
     <string name="cant_change_this_setting">Sentímolo, a configuración da almacenaxe de mapas está desactivada</string>
     <string name="downloading_is_active">A descarga do mapa está en curso</string>
-    <string name="my_position_share_sms">Olla a miña localización actual en PiMaps! %1$s ou %2$s Non ten mapas offline? Descárgueos aquí: https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">Olla a miña localización actual en PiMaps! %1$s ou %2$s Non ten mapas offline? Descárgueos aquí: https://github.com/Pirrotto/pimaps/releases</string>
     <string name="my_position_share_email_subject">Mira a miña localización actual no mapa en PiMaps!</string>
     <string name="copied_to_clipboard">Copiado ao portarretallos: %s</string>
     <string name="data_version">Datos de OpenStreetMap: %s</string>
@@ -371,7 +370,7 @@
     <string name="placepage_remove_stop">Eliminar parada</string>
     <string name="placepage_add_stop">Engadir parada</string>
     <string name="dialog_error_storage_title">Problema de acceso ao almacenamento</string>
-    <string name="dialog_error_storage_message">Non se pode acceder ao almacenamento externo. É posible que a tarxeta SD fose eliminada, danada ou que o sistema de ficheiros sexa só de lectura. Comprobe a súa tarxeta SD ou póñase en contacto connosco en support@comaps.app</string>
+    <string name="dialog_error_storage_message">Non se pode acceder ao almacenamento externo. É posible que a tarxeta SD fose eliminada, danada ou que o sistema de ficheiros sexa só de lectura. Comprobe a súa tarxeta SD ou póñase en contacto connosco en https://github.com/Pirrotto/pimaps/issues</string>
     <string name="error_enter_correct_name">Por favor, introduza o nome correcto</string>
     <string name="bookmark_lists_show_all">Amosar todo</string>
     <string name="bookmarks_create_new_group">Crear nova lista</string>
@@ -425,7 +424,6 @@
     <string name="enable_show_on_lock_screen_description">Cando se activa, non ten que desbloquear o dispositivo para executar a aplicación.</string>
     <string name="change_map_locale">Idioma do mapa</string>
     <string name="splash_subtitle">Datos do mapa de OpenStreetMap</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
     <string name="app_tip_00">Grazas por utilizar os nosos mapas creados pola comunidade!</string>
     <string name="app_tip_01">Coas súas doazóns e apoio, podemos crear os mellores mapas do mundo!</string>
     <string name="app_tip_02">Gústalle a nosa aplicación? Por favor doe para apoiar o seu desenvolvemento! Aínda non lle gusta? Díganos por que e arranxarémolo!</string>
@@ -470,7 +468,6 @@
     <string name="settings">Configuración</string>
     <string name="next_button">Seguinte</string>
     <string name="editor_report_problem_send_button">Enviar</string>
-    <string name="translated_om_site_url">https://comaps.app/gl/</string>
     <string name="category_shopping">Compras</string>
     <string name="placepage_distance">Distancia</string>
     <string name="category_toilet">Baño</string>
@@ -557,7 +554,7 @@
     <string name="saved">Gardado</string>
     <string name="pref_left_button_disable">Desactivar</string>
     <string name="pref_left_button_title">Configurar botón esquerdo</string>
-    <string name="app_site_url">https://comaps.app/gl/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="about_help">Sobre e Axuda</string>
     <string name="bicycle">En bicicleta</string>
     <string name="vehicle">Vehículo</string>

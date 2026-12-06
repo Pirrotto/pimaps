@@ -135,7 +135,7 @@
     <string name="description">Noti</string>
     <!-- Email Subject when sharing bookmark list -->
     <string name="share_bookmarks_email_subject">PiMaps bookmarks maqsuma miegħek</string>
-    <string name="share_bookmarks_email_body">Helow! \n \nMehmuża huma il-bookmarks; iftaħhom ġo PiMaps. Jekk mhuwiex installat tista tniżżlu min hawn: https://www.comaps.app/download/ \n \nĦu pjaċir ivvjaġġa ġo PiMaps!</string>
+    <string name="share_bookmarks_email_body">Helow! \n \nMehmuża huma il-bookmarks; iftaħhom ġo PiMaps. Jekk mhuwiex installat tista tniżżlu min hawn: https://github.com/Pirrotto/pimaps/releases \n \nĦu pjaċir ivvjaġġa ġo PiMaps!</string>
     <!-- message title of loading file -->
     <string name="load_kmz_title">Tgħobijja tal-bookmarks</string>
     <!-- Kmz file successful loading -->
@@ -155,7 +155,7 @@
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">It-tniżżil tal-mappa qed isir bħalissa</string>
     <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://comaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">Ara il-lokażżjoni kurrenti tiegħi ġo PiMaps! %1$s or %2$s M\'għandekx mapep offlajn? Niżżel hawn: https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">Ara il-lokażżjoni kurrenti tiegħi ġo PiMaps! %1$s or %2$s M\'għandekx mapep offlajn? Niżżel hawn: https://github.com/Pirrotto/pimaps/releases</string>
     <!-- Subject for emailed position -->
     <string name="my_position_share_email_subject">Merħba, ara il-lokażżjoni kurrenti tiegħi fuq il-mappa ta\'PiMaps!</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
@@ -348,7 +348,7 @@
     <string name="button_plan">Pjan</string>
     <string name="placepage_add_stop">Żid Waqfa</string>
     <string name="dialog_error_storage_title">Problema tal-aċċess għall-ħażna</string>
-    <string name="dialog_error_storage_message">Il-ħżin estern mhuwiex aċċessibbli. Il-kard tal-SD setgħet tneħħiet, saritilha l-ħsara, jew is-sistema tal-fajl tinqara biss. Jekk jogħġbok, iċċekkja l-karta tal-SD tiegħek jew ikkuntattjana fuq support@comaps.app</string>
+    <string name="dialog_error_storage_message">Il-ħżin estern mhuwiex aċċessibbli. Il-kard tal-SD setgħet tneħħiet, saritilha l-ħsara, jew is-sistema tal-fajl tinqara biss. Jekk jogħġbok, iċċekkja l-karta tal-SD tiegħek jew ikkuntattjana fuq https://github.com/Pirrotto/pimaps/issues</string>
     <string name="error_enter_correct_name">Daħħal isem korrett</string>
     <string name="bookmark_lists">Listi</string>
     <string name="bookmark_lists_hide_all">Aħbi kollox</string>
@@ -615,13 +615,10 @@
     <string name="read_in_wikipedia">Wikipedia</string>
     <string name="wikimedia_commons">Wikimedia Commons</string>
     <string name="twentyfour_seven">24/7</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
     <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/About_OpenStreetMap</string>
-    <string name="translated_om_site_url">https://comaps.app/</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
     <string name="panoramax">Ritratt Panoramax</string>
-    <string name="app_site_url">https://comaps.app/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="saved">Salvat</string>
     <string name="about_headline">Proġett miftuħ u imsaħħaħ mill-komunità</string>
     <string name="google_play_services">Servizz ta\' Lokazzjoni Google Fused</string>

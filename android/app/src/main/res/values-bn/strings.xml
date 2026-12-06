@@ -11,12 +11,9 @@
     <string name="search_map">মানচিত্রে খুঁজুন</string>
     <string name="kilometres">কিলোমিটার</string>
     <string name="downloading">ডাউনলোডরত…</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
     <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/About_OpenStreetMap</string>
-    <string name="translated_om_site_url">https://comaps.app/</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
-    <string name="app_site_url">https://comaps.app/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="location_is_disabled_long_text">আপনার ডিভাইস বা অ্যাপ এর সব লোকেশন পরিষেবা বন্ধ করা আছে। দয়া করে সেটিংস থেকে চালু করুন।</string>
     <string name="close">বন্ধ করুন</string>
     <string name="download">ডাউনলোড</string>
@@ -106,8 +103,8 @@
     <string name="maps_storage">মানচিত্রগুলি রাখার যায়গা বেছে নিন</string>
     <string name="maps_storage_summary">ফোল্ডার বেছে মানচিত্রগুলি ডাউনলোড করুন</string>
     <string name="share_bookmarks_email_subject">আমার PiMaps-এর প্রিয় তালিকা</string>
-    <string name="share_bookmarks_email_body">হ্যালো!\n\nআমি আমার PiMaps-এর প্রিয় তালিকা এখানে সংযোজন করলাম। যদি এটি আপনার কাছে ইনস্টল না করা থাকে, তাহলে আপনি এখান থেকে ডাউনলোড করতে পারেন: https://www.comaps.app/download/\n\nCoMaps-এর সঙ্গে ভ্রমণ উপভোগ করুন!</string>
-    <string name="my_position_share_sms">আমার বর্তমান অবস্থানটি PiMaps-এ দেখুন! %1$s বা %2$s আপনার কাছে অফলাইন মানচিত্র নেই? এইখান থেকে ডাউনলোড করুন: https://www.comaps.app/download/</string>
+    <string name="share_bookmarks_email_body">হ্যালো!\n\nআমি আমার PiMaps-এর প্রিয় তালিকা এখানে সংযোজন করলাম। যদি এটি আপনার কাছে ইনস্টল না করা থাকে, তাহলে আপনি এখান থেকে ডাউনলোড করতে পারেন: https://github.com/Pirrotto/pimaps/releases\n\nCoMaps-এর সঙ্গে ভ্রমণ উপভোগ করুন!</string>
+    <string name="my_position_share_sms">আমার বর্তমান অবস্থানটি PiMaps-এ দেখুন! %1$s বা %2$s আপনার কাছে অফলাইন মানচিত্র নেই? এইখান থেকে ডাউনলোড করুন: https://github.com/Pirrotto/pimaps/releases</string>
     <string name="cant_change_this_setting">ক্ষমা করুন, মানচিত্র রাখার সেটিংগুলি আপাতত বন্ধ রাখা আছে</string>
     <string name="settings">সেটিংস</string>
     <string name="edit">সম্পাদন করুন</string>

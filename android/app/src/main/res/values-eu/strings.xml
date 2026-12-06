@@ -149,7 +149,7 @@
     <string name="description">Oharrak</string>
     <!-- Email Subject when sharing bookmark list -->
     <string name="share_bookmarks_email_subject">PiMaps markagailuak zurekin partekatu dira</string>
-    <string name="share_bookmarks_email_body">Kaixo! \nNire markagailuak PiMaps aplikazioan erantsi ditut. Mesedez, ireki itzazu PiMaps instalatuta baduzu. Edo, ez baduzu, deskargatu aplikazioa zure iOS edo Android gailurako esteka hau jarraituz: https://www.comaps.app/download/ \n \nGozatu bidaiatzen PiMaps-ekin!</string>
+    <string name="share_bookmarks_email_body">Kaixo! \nNire markagailuak PiMaps aplikazioan erantsi ditut. Mesedez, ireki itzazu PiMaps instalatuta baduzu. Edo, ez baduzu, deskargatu aplikazioa zure iOS edo Android gailurako esteka hau jarraituz: https://github.com/Pirrotto/pimaps/releases \n \nGozatu bidaiatzen PiMaps-ekin!</string>
     <!-- message title of loading file -->
     <string name="load_kmz_title">Gogokoak kargatzen</string>
     <!-- Kmz file successful loading -->
@@ -169,7 +169,7 @@
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">Mapak deskargatzen ari dira</string>
     <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://comaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">Ikusi nire uneko kokapena PiMaps-en! %1$s edo %2$s Ez al duzu lineaz kanpoko maparik? Deskargatu hemendik: https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">Ikusi nire uneko kokapena PiMaps-en! %1$s edo %2$s Ez al duzu lineaz kanpoko maparik? Deskargatu hemendik: https://github.com/Pirrotto/pimaps/releases</string>
     <!-- Subject for emailed position -->
     <string name="my_position_share_email_subject">Ikusi nire uneko kokapena PiMaps mapan!</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
@@ -553,7 +553,7 @@
     <string name="placepage_remove_stop">Kendu geltokia</string>
     <string name="placepage_add_stop">Gehitu geltokia</string>
     <string name="dialog_error_storage_title">Biltegiratze sarbidearen arazoa</string>
-    <string name="dialog_error_storage_message">Kanpoko biltegiratzea ez dago erabilgarri; Baliteke SD txartela kendu edo hondatuta egotea, edo fitxategi sistema irakurtzeko soilik izatea. Mesedez, begiratu edo idatzi iezaguzu support@comaps.app helbidera</string>
+    <string name="dialog_error_storage_message">Kanpoko biltegiratzea ez dago erabilgarri; Baliteke SD txartela kendu edo hondatuta egotea, edo fitxategi sistema irakurtzeko soilik izatea. Mesedez, begiratu edo idatzi iezaguzu https://github.com/Pirrotto/pimaps/issues helbidera</string>
     <string name="setting_emulate_bad_storage">Emulatu kaltetutako biltegiratzea</string>
     <string name="error_enter_correct_name">Mesedez, idatzi baliozko izen bat</string>
     <string name="bookmark_lists">Zerrendak</string>
@@ -718,8 +718,6 @@
     <string name="change_map_locale">Maparen hizkuntza</string>
     <!-- OpenStreetMap text on splash screen -->
     <string name="splash_subtitle">OpenStreetMap-eko mapa-datuak</string>
-    <!-- Translated CoMaps site, add new translations here: https://translate.codeberg.org/projects/comaps/website -->
-    <string name="translated_om_site_url">https://comaps.app/eu/</string>
     <!-- App Tip #00 -->
     <string name="app_tip_00">Eskerrik asko gure komunitateak eraikitako mapak erabiltzeagatik!</string>
     <!-- App tip #01 -->
@@ -808,14 +806,12 @@
     <string name="nav_auto">Nabigazioan automatikoa</string>
     <string name="comma_separated_pair">%1$s, %2$s</string>
     <string name="wikimedia_commons">Wikimedia Commons</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
     <string name="read_in_wikipedia">Wikipedia</string>
     <string name="level_value_generic">Maila: %s</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
     <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/About_OpenStreetMap</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
     <string name="saved">Gordeta</string>
-    <string name="app_site_url">https://comaps.app/eu/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="pref_left_button_disable">Desgaitu</string>
     <string name="pref_left_button_title">Ezkerreko botoiaren ezarpena</string>
     <string name="about_help">Honi buruz eta Laguntza</string>

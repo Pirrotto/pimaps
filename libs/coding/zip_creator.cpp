@@ -81,9 +81,9 @@ bool CreateZipFromFiles(std::vector<std::string> const & files, std::vector<std:
       if (!strings::IsASCIIString(fileInArchive))
       {
         if (suffix == 0)
-          fileInArchive = "CoMaps.kml";
+          fileInArchive = "PiMaps.kml";  // PiMaps: own name in exported files.
         else
-          fileInArchive = "CoMaps_" + std::to_string(suffix) + ".kml";
+          fileInArchive = "PiMaps_" + std::to_string(suffix) + ".kml";
         ++suffix;
       }
       zip::FileInfo fileInfo = {};

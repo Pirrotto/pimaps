@@ -147,7 +147,7 @@
     <string name="description">ملاحظات</string>
     <!-- Email Subject when sharing bookmark list -->
     <string name="share_bookmarks_email_subject">مفضلاتي على PiMaps</string>
-    <string name="share_bookmarks_email_body">مرحبًا!\n\nالمرفقات هي مفضلاتي؛ يُرجى فتحها في PiMaps. إذا لم يكن لديكه مثبتًا، يمكنك تنزيله من هنا: https://www.comaps.app/download/\n\nاستمتع بالسفر مع PiMaps!</string>
+    <string name="share_bookmarks_email_body">مرحبًا!\n\nالمرفقات هي مفضلاتي؛ يُرجى فتحها في PiMaps. إذا لم يكن لديكه مثبتًا، يمكنك تنزيله من هنا: https://github.com/Pirrotto/pimaps/releases\n\nاستمتع بالسفر مع PiMaps!</string>
     <!-- message title of loading file -->
     <string name="load_kmz_title">يحمل المفضلات</string>
     <!-- Kmz file successful loading -->
@@ -167,7 +167,7 @@
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">جارٍ تنزيل الخريطة الآن</string>
     <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://comaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">تفقد موقعي الحالي على PiMaps! %1$s أو %2$s. ليس لديك أي خرائط تعمل بدون الاتصال بالإنترنت مثبتة على جهازك؟ نزّلها من هنا: https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">تفقد موقعي الحالي على PiMaps! %1$s أو %2$s. ليس لديك أي خرائط تعمل بدون الاتصال بالإنترنت مثبتة على جهازك؟ نزّلها من هنا: https://github.com/Pirrotto/pimaps/releases</string>
     <!-- Subject for emailed position -->
     <string name="my_position_share_email_subject">مرحبًا، تحقق من موقعي الحالي على خريطة PiMaps!</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
@@ -549,7 +549,7 @@
     <string name="placepage_remove_stop">أزِل نقطة توقف</string>
     <string name="placepage_add_stop">أضف نقطة توقف</string>
     <string name="dialog_error_storage_title">مشكلة الوصول للتخزين</string>
-    <string name="dialog_error_storage_message">التخزين الخارجي غير متوفر، ربما تمت إزالة بطاقة SD، أو أنها تالفة أو نظام الملفات للقراءة فقط. يُرجى إفحاصه أو راسلنا على support@comaps.app</string>
+    <string name="dialog_error_storage_message">التخزين الخارجي غير متوفر، ربما تمت إزالة بطاقة SD، أو أنها تالفة أو نظام الملفات للقراءة فقط. يُرجى إفحاصه أو راسلنا على https://github.com/Pirrotto/pimaps/issues</string>
     <string name="setting_emulate_bad_storage">محاكاة التخزين السيء</string>
     <string name="error_enter_correct_name">يُرجى إدخال اسم صحيح</string>
     <string name="bookmark_lists">القوائم المفضلة</string>
@@ -814,13 +814,10 @@
     <string name="uri_open_location_failed">لم تثبت أي تطبيق يمكنه فتح الموقع</string>
     <!-- preference string for using auto theme only in navigation mode -->
     <string name="nav_auto">تلقائي في التنقل</string>
-    <string name="translated_om_site_url">https://comaps.app/ar</string>
-    <string name="telegram_url">https://t.me/CoMapsApp</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app</string>
     <string name="wikimedia_commons">ويكيميديا كومنز</string>
     <string name="panoramax">صورة Panoramax</string>
-    <string name="app_site_url">https://comaps.app/ar</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="saved">حُفظ</string>
     <string name="delete_track_dialog_title">احذف %s؟</string>
     <string name="pref_left_button_disable">عطِّل</string>

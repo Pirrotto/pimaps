@@ -149,7 +149,7 @@
     <string name="description">Notatki</string>
     <!-- Email Subject when sharing bookmark list -->
     <string name="share_bookmarks_email_subject">Moje ulubione miejsca z PiMaps</string>
-    <string name="share_bookmarks_email_body">Cześć! \n \nZałączam moje ulubione miejsca - otworzysz je w aplikacji PiMaps. Jeżeli nie masz tej aplikacji, możesz ją pobrać stąd: https://www.comaps.app/download/ \n \nMiłego podróżowania z PiMaps!</string>
+    <string name="share_bookmarks_email_body">Cześć! \n \nZałączam moje ulubione miejsca - otworzysz je w aplikacji PiMaps. Jeżeli nie masz tej aplikacji, możesz ją pobrać stąd: https://github.com/Pirrotto/pimaps/releases \n \nMiłego podróżowania z PiMaps!</string>
     <!-- message title of loading file -->
     <string name="load_kmz_title">Wczytywanie Ulubionych</string>
     <!-- Kmz file successful loading -->
@@ -169,7 +169,7 @@
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">Trwa pobieranie mapy</string>
     <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://comaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">Hej, spójrz na moją aktualną lokalizację w PiMaps! %1$s lub %2$s Nie masz map offline? Pobierz tutaj: https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">Hej, spójrz na moją aktualną lokalizację w PiMaps! %1$s lub %2$s Nie masz map offline? Pobierz tutaj: https://github.com/Pirrotto/pimaps/releases</string>
     <!-- Subject for emailed position -->
     <string name="my_position_share_email_subject">Hej, sprawdź moją aktualną lokalizację na mapie PiMaps!</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
@@ -556,7 +556,7 @@
     <string name="placepage_remove_stop">Usuń postój</string>
     <string name="placepage_add_stop">Dodaj postój</string>
     <string name="dialog_error_storage_title">Problem z dostępem do pamięci masowej</string>
-    <string name="dialog_error_storage_message">Zewnętrzny nośnik pamięci masowej jest niedostępny. Prawdopodobnie usunięto lub uszkodzono kartę SD bądź jej system plików służy tylko do odczytu. Zweryfikuj to i skontaktuj się z nami pod adresem support@comaps.app</string>
+    <string name="dialog_error_storage_message">Zewnętrzny nośnik pamięci masowej jest niedostępny. Prawdopodobnie usunięto lub uszkodzono kartę SD bądź jej system plików służy tylko do odczytu. Zweryfikuj to i skontaktuj się z nami pod adresem https://github.com/Pirrotto/pimaps/issues</string>
     <string name="setting_emulate_bad_storage">Emuluj wadliwą pamięć masową</string>
     <string name="error_enter_correct_name">Wprowadź poprawną nazwę</string>
     <string name="bookmark_lists">Listy ulubionych</string>
@@ -727,8 +727,6 @@
     <string name="change_map_locale">Język mapy</string>
     <!-- OpenStreetMap text on splash screen -->
     <string name="splash_subtitle">Dane mapy z OpenStreetMap</string>
-    <!-- Translated CoMaps site, add new translations here: https://translate.codeberg.org/projects/comaps/website -->
-    <string name="translated_om_site_url">https://comaps.app/pl/</string>
     <!-- Link to OSM wiki for Editor, Profile and About pages -->
     <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/Pl:Wstęp</string>
     <!-- App Tip #00 -->
@@ -818,15 +816,13 @@
     <!-- preference string for using auto theme only in navigation mode -->
     <string name="nav_auto">Automatyczna nawigacja</string>
     <string name="level_value_generic">Piętro: %s</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
     <string name="comma_separated_pair">%1$s, %2$s</string>
     <string name="wikimedia_commons">Wikimedia Commons</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
     <string name="navigation_stop_button">Stop</string>
     <string name="panoramax">Obraz Panoramax</string>
     <string name="saved">Zapisano</string>
-    <string name="app_site_url">https://comaps.app/pl/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="pref_left_button_disable">Wyłącz</string>
     <string name="vehicle">Pojazd</string>
     <string name="bicycle">Rower</string>

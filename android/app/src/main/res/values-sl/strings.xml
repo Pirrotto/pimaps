@@ -30,7 +30,7 @@
     <string name="dialog_routing_location_turn_on">Omogoči zaznavanje položaja</string>
     <string name="download_over_mobile_message">To je lahko precej drago z nekaterimi mobilnimi naročninami ali če gostujete v tujem mobilnem omrežju.</string>
     <string name="error_enter_correct_house_number">Vnesite veljavno številko stavbe</string>
-    <string name="app_site_url">https://comaps.app/sl/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="disconnect_usb_cable">Pred uporabo PiMaps iztaknite kabel USB ali vstavite spominsko kartico</string>
     <string name="not_enough_free_space_on_sdcard">Pred uporabo aplikacije najprej sprostite nekaj prostora na SD kartici/USB shrambi</string>
     <string name="download_resources">Preden začnete uporabljati aplikacijo, najprej prenesite pregledni zemljevid sveta na svojo napravo. \nZemljevid bo porabil %s prostora.</string>
@@ -81,7 +81,7 @@
     <string name="category_rv">Prostori za avtodome</string>
     <string name="description">Pripis</string>
     <string name="share_bookmarks_email_subject">Moji zaznamki PiMaps</string>
-    <string name="share_bookmarks_email_body">Živjo! \n \nV priponki so moji zaznamki. Prosim, odpri jih v orodju PiMaps. Če ga še nisi namestil, ga lahko preneseš tukaj: https://www.comaps.app/download/ \n \nUživaj v potovanju s PiMaps!</string>
+    <string name="share_bookmarks_email_body">Živjo! \n \nV priponki so moji zaznamki. Prosim, odpri jih v orodju PiMaps. Če ga še nisi namestil, ga lahko preneseš tukaj: https://github.com/Pirrotto/pimaps/releases \n \nUživaj v potovanju s PiMaps!</string>
     <string name="load_kmz_title">Nalaganje zaznamkov</string>
     <string name="load_kmz_successful">Zaznamki so uspešno naloženi! Najdete jih lahko na zemljevidu ali v upravitelju Zaznamkov.</string>
     <string name="load_kmz_failed">Zaznamkov ni bilo mogoče naložiti. Datoteka je morda okvarjena.</string>
@@ -92,7 +92,7 @@
     <string name="cant_change_this_setting">Žal so nastavitve shranjevanja zemljevidov trenutno onemogočene</string>
     <string name="downloading_is_active">Poteka prenašanje zemljevida</string>
     <string name="bookmarks_and_tracks">Zaznamki</string>
-    <string name="my_position_share_sms">Oglej si moj trenutni položaj na PiMaps! %1$s ali %2$s Nimaš zemljevidov brez povezave? Prenesi jih tukaj: https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">Oglej si moj trenutni položaj na PiMaps! %1$s ali %2$s Nimaš zemljevidov brez povezave? Prenesi jih tukaj: https://github.com/Pirrotto/pimaps/releases</string>
     <string name="my_position_share_email_subject">Živjo, poglej si moj trenutni položaj na zemljevidu PiMaps!</string>
     <string name="share">Deli</string>
     <string name="email">E-pošta</string>
@@ -377,7 +377,7 @@
     <string name="placepage_add_stop">Dodaj postanek</string>
     <string name="saved">Shranjeno</string>
     <string name="dialog_error_storage_title">Težava z dostopom do pomnilnika</string>
-    <string name="dialog_error_storage_message">Zunanja shramba ni dostopna. SD kartica je bila morda odstranjena, je poškodovana ali pa datotečni sistem ne podpira zapisovanja. Preverite svojo SD kartico ali stopite v stik z nami prek support@comaps.app</string>
+    <string name="dialog_error_storage_message">Zunanja shramba ni dostopna. SD kartica je bila morda odstranjena, je poškodovana ali pa datotečni sistem ne podpira zapisovanja. Preverite svojo SD kartico ali stopite v stik z nami prek https://github.com/Pirrotto/pimaps/issues</string>
     <string name="setting_emulate_bad_storage">Emuliraj pokvarjeno shrambo</string>
     <string name="error_enter_correct_name">Vnesite pravilno ime</string>
     <string name="bookmark_lists">Seznam zaznamkov</string>
@@ -514,8 +514,6 @@
     <string name="enable_show_on_lock_screen_description">Kadar je to omogočeno, bo orodje delovalo na zaslonu tudi, ko bo naprava zaklenjena.</string>
     <string name="change_map_locale">Jezik zemljevida</string>
     <string name="splash_subtitle">Kartografski podatki OpenStreetMap</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
     <string name="comma_separated_pair">%1$s, %2$s</string>
     <string name="app_tip_00">Hvala, ker uporabljate naše javno narejene zemljevide!</string>
@@ -538,7 +536,6 @@
     <string name="prefs_languages_information_off">Za nekatere jezike boste morali namestiti sintetizator govora ali dodatni jezikovni paket iz trgovine z orodji (Google Play, Galaxy Store, App Gallery, FDroid).\nOdprite nastavitve naprave → Jezik in vnos → Govor → Izhod besedila v govor.\nTukaj lahko upravljate nastavitve za sintezo govora (na primer prenesete jezikovni paket za uporabo brez povezave) in izberete drug gonilnik za pretvorbo besedila v govor.</string>
     <string name="category_desc_more">… več</string>
     <string name="avoid_steps">Izogni se stopnicam</string>
-    <string name="translated_om_site_url">https://comaps.app/</string>
     <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/About_OpenStreetMap</string>
     <string name="car_used_on_the_car_screen">Trenutno uporabljate PiMaps na zaslonu vozila</string>
     <string name="aa_connected_title">Trenutno ste povezani z Android Auto</string>

@@ -145,7 +145,7 @@
     <string name="description">Нататкі</string>
     <!-- Email Subject when sharing bookmark list -->
     <string name="share_bookmarks_email_subject">З вамі падзяліліся закладкамі Ogranic Maps</string>
-    <string name="share_bookmarks_email_body">Вітаю! \n \nУ далучаным файле мае закладкі з праграмы PiMaps. Калі ласка, адкрыйце іх, калі ў вас усталяваны PiMaps. Калі не, спампуйце праграму для вашай прылады iOS альбо Andriod па спасылцы: https://www.comaps.app/download/ \n \nПрыемных падарожжаў з PiMaps!</string>
+    <string name="share_bookmarks_email_body">Вітаю! \n \nУ далучаным файле мае закладкі з праграмы PiMaps. Калі ласка, адкрыйце іх, калі ў вас усталяваны PiMaps. Калі не, спампуйце праграму для вашай прылады iOS альбо Andriod па спасылцы: https://github.com/Pirrotto/pimaps/releases \n \nПрыемных падарожжаў з PiMaps!</string>
     <!-- message title of loading file -->
     <string name="load_kmz_title">Загрузка закладак</string>
     <!-- Kmz file successful loading -->
@@ -163,7 +163,7 @@
     <!-- Alert message that we can't run Map Storage settings due to some reasons. -->
     <string name="cant_change_this_setting">На жаль, налады сховішча карты зараз адключаны.</string>
     <!-- Alert message that downloading is in progress. -->
-    <string name="my_position_share_sms">Гэй, глядзі дзе я зараз на карце PiMaps! %1$s або %2$s Няма афлайн-карт? Спампуй тут: https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">Гэй, глядзі дзе я зараз на карце PiMaps! %1$s або %2$s Няма афлайн-карт? Спампуй тут: https://github.com/Pirrotto/pimaps/releases</string>
     <!-- Subject for emailed position -->
     <string name="my_position_share_email_subject">Гэй, глядзі дзе я зараз на мапе PiMaps!</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
@@ -539,7 +539,7 @@
     <string name="placepage_remove_stop">Выдаліць прыпынак</string>
     <string name="placepage_add_stop">Дадаць прыпынак</string>
     <string name="dialog_error_storage_title">Праблема з доступам да сховішча</string>
-    <string name="dialog_error_storage_message">Знешняе сховішча недаступна. Магчыма, SD-карта была вынята або пашкоджана ці файлавая сістэма даступна толькі для чытання. Праверце SD-карту або зважыцеся з намі праз support@comaps.app</string>
+    <string name="dialog_error_storage_message">Знешняе сховішча недаступна. Магчыма, SD-карта была вынята або пашкоджана ці файлавая сістэма даступна толькі для чытання. Праверце SD-карту або зважыцеся з намі праз https://github.com/Pirrotto/pimaps/issues</string>
     <string name="setting_emulate_bad_storage">Эмуляваць дрэннае сховішча</string>
     <string name="error_enter_correct_name">Увядзіце правільную назву</string>
     <string name="bookmark_lists">Спісы</string>
@@ -701,9 +701,6 @@
     <!-- OpenStreetMap text on splash screen -->
     <string name="splash_subtitle">Даныя карты з OpenStreetMap</string>
     <!-- Telegram group url for the "?" About page -->
-    <string name="telegram_url">https://t.me/CoMaps_RU</string>
-    <!-- Translated CoMaps site -->
-    <string name="translated_om_site_url">https://comaps.app/ru/</string>
     <!-- App Tip #00 -->
     <string name="app_tip_00">Дзякуй за выкарыстанне нашых карт, створаных супольнасцю!</string>
     <!-- App tip #01 -->
@@ -810,8 +807,7 @@
     <string name="wikimedia_commons">Вікісховішча</string>
     <string name="comma_separated_pair">%1$s, %2$s</string>
     <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/RU:О_проекте</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
     <string name="panoramax">Фота Panoramax</string>
-    <string name="app_site_url">https://comaps.app/ru/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="saved">Захавана</string>
 </resources>

@@ -510,7 +510,7 @@
     <string name="placepage_remove_stop">Премахване на спирка</string>
     <string name="placepage_add_stop">Добавяне на спирка</string>
     <string name="dialog_error_storage_title">Проблем с достъпа до хранилището</string>
-    <string name="dialog_error_storage_message">Външната памет на устройството не е налична, SD картата може да е била извадена, повредена или файловата система е само за четене. Проверете това и се свържете с нас support@comaps.app</string>
+    <string name="dialog_error_storage_message">Външната памет на устройството не е налична, SD картата може да е била извадена, повредена или файловата система е само за четене. Проверете това и се свържете с нас https://github.com/Pirrotto/pimaps/issues</string>
     <string name="setting_emulate_bad_storage">Емулация на грешки с външна памет</string>
     <string name="error_enter_correct_name">Моля, въведете правилно име</string>
     <string name="bookmark_lists">Списъци</string>
@@ -741,8 +741,6 @@
     <string name="money">Пари</string>
     <string name="parkings">Паркинги</string>
     <string name="fuel_places">Бензиностанции</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
     <string name="moreyear_ago_sorttype">Преди повече от година</string>
     <string name="deep_orange">Тъмно Оранжево</string>
     <string name="maps_storage_free_size">%1$s свободни от %2$s</string>
@@ -763,7 +761,6 @@
     <string name="miles_per_hour">мили/ч</string>
     <string name="animals">Животни</string>
     <string name="buildings">Сгради</string>
-    <string name="translated_om_site_url">https://comaps.app/</string>
     <string name="hotels">Хотели</string>
     <string name="others_sorttype">Други</string>
     <string name="month_ago_sorttype">Преди месец</string>
@@ -773,7 +770,7 @@
     <string name="downloader_loading_ios">Изтегляне</string>
     <string name="wikimedia_commons">Общомедия</string>
     <string name="panoramax">Panoramax Снимка</string>
-    <string name="app_site_url">https://comaps.app/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="saved">Запазено</string>
     <string name="about_headline">Отворен проект, захранван от общността</string>
 </resources>

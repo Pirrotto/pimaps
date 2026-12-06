@@ -145,7 +145,7 @@
     <string name="description">Informazioni</string>
     <!-- Email Subject when sharing bookmark list -->
     <string name="share_bookmarks_email_subject">I miei luoghi preferiti su PiMaps</string>
-    <string name="share_bookmarks_email_body">Ciao!\n\nIn allegato ci sono i miei luoghi preferiti; aprili con PiMaps. Se non hai installato l\'applicazione puoi farlo da qui: https://www.comaps.app/download/\n\nDivertiti a viaggiare con PiMaps!</string>
+    <string name="share_bookmarks_email_body">Ciao!\n\nIn allegato ci sono i miei luoghi preferiti; aprili con PiMaps. Se non hai installato l\'applicazione puoi farlo da qui: https://github.com/Pirrotto/pimaps/releases\n\nDivertiti a viaggiare con PiMaps!</string>
     <!-- message title of loading file -->
     <string name="load_kmz_title">Caricamento luoghi preferiti</string>
     <!-- Kmz file successful loading -->
@@ -165,7 +165,7 @@
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">Scaricamento mappa in corso</string>
     <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://comaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">Guarda la mia posizione in PiMaps! %1$s o %2$s Non hai scaricato l\'app? La puoi scaricare da qui: https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">Guarda la mia posizione in PiMaps! %1$s o %2$s Non hai scaricato l\'app? La puoi scaricare da qui: https://github.com/Pirrotto/pimaps/releases</string>
     <!-- Subject for emailed position -->
     <string name="my_position_share_email_subject">Guarda dove mi trovo ora su PiMaps!</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
@@ -550,7 +550,7 @@
     <string name="placepage_remove_stop">Rimuovi sosta</string>
     <string name="placepage_add_stop">Aggiungi sosta</string>
     <string name="dialog_error_storage_title">Problema di accesso alla memoria</string>
-    <string name="dialog_error_storage_message">Memoria esterna non disponibile. Probabilmente la scheda SD è stata rimossa, danneggiata o il file system è di sola lettura. Controlla la tua scheda SD o contattaci a support@comaps.app</string>
+    <string name="dialog_error_storage_message">Memoria esterna non disponibile. Probabilmente la scheda SD è stata rimossa, danneggiata o il file system è di sola lettura. Controlla la tua scheda SD o contattaci a https://github.com/Pirrotto/pimaps/issues</string>
     <string name="setting_emulate_bad_storage">Simula memoria danneggiata</string>
     <string name="error_enter_correct_name">Inserire un nome corretto</string>
     <string name="bookmark_lists">Elenco dei preferiti</string>
@@ -716,8 +716,6 @@
     <string name="splash_subtitle">Dati della mappa da OpenStreetMap</string>
     <!-- A link to the TTS FAQ -->
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
-    <!-- Translated CoMaps site, add new translations here: https://translate.codeberg.org/projects/comaps/website -->
-    <string name="translated_om_site_url">https://comaps.app/it/</string>
     <!-- Link to OSM wiki for Editor, Profile and About pages -->
     <string name="osm_wiki_about_url">https://wiki.openstreetmap.org/wiki/IT:About_OpenStreetMap</string>
     <!-- App Tip #00 -->
@@ -815,11 +813,9 @@
     <string name="move_maps_error">Errore durante lo spostamento dei file delle mappe</string>
     <string name="hour">h</string>
     <string name="comma_separated_pair">%1$s, %2$s</string>
-    <string name="app_site_url">https://comaps.app/it/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="error_enter_correct_fediverse_page">Inserisci un nome utente o un indirizzo web Mastodon valido</string>
     <string name="error_enter_correct_bluesky_page">Inserisci un nome utente o un indirizzo web Bluesky valido</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
     <string name="saved">Salvato</string>
     <string name="pref_left_button_title">Configurazione del bottone di sinistra</string>
     <string name="pref_left_button_disable">Disattiva</string>
@@ -990,4 +986,5 @@
     <string name="place_reviews">%1$s recensioni</string>
     <string name="reviews_by_mangrove">Recensioni da Mangrove</string>
     <string name="internet_unavailable">Nessuna connessione a Internet</string>
+    <string name="crash_explainer"><![CDATA[Si è verificato un errore in PiMaps. Puoi segnalarlo su <a href="https://github.com/Pirrotto/pimaps/issues">GitHub</a> per aiutarci a risolverlo. Dai log esportati dall'app vengono tolti posizioni, chiavi e testi personali; vedi la <a href="https://github.com/Pirrotto/pimaps/blob/main/PRIVACY.md">pagina privacy</a>.]]></string>
 </resources>

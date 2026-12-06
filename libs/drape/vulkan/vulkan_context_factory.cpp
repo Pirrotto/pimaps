@@ -87,7 +87,7 @@ VulkanContextFactory::VulkanContextFactory(uint32_t appVersionCode, int sdkVersi
   appInfo.apiVersion = VK_MAKE_VERSION(1, 0, 0);
   appInfo.applicationVersion = appVersionCode;
   appInfo.engineVersion = appVersionCode;
-  appInfo.pApplicationName = "CoMaps";
+  appInfo.pApplicationName = "PiMaps";  // PiMaps
   appInfo.pEngineName = "Drape Engine";
 
   bool enableDiagnostics = false;

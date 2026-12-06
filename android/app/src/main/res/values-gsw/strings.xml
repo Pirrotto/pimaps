@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_site_url">https://comaps.app/gsw/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="back">Zrugg</string>
     <string name="cancel">Abbräche</string>
     <string name="delete">Lösche</string>
@@ -43,7 +43,7 @@
     <string name="learn_more">Wiiteri Informatione</string>
     <string name="routing_add_finish_point">Nutz d Suechi oder tipp uf d Charte, zum en Ziilpunkt hinzuezfüege</string>
     <string name="placepage_add_stop">Stopp hinzuefüege</string>
-    <string name="dialog_error_storage_message">De externi Speicher isch nöd verfüegbar, eventuell isch d SD-Charte entfernt worde oder sie isch beschädigt oder s Dateisystem isch schriibgschützt. Überprüef das bitte oder kontaktier eus under support@comaps.app</string>
+    <string name="dialog_error_storage_message">De externi Speicher isch nöd verfüegbar, eventuell isch d SD-Charte entfernt worde oder sie isch beschädigt oder s Dateisystem isch schriibgschützt. Überprüef das bitte oder kontaktier eus under https://github.com/Pirrotto/pimaps/issues</string>
     <string name="bookmarks_error_title_list_name_already_taken">De Name isch scho vergeh</string>
     <string name="define_to_avoid_btn">Routeoptione iistelle</string>
     <string name="no">Nei</string>
@@ -196,7 +196,7 @@
     <string name="unknown_current_position">Din Standort het nonig chönne ermittlet werde</string>
     <string name="cant_change_this_setting">Leider sind d Iistellige für d Chartespeicherig aktuell deaktiviert</string>
     <string name="downloading_is_active">D Charte wird abeglade</string>
-    <string name="my_position_share_sms">Lueg dir min aktuelle Standort uf PiMaps aa! %1$s oder %2$s Kei Offline-Charte installiert? Da abelade: https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">Lueg dir min aktuelle Standort uf PiMaps aa! %1$s oder %2$s Kei Offline-Charte installiert? Da abelade: https://github.com/Pirrotto/pimaps/releases</string>
     <string name="my_position_share_email_subject">Hey, lueg dir min aktuelle Standort uf de PiMaps-Charte aa!</string>
     <string name="share">Teile</string>
     <string name="email">E-Mail</string>
@@ -485,8 +485,6 @@
     <string name="enable_show_on_lock_screen">Uf em Sperrbildschirm aazeige</string>
     <string name="change_map_locale">Charte-Spraach</string>
     <string name="splash_subtitle">Chartedate vo OpenStreetMap</string>
-    <string name="telegram_url">https://t.me/CoMapsApp/</string>
-    <string name="instagram_url">https://www.instagram.com/comaps.app/</string>
     <string name="tts_info_link">https://www.comaps.app/support/tts-configuration-guide-for-android/</string>
     <string name="comma_separated_pair">%1$s, %2$s</string>
     <string name="app_tip_00">Danke, dass du eusi vo de Community erstellte Charte bruuchsch!</string>
@@ -546,7 +544,7 @@
     <string name="bookmarks_error_message_share_empty">E leeri Lischte cha nöd teilt werde</string>
     <string name="bookmarks_error_message_empty_list_name">Bitte gib en Lischtename ii</string>
     <string name="unable_to_calc_alert_title">Route cha nöd berechnet werde</string>
-    <string name="share_bookmarks_email_body">Hallo! \n \nIm Ahang sind mini Favorite; bitte öffne sie in PiMaps. Wenn du d App nöd installiert hesch, chasch sie da abelade: https://comaps.app/download/ \n \nViel Spass bim Reise mit PiMaps!</string>
+    <string name="share_bookmarks_email_body">Hallo! \n \nIm Ahang sind mini Favorite; bitte öffne sie in PiMaps. Wenn du d App nöd installiert hesch, chasch sie da abelade: https://github.com/Pirrotto/pimaps/releases \n \nViel Spass bim Reise mit PiMaps!</string>
     <string name="pink">Rosa</string>
     <string name="editor_other_info">Hiiwiis a Freiwilligi vo OpenStreetMap (optional)</string>
     <string name="editor_category_unsuitable_title">Kei passendi Kategorie gfunde?</string>
@@ -589,7 +587,6 @@
     <string name="toll_road">Mautstrass</string>
     <string name="ok">OK</string>
     <string name="sort_bookmarks">Favorite sortiere</string>
-    <string name="translated_om_site_url">https://comaps.app/gsw/</string>
     <string name="open_now">Jetzt offe</string>
     <string name="closed_now">Jetzt zue</string>
     <string name="at">am %s</string>

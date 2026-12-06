@@ -27,7 +27,7 @@
     <string name="dialog_pedestrian_route_is_long_message">Please choose a start or end point closer to a metro station</string>
     <string name="bookmarks_and_tracks">Favourites</string>
     <string name="share_bookmarks_email_subject">My PiMaps Favourites</string>
-    <string name="share_bookmarks_email_body">Hello! \n \nAttached are my Favourites, please open them in PiMaps. If you don\'t have it installed you can download it here: https://www.comaps.app/download/ \n \nEnjoy travelling with PiMaps!</string>
+    <string name="share_bookmarks_email_body">Hello! \n \nAttached are my Favourites, please open them in PiMaps. If you don\'t have it installed you can download it here: https://github.com/Pirrotto/pimaps/releases \n \nEnjoy travelling with PiMaps!</string>
     <string name="load_kmz_title">Loading Favourites</string>
     <string name="load_kmz_successful">Favourites loaded successfully! You can find them on the map or on the Favourites Manager screen.</string>
     <string name="load_kmz_failed">Failed to load Favourites. The file may be corrupted or defective.</string>
@@ -54,7 +54,7 @@
     <string name="downloading_country_can_proceed">Downloading %1$s (%2$s). You can now \nproceed to the map.</string>
     <string name="download_country_ask">Download %1$s? (%2$s)</string>
     <string name="search">Search</string>
-    <string name="app_site_url">https://comaps.app/</string>
+    <string name="app_site_url">https://github.com/Pirrotto/pimaps/</string>
     <string name="back">Back</string>
     <string name="cancel">Cancel</string>
     <string name="delete">Delete</string>
@@ -118,7 +118,7 @@
     <string name="unknown_current_position">Your location hasn\'t been determined yet</string>
     <string name="cant_change_this_setting">Sorry, Map Storage settings are currently disabled</string>
     <string name="downloading_is_active">Map download is in progress now</string>
-    <string name="my_position_share_sms">Check out my current location in PiMaps! %1$s or %2$s Don\'t have offline maps? Download here: https://www.comaps.app/download/</string>
+    <string name="my_position_share_sms">Check out my current location in PiMaps! %1$s or %2$s Don\'t have offline maps? Download here: https://github.com/Pirrotto/pimaps/releases</string>
     <string name="bookmark_share_email_subject">Follow this link %1$s or paste these coordinates %2$s into your maps app to see this location.</string>
     <string name="my_position_share_email_subject">Hey, check out my current location on the PiMaps map!</string>
     <string name="my_position_share_email">Follow this link %1$s or paste these coordinates %2$s into your maps app to see my location.</string>

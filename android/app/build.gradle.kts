@@ -108,7 +108,7 @@ android {
         base.archivesName = "${appName.replace(" ", "")}-${defaultConfig.versionCode!!}"
         ndk.debugSymbolLevel = "full"
         buildConfigField("String", "REVIEW_URL", "\"\"")
-        buildConfigField("String", "SUPPORT_MAIL", "\"android@comaps.app\"") // Customized in flavors.
+        buildConfigField("String", "SUPPORT_MAIL", "\"\"") // PiMaps: no e-mail support; problems go to GitHub Issues.
         // Non-release variants append this git identifier to the About page version.
         buildConfigField("String", "GIT_HASH", "\"\"")
         println("Version: ${versionName!!}")
@@ -122,7 +122,7 @@ android {
             dimension = "default"
             applicationIdSuffix = ".google"
             versionName = "${android.defaultConfig.versionName!!}-Google"
-            buildConfigField("String", "SUPPORT_MAIL", "\"gplay@comaps.app\"")
+            buildConfigField("String", "SUPPORT_MAIL", "\"\"") // PiMaps
             buildConfigField("String", "REVIEW_URL", "\"market://details?id=app.comaps.google\"")
         }
 
@@ -137,7 +137,7 @@ android {
             dimension = "default"
             applicationIdSuffix = ".fdroid"
             versionName = "${android.defaultConfig.versionName!!}-FDroid"
-            buildConfigField("String", "SUPPORT_MAIL", "\"fdroid@comaps.app\"")
+            buildConfigField("String", "SUPPORT_MAIL", "\"\"") // PiMaps
         }
 
         create("huawei") {
@@ -146,7 +146,7 @@ android {
             applicationIdSuffix = ".huawei"
             versionName = "${android.defaultConfig.versionName!!}-Huawei"
             versionCode = huaweiVersionCodeBase + android.defaultConfig.versionCode!!
-            buildConfigField("String", "SUPPORT_MAIL", "\"huawei@comaps.app\"")
+            buildConfigField("String", "SUPPORT_MAIL", "\"\"") // PiMaps
             buildConfigField("String", "REVIEW_URL", "\"appmarket://details?id=app.comaps\"")
         }
     }
