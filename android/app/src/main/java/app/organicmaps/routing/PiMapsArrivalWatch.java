@@ -168,7 +168,7 @@ public final class PiMapsArrivalWatch
     reset();
     Logger.i(TAG, "Arrived (" + Math.round(left) + " m left on the route), ending navigation");
     final Context app = ctx.getApplicationContext();
-    PiMapsAlertGate.speak(app.getString(R.string.pimaps_arrived), PiMapsAlertGate.PRIORITY_CLOSED);
+    PiMapsAlertGate.speak(PiMapsVoiceText.get(app, R.string.pimaps_arrived), PiMapsAlertGate.PRIORITY_CLOSED);
     Toast.makeText(app, R.string.pimaps_arrived, Toast.LENGTH_LONG).show();
     // Not from inside the location callback: cancelling stops the service that is listening right now.
     new Handler(Looper.getMainLooper()).post(() -> {

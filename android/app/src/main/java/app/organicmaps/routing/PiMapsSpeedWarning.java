@@ -62,7 +62,8 @@ final class PiMapsSpeedWarning
     final int shown = StringUtils.nativeFormatSpeed(limit);
     if (shown == sLastWarnedLimit && now - sLastWarnMs < REPEAT_MS)
       return;
-    if (PiMapsAlertGate.speak(ctx.getString(R.string.pimaps_speed_warning, shown), PiMapsAlertGate.PRIORITY_SPEED))
+    if (PiMapsAlertGate.speak(PiMapsVoiceText.get(ctx, R.string.pimaps_speed_warning, shown),
+                              PiMapsAlertGate.PRIORITY_SPEED))
     {
       sLastWarnMs = now;
       sLastWarnedLimit = shown;

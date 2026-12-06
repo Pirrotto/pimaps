@@ -643,7 +643,9 @@ public final class PiMapsIncidents
     if (best == null)
       return;
     final int meters = Math.max(50, (int) (Math.round(bestDist / 50.0) * 50));
-    final String text = context.getString(R.string.pimaps_incident_alert, context.getString(titleRes(best.kind)), meters);
+    // Spoken in the voice language.
+    final String text = PiMapsVoiceText.get(context, R.string.pimaps_incident_alert,
+                                            PiMapsVoiceText.get(context, titleRes(best.kind)), meters);
     // One alert at a time: if something more important was just said, try again on the next fix.
     if (!PiMapsAlertGate.speak(text, PiMapsAlertGate.priorityOf(best.kind)))
       return;

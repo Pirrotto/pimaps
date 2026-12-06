@@ -45,17 +45,18 @@ final class TrafficAlerts
       return;
 
     final int minutes = Math.max(1, (int) Math.round(delaySec / 60.0));
-    final String delayText = context.getResources().getQuantityString(R.plurals.pimaps_minutes, minutes, minutes);
+    // PiMaps: spoken in the voice language.
+    final String delayText = PiMapsVoiceText.plural(context, R.plurals.pimaps_minutes, minutes, minutes);
     final String text;
     if (distanceM < 1000)
     {
       final int meters = Math.max(100, (int) (Math.round(distanceM / 100.0) * 100));
-      text = context.getString(R.string.pimaps_jam_alert_m, meters, delayText);
+      text = PiMapsVoiceText.get(context, R.string.pimaps_jam_alert_m, meters, delayText);
     }
     else
     {
       final int km = (int) Math.round(distanceM / 1000.0);
-      text = context.getString(R.string.pimaps_jam_alert_km, km, delayText);
+      text = PiMapsVoiceText.get(context, R.string.pimaps_jam_alert_km, km, delayText);
     }
     if (!PiMapsAlertGate.speak(text, PiMapsAlertGate.PRIORITY_JAM))
       return;

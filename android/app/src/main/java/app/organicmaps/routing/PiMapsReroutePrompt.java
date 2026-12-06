@@ -103,7 +103,7 @@ public final class PiMapsReroutePrompt
       mAskedClosureId = closure[1];
       Logger.i(TAG, "Uncertain closure in " + closure[0] + " m, asking");
       // Spoken once here, so phone and car screen do not both say it.
-      PiMapsAlertGate.speak(context.getString(R.string.pimaps_closure_uncertain),
+      PiMapsAlertGate.speak(PiMapsVoiceText.get(context, R.string.pimaps_closure_uncertain),
                             PiMapsAlertGate.PRIORITY_CLOSED);
       for (Listener l : mListeners)
         l.onClosureSuggested((int) closure[0], closure[1]);
@@ -115,7 +115,8 @@ public final class PiMapsReroutePrompt
     {
       mAskedConfirmedId = confirmed[1];
       Logger.i(TAG, "Kept closure looks confirmed, in " + confirmed[0] + " m, asking again");
-      PiMapsAlertGate.speak(context.getString(R.string.pimaps_closure_confirmed), PiMapsAlertGate.PRIORITY_CLOSED);
+      PiMapsAlertGate.speak(PiMapsVoiceText.get(context, R.string.pimaps_closure_confirmed),
+                            PiMapsAlertGate.PRIORITY_CLOSED);
       for (Listener l : mListeners)
         l.onConfirmedClosureSuggested((int) confirmed[0], confirmed[1]);
       return;
