@@ -78,6 +78,8 @@ public class LocationHelper implements BaseLocationProvider.Listener
   // 15 km/h (13 min of Gotthard queue), never below TUNNEL_MAX_GAP_MS; outside an estimate TUNNEL_MAX_GAP_MS.
   private long mTunnelMaxGapMs = TUNNEL_MAX_GAP_MS;
   private static final float TUNNEL_MIN_SPEED_MPS = 4.0f; // ~15 km/h: stopped in a queue = no prediction.
+  // Traffic ahead slower than this share of the measured speed counts as a queue (see onTunnelTick).
+  private static final double TUNNEL_QUEUE_RATIO = 0.6;
   // Never estimate more than this far from the last real fix: a queue in the tunnel would otherwise put the
   // position kilometres ahead of the car (early turn announcements, reroute when GPS comes back).
   private double mTunnelDistanceM;
@@ -396,10 +398,12 @@ public class LocationHelper implements BaseLocationProvider.Listener
     final double dtSec = (now - mLastNotifyElapsedMs) / 1000.0;
     if (dtSec <= 0)
       return;
-    // The lower of the last measured speed and the traffic speed on the road ahead (e.g. a queue in the tunnel).
+    // The traffic speed on the road ahead replaces the measured one only for a real queue: it is the router's
+    // free-flow speed times the traffic ratio, often well below what cars do (73 instead of 92 km/h), and the
+    // arrow fell behind, so turns after the tunnel were announced late.
     float useSpeed = speed;
     final double trafficSpeed = Framework.nativeGetExpectedSpeedAhead();
-    if (trafficSpeed > 0 && trafficSpeed < useSpeed)
+    if (trafficSpeed > 0 && trafficSpeed < TUNNEL_QUEUE_RATIO * useSpeed)
       useSpeed = (float) trafficSpeed;
     final double step = Math.min(useSpeed * dtSec, mTunnelLimitM - mTunnelDistanceM);
     final double[] predicted = Framework.nativePredictPositionOnRoute(step);
