@@ -127,20 +127,22 @@ jobs:
           fi
 
       - name: Roboto Flex font (SIL OFL 1.1)
-        # Optional: without it the app uses the system font, so a failed download never stops the build.
+        # PiMaps: fixed commit of google/fonts and checked SHA-256, so the APK always gets the same files.
+        # A mismatch stops the build. To update: pick a new commit, download both files, put the new hashes here.
         env:
-          GH_TOKEN: ${{ github.token }}
+          FONTS_COMMIT: 4662aa00aa3cbe69de11428b65ead922c2ab9683
+          FONT_SHA256: 9b523f7d82593df0107173849ebb8c817471a1df4b4fb2c3cbf40cfd810c8281
+          OFL_SHA256: 9cbaed04b20c853f99840efe5dc96956f6f6120ed83a0ade35f9281a2b63e5d0
         run: |
-          mkdir -p android/app/src/main/assets/fonts
-          URL=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/google/fonts/contents/ofl/robotoflex \
-                | jq -r '[.[] | select(.name | endswith(".ttf")) | select(.name | test("Italic") | not)][0].download_url' || true)
-          echo "Font URL: $URL"
-          if [ -n "$URL" ] && [ "$URL" != "null" ]; then
-            curl -fsSL -o android/app/src/main/assets/fonts/RobotoFlex.ttf "$URL" || rm -f android/app/src/main/assets/fonts/RobotoFlex.ttf
-            curl -fsSL -o android/app/src/main/assets/fonts/RobotoFlex-OFL.txt \
-              https://raw.githubusercontent.com/google/fonts/main/ofl/robotoflex/OFL.txt || true
-          fi
-          ls -la android/app/src/main/assets/fonts
+          set -euo pipefail
+          DIR=android/app/src/main/assets/fonts
+          BASE="https://raw.githubusercontent.com/google/fonts/$FONTS_COMMIT/ofl/robotoflex"
+          mkdir -p "$DIR"
+          curl -fsSL --retry 3 -o "$DIR/RobotoFlex.ttf" "$BASE/RobotoFlex%5BGRAD,opsz,slnt,wdth,wght%5D.ttf"
+          curl -fsSL --retry 3 -o "$DIR/RobotoFlex-OFL.txt" "$BASE/OFL.txt"
+          echo "$FONT_SHA256  $DIR/RobotoFlex.ttf" | sha256sum -c -
+          echo "$OFL_SHA256  $DIR/RobotoFlex-OFL.txt" | sha256sum -c -
+          ls -la "$DIR"
 
       - name: Build APK
         working-directory: android
