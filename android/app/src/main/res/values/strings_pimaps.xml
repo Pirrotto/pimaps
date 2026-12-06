@@ -124,11 +124,7 @@
   <string name="pimaps_essential_map_title">Essential map</string>
   <string name="pimaps_essential_map_summary">A calmer map, also when not navigating: roads and places useful for driving, no house numbers, restaurants or shops. Search still finds everything and shows it on the map.</string>
   <string name="pimaps_google_consent_title">Use Google traffic?</string>
-  <string name="pimaps_google_consent_message">Unofficial feature, not connected to Google: it can stop working at any time. In that case PiMaps uses TomTom.
-
-Only while you navigate, PiMaps sends Google your position and your destination, rounded, every 2 minutes, the way the Google Maps website does without an account, to get the traffic on your route.
-
-You can turn it off here whenever you like.</string>
+  <string name="pimaps_google_consent_message">Unofficial feature, not connected to Google: it can stop working at any time. In that case PiMaps uses TomTom.\n\nOnly while you navigate, PiMaps sends Google your position and your destination, rounded, every 2 minutes, the way the Google Maps website does without an account, to get the traffic on your route.\n\nYou can turn it off here whenever you like.</string>
   <string name="pimaps_google_consent_accept">Accept</string>
   <string name="pimaps_google_consent_cancel">Cancel</string>
   <string name="pimaps_arrived_question">Have you arrived?</string>
