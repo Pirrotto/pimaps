@@ -205,6 +205,9 @@ public final class PiMapsArrivalWatch
     new Handler(Looper.getMainLooper()).post(() -> {
       if (tripInProgress())
         RoutingController.get().cancel();
+      // The phone map stops the navigation notification when it sees the cancel; in the background (car just
+      // switched off) it does not, and "480 m · Stop" stayed until tapped.
+      NavigationService.stopService(app);
     });
   }
 }
