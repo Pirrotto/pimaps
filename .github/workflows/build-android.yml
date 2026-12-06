@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       public:
-        description: "Public build: no Google traffic, release named public-N"
+        description: "Public release: named public-N instead of dev-N (same app)"
         type: boolean
         default: false
   push:
@@ -157,8 +157,7 @@ jobs:
           # PiMaps: OpenStreetMap OAuth2 client ids of the PiMaps application; empty = editor hidden.
           PIMAPS_OSM_CLIENT_ID: ${{ secrets.PIMAPS_OSM_CLIENT_ID }}
           PIMAPS_OSM_CLIENT_ID_DEV: ${{ secrets.PIMAPS_OSM_CLIENT_ID_DEV }}
-          PIMAPS_PUBLIC: ${{ inputs.public && 'true' || 'false' }}
-        run: ./gradlew --no-daemon -Parm64 -Ppimaps.public=$PIMAPS_PUBLIC assembleWebBeta
+        run: ./gradlew --no-daemon -Parm64 assembleWebBeta
 
       - name: Collect APK
         id: apk

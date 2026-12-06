@@ -24,6 +24,9 @@ servono e poi la mappa, la ricerca e il calcolo del percorso funzionano offline.
 - **Android Auto** con schermata essenziale durante la guida (svolta, distanza e tempo, controlli).
 - **Traffico in tempo reale facoltativo** con la tua chiave TomTom gratuita: colori sul percorso, ritardi,
   incidenti e chiusure; il percorso cambia solo dopo la tua conferma.
+- **Traffico Google facoltativo** sul percorso in navigazione, presente in tutte le versioni ma spento di default e
+  attivo solo dopo il tuo consenso. È una funzione non ufficiale, non collegata a Google: può smettere di funzionare
+  in qualsiasi momento, e in quel caso PiMaps usa TomTom.
 - **Arrivo e gallerie gestiti bene**: "Sei arrivato!" a destinazione, posizione stimata nelle gallerie.
 - **Modalità Eco** per telefoni e schermi auto meno potenti.
 - **Privacy**: nessun account, nessuna pubblicità, nessuna statistica; i log esportati sono ripuliti.
@@ -57,7 +60,8 @@ personale; nella stessa schermata vedi quante richieste hai fatto oggi.
 ## Privacy in breve
 
 Posizione, percorsi, segnalibri e chiave restano sul telefono. Verso l'esterno parte solo ciò che attivi: TomTom
-(con la tua chiave), i server di CoMaps per scaricare le mappe, OpenStreetMap se fai login per modificare la mappa.
+(con la tua chiave), Google se accendi il traffico Google (posizione e destinazione arrotondate, solo in
+navigazione), i server di CoMaps per scaricare le mappe, OpenStreetMap se fai login per modificare la mappa.
 Dettagli completi nella [pagina privacy](PRIVACY.md).
 
 ## Crediti e licenze
@@ -97,6 +101,8 @@ an independent project built on the CoMaps code (Apache 2.0); please report PiMa
 - **TomTom key** (optional): create a free account at <https://developer.tomtom.com/user/register>, copy the key,
   then *Settings → Navigation → Real-time traffic (TomTom key) → Paste from clipboard → Save*. The key stays on the
   phone and out of the cloud backup.
+- **Google traffic** (optional, in every version, off by default, asks for consent): an unofficial feature, not
+  connected to Google; it can stop working at any time, and then PiMaps uses TomTom.
 - **Privacy**: no account, no ads, no statistics; only what you turn on is sent. See [PRIVACY.md](PRIVACY.md).
 - **Credits**: map data © OpenStreetMap contributors (ODbL); code from CoMaps, Organic Maps and MAPS.ME
   (Apache 2.0); traffic by TomTom; SRTM, Wikipedia, Panoramax, Roboto Flex, Material Symbols. Licence:

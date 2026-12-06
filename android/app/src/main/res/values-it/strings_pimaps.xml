@@ -119,7 +119,11 @@
   <string name="pimaps_essential_map_title">Mappa essenziale</string>
   <string name="pimaps_essential_map_summary">Mappa più pulita anche quando non navighi: strade e luoghi utili alla guida, niente civici, ristoranti o negozi. La ricerca trova comunque tutto e lo mostra sulla mappa.</string>
   <string name="pimaps_google_consent_title">Usare il traffico Google?</string>
-  <string name="pimaps_google_consent_message">Durante la navigazione PiMaps manda a Google la tua posizione e la destinazione ogni 2 minuti, come fa il sito di Google Maps senza account, per avere il traffico sul percorso.\n\nNon è un servizio ufficiale di Google: può smettere di funzionare in qualsiasi momento. Se non funziona, si usa il traffico TomTom.\n\nPuoi spegnerlo qui quando vuoi.</string>
+  <string name="pimaps_google_consent_message">Funzione non ufficiale, non collegata a Google: può smettere di funzionare in qualsiasi momento. In quel caso PiMaps usa TomTom.
+
+Solo durante la navigazione PiMaps manda a Google la tua posizione e la destinazione, arrotondate, ogni 2 minuti, come fa il sito di Google Maps senza account, per avere il traffico sul percorso.
+
+Puoi spegnerlo qui quando vuoi.</string>
   <string name="pimaps_google_consent_accept">Accetto</string>
   <string name="pimaps_google_consent_cancel">Annulla</string>
   <string name="pimaps_arrived_question">Sei arrivato?</string>
@@ -151,4 +155,5 @@
   <string name="pimaps_key_quota">La chiave è giusta, ma le richieste gratuite di oggi sono finite. Il traffico torna domani.</string>
   <string name="pimaps_key_no_connection">Nessuna connessione: la chiave è salvata e verrà controllata più tardi.</string>
   <string name="pimaps_key_requests_today">Richieste di oggi: %d</string>
+  <string name="pimaps_status_google_suspended">sospeso fino a domani (errore %1$s)</string>
 </resources>

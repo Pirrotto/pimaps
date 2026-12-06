@@ -99,6 +99,12 @@ public final class PiMapsGoogleTraffic
   private long mGoogleDelayAt;
   private static final long DELAY_FRESH_MS = 5 * 60_000;
   private static final String PREF_LAST_STATUS = "pimaps_google_last_status";
+  // Robustness: after FAILS_TO_SUSPEND server errors in a row (HTTP 4xx/5xx, unreadable reply, captcha) Google is
+  // suspended until local midnight; a new consent lifts it. Network errors (tunnel, no signal) do not count.
+  private static final int FAILS_TO_SUSPEND = 3;
+  private static final String PREF_FAILS = "pimaps_google_fails";
+  private static final String PREF_SUSPENDED_UNTIL = "pimaps_google_suspended_until";
+  private static final String PREF_SUSPEND_REASON = "pimaps_google_suspend_reason";
 
   /** Bumped when the user turns Google off: answers of requests still out are then thrown away. */
   private int mGeneration;
@@ -113,19 +119,60 @@ public final class PiMapsGoogleTraffic
 
   public static boolean isEnabled(@NonNull Context ctx)
   {
-    // PiMaps: the public build has no Google traffic at all (no setting, no requests).
-    if (!app.organicmaps.BuildConfig.PIMAPS_GOOGLE_TRAFFIC)
-      return false;
     return PreferenceManager.getDefaultSharedPreferences(ctx).getBoolean(PREF_ENABLED, false);
+  }
+
+  /** Suspended until local midnight after repeated server errors. */
+  public static boolean isSuspended(@NonNull Context ctx)
+  {
+    return System.currentTimeMillis()
+        < PreferenceManager.getDefaultSharedPreferences(ctx).getLong(PREF_SUSPENDED_UNTIL, 0);
+  }
+
+  /** A new consent: forget the errors and the suspension. */
+  public static void resetSuspension(@NonNull Context ctx)
+  {
+    PreferenceManager.getDefaultSharedPreferences(ctx)
+        .edit()
+        .remove(PREF_FAILS)
+        .remove(PREF_SUSPENDED_UNTIL)
+        .remove(PREF_SUSPEND_REASON)
+        .apply();
+  }
+
+  /** Counts a server error; the third in a row suspends Google until local midnight. */
+  private static void countServerError(@NonNull Context ctx, @NonNull String reason)
+  {
+    final SharedPreferences p = PreferenceManager.getDefaultSharedPreferences(ctx);
+    final int fails = p.getInt(PREF_FAILS, 0) + 1;
+    final SharedPreferences.Editor e = p.edit().putInt(PREF_FAILS, fails);
+    if (fails >= FAILS_TO_SUSPEND)
+    {
+      final java.util.Calendar midnight = java.util.Calendar.getInstance();
+      midnight.add(java.util.Calendar.DAY_OF_YEAR, 1);
+      midnight.set(java.util.Calendar.HOUR_OF_DAY, 0);
+      midnight.set(java.util.Calendar.MINUTE, 0);
+      midnight.set(java.util.Calendar.SECOND, 0);
+      midnight.set(java.util.Calendar.MILLISECOND, 0);
+      e.putLong(PREF_SUSPENDED_UNTIL, midnight.getTimeInMillis())
+          .putString(PREF_SUSPEND_REASON, reason)
+          .putInt(PREF_FAILS, 0);
+      Logger.i(TAG, "Google traffic suspended until midnight after " + fails + " errors (" + reason + ")");
+    }
+    e.apply();
   }
 
   /** Last result for the settings diagnostics line (survives restarts), empty before the first request. */
   @NonNull
   public String getStatus(@NonNull Context ctx)
   {
-    if (!app.organicmaps.BuildConfig.PIMAPS_GOOGLE_TRAFFIC)
-      return "";
     final int n = getRequestsToday(ctx);
+    final SharedPreferences p = PreferenceManager.getDefaultSharedPreferences(ctx);
+    if (isSuspended(ctx))
+      return ctx.getString(app.organicmaps.R.string.pimaps_status_google,
+                           ctx.getString(app.organicmaps.R.string.pimaps_status_google_suspended,
+                                         p.getString(PREF_SUSPEND_REASON, "?")),
+                           n);
     String last = mStatus;
     if (last.isEmpty())
       last = PreferenceManager.getDefaultSharedPreferences(ctx).getString(PREF_LAST_STATUS, "");
@@ -157,8 +204,9 @@ public final class PiMapsGoogleTraffic
       onNavigationEnded();
       return;
     }
-    if (!isEnabled(ctx))
+    if (!isEnabled(ctx) || isSuspended(ctx))
     {
+      // Off, or suspended after repeated errors: no requests, the route uses TomTom only.
       clear();
       return;
     }
@@ -263,6 +311,10 @@ public final class PiMapsGoogleTraffic
     if (!mStatus.isEmpty() && mAppContext != null)
       PreferenceManager.getDefaultSharedPreferences(mAppContext).edit().putString(PREF_LAST_STATUS, mStatus).apply();
     if (r.ok)
+      PreferenceManager.getDefaultSharedPreferences(mAppContext).edit().remove(PREF_FAILS).apply();
+    else if (r.serverError)
+      countServerError(mAppContext, r.status);
+    if (r.ok)
     {
       mGoogleDelaySec = r.delaySec;
       mGoogleDelayAt = SystemClock.elapsedRealtime();
@@ -292,6 +344,8 @@ public final class PiMapsGoogleTraffic
   private static final class Result
   {
     boolean ok;
+    /** HTTP 4xx/5xx, unreadable reply or captcha: counts towards the suspension (network errors do not). */
+    boolean serverError;
     int generation;
     int delaySec = -1;
     int slowStretches;
@@ -336,13 +390,31 @@ public final class PiMapsGoogleTraffic
         // A refused session is often fixed by a fresh one.
         mWarmed = false;
         r.status = "HTTP " + resp.code;
+        r.serverError = resp.code >= 400;
         return r;
       }
-      parse(stripGuard(resp.body), r);
+      if (resp.body.contains("/sorry/") || resp.body.toLowerCase(Locale.ROOT).contains("captcha"))
+      {
+        mWarmed = false;
+        r.status = "captcha";
+        r.serverError = true;
+        return r;
+      }
+      try
+      {
+        parse(stripGuard(resp.body), r);
+      }
+      catch (Exception e)
+      {
+        r.status = "unreadable reply";
+        r.serverError = true;
+        return r;
+      }
       r.ok = true;
     }
     catch (Exception e)
     {
+      // Connection problems (tunnel, no signal): not Google's fault, not counted.
       Logger.w(TAG, "Google traffic failed: " + e.getClass().getSimpleName());
       r.status = e.getClass().getSimpleName();
     }

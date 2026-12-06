@@ -72,11 +72,6 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
     // PiMaps: Google traffic needs explicit consent each time it is turned on; off stops everything at once.
     final androidx.preference.TwoStatePreference google =
         getPreference(getString(R.string.pref_pimaps_google_traffic));
-    if (!app.organicmaps.BuildConfig.PIMAPS_GOOGLE_TRAFFIC)
-    {
-      // Public build: no Google traffic, so no setting either.
-      google.setVisible(false);
-    }
     google.setOnPreferenceChangeListener((p, value) -> {
       if (!(Boolean) value)
       {
@@ -86,7 +81,11 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
       new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
           .setTitle(R.string.pimaps_google_consent_title)
           .setMessage(R.string.pimaps_google_consent_message)
-          .setPositiveButton(R.string.pimaps_google_consent_accept, (d, w) -> google.setChecked(true))
+          .setPositiveButton(R.string.pimaps_google_consent_accept, (d, w) -> {
+            // A new consent also lifts a suspension after repeated errors.
+            app.organicmaps.routing.PiMapsGoogleTraffic.resetSuspension(requireContext());
+            google.setChecked(true);
+          })
           .setNegativeButton(R.string.pimaps_google_consent_cancel, null)
           .show();
       // Stays off until "Accept".

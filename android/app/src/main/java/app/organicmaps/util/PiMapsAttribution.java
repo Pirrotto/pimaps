@@ -3,7 +3,6 @@ package app.organicmaps.util;
 import android.content.Context;
 import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
-import app.organicmaps.BuildConfig;
 import app.organicmaps.R;
 import app.organicmaps.routing.PiMapsGoogleTraffic;
 import app.organicmaps.sdk.maplayer.traffic.TrafficManager;
@@ -101,7 +100,7 @@ public final class PiMapsAttribution
     final StringBuilder sb = new StringBuilder(context.getString(R.string.pimaps_attribution_osm));
     if (isTomTomOn())
       sb.append(" · ").append(context.getString(R.string.pimaps_attribution_tomtom));
-    if (BuildConfig.PIMAPS_GOOGLE_TRAFFIC && PiMapsGoogleTraffic.isEnabled(context))
+    if (PiMapsGoogleTraffic.isEnabled(context) && !PiMapsGoogleTraffic.isSuspended(context))
       sb.append(" · ").append(context.getString(R.string.pimaps_attribution_google));
     return sb.toString();
   }
