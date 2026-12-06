@@ -107,8 +107,52 @@ public final class LogSanitizerTest
       "12-05 19:59:11.243 (main) D/LocationState: vel=8.9800005 bear=3.4 hAcc=2.44 vAcc=1.123 sAcc=0.456 alt=489.0",
   };
 
+  /** A short simulated navigation (invented data), as it would be written to the log file: 20 lines. */
+  static String[] simulatedNavigationLog()
+  {
+    return new String[] {
+        "12-06 08:00:00.100 (main) I/RoutingController: destination = \"Via Esempio 7, Paese\", searching route",
+        "12-06 08:00:00.120 (main) D/OMcore: search/processor.cpp:239 SetQuery(): query: via esempio 7 isCategorial: 0",
+        "12-06 08:00:01.000 (Thread-7) I/OMcore: routing/async_router.cpp:324 CalculateRoute(): Calculating the route of"
+            + " direct length 4211.5 m. checkpoints: Checkpoints(ms::LatLon(46.100123, 7.200456); ms::LatLon(46.130789,"
+            + " 7.240112); passed: 0)",
+        "12-06 08:00:01.900 (Thread-7) I/OMcore: routing/async_router.cpp:402 operator()(): Route found, length 5.3 km",
+        "12-06 08:00:02.000 (main) I/RoutingController: Navigation started",
+        "12-06 08:00:02.500 (Thread-9) D/HttpClient: HttpClient.java:99 run(): Connecting to"
+            + " https://api.tomtom.com/traffic/map/4/tile/flow/relative/10/533/362.pbf?key=Zz9Yy8Xx7Ww6Vv5",
+        "12-06 08:00:02.510 (Thread-9) D/TrafficManager: header TomTom-Api-Key: Zz9Yy8Xx7Ww6Vv5",
+        "12-06 08:00:03.000 (main) D/LocationState: LocationHelper.java:235 onLocationChanged(): provider ="
+            + " GoogleFusedLocationProvider location = Location[gps 46.100150,7.200480 hAcc=3.9 et=+1h0m1s alt=612.0"
+            + " vel=8.4 bear=41.0]",
+        "12-06 08:00:04.000 (main) D/LocationState: LocationHelper.java:235 onLocationChanged(): provider ="
+            + " GoogleFusedLocationProvider location = Location[gps 46.100210,7.200560 hAcc=3.8 et=+1h0m2s alt=612.5"
+            + " vel=9.1 bear=42.3]",
+        "12-06 08:00:05.200 (pool-7-thread-1) D/PiMapsGoogleTraffic: request /maps/preview/directions?pb=!3m2"
+            + "!3d46.1002!4d7.2006!3m2!3d46.1308!4d7.2401 Cookie: SOCS=CAESHAgBEhIaAB; NID=999=demo",
+        "12-06 08:00:05.900 (pool-7-thread-1) I/PiMapsGoogleTraffic: HTTP 200, 14 spans, delay 120 s",
+        "12-06 08:00:06.000 (pool-5-thread-1) I/PiMapsIncidents: fetchTomTom(): TomTom incidents: 3 around"
+            + " 46.1002;7.2006 radius 25 km",
+        "12-06 08:01:10.000 (main) I/LocationHelper: onTunnelTick(): Tunnel estimate: lat=46.112345, lon=7.215678"
+            + " step 22.5 m, speed 20.1 m/s, limit 900 m",
+        "12-06 08:01:40.000 (main) I/LocationHelper: Tunnel estimate ended after 880 m",
+        "12-06 08:02:00.000 (Thread-7) D/OMcore: routing/routing_session.cpp:512 MarkDrivenClosures(): PiMaps: closure"
+            + " driven through at (7.22001234, 54.1100123) seg 41",
+        "12-06 08:03:00.000 I/ConnectivityService( 812): LinkAddresses: [ 10.0.0.23/24 ] gateway 10.0.0.1",
+        "12-06 08:04:00.000 (main) I/PiMapsArrivalWatch: 140 m left, slow for 20 s: arrived",
+        "12-06 08:04:00.050 (main) I/PiMapsAlertGate: speak (priority 3): Sei arrivato!",
+        "12-06 08:04:01.000 (main) E/BookmarksSharingHelper: Failed to share bookmark: \"Casa\", error code: 3",
+        "12-06 08:04:02.000 (main) I/OsmOAuth: user=demo.utente email: demo@example.org token=abc123def456",
+    };
+  }
+
   public static void main(String[] args)
   {
+    if (args.length > 0 && args[0].equals("--demo"))
+    {
+      for (String line : simulatedNavigationLog())
+        System.out.println(LogSanitizer.clean(line));
+      return;
+    }
     int failures = 0;
     for (Case c : CASES)
     {
