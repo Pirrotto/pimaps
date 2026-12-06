@@ -193,6 +193,15 @@ void TrafficManager::SetApiKey(std::string const & apiKey)
   WakeUp();
 }
 
+int TrafficManager::GetRequestsToday() const
+{
+  auto const now = std::time(nullptr);
+  std::tm tm{};
+  localtime_r(&now, &tm);
+  std::lock_guard<std::mutex> lock(const_cast<std::mutex &>(m_mutex));
+  return tm.tm_yday == m_requestsDay ? m_requestsToday : 0;
+}
+
 // static
 std::string TrafficManager::TakeLegacyApiKey()
 {

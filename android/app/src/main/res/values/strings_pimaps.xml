@@ -141,4 +141,19 @@
   <string name="pimaps_attribution_tomtom">Traffic © TomTom</string>
   <string name="pimaps_attribution_google">Google</string>
   <string name="pimaps_attribution_description">Map data sources. Tap for the credits.</string>
+  <string name="pimaps_key_step_1">1. Create the free TomTom developer account.</string>
+  <string name="pimaps_key_register">Create the free account</string>
+  <string name="pimaps_key_step_2">2. In the developer dashboard, copy your API key.</string>
+  <string name="pimaps_key_step_3">3. Paste it here and save. It stays on this phone only.</string>
+  <string name="pimaps_key_hint">TomTom key</string>
+  <string name="pimaps_key_paste">Paste from clipboard</string>
+  <string name="pimaps_key_remove">Remove key</string>
+  <string name="pimaps_key_clipboard_empty">The clipboard is empty.</string>
+  <string name="pimaps_key_empty">Enter a key: letters and digits only.</string>
+  <string name="pimaps_key_testing">Checking the key with TomTom…</string>
+  <string name="pimaps_key_valid">The key works: traffic is on.</string>
+  <string name="pimaps_key_invalid">TomTom does not accept this key. Check that you copied all of it.</string>
+  <string name="pimaps_key_quota">The key is right, but today\'s free requests are used up. Traffic comes back tomorrow.</string>
+  <string name="pimaps_key_no_connection">No connection: the key is saved and will be checked later.</string>
+  <string name="pimaps_key_requests_today">Requests today: %d</string>
 </resources>

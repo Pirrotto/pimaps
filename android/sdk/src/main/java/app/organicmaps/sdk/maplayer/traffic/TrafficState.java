@@ -110,6 +110,8 @@ enum TrafficState {
 
   @NonNull
   static native String nativeGetDiagnostics();
+  /** PiMaps: TomTom tile requests made today. */
+  static native int nativeGetRequestsToday();
 
   // PiMaps: "traffic only while navigating".
   static native void nativeSetOnlyInNavigation(boolean onlyInNavigation);

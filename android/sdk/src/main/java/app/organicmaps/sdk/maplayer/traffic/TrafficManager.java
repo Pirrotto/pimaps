@@ -97,6 +97,12 @@ public enum TrafficManager {
     return TrafficState.nativeGetApiKey();
   }
 
+  /** PiMaps: TomTom tile requests made today, for the key screen. */
+  public int getRequestsToday()
+  {
+    return TrafficState.nativeGetRequestsToday();
+  }
+
   /** PiMaps: status of the last real-time traffic update, for display in settings. */
   @NonNull
   public String getDiagnostics()

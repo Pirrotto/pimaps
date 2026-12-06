@@ -68,6 +68,13 @@ JNIEXPORT jstring JNICALL Java_app_organicmaps_sdk_maplayer_traffic_TrafficState
   CHECK(g_framework, ("Framework isn't created yet!"));
   return jni::ToJavaString(env, g_framework->NativeFramework()->GetTrafficManager().GetApiKey());
 }
+// PiMaps: TomTom tile requests made today.
+JNIEXPORT jint JNICALL Java_app_organicmaps_sdk_maplayer_traffic_TrafficState_nativeGetRequestsToday(JNIEnv *, jclass)
+{
+  CHECK(g_framework, ("Framework isn't created yet!"));
+  return static_cast<jint>(g_framework->NativeFramework()->GetTrafficManager().GetRequestsToday());
+}
+
 JNIEXPORT jstring JNICALL Java_app_organicmaps_sdk_maplayer_traffic_TrafficState_nativeGetDiagnostics(JNIEnv * env,
                                                                                                       jclass clazz)
 {

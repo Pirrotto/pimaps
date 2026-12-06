@@ -63,12 +63,11 @@
     android:widgetLayout="@layout/preference_switch"
     app:icon="@drawable/ic_pimaps_set_speed_alert"
     app:singleLineTitle="false" />
-  <EditTextPreference
+  <!-- PiMaps: opens the guided TomTom key screen (PiMapsTomTomKeyDialog). -->
+  <Preference
     android:key="@string/pref_tomtom_api_key"
     android:persistent="false"
     android:title="@string/pimaps_traffic_key_title"
-    android:dialogTitle="@string/pimaps_traffic_key_title"
-    android:dialogMessage="@string/pimaps_traffic_key_dialog"
     app:icon="@drawable/ic_pimaps_set_key"
     app:singleLineTitle="false" />
   <SwitchPreferenceCompat
