@@ -1,0 +1,29 @@
+name: Richiesta funzione / Feature request
+description: Un'idea per PiMaps / An idea for PiMaps
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Che problema risolve / What problem does it solve
+      description: Descrivi la situazione reale, per esempio durante la guida / Describe the real situation, e.g. while driving
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: La tua idea / Your idea
+    validations:
+      required: true
+  - type: dropdown
+    id: target
+    attributes:
+      label: Dove / Where
+      multiple: true
+      options:
+        - Telefono / Phone
+        - Android Auto
+  - type: textarea
+    id: notes
+    attributes:
+      label: Altro / Anything else

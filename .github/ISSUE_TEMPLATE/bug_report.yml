@@ -1,0 +1,59 @@
+name: Segnalazione problema / Bug report
+description: Qualcosa non funziona in PiMaps / Something does not work in PiMaps
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Grazie! PiMaps non è CoMaps: segnala qui solo i problemi di PiMaps.
+        **Non incollare log con dati personali** (indirizzi, posizioni, nomi). I log esportati dall'app
+        (Impostazioni → Navigazione → log) sono già ripuliti: posizioni, chiavi e testi personali vengono tolti.
+
+        Thanks! PiMaps is not CoMaps: report only PiMaps problems here.
+        **Do not paste logs with personal data** (addresses, locations, names). Logs exported by the app are
+        already cleaned: locations, keys and personal texts are removed.
+  - type: textarea
+    id: description
+    attributes:
+      label: Cosa succede / What happens
+      description: Cosa hai fatto, cosa ti aspettavi e cosa è successo invece / What you did, what you expected and what happened instead
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Come riprodurlo / Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+  - type: input
+    id: phone
+    attributes:
+      label: Modello del telefono e versione di Android / Phone model and Android version
+      placeholder: "Pixel 8, Android 15"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versione di PiMaps / PiMaps version
+      description: Impostazioni → Informazioni / Settings → About
+      placeholder: "dev-27 (1a2b3c4d)"
+    validations:
+      required: true
+  - type: dropdown
+    id: android_auto
+    attributes:
+      label: Android Auto
+      options:
+        - "No"
+        - "Sì / Yes"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log esportato dall'app (facoltativo) / Log exported by the app (optional)
+      description: Solo il log esportato dall'app, già ripulito. Puoi anche allegare lo zip. / Only the log exported by the app, already cleaned. You can also attach the zip.
+      render: text
