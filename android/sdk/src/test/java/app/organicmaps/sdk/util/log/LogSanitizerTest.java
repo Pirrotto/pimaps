@@ -92,6 +92,15 @@ public final class LogSanitizerTest
     CASES.add(new Case("12-05 20:21:22.700 I/ConnectivityService( 812): LinkAddresses: [ 192.168.1.37/24"
                            + " fe80::1c2d:3eff:fe4f:5a6b/64 ] Wifi bssid 3c:84:6a:12:34:56",
                        of("192.168.1.37", "fe80::1c2d:3eff:fe4f:5a6b", "3c:84:6a:12:34:56"), of("LinkAddresses")));
+    // Core road name info from route debug output.
+    CASES.add(new Case("12-06 14:03:12.000 (Thread-7) D/OMcore: RoadNameInfo { m_name = Radackerstrasse, m_ref = ,"
+                           + " m_junction_ref = 3, m_destination_ref = , m_destination = Zürich-Altstetten, m_isLink = 0 }",
+                       of("Radackerstrasse", "Zürich-Altstetten"), of("m_isLink = 0", "m_ref = ,")));
+    CASES.add(new Case("12-06 14:03:12.100 (Thread-7) D/OMcore: Point (8.5416940, 54.1234567) lat 47.3769",
+                       of("8.5416940", "54.1234567", "47.3769"), of("Point")));
+    CASES.add(new Case("12-06 14:03:12.200 (main) I/LocationHelper: onLocationChanged location = Location[fused"
+                           + " 47.376912,8.541694 hAcc=12.5 et=+1d2h vel=13.2]",
+                       of("47.376912", "8.541694"), of("hAcc=12.5", "vel=13.2")));
     // Bookmark name.
     CASES.add(new Case("12-05 20:30:00.000 (main) E/BookmarksSharingHelper: Failed to share bookmark: \"Studio dentista\""
                            + ", error code: 3",

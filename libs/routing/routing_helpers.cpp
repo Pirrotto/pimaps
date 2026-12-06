@@ -81,7 +81,12 @@ void ReconstructRoute(DirectionsEngine & engine, IndexRoadGraph const & graph, b
 
   route.SetGeometry(routeGeometry.begin(), routeGeometry.end());
 
-  LOG(LDEBUG, (route.DebugPrintTurns()));
+  // PiMaps: no street names or positions in the log, only how big the route is.
+  size_t turns = 0;
+  for (auto const & segment : route.GetRouteSegments())
+    if (!segment.GetTurn().IsTurnNone())
+      ++turns;
+  LOG(LDEBUG, ("Route reconstructed:", route.GetRouteSegments().size(), "segments,", turns, "turns"));
 }
 
 Segment ConvertEdgeToSegment(NumMwmIds const & numMwmIds, Edge const & edge)

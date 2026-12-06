@@ -49,6 +49,11 @@ public final class LogSanitizer
 
       // ---- personal texts (also removed at the source where the app or the core logs them)
       new Rule("[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}", TEXT),
+      // Core debug fields ("RoadNameInfo { m_name = Via Roma, m_destination = Centro }"): value up to the next "," or
+      // "}"; an empty field stays empty.
+      new Rule("\\b(m_(?:name|ref|junction_ref|destination_ref|destination|street|house(?:number)?|address|title))"
+                   + "(\\s*=\\s*)(?=[^\\s,}])[^,}]+?(\\s*)(?=[,}]|$)",
+               "$1$2" + TEXT + "$3"),
       new Rule("(?i)\\b(query|search query|address|title|bookmark|bookmarks|destination|display_name|user ?name"
                    + "|username|user|email|(?<!router )(?<!Flavor )(?<!type )name)(\\s*[:=]\\s*)(\"[^\"]*\"|'[^']*'|[^,;)\\[\\]\\n]+)",
                "$1$2" + TEXT),
@@ -65,6 +70,8 @@ public final class LogSanitizer
       // "lat=47.1, lon=8.5" (any number of decimals) as one position.
       new Rule("(?i)\\blat(?:itude)?\\s*[=:]\\s*" + NUM + "\\s*[,;]?\\s*(?:lon|lng|longitude)\\s*[=:]\\s*" + NUM, POS),
       new Rule("(?i)\\b(lat|latitude|lon|lng|longitude)(\\s*[=:]\\s*)" + NUM3, "$1$2" + POS),
+      // "lat 47.3769" with spaces only.
+      new Rule("(?i)\\b(lat|latitude|lon|lng|longitude)(\\s+)" + NUM3, "$1$2" + POS),
       // Google directions parameters: "!3d47.3769!4d8.5417".
       new Rule("!\\d+d" + NUM3, "!" + POS),
       // Any pair of decimals with 3+ digits: "47.1234, 8.5678", "(x, y)", "LatLon(…)", PointD, mercator.
