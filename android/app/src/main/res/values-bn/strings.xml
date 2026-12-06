@@ -103,7 +103,7 @@
     <string name="maps_storage">মানচিত্রগুলি রাখার যায়গা বেছে নিন</string>
     <string name="maps_storage_summary">ফোল্ডার বেছে মানচিত্রগুলি ডাউনলোড করুন</string>
     <string name="share_bookmarks_email_subject">আমার PiMaps-এর প্রিয় তালিকা</string>
-    <string name="share_bookmarks_email_body">হ্যালো!\n\nআমি আমার PiMaps-এর প্রিয় তালিকা এখানে সংযোজন করলাম। যদি এটি আপনার কাছে ইনস্টল না করা থাকে, তাহলে আপনি এখান থেকে ডাউনলোড করতে পারেন: https://github.com/Pirrotto/pimaps/releases\n\nCoMaps-এর সঙ্গে ভ্রমণ উপভোগ করুন!</string>
+    <string name="share_bookmarks_email_body">হ্যালো!\n\nআমি আমার PiMaps-এর প্রিয় তালিকা এখানে সংযোজন করলাম। যদি এটি আপনার কাছে ইনস্টল না করা থাকে, তাহলে আপনি এখান থেকে ডাউনলোড করতে পারেন: https://github.com/Pirrotto/pimaps/releases\n\nPiMaps-এর সঙ্গে ভ্রমণ উপভোগ করুন!</string>
     <string name="my_position_share_sms">আমার বর্তমান অবস্থানটি PiMaps-এ দেখুন! %1$s বা %2$s আপনার কাছে অফলাইন মানচিত্র নেই? এইখান থেকে ডাউনলোড করুন: https://github.com/Pirrotto/pimaps/releases</string>
     <string name="cant_change_this_setting">ক্ষমা করুন, মানচিত্র রাখার সেটিংগুলি আপাতত বন্ধ রাখা আছে</string>
     <string name="settings">সেটিংস</string>
