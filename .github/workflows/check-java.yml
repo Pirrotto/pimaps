@@ -71,6 +71,14 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - name: Log sanitizer test (plain JVM)
+        run: |
+          mkdir -p /tmp/logsanitizer
+          javac -d /tmp/logsanitizer \
+            android/sdk/src/main/java/app/organicmaps/sdk/util/log/LogSanitizer.java \
+            android/sdk/src/test/java/app/organicmaps/sdk/util/log/LogSanitizerTest.java
+          java -cp /tmp/logsanitizer app.organicmaps.sdk.util.log.LogSanitizerTest --print
+
       - name: Android SDK path
         run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties
 

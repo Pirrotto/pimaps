@@ -94,6 +94,19 @@ class ZipLogsTask implements Runnable
     byte[] data = new byte[bufSize];
     String unmodifiedFilePath = file.getPath();
     String relativePath = unmodifiedFilePath.substring(basePathLength);
+    // PiMaps: text logs are cleaned once more while zipping (older lines, logcat, extra files).
+    if (isTextLog(relativePath))
+    {
+      out.putNextEntry(new ZipEntry(relativePath));
+      try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(
+               new FileInputStream(unmodifiedFilePath), java.nio.charset.StandardCharsets.UTF_8)))
+      {
+        String line;
+        while ((line = reader.readLine()) != null)
+          out.write((LogSanitizer.clean(line) + "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+      }
+      return;
+    }
     try (FileInputStream fi = new FileInputStream(unmodifiedFilePath);
          BufferedInputStream origin = new BufferedInputStream(fi, bufSize))
     {
@@ -105,6 +118,12 @@ class ZipLogsTask implements Runnable
         out.write(data, 0, count);
       }
     }
+  }
+
+  private static boolean isTextLog(@NonNull String name)
+  {
+    final String lower = name.toLowerCase(java.util.Locale.ROOT);
+    return lower.endsWith(".log") || lower.endsWith(".txt");
   }
 
   private void saveSystemLogcat(String path)
@@ -123,19 +142,15 @@ class ZipLogsTask implements Runnable
 
     path += File.separator + "logcat.log";
     final File file = new File(path);
-    try (InputStreamReader reader = new InputStreamReader(process.getInputStream());
+    try (java.io.BufferedReader reader =
+             new java.io.BufferedReader(new InputStreamReader(process.getInputStream()), 10000);
          FileWriter writer = new FileWriter(file))
     {
       writer.write(LogsManager.INSTANCE.getSystemInformation());
-      char[] buffer = new char[10000];
-      do
-      {
-        int n = reader.read(buffer, 0, buffer.length);
-        if (n == -1)
-          break;
-        writer.write(buffer, 0, n);
-      }
-      while (true);
+      // PiMaps: logcat is cleaned line by line before it reaches the file.
+      String line;
+      while ((line = reader.readLine()) != null)
+        writer.write(LogSanitizer.clean(line) + "\n");
     }
     catch (Throwable e)
     {

@@ -312,7 +312,7 @@ public class StorageUtils
           final String docId = cur.getString(0);
           final String name = cur.getString(1);
           final String mime = cur.getString(2);
-          Logger.d(TAG, "docId: " + docId + ", name: " + name + ", mime: " + mime);
+          Logger.d(TAG, "docId: " + docId + ", mime: " + mime);  // PiMaps: the file name may be personal.
 
           if (mime.equals(DocumentsContract.Document.MIME_TYPE_DIR))
           {

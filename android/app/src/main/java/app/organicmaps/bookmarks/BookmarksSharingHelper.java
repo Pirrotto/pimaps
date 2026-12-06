@@ -15,7 +15,6 @@ import app.organicmaps.sdk.util.log.Logger;
 import app.organicmaps.util.SharingUtils;
 import app.organicmaps.util.UiUtils;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import java.util.ArrayList;
 import java.util.List;
 
 public enum BookmarksSharingHelper
@@ -68,10 +67,9 @@ public enum BookmarksSharingHelper
           .setMessage(R.string.bookmarks_error_message_share_general)
           .setPositiveButton(R.string.ok, null)
           .show();
-      List<String> names = new ArrayList<>();
-      for (long categoryId : result.getCategoriesIds())
-        names.add(BookmarkManager.INSTANCE.getCategoryById(categoryId).getName());
-      Logger.e(TAG, "Failed to share bookmark categories " + names + ", error code: " + result.getCode());
+      // PiMaps: list names are personal, only their number is logged.
+      Logger.e(TAG, "Failed to share " + result.getCategoriesIds().length + " bookmark categories, error code: "
+                        + result.getCode());
     }
     default -> throw new AssertionError("Unsupported bookmark sharing code: " + result.getCode());
     }

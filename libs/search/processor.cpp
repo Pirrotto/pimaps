@@ -236,7 +236,8 @@ void Processor::SetInputLocale(string const & locale)
 
 void Processor::SetQuery(string const & query, bool categorialRequest /* = false */)
 {
-  LOG(LDEBUG, ("query:", query, "isCategorial:", categorialRequest));
+  // PiMaps: the query text is personal, only its length is logged.
+  LOG(LDEBUG, ("query length:", query.size(), "isCategorial:", categorialRequest));
 
   m_query.m_query = query;
   m_query.m_tokens.clear();

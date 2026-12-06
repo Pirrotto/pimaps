@@ -247,7 +247,7 @@ void RemoveDuplicatedTrackPoints(std::unique_ptr<kml::FileData> & data)
 
       if (line.empty())
       {
-        LOG(LWARNING, ("Empty line in track:", trackData.m_name[kml::kDefaultLang]));
+        LOG(LWARNING, ("Empty line in a track"));  // PiMaps: the track name is personal.
         continue;
       }
 

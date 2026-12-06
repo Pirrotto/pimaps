@@ -389,7 +389,8 @@ void Geocoder::SetParams(Params const & params)
 
   m_resultTracer.Clear();
 
-  LOG(LDEBUG, (static_cast<QueryParams const &>(m_params)));
+  // PiMaps: the tokens are the user's query, only their number is logged.
+  LOG(LDEBUG, ("Query tokens:", m_params.GetNumTokens()));
 }
 
 void Geocoder::GoEverywhere()
@@ -451,7 +452,8 @@ void Geocoder::SetParamsForCategorialSearch(Params const & params)
   m_tokenRequests.clear();
   m_prefixTokenRequest.Clear();
 
-  LOG(LDEBUG, (static_cast<QueryParams const &>(m_params)));
+  // PiMaps: the tokens are the user's query, only their number is logged.
+  LOG(LDEBUG, ("Query tokens:", m_params.GetNumTokens()));
 }
 
 Geocoder::ExtendedMwmInfos Geocoder::OrderCountries(bool inViewport, vector<MwmInfoPtr> const & infos)

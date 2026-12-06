@@ -186,7 +186,8 @@ public final class Logger
           fw = new FileWriter(mFilePath, true);
         }
         final DateFormat fmt = new SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US);
-        fw.write(fmt.format(new Date()) + " " + mData + "\n");
+        // PiMaps: no positions, keys or personal texts in the log file (Java and core lines alike).
+        fw.write(fmt.format(new Date()) + " " + LogSanitizer.clean(mData) + "\n");
       }
       catch (IOException e)
       {
