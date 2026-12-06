@@ -132,4 +132,9 @@
   <string name="pimaps_arrived_end">End</string>
   <string name="pimaps_arrived_continue">Continue</string>
   <string name="pimaps_osm_editing_unavailable">Map editing is not available in this version</string>
+  <string name="pimaps_about_text">PiMaps is an open source navigation app based on CoMaps and OpenStreetMap: offline maps, optional traffic with your own TomTom key, Android Auto.</string>
+  <string name="pimaps_about_independent">PiMaps is an independent project, it is not CoMaps. To support CoMaps: https://comaps.app/donate</string>
+  <string name="pimaps_about_github">PiMaps on GitHub</string>
+  <string name="pimaps_about_report">Report a problem</string>
+  <string name="pimaps_about_credits">Credits</string>
 </resources>
