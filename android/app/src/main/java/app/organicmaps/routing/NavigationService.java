@@ -181,7 +181,7 @@ public class NavigationService extends Service implements LocationListener
     mNotificationBuilder = null;
     mCarNotificationExtender = null;
     MwmApplication.from(this).getLocationHelper().removeListener(this);
-    PiMapsGoogleTraffic.get().clear();
+    PiMapsGoogleTraffic.get().onNavigationEnded();
     PiMapsReroutePrompt.get().reset();
     PiMapsArrivalWatch.onNavigationEnded();
     TtsPlayer.INSTANCE.stop();

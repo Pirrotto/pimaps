@@ -145,7 +145,12 @@ public final class PiMapsGoogleTraffic
   public void onLocation(@NonNull Context ctx, @NonNull Location location)
   {
     final RoutingController rc = RoutingController.get();
-    if (!isEnabled(ctx) || !rc.isNavigating())
+    if (!rc.isNavigating())
+    {
+      onNavigationEnded();
+      return;
+    }
+    if (!isEnabled(ctx))
     {
       clear();
       return;
@@ -192,6 +197,20 @@ public final class PiMapsGoogleTraffic
     mGeneration++;
     mBusy = false;
     mStatus = "";
+    clear();
+    mExecutor.execute(() -> {
+      mCookies.clear();
+      mWarmed = false;
+    });
+  }
+
+  /**
+   * Navigation ended: forget the spans and start the next trip as a new session (no cookies, not warmed), so two
+   * trips cannot be linked through the session.
+   */
+  @MainThread
+  public void onNavigationEnded()
+  {
     clear();
     mExecutor.execute(() -> {
       mCookies.clear();
@@ -574,7 +593,8 @@ public final class PiMapsGoogleTraffic
   @NonNull
   private static String fmt(double v)
   {
-    return String.format(Locale.US, "%.7f", v);
+    // PiMaps: 4 decimals (~11 m) are enough for a route and say less about where exactly the user is.
+    return String.format(Locale.US, "%.4f", v);
   }
 
   private static double distance(double lat1, double lon1, double lat2, double lon2)
