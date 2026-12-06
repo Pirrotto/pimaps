@@ -986,5 +986,5 @@
     <string name="place_reviews">%1$s recensioni</string>
     <string name="reviews_by_mangrove">Recensioni da Mangrove</string>
     <string name="internet_unavailable">Nessuna connessione a Internet</string>
-    <string name="crash_explainer"><![CDATA[Si è verificato un errore in PiMaps. Puoi segnalarlo su <a href="https://github.com/Pirrotto/pimaps/issues">GitHub</a> per aiutarci a risolverlo. Dai log esportati dall'app vengono tolti posizioni, chiavi e testi personali; vedi la <a href="https://github.com/Pirrotto/pimaps/blob/main/PRIVACY.md">pagina privacy</a>.]]></string>
+    <string name="crash_explainer"><![CDATA[Si è verificato un errore in PiMaps. Puoi segnalarlo su <a href="https://github.com/Pirrotto/pimaps/issues">GitHub</a> per aiutarci a risolverlo. Dai log esportati dall’app vengono tolti posizioni, chiavi e testi personali; vedi la <a href="https://github.com/Pirrotto/pimaps/blob/main/PRIVACY.md">pagina privacy</a>.]]></string>
 </resources>
