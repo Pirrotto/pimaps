@@ -1702,8 +1702,10 @@ void FrontendRenderer::RenderRouteLayer(ScreenBase const & modelView)
     CHECK(m_context != nullptr, ());
     DEBUG_LABEL(m_context, "Route Layer");
     m_context->Clear(dp::ClearBits::DepthBit, dp::kClearBitsStoreAll);
-    m_routeRenderer->RenderRoute(m_context, make_ref(m_gpuProgramManager), modelView,
-                                 m_trafficRenderer->HasRenderData(), m_frameValues);
+    // PiMaps: the route shows its traffic colours whenever it has them (Google traffic on the route), not only
+    // when TomTom map tiles are on screen; without traffic the route segments carry no colour anyway.
+    m_routeRenderer->RenderRoute(m_context, make_ref(m_gpuProgramManager), modelView, true /* trafficShown */,
+                                 m_frameValues);
   }
 }
 
