@@ -410,7 +410,7 @@ class SurfaceCallback extends SurfaceCallbackBase
     final FrameLayout.LayoutParams attributionParams =
         new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     attributionParams.gravity = Gravity.START | Gravity.BOTTOM;
-    attributionParams.leftMargin = mMaxPillMargin;
+    attributionParams.setMarginStart(mMaxPillMargin); // PiMaps: start, so RTL languages keep the gap
     attributionParams.bottomMargin = mMaxPillMargin;
     mPillOverlay.addView(mAttribution, attributionParams);
   }
