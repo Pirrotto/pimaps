@@ -380,7 +380,7 @@ public final class PiMapsIncidents
       final List<Incident> out = new ArrayList<>();
       if (arr == null)
         return out;
-      for (int i = 0; i < arr.length() && out.size() < MAX_TOMTOM; i++)
+      for (int i = 0; i < arr.length(); i++)
       {
         final JSONObject inc = arr.optJSONObject(i);
         if (inc == null)
@@ -403,7 +403,15 @@ public final class PiMapsIncidents
         final String id = "tt:" + props.optString("id", start[0] + "," + start[1]);
         out.add(new Incident(id, start[0], start[1], kind, description, 0, false, heading));
       }
-      Logger.i(TAG, "TomTom incidents: " + out.size());
+      final int total = out.size();
+      if (total > MAX_TOMTOM)
+      {
+        // PiMaps: TomTom's order is not by distance; keep the nearest ones, not the first ones in the reply.
+        final double cosLat = Math.cos(Math.toRadians(lat));
+        out.sort((a, b) -> Double.compare(flatDistanceSq(a, lat, lon, cosLat), flatDistanceSq(b, lat, lon, cosLat)));
+        out.subList(MAX_TOMTOM, total).clear();
+      }
+      Logger.i(TAG, "TomTom incidents: " + out.size() + (total > out.size() ? " nearest of " + total : ""));
       return out;
     }
     catch (Exception e)
@@ -418,6 +426,14 @@ public final class PiMapsIncidents
       if (conn != null)
         conn.disconnect();
     }
+  }
+
+  /** Squared distance in degrees of latitude, good enough to rank incidents a few km apart. */
+  private static double flatDistanceSq(@NonNull Incident i, double lat, double lon, double cosLat)
+  {
+    final double dLat = i.lat - lat;
+    final double dLon = (i.lon - lon) * cosLat;
+    return dLat * dLat + dLon * dLon;
   }
 
   /** TomTom accepts only its own list of language tags (e.g. "it-IT", not "it-CH"). */
