@@ -48,6 +48,11 @@ public final class PiMapsArrivalWatch
   private static long sSlowSinceMs = -1;
   /** The question was answered "Continue" (or asked) for this trip: not asked again. */
   private static boolean sAsked;
+  /**
+   * Last valid metres left on this trip, -1 before the first. Used while the route is missing (a re-plan failing
+   * again and again in a car park), so the wait does not start over each time.
+   */
+  private static double sLastLeftM = -1;
 
   private PiMapsArrivalWatch() {}
 
@@ -68,10 +73,36 @@ public final class PiMapsArrivalWatch
     return rc.isNavigating() || rc.isBuilding();
   }
 
-  /** Metres left along the route, or a negative value without one. */
+  /**
+   * Metres left along the route; without a valid route, the last valid value of this trip. Negative when the trip
+   * is over (then everything is reset) or no value was ever known.
+   */
   private static double remainingMeters()
   {
-    return tripInProgress() ? Framework.nativeGetRemainingRouteMeters() : -1;
+    if (!tripInProgress())
+    {
+      reset();
+      return -1;
+    }
+    final double left = Framework.nativeGetRemainingRouteMeters();
+    if (left >= 0)
+      sLastLeftM = left;
+    return sLastLeftM;
+  }
+
+  private static void reset()
+  {
+    sSlowSinceMs = -1;
+    sAsked = false;
+    sLastLeftM = -1;
+  }
+
+  /** Navigation service stopped: forget this trip, unless navigation is still on (service restart). */
+  @MainThread
+  public static void onNavigationEnded()
+  {
+    if (!tripInProgress())
+      reset();
   }
 
   @MainThread
@@ -79,11 +110,7 @@ public final class PiMapsArrivalWatch
   {
     final double left = remainingMeters();
     if (left < 0)
-    {
-      sSlowSinceMs = -1;
-      sAsked = false;
       return;
-    }
     final boolean slow = !location.hasSpeed() || location.getSpeed() < SLOW_MPS;
     if (left > ASK_M || !slow)
     {
@@ -138,8 +165,7 @@ public final class PiMapsArrivalWatch
 
   private static void arrive(@NonNull Context ctx, double left)
   {
-    sSlowSinceMs = -1;
-    sAsked = false;
+    reset();
     Logger.i(TAG, "Arrived (" + Math.round(left) + " m left on the route), ending navigation");
     final Context app = ctx.getApplicationContext();
     PiMapsAlertGate.speak(app.getString(R.string.pimaps_arrived), PiMapsAlertGate.PRIORITY_CLOSED);
