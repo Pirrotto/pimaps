@@ -182,6 +182,12 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
     }
   }
 
+  private static final int CLOSURE_ALERT_ID = 0x7069_6d63;  // "pimc"
+  // PiMaps: closure question shown on the car screen (id, -1 when none) and its "answered" flag.
+  private long mClosureAlertId = -1;
+  @Nullable
+  private boolean[] mClosureAlertAnswered;
+
   private final app.organicmaps.routing.PiMapsReroutePrompt.Listener mRerouteListener =
       new app.organicmaps.routing.PiMapsReroutePrompt.Listener() {
         @Override
@@ -200,6 +206,12 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
         public void onConfirmedClosureSuggested(int distanceM, long id)
         {
           showClosureAlert(distanceM, id, true);
+        }
+
+        @Override
+        public void onClosureAnswered(long id)
+        {
+          dismissClosureAlert(id);
         }
       };
 
@@ -258,6 +270,24 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
     }
   }
 
+  /** PiMaps: the closure question {@code id} was answered on the phone or expired: close the alert silently. */
+  private void dismissClosureAlert(long id)
+  {
+    if (id != mClosureAlertId || mClosureAlertAnswered == null || mClosureAlertAnswered[0])
+      return;
+    // Flag first, so onCancel does not answer again.
+    mClosureAlertAnswered[0] = true;
+    mClosureAlertId = -1;
+    try
+    {
+      getCarContext().getCarService(androidx.car.app.AppManager.class).dismissAlert(CLOSURE_ALERT_ID);
+    }
+    catch (Exception e)
+    {
+      app.organicmaps.sdk.util.log.Logger.w("NavigationScreen", "Closure alert dismiss failed: " + e);
+    }
+  }
+
   /**
    * PiMaps: closure reported by TomTom where Google sees traffic moving; avoid it only on "Avoid". "Keep route"
    * and no answer keep it on the route for the rest of the trip. {@code confirmed}: the second question, on a kept
@@ -269,7 +299,7 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
     if (ctx.getCarAppApiLevel() < androidx.car.app.versioning.CarAppApiLevels.LEVEL_5)
       return;
     final app.organicmaps.routing.PiMapsReroutePrompt prompt = app.organicmaps.routing.PiMapsReroutePrompt.get();
-    final int alertId = 0x7069_6d63;  // "pimc"
+    final int alertId = CLOSURE_ALERT_ID;
     final boolean[] answered = {false};
     final Runnable keep = confirmed ? () -> prompt.keepConfirmedClosure(id) : () -> prompt.keepClosure(id);
     final Runnable avoid = confirmed ? () -> prompt.acceptConfirmedClosure(id) : () -> prompt.acceptClosure(id);
@@ -319,6 +349,8 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
               })
               .build();
       appManager.showAlert(alert);
+      mClosureAlertId = id;
+      mClosureAlertAnswered = answered;
     }
     catch (Exception e)
     {

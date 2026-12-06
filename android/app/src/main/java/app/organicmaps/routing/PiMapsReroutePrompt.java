@@ -40,6 +40,12 @@ public final class PiMapsReroutePrompt
      * ("Avoid") or {@link #keepConfirmedClosure} ("Keep route", and no answer) passing {@code id}.
      */
     void onConfirmedClosureSuggested(int distanceM, long id);
+
+    /**
+     * A closure question ({@code id}, either one) got its answer on some screen, or expired: close it on this
+     * screen without running any action.
+     */
+    void onClosureAnswered(long id);
   }
 
   /** How far ahead an uncertain closure is asked about. */
@@ -146,6 +152,7 @@ public final class PiMapsReroutePrompt
       return;
     mAnsweredClosureId = id;
     Framework.nativeRebuildRouteAvoidingClosure();
+    notifyClosureAnswered(id);
   }
 
   /**
@@ -160,6 +167,7 @@ public final class PiMapsReroutePrompt
     mAnsweredClosureId = id;
     final boolean kept = Framework.nativeKeepUncertainClosure(id);
     Logger.i(TAG, "Uncertain closure kept on the route: " + kept);
+    notifyClosureAnswered(id);
   }
 
   /** "Avoid" on the kept closure {@code id} that seems confirmed: closed again, then plan again. */
@@ -171,6 +179,7 @@ public final class PiMapsReroutePrompt
     mAnsweredConfirmedId = id;
     Framework.nativeAnswerConfirmedKeptClosure(id, true);
     Framework.nativeRebuildRouteAvoidingClosure();
+    notifyClosureAnswered(id);
   }
 
   /** "Keep route" (or no answer) on the kept closure {@code id} that seems confirmed: it stays kept. */
@@ -181,6 +190,13 @@ public final class PiMapsReroutePrompt
       return;
     mAnsweredConfirmedId = id;
     Framework.nativeAnswerConfirmedKeptClosure(id, false);
+    notifyClosureAnswered(id);
+  }
+
+  private void notifyClosureAnswered(long id)
+  {
+    for (Listener l : mListeners)
+      l.onClosureAnswered(id);
   }
 
   /** The driver said no (or let the question expire). */

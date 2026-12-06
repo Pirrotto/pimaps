@@ -484,6 +484,10 @@ public class MwmActivity extends BaseMwmFragmentActivity
 
   @Nullable
   private View mPimapsIncidentCard;
+  // PiMaps: closes the visible card without running its actions; id of the closure question it shows, else -1.
+  @Nullable
+  private Runnable mPimapsCardDismiss;
+  private long mPimapsClosureCardId = -1;
 
   private final app.organicmaps.routing.PiMapsIncidents.Listener mPimapsIncidentListener =
       this::pimapsShowIncidentCard;
@@ -553,6 +557,12 @@ public class MwmActivity extends BaseMwmFragmentActivity
         {
           pimapsShowClosureCard(distanceM, id, true);
         }
+
+        @Override
+        public void onClosureAnswered(long id)
+        {
+          pimapsDismissClosureCard(id);
+        }
       };
 
   // PiMaps: "Have you arrived?" near the destination; a timeout counts as Continue.
@@ -590,6 +600,18 @@ public class MwmActivity extends BaseMwmFragmentActivity
         getString(confirmed ? R.string.pimaps_closure_confirmed_why : R.string.pimaps_closure_uncertain_why,
                   app.organicmaps.routing.PiMapsReroutePrompt.formatDistance(distanceM)),
         getString(R.string.pimaps_closure_keep), keep, getString(R.string.pimaps_closure_avoid), avoid, 15_000, keep);
+    mPimapsClosureCardId = id;
+  }
+
+  /** PiMaps: the closure question {@code id} was answered elsewhere (car screen) or expired: close it silently. */
+  private void pimapsDismissClosureCard(long id)
+  {
+    if (mPimapsClosureCardId != id || mPimapsCardDismiss == null)
+      return;
+    final Runnable dismiss = mPimapsCardDismiss;
+    mPimapsCardDismiss = null;
+    mPimapsClosureCardId = -1;
+    dismiss.run();
   }
 
   /**
@@ -625,6 +647,11 @@ public class MwmActivity extends BaseMwmFragmentActivity
         if (mPimapsIncidentCard == card)
           mPimapsIncidentCard = null;
       });
+      if (mPimapsIncidentCard == card)
+      {
+        mPimapsCardDismiss = null;
+        mPimapsClosureCardId = -1;
+      }
     };
     final Runnable expire = () -> {
       if (!closed[0] && onTimeout != null)
@@ -675,6 +702,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
     card.setLayoutParams(lp);
     root.addView(card);
     mPimapsIncidentCard = card;
+    mPimapsCardDismiss = remove;
+    mPimapsClosureCardId = -1;
     app.organicmaps.util.PiMapsMotion.springIn(card);
     card.postDelayed(expire, timeoutMs);
   }
