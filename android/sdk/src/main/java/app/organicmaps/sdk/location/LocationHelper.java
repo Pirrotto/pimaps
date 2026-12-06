@@ -10,6 +10,7 @@ import android.location.Location;
 import android.location.LocationManager;
 import android.os.Handler;
 import android.os.SystemClock;
+import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresPermission;
@@ -90,6 +91,10 @@ public class LocationHelper implements BaseLocationProvider.Listener
   // PiMaps: a source this precise replaces a much worse current one at once, instead of being rejected until the
   // next provider decision (the car's GPS coming back after a tunnel was ignored for 3 s).
   private static final float PRECISE_SOURCE_ACCURACY_M = 20f;
+  // PiMaps (tunnels): when the car's GPS goes silent at or in a tunnel of the route, the phone keeps sending
+  // positions it makes up from its own sensors, claiming 16-40 m. They drifted off the road and dragged the
+  // arrow with them; another source is taken there only when it is at least this good.
+  private static final float TUNNEL_OTHER_SOURCE_MAX_ACCURACY_M = 10f;
   public static final String TUNNEL_PROVIDER = "pimaps_tunnel";
   @Nullable
   private Location mLastRealLocation;
@@ -253,6 +258,17 @@ public class LocationHelper implements BaseLocationProvider.Listener
       return;
     }
 
+    // PiMaps (tunnels): see TUNNEL_OTHER_SOURCE_MAX_ACCURACY_M.
+    final Location lastReal = mLastRealLocation;
+    if (lastReal != null && location.getAccuracy() > TUNNEL_OTHER_SOURCE_MAX_ACCURACY_M
+        && lastReal.getAccuracy() <= TUNNEL_OTHER_SOURCE_MAX_ACCURACY_M
+        && !TextUtils.equals(location.getProvider(), lastReal.getProvider()) && (mTunnelActive || isAtTunnel()))
+    {
+      Logger.d(TAG, "Tunnel: ignored " + location.getProvider() + " fix, accuracy "
+                        + Math.round(location.getAccuracy()) + " m");
+      return;
+    }
+
     updateProviderDecision(location);
     // PiMaps: switch at once to a precise source when the current one is much worse (or silent).
     if (mCurrentProvider != null && !mCurrentProvider.equals(location.getProvider())
@@ -311,6 +327,15 @@ public class LocationHelper implements BaseLocationProvider.Listener
                                      location.getSpeed(), location.getBearing());
     }
     notifyLocationUpdated();
+  }
+
+  /** PiMaps (tunnels): car navigation, and a tunnel of the route starts within the window ahead or is under us. */
+  private static boolean isAtTunnel()
+  {
+    if (!RoutingController.get().isVehicleNavigation())
+      return false;
+    final double[] tunnel = Framework.nativeGetTunnelAhead(TUNNEL_ENTRY_WINDOW_M);
+    return tunnel != null && tunnel.length >= 3 && tunnel[1] > tunnel[2];
   }
 
   /**
