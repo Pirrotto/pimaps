@@ -48,7 +48,7 @@ public class HelpFragment extends BaseMwmFragment implements View.OnClickListene
     final MaterialTextView osmPresentationView = root.findViewById(R.id.osm_presentation);
     osmPresentationView.setText(getString(R.string.osm_presentation, dataVersion));
     Linkify.addLinks(osmPresentationView, Linkify.WEB_URLS);
-    Linkify.addLinks(root.findViewById(R.id.pimaps_independent), Linkify.WEB_URLS);
+    Linkify.addLinks((TextView) root.findViewById(R.id.pimaps_independent), Linkify.WEB_URLS);
 
     setupItem(R.id.code_repo, root);
     setupItem(R.id.report, root);
