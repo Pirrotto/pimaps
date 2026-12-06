@@ -32,6 +32,13 @@
 
 namespace
 {
+// PiMaps (closures): stable id of an uncertain-closure stretch, from its first segment.
+uint64_t ClosureId(routing::Segment const & seg)
+{
+  return (static_cast<uint64_t>(seg.GetMwmId()) << 48) ^ (static_cast<uint64_t>(seg.GetFeatureId()) << 16) ^
+         (static_cast<uint64_t>(seg.GetSegmentIdx() & 0x7FFF) << 1) ^ (seg.IsForward() ? 1 : 0);
+}
+
 int constexpr kOnRouteMissedCount = 10;
 int constexpr kAnnounceRouteMissedCount = 20;
 
@@ -89,6 +96,7 @@ void RoutingSession::BuildRoute(Checkpoints const & checkpoints, uint32_t timeou
   m_router->ClearState();
   // PiMaps (closures): a new trip trusts the closures again.
   m_drivenClosures.clear();
+  m_keptClosures.clear();
   TrafficStash::SetIgnoredClosures({});
 
   m_isFollowing = false;
@@ -423,14 +431,48 @@ std::optional<RoutingSession::UncertainClosureAhead> RoutingSession::GetUncertai
     size_t first = i;
     while (first > 0 && segs[first - 1].IsUncertainClosure())
       --first;
-    Segment const & seg = segs[first].GetSegment();
     UncertainClosureAhead c;
     c.m_distanceM = std::max(0.0, segStart - passedM);
-    c.m_id = (static_cast<uint64_t>(seg.GetMwmId()) << 48) ^ (static_cast<uint64_t>(seg.GetFeatureId()) << 16) ^
-             (static_cast<uint64_t>(seg.GetSegmentIdx() & 0x7FFF) << 1) ^ (seg.IsForward() ? 1 : 0);
+    c.m_id = ClosureId(segs[first].GetSegment());
     return c;
   }
   return {};
+}
+
+bool RoutingSession::KeepUncertainClosure(uint64_t id)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (!m_route || !m_route->IsValid())
+    return false;
+  auto const & segs = m_route->GetRouteSegments();
+  for (size_t first = 0; first < segs.size(); ++first)
+  {
+    // Same stretches and ids as GetUncertainClosureAhead: consecutive uncertain segments, named by the first.
+    if (!segs[first].IsUncertainClosure() || (first > 0 && segs[first - 1].IsUncertainClosure()))
+      continue;
+    if (ClosureId(segs[first].GetSegment()) != id)
+      continue;
+    for (size_t i = first; i < segs.size() && segs[i].IsUncertainClosure(); ++i)
+      m_keptClosures.insert(segs[i].GetSegment());
+    LOG(LINFO, ("PiMaps: uncertain closure kept on the route for this trip:", segs[first].GetSegment()));
+    PublishIgnoredClosures();
+    if (ApplyTrafficGroups() && m_routeTrafficChangedFn)
+      m_routeTrafficChangedFn();
+    return true;
+  }
+  return false;
+}
+
+bool RoutingSession::IsIgnoredClosure(Segment const & segment) const
+{
+  return m_drivenClosures.count(segment) != 0 || m_keptClosures.count(segment) != 0;
+}
+
+void RoutingSession::PublishIgnoredClosures() const
+{
+  std::vector<Segment> ignored(m_drivenClosures.begin(), m_drivenClosures.end());
+  ignored.insert(ignored.end(), m_keptClosures.begin(), m_keptClosures.end());
+  TrafficStash::SetIgnoredClosures(ignored);
 }
 
 bool RoutingSession::MarkDrivenClosures()
@@ -459,7 +501,7 @@ bool RoutingSession::MarkDrivenClosures()
     }
   }
   if (added)
-    TrafficStash::SetIgnoredClosures(std::vector<Segment>(m_drivenClosures.begin(), m_drivenClosures.end()));
+    PublishIgnoredClosures();
   return added;
 }
 
@@ -1605,8 +1647,8 @@ bool RoutingSession::ApplyTrafficGroups()
   {
     SpeedGroup base = m_baseGroups[i];
     SpeedGroup ext = hasExternal ? m_externalGroups[i] : SpeedGroup::Unknown;
-    // A closure the driver already went through on this trip is ignored, from either source.
-    if (!m_drivenClosures.empty() && m_drivenClosures.count(segs[i].GetSegment()) != 0)
+    // A closure the driver already went through, or chose to keep, on this trip is ignored, from either source.
+    if (IsIgnoredClosure(segs[i].GetSegment()))
     {
       if (base == SpeedGroup::TempBlock)
         base = SpeedGroup::Unknown;

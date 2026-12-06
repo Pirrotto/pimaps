@@ -2046,6 +2046,13 @@ JNIEXPORT jlongArray JNICALL Java_app_organicmaps_sdk_Framework_nativeGetUncerta
   return result;
 }
 
+// PiMaps (closures): "Keep route" on an uncertain closure: open for the rest of the trip, also for the router.
+JNIEXPORT jboolean JNICALL Java_app_organicmaps_sdk_Framework_nativeKeepUncertainClosure(JNIEnv *, jclass, jlong id)
+{
+  return static_cast<jboolean>(
+      frm()->GetRoutingManager().RoutingSession().KeepUncertainClosure(static_cast<uint64_t>(id)));
+}
+
 // PiMaps: metres left along the active route, -1 without one.
 JNIEXPORT jdouble JNICALL Java_app_organicmaps_sdk_Framework_nativeGetRemainingRouteMeters(JNIEnv *, jclass)
 {

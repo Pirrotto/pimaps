@@ -28,13 +28,18 @@ public final class PiMapsReroutePrompt
     /** Show the question; {@code delaySec} is the traffic delay on the rest of the route. */
     void onRerouteSuggested(int delaySec);
 
-    /** Show the uncertain-closure question; {@code distanceM} is how far ahead the closure starts. */
-    void onClosureSuggested(int distanceM);
+    /**
+     * Show the uncertain-closure question; {@code distanceM} is how far ahead the closure starts. Answer with
+     * {@link #acceptClosure} ("Avoid") or {@link #keepClosure} ("Keep route", and no answer) passing {@code id}.
+     */
+    void onClosureSuggested(int distanceM, long id);
   }
 
   /** How far ahead an uncertain closure is asked about. */
   private static final double CLOSURE_AHEAD_M = 3000;
   private long mAskedClosureId = -1;
+  /** The closure question already answered (phone or car screen): the other screen's answer is ignored. */
+  private long mAnsweredClosureId = -1;
 
   private static final int MIN_DELAY_SEC = 300;
   private static final int GROWTH_SEC = 300;
@@ -85,7 +90,7 @@ public final class PiMapsReroutePrompt
       PiMapsAlertGate.speak(context.getString(R.string.pimaps_closure_uncertain),
                             PiMapsAlertGate.PRIORITY_CLOSED);
       for (Listener l : mListeners)
-        l.onClosureSuggested((int) closure[0]);
+        l.onClosureSuggested((int) closure[0], closure[1]);
       return;
     }
     if (nowMs - mStartedMs < QUIET_AFTER_START_MS)
@@ -112,11 +117,28 @@ public final class PiMapsReroutePrompt
     Framework.nativeRebuildRouteForTraffic();
   }
 
-  /** Yes to avoiding an uncertain closure: plan again, the router keeps TomTom's closure. */
+  /** "Avoid" on the uncertain closure {@code id}: plan again, the router keeps TomTom's closure. */
   @MainThread
-  public void acceptClosure()
+  public void acceptClosure(long id)
   {
+    if (id == mAnsweredClosureId)
+      return;
+    mAnsweredClosureId = id;
     Framework.nativeRebuildRouteAvoidingClosure();
+  }
+
+  /**
+   * "Keep route" (or no answer) on the uncertain closure {@code id}: it counts as open for the rest of the trip,
+   * so a later re-plan does not avoid it without asking.
+   */
+  @MainThread
+  public void keepClosure(long id)
+  {
+    if (id == mAnsweredClosureId)
+      return;
+    mAnsweredClosureId = id;
+    final boolean kept = Framework.nativeKeepUncertainClosure(id);
+    Logger.i(TAG, "Uncertain closure kept on the route: " + kept);
   }
 
   /** The driver said no (or let the question expire). */
@@ -151,5 +173,6 @@ public final class PiMapsReroutePrompt
     mLastAskedMs = -MIN_INTERVAL_MS;
     mDeclinedAtDelay = -1;
     mAskedClosureId = -1;
+    mAnsweredClosureId = -1;
   }
 }

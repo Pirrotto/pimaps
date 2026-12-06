@@ -202,6 +202,10 @@ public:
     uint64_t m_id = 0;
   };
   std::optional<UncertainClosureAhead> GetUncertainClosureAhead(double maxAheadM) const;
+  /// PiMaps (closures): the driver chose to keep the route through the uncertain closure |id| (as returned by
+  /// GetUncertainClosureAhead): its segments count as open for the rest of the trip, also for the router.
+  /// False if no such stretch is on the route.
+  bool KeepUncertainClosure(uint64_t id);
 
   /// PiMaps: traffic delay only up to the next intermediate stop (the whole rest of the route if there is none).
   double GetTrafficDelayToNextStopSec() const;
@@ -407,6 +411,11 @@ private:
   size_t m_closureScanIdx = 0;
   /// Adds the closed segments passed since the last call to |m_drivenClosures|; true if one was added.
   bool MarkDrivenClosures();
+  /// PiMaps (closures): uncertain closures the driver chose to keep on the route; handled like |m_drivenClosures|.
+  std::set<Segment> m_keptClosures;
+  bool IsIgnoredClosure(Segment const & segment) const;
+  /// Hands |m_drivenClosures| and |m_keptClosures| to the routers (TrafficStash::SetIgnoredClosures).
+  void PublishIgnoredClosures() const;
   bool RecolorRoute(MwmSet::MwmId const & mwmId, traffic::TrafficInfo::Coloring const & coloring);
   SessionState m_state;
   bool m_isFollowing;

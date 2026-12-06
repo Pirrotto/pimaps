@@ -399,6 +399,11 @@ public class Framework
    */
   @Nullable
   public static native long[] nativeGetUncertainClosureAhead(double maxAheadM);
+  /**
+   * PiMaps (closures): the driver keeps the route through the uncertain closure {@code id} (from
+   * {@link #nativeGetUncertainClosureAhead}); it counts as open for the rest of the trip, also when re-planning.
+   */
+  public static native boolean nativeKeepUncertainClosure(long id);
   /** PiMaps: traffic delay up to the next intermediate stop, or to the destination when there is none. */
   public static native int nativeGetTrafficDelaySecondsToNextStop();
   /**

@@ -543,9 +543,9 @@ public class MwmActivity extends BaseMwmFragmentActivity
         }
 
         @Override
-        public void onClosureSuggested(int distanceM)
+        public void onClosureSuggested(int distanceM, long id)
         {
-          pimapsShowClosureCard(distanceM);
+          pimapsShowClosureCard(distanceM, id);
         }
       };
 
@@ -570,7 +570,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
   }
 
   /** PiMaps: closure reported by TomTom where Google sees traffic moving; avoid it only on a yes. */
-  private void pimapsShowClosureCard(int distanceM)
+  private void pimapsShowClosureCard(int distanceM, long id)
   {
     final app.organicmaps.routing.PiMapsReroutePrompt prompt = app.organicmaps.routing.PiMapsReroutePrompt.get();
     final String title = getString(R.string.pimaps_closure_uncertain);
@@ -578,8 +578,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
         app.organicmaps.routing.PiMapsIncidents.iconRes(app.organicmaps.routing.PiMapsIncidents.KIND_CLOSED), title,
         getString(R.string.pimaps_closure_uncertain_why,
                   app.organicmaps.routing.PiMapsReroutePrompt.formatDistance(distanceM)),
-        getString(R.string.pimaps_closure_keep), null, getString(R.string.pimaps_closure_avoid), prompt::acceptClosure,
-        15_000, null);
+        getString(R.string.pimaps_closure_keep), () -> prompt.keepClosure(id), getString(R.string.pimaps_closure_avoid),
+        () -> prompt.acceptClosure(id), 15_000, () -> prompt.keepClosure(id));
   }
 
   /**

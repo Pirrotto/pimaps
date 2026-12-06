@@ -191,9 +191,9 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
         }
 
         @Override
-        public void onClosureSuggested(int distanceM)
+        public void onClosureSuggested(int distanceM, long id)
         {
-          showClosureAlert(distanceM);
+          showClosureAlert(distanceM, id);
         }
       };
 
@@ -252,14 +252,18 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
     }
   }
 
-  /** PiMaps: closure reported by TomTom where Google sees traffic moving; avoid it only on "Avoid". */
-  private void showClosureAlert(int distanceM)
+  /**
+   * PiMaps: closure reported by TomTom where Google sees traffic moving; avoid it only on "Avoid". "Keep route"
+   * and no answer keep it on the route for the rest of the trip.
+   */
+  private void showClosureAlert(int distanceM, long id)
   {
     final CarContext ctx = getCarContext();
     if (ctx.getCarAppApiLevel() < androidx.car.app.versioning.CarAppApiLevels.LEVEL_5)
       return;
     final app.organicmaps.routing.PiMapsReroutePrompt prompt = app.organicmaps.routing.PiMapsReroutePrompt.get();
     final int alertId = 0x7069_6d63;  // "pimc"
+    final boolean[] answered = {false};
     try
     {
       final androidx.car.app.AppManager appManager = ctx.getCarService(androidx.car.app.AppManager.class);
@@ -277,14 +281,31 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
               .addAction(new Action.Builder()
                              .setTitle(ctx.getString(R.string.pimaps_closure_avoid))
                              .setOnClickListener(() -> {
-                               prompt.acceptClosure();
+                               answered[0] = true;
                                appManager.dismissAlert(alertId);
+                               prompt.acceptClosure(id);
                              })
                              .build())
               .addAction(new Action.Builder()
                              .setTitle(ctx.getString(R.string.pimaps_closure_keep))
-                             .setOnClickListener(() -> appManager.dismissAlert(alertId))
+                             .setOnClickListener(() -> {
+                               answered[0] = true;
+                               appManager.dismissAlert(alertId);
+                               prompt.keepClosure(id);
+                             })
                              .build())
+              .setCallback(new androidx.car.app.model.AlertCallback() {
+                @Override
+                public void onCancel(int reason)
+                {
+                  if (!answered[0])
+                    prompt.keepClosure(id);
+                }
+
+                @Override
+                public void onDismiss()
+                {}
+              })
               .build();
       appManager.showAlert(alert);
     }

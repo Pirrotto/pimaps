@@ -40,8 +40,10 @@ CoMaps' own speed-camera data is already removed from Swiss and German maps at m
 - Closures: a TomTom closure (`TempBlock`) stays closed when Google has no data there or sees slow traffic. When
   Google sees traffic flowing on the same segment, the closure is *uncertain*: drawn grey and dashed on the route,
   announced as "Possible closure (reported by TomTom)", and avoided only if the driver says yes
-  (`PiMapsReroutePrompt`). A closed segment (uncertain or not) the driver actually goes through counts as open
-  for the rest of the trip, in the route colours and in the router (`TrafficStash::SetIgnoredClosures`).
+  (`PiMapsReroutePrompt`). "Keep route" (or no answer) keeps it on the route for the rest of the trip
+  (`RoutingSession::KeepUncertainClosure`), so a later re-plan does not avoid it without asking. A closed segment
+  (uncertain or not) the driver actually goes through counts as open for the rest of the trip, in the route
+  colours and in the router (`TrafficStash::SetIgnoredClosures`).
 
 ## Driving alerts
 

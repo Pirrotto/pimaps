@@ -1192,4 +1192,76 @@ UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsUncertainClosure)
   });
   TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
 }
+
+UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsKeepUncertainClosure)
+{
+  vector<m2::PointD> const routePoints = {{0.0, 0.0}, {0.0, 0.01}, {0.0, 0.02}, {0.0, 0.03}, {0.0, 0.04}, {0.0, 0.05}};
+
+  TimedSignal routeBuiltSignal;
+  size_t buildCounter = 0;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    InitRoutingSession();
+
+    Route masterRoute("dummy", routePoints.begin(), routePoints.end(), 77 /* route id */);
+    vector<RouteSegment> routeSegments;
+    vector<turns::TurnItem> const turns = {{1, turns::CarDirection::None},
+                                           {2, turns::CarDirection::None},
+                                           {3, turns::CarDirection::None},
+                                           {4, turns::CarDirection::None},
+                                           {5, turns::CarDirection::ReachedYourDestination}};
+    // Distinct real segments, so keeping one closure does not touch the others.
+    vector<Segment> const segments = {Segment(0, 1, 0, true), Segment(0, 2, 0, true), Segment(0, 3, 0, true),
+                                      Segment(0, 4, 0, true), Segment(0, 5, 0, true)};
+    RouteSegmentsFrom(segments, routePoints, turns, {}, routeSegments);
+    FillSegmentInfo({60.0, 120.0, 180.0, 240.0, 300.0}, routeSegments);
+    // The map traffic (TomTom) closes the third and fourth segments.
+    routeSegments[2].SetTraffic(traffic::SpeedGroup::TempBlock);
+    routeSegments[3].SetTraffic(traffic::SpeedGroup::TempBlock);
+    masterRoute.SetRouteSegments(std::move(routeSegments));
+    masterRoute.SetSubroteAttrs(vector<Route::SubrouteAttrs>{Route::SubrouteAttrs(
+        geometry::PointWithAltitude(routePoints.front(), geometry::kDefaultAltitudeMeters),
+        geometry::PointWithAltitude(routePoints.back(), geometry::kDefaultAltitudeMeters), 0,
+        routePoints.size() - 1)});
+
+    m_session->SetRouter(make_unique<DummyRouter>(masterRoute, RouterResultCode::NoError, buildCounter), nullptr);
+    m_session->SetRoutingCallbacks(
+        [&routeBuiltSignal](Route const &, RouterResultCode) { routeBuiltSignal.Signal(); },
+        nullptr /* rebuildReadyCallback */, nullptr /* needMoreMapsCallback */, nullptr /* removeRouteCallback */);
+    m_session->BuildRoute(Checkpoints(routePoints.front(), routePoints.back()), RouterDelegate::kNoTimeout);
+  });
+  TEST(routeBuiltSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Route was not built."));
+
+  TimedSignal checkedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    // Google sees free flow on both closed segments: one uncertain stretch of two segments.
+    vector<RoutingSession::ExternalTrafficSpan> spans(1);
+    spans[0].m_points = {routePoints[2], routePoints[3], routePoints[4]};
+    spans[0].m_group = traffic::SpeedGroup::G5;
+    m_session->SetExternalTraffic(std::move(spans), true /* primary */);
+
+    auto const & segs = m_session->GetRouteForTests()->GetRouteSegments();
+    TEST(segs[2].IsUncertainClosure(), ());
+    TEST(segs[3].IsUncertainClosure(), ());
+    auto const closure = m_session->GetUncertainClosureAhead(100000.0);
+    TEST(closure.has_value(), ());
+
+    TEST(!m_session->KeepUncertainClosure(closure->m_id + 1), ("Unknown id"));
+    TEST(m_session->KeepUncertainClosure(closure->m_id), ());
+    for (size_t i : {size_t{2}, size_t{3}})
+    {
+      TEST(!segs[i].IsUncertainClosure(), (i));
+      TEST_NOT_EQUAL(segs[i].GetTraffic(), traffic::SpeedGroup::TempBlock, (i));
+    }
+    TEST(!m_session->GetUncertainClosureAhead(100000.0).has_value(), ());
+
+    // Kept for the trip: without Google the TomTom closure still does not come back.
+    m_session->SetExternalTraffic({}, true /* primary */);
+    TEST_NOT_EQUAL(segs[2].GetTraffic(), traffic::SpeedGroup::TempBlock, ());
+    TEST_NOT_EQUAL(segs[3].GetTraffic(), traffic::SpeedGroup::TempBlock, ());
+    checkedSignal.Signal();
+  });
+  TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
+}
 }  // namespace routing_session_test
