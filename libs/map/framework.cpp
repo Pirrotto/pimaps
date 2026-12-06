@@ -2946,10 +2946,15 @@ void Framework::SwitchToUsingVehicleStyle(bool const shouldUseVehicleStyle)
     return;
 
   if (shouldUseVehicleStyle)
+  {
     if (CurrentMapAppearance() == MapAppearance::Dark)
       SetMapStyle(MapStyleVehicleDark);
     else
       SetMapStyle(MapStyleVehicleLight);
+    // PiMaps: the essential map starts straight in the vehicle style, so the layers (traffic first of all) must be
+    // applied here too; before, the traffic layer stayed off until it was switched off and on again.
+    RefreshForMapMode();
+  }
   else
     SwitchToMapMode(CurrentMapMode(), true);
 }
