@@ -484,6 +484,11 @@ public class MwmActivity extends BaseMwmFragmentActivity
 
   @Nullable
   private View mPimapsIncidentCard;
+  // PiMaps: attribution pill bottom-left on the map (state in PiMapsAttribution).
+  @Nullable
+  private app.organicmaps.widget.PiMapsAttributionPill mPimapsAttribution;
+  private final app.organicmaps.util.PiMapsAttribution.Listener mPimapsAttributionListener =
+      text -> pimapsShowAttribution();
   // PiMaps: closes the visible card without running its actions; id of the closure question it shows, else -1.
   @Nullable
   private Runnable mPimapsCardDismiss;
@@ -583,6 +588,71 @@ public class MwmActivity extends BaseMwmFragmentActivity
                    getString(R.string.pimaps_reroute_title, minutes), getString(R.string.pimaps_reroute_why),
                    getString(R.string.pimaps_reroute_no), prompt::decline, getString(R.string.pimaps_reroute_yes),
                    prompt::accept, 15_000, prompt::decline);
+  }
+
+  /** PiMaps: creates the attribution pill (PiMapsAttribution follows the traffic layer switch). */
+  private void pimapsInitAttribution()
+  {
+    final android.widget.RelativeLayout container = findViewById(R.id.map_container);
+    if (container == null)
+      return;
+    final boolean night = (getResources().getConfiguration().uiMode
+                           & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                          == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+    mPimapsAttribution = new app.organicmaps.widget.PiMapsAttributionPill(this, night);
+    mPimapsAttribution.setContentDescription(getString(R.string.pimaps_attribution_description));
+    mPimapsAttribution.setOnClickListener(v -> startActivity(
+        new Intent(this, app.organicmaps.help.HelpActivity.class)
+            .putExtra(app.organicmaps.help.HelpActivity.EXTRA_OPEN_CREDITS, true)));
+    final android.widget.RelativeLayout.LayoutParams lp = new android.widget.RelativeLayout.LayoutParams(
+        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    lp.addRule(android.widget.RelativeLayout.ALIGN_PARENT_BOTTOM);
+    lp.addRule(android.widget.RelativeLayout.ALIGN_PARENT_START);
+    container.addView(mPimapsAttribution, lp);
+  }
+
+  /** PiMaps: shows the attribution above whatever panel is at the bottom; it fades by itself. */
+  private void pimapsShowAttribution()
+  {
+    if (mPimapsAttribution == null)
+      return;
+    final View container = findViewById(R.id.map_container);
+    final float density = getResources().getDisplayMetrics().density;
+    int bottom = 0;
+    for (int id : new int[] {R.id.menu_frame, R.id.nav_bottom_sheet})
+    {
+      final View panel = findViewById(id);
+      if (panel != null && panel.isShown() && panel.getHeight() > 0 && container != null)
+      {
+        final int[] p = new int[2];
+        final int[] c = new int[2];
+        panel.getLocationInWindow(p);
+        container.getLocationInWindow(c);
+        bottom = Math.max(bottom, container.getHeight() - (p[1] - c[1]));
+      }
+    }
+    final android.widget.RelativeLayout.LayoutParams lp =
+        (android.widget.RelativeLayout.LayoutParams) mPimapsAttribution.getLayoutParams();
+    final int margin = Math.round(8 * density);
+    lp.setMarginStart(margin);
+    lp.bottomMargin = bottom + margin;
+    mPimapsAttribution.setLayoutParams(lp);
+    mPimapsAttribution.show(app.organicmaps.util.PiMapsAttribution.get().text(this));
+  }
+
+  /** PiMaps: the first touch on the map (anywhere but the pill itself) fades the attribution. */
+  @Override
+  public boolean dispatchTouchEvent(android.view.MotionEvent ev)
+  {
+    if (mPimapsAttribution != null && ev.getActionMasked() == android.view.MotionEvent.ACTION_DOWN
+        && mPimapsAttribution.isVisibleNow())
+    {
+      final android.graphics.Rect r = new android.graphics.Rect();
+      mPimapsAttribution.getGlobalVisibleRect(r);
+      if (!r.contains(Math.round(ev.getRawX()), Math.round(ev.getRawY())))
+        mPimapsAttribution.fade();
+    }
+    return super.dispatchTouchEvent(ev);
   }
 
   /**
@@ -808,6 +878,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
 
     setContentView(R.layout.activity_map);
     makeNavigationBarTransparentInLightMode();
+    pimapsInitAttribution();
 
     mPlacePageViewModel = new ViewModelProvider(this).get(PlacePageViewModel.class);
     mMapButtonsViewModel = new ViewModelProvider(this).get(MapButtonsViewModel.class);
@@ -1529,6 +1600,10 @@ public class MwmActivity extends BaseMwmFragmentActivity
     refreshLightStatusBar();
 
     MwmApplication.from(this).getSensorHelper().addListener(this);
+    // PiMaps: map attribution, shown again on every return to the map.
+    app.organicmaps.util.PiMapsAttribution.get().addListener(mPimapsAttributionListener);
+    app.organicmaps.util.PiMapsAttribution.get().refresh(this);
+    pimapsShowAttribution();
     // PiMaps: load incidents around us when the map opens.
     app.organicmaps.routing.PiMapsIncidents.get().onLocation(
         this, MwmApplication.from(this).getLocationHelper().getSavedLocation());
@@ -1544,6 +1619,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
   @Override
   protected void onPause()
   {
+    app.organicmaps.util.PiMapsAttribution.get().removeListener(mPimapsAttributionListener);
     if (mOnmapDownloader != null)
       mOnmapDownloader.onPause();
     MwmApplication.from(this).getSensorHelper().removeListener(this);

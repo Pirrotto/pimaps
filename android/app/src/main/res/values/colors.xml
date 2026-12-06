@@ -179,5 +179,14 @@
   <color name="pimaps_speed_bg">#FFFFFF</color>
   <color name="pimaps_speed_text">#171D1A</color>
   <color name="pimaps_report_icon">#F9A825</color>
+  <!-- PiMaps: map attribution pill (explicit day/night: the car screen has its own night mode) -->
+  <color name="pimaps_attribution_bg_day">#E6FFFFFF</color>
+  <color name="pimaps_attribution_border_day">#33000000</color>
+  <color name="pimaps_attribution_text_day">#FF1B211E</color>
+  <color name="pimaps_attribution_bg_night">#E01B211E</color>
+  <color name="pimaps_attribution_border_night">#40FFFFFF</color>
+  <color name="pimaps_attribution_text_night">#FFE7ECE8</color>
+  <color name="pimaps_attribution_bg_eco_day">#CCFFFFFF</color>
+  <color name="pimaps_attribution_bg_eco_night">#CC1B211E</color>
 </resources>
 

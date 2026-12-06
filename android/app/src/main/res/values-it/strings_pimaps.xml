@@ -132,4 +132,8 @@
   <string name="pimaps_about_github">PiMaps su GitHub</string>
   <string name="pimaps_about_report">Segnala un problema</string>
   <string name="pimaps_about_credits">Crediti</string>
+  <string name="pimaps_attribution_osm">© OpenStreetMap</string>
+  <string name="pimaps_attribution_tomtom">Traffico © TomTom</string>
+  <string name="pimaps_attribution_google">Google</string>
+  <string name="pimaps_attribution_description">Fonti dei dati della mappa. Tocca per i crediti.</string>
 </resources>

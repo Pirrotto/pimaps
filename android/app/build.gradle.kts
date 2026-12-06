@@ -111,6 +111,8 @@ android {
         buildConfigField("String", "SUPPORT_MAIL", "\"\"") // PiMaps: no e-mail support; problems go to GitHub Issues.
         // Non-release variants append this git identifier to the About page version.
         buildConfigField("String", "GIT_HASH", "\"\"")
+        // PiMaps: Google traffic in this build (switched off for the public build in a later step).
+        buildConfigField("boolean", "PIMAPS_GOOGLE_TRAFFIC", "true")
         println("Version: ${versionName!!}")
         println("VersionCode: ${versionCode!!}")
     }

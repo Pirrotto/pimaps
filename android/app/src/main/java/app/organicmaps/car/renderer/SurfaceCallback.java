@@ -75,6 +75,11 @@ class SurfaceCallback extends SurfaceCallbackBase
   private final int mMaxPillMargin;
   private final int mMaxCurrentSpeedPadding;
 
+  // PiMaps: attribution bottom-left in the visible area (state in PiMapsAttribution), away from the maneuvers.
+  @Nullable
+  private app.organicmaps.widget.PiMapsAttributionPill mAttribution;
+  private final app.organicmaps.util.PiMapsAttribution.Listener mAttributionListener = text -> showAttribution();
+
   @Nullable
   private VirtualDisplay mVirtualDisplay;
   @Nullable
@@ -111,6 +116,32 @@ class SurfaceCallback extends SurfaceCallbackBase
     applyPillScale(1f);
 
     initSpeedPill();
+    app.organicmaps.util.PiMapsAttribution.get().addListener(mAttributionListener);
+  }
+
+  /** PiMaps: shows the attribution on the car screen; it fades by itself after a few seconds. */
+  void showAttribution()
+  {
+    if (mAttribution == null)
+      return;
+    mAttribution.setNight(ThemeUtils.isNightMode(mCarContext));
+    mAttribution.show(app.organicmaps.util.PiMapsAttribution.get().text(mCarContext));
+  }
+
+  @Override
+  public void onScroll(float distanceX, float distanceY)
+  {
+    super.onScroll(distanceX, distanceY);
+    if (mAttribution != null)
+      mAttribution.fade();
+  }
+
+  @Override
+  public void onScale(float focusX, float focusY, float scaleFactor)
+  {
+    super.onScale(focusX, focusY, scaleFactor);
+    if (mAttribution != null)
+      mAttribution.fade();
   }
 
   @Override
@@ -151,6 +182,7 @@ class SurfaceCallback extends SurfaceCallbackBase
     }
 
     mPresentation.show();
+    showAttribution();
   }
 
   @Override
@@ -172,6 +204,7 @@ class SurfaceCallback extends SurfaceCallbackBase
 
   public void releaseDisplayAndPresentation()
   {
+    app.organicmaps.util.PiMapsAttribution.get().removeListener(mAttributionListener);
     if (mPresentation != null)
     {
       mPresentation.dismiss();
@@ -305,8 +338,12 @@ class SurfaceCallback extends SurfaceCallbackBase
 
   void startPresenting()
   {
+    app.organicmaps.util.PiMapsAttribution.get().addListener(mAttributionListener);
     if (mPresentation != null)
+    {
       mPresentation.show();
+      showAttribution();
+    }
   }
 
   @NonNull
@@ -367,6 +404,15 @@ class SurfaceCallback extends SurfaceCallbackBase
     pillParams.rightMargin = mPillMargin;
     pillParams.bottomMargin = mPillMargin;
     mPillOverlay.addView(mSpeedPill, pillParams);
+
+    // PiMaps: attribution in the opposite corner of the speed pill.
+    mAttribution = new app.organicmaps.widget.PiMapsAttributionPill(mCarContext, ThemeUtils.isNightMode(mCarContext));
+    final FrameLayout.LayoutParams attributionParams =
+        new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    attributionParams.gravity = Gravity.START | Gravity.BOTTOM;
+    attributionParams.leftMargin = mMaxPillMargin;
+    attributionParams.bottomMargin = mMaxPillMargin;
+    mPillOverlay.addView(mAttribution, attributionParams);
   }
 
   @NonNull
