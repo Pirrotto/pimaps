@@ -111,6 +111,9 @@ public final class PiMapsGoogleTraffic
 
   public static boolean isEnabled(@NonNull Context ctx)
   {
+    // PiMaps: the public build has no Google traffic at all (no setting, no requests).
+    if (!app.organicmaps.BuildConfig.PIMAPS_GOOGLE_TRAFFIC)
+      return false;
     return PreferenceManager.getDefaultSharedPreferences(ctx).getBoolean(PREF_ENABLED, false);
   }
 
@@ -118,6 +121,8 @@ public final class PiMapsGoogleTraffic
   @NonNull
   public String getStatus(@NonNull Context ctx)
   {
+    if (!app.organicmaps.BuildConfig.PIMAPS_GOOGLE_TRAFFIC)
+      return "";
     final int n = getRequestsToday(ctx);
     String last = mStatus;
     if (last.isEmpty())

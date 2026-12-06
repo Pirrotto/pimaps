@@ -72,6 +72,11 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
     // PiMaps: Google traffic needs explicit consent each time it is turned on; off stops everything at once.
     final androidx.preference.TwoStatePreference google =
         getPreference(getString(R.string.pref_pimaps_google_traffic));
+    if (!app.organicmaps.BuildConfig.PIMAPS_GOOGLE_TRAFFIC)
+    {
+      // Public build: no Google traffic, so no setting either.
+      google.setVisible(false);
+    }
     google.setOnPreferenceChangeListener((p, value) -> {
       if (!(Boolean) value)
       {

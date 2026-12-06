@@ -6,6 +6,11 @@ name: Build PiMaps APK
 # CoMaps debug key, which is only good for testing.
 on:
   workflow_dispatch:
+    inputs:
+      public:
+        description: "Public build: no Google traffic, release named public-N"
+        type: boolean
+        default: false
   push:
     tags:
       - "dev-*"
@@ -152,7 +157,8 @@ jobs:
           # PiMaps: OpenStreetMap OAuth2 client ids of the PiMaps application; empty = editor hidden.
           PIMAPS_OSM_CLIENT_ID: ${{ secrets.PIMAPS_OSM_CLIENT_ID }}
           PIMAPS_OSM_CLIENT_ID_DEV: ${{ secrets.PIMAPS_OSM_CLIENT_ID_DEV }}
-        run: ./gradlew --no-daemon -Parm64 assembleWebBeta
+          PIMAPS_PUBLIC: ${{ inputs.public && 'true' || 'false' }}
+        run: ./gradlew --no-daemon -Parm64 -Ppimaps.public=$PIMAPS_PUBLIC assembleWebBeta
 
       - name: Collect APK
         id: apk
@@ -173,7 +179,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/dev-* ]]; then TAG="$GITHUB_REF_NAME"; else TAG="dev-${GITHUB_RUN_NUMBER}"; fi
+          if [[ "${{ inputs.public && 'true' || 'false' }}" == "true" ]]; then TAG="public-${GITHUB_RUN_NUMBER}";
+          elif [[ "$GITHUB_REF" == refs/tags/dev-* ]]; then TAG="$GITHUB_REF_NAME"; else TAG="dev-${GITHUB_RUN_NUMBER}"; fi
           gh release create "$TAG" out/PiMaps-dev.apk --prerelease --target "$GITHUB_SHA" \
             --title "PiMaps $TAG" --notes "Developer build ${GITHUB_SHA::8}" || \
           gh release upload "$TAG" out/PiMaps-dev.apk --clobber
