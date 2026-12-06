@@ -49,3 +49,7 @@
   pull request.
 
 Il vecchio documento per i contributori di CoMaps resta in [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
+
+## Translations
+
+PiMaps texts and how to translate or review them: [docs/pimaps/TRANSLATIONS.md](docs/pimaps/TRANSLATIONS.md).
