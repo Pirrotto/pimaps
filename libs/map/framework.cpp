@@ -1648,6 +1648,8 @@ void Framework::CreateDrapeEngine(ref_ptr<dp::GraphicsContextFactory> contextFac
   InvalidateUserMarks();
 
   m_transitManager.EnableTransitSchemeMode(CurrentMapModeHasTransitLines());
+  // PiMaps: apply all map layers at start (traffic too), whatever style path the app takes afterwards.
+  RefreshForMapMode();
 
   // Show debug info if it's enabled in the config.
   bool showDebugInfo;
@@ -2943,7 +2945,13 @@ bool Framework::IsUsingVehicleStyle()
 void Framework::SwitchToUsingVehicleStyle(bool const shouldUseVehicleStyle)
 {
   if (shouldUseVehicleStyle == IsUsingVehicleStyle())
+  {
+    // PiMaps: the vehicle style is saved (MapStyleKeyV1) and comes back at start with the essential map, so the
+    // map layers must be applied here as well, or traffic stays off from the second start on.
+    if (shouldUseVehicleStyle)
+      RefreshForMapMode();
     return;
+  }
 
   if (shouldUseVehicleStyle)
   {
