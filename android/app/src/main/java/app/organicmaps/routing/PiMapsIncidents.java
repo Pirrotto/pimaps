@@ -128,6 +128,12 @@ public final class PiMapsIncidents
   @Nullable
   private Context mAppContext;
   private boolean mFetching;
+  /** Drops the TomTom incidents as soon as the traffic layer is switched off. */
+  private final Runnable mTrafficToggled = () -> {
+    if (!isTrafficOn())
+      clearTomTom();
+  };
+  private boolean mTrafficListenerAdded;
   private long mLastFetchMs = -REFRESH_MS;
   @Nullable
   private Location mLastFetchCenter;
@@ -172,6 +178,17 @@ public final class PiMapsIncidents
     if (location == null || !coreReady(context))
       return;
     mLastLocation = new Location(location);
+    if (!mTrafficListenerAdded)
+    {
+      TrafficManager.INSTANCE.addEnabledListener(mTrafficToggled);
+      mTrafficListenerAdded = true;
+    }
+    // Traffic off: nothing is downloaded from TomTom, only the user's own reports are shown.
+    if (!isTrafficOn())
+    {
+      clearTomTom();
+      return;
+    }
     // "Traffic only while navigating": no incident downloads outside navigation either.
     if (TrafficManager.INSTANCE.isOnlyInNavigation() && !RoutingController.get().isNavigating())
     {
@@ -206,11 +223,34 @@ public final class PiMapsIncidents
       final List<Incident> result = fetchTomTom(key, lat, lon, lang);
       mMain.post(() -> {
         mFetching = false;
-        if (result != null)
+        // Switched off meanwhile: the answer is dropped.
+        if (result != null && isTrafficOn())
           mTomTom = result;
         pushMarks();
       });
     });
+  }
+
+  private static boolean isTrafficOn()
+  {
+    try
+    {
+      return TrafficManager.INSTANCE.isEnabled();
+    }
+    catch (Throwable e)
+    {
+      return false;  // not initialized yet
+    }
+  }
+
+  /** Forgets the TomTom incidents (and when they were fetched); the user's own reports stay on the map. */
+  @MainThread
+  private void clearTomTom()
+  {
+    mTomTom = new ArrayList<>();
+    mLastFetchCenter = null;
+    mLastFetchMs = -REFRESH_MS;
+    pushMarks();
   }
 
   private static boolean coreReady(@NonNull Context context)

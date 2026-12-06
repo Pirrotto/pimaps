@@ -23,6 +23,9 @@ public enum TrafficManager {
   private final List<TrafficCallback> mCallbacks = new ArrayList<>();
 
   private boolean mInitialized = false;
+  // PiMaps: told after the traffic layer is switched on or off (e.g. to drop TomTom incidents when off).
+  @NonNull
+  private final List<Runnable> mPiMapsEnabledListeners = new ArrayList<>();
 
   public void initialize()
   {
@@ -150,6 +153,16 @@ public enum TrafficManager {
       enable();
     else
       disable();
+    for (Runnable listener : new ArrayList<>(mPiMapsEnabledListeners))
+      listener.run();
+  }
+
+  /** PiMaps: runs on the main thread after every change of {@link #isEnabled()}; added once per instance. */
+  @MainThread
+  public void addEnabledListener(@NonNull Runnable listener)
+  {
+    if (!mPiMapsEnabledListeners.contains(listener))
+      mPiMapsEnabledListeners.add(listener);
   }
 
   private class TrafficStateListener implements TrafficState.StateChangeListener
