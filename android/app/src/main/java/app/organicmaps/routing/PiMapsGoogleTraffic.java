@@ -82,6 +82,8 @@ public final class PiMapsGoogleTraffic
   /** Cookies of the logged-out session (consent pre-accepted, then what Google sets). Worker thread only. */
   private final Map<String, String> mCookies = new LinkedHashMap<>();
   private boolean mWarmed;
+  /** The session was already reset after the last trip (onNavigationEnded); false again at the next request. */
+  private boolean mSessionCleared = true;
 
   @Nullable
   private Context mAppContext;
@@ -176,6 +178,7 @@ public final class PiMapsGoogleTraffic
       return;
 
     mBusy = true;
+    mSessionCleared = false;
     mAppContext = ctx.getApplicationContext();
     mLastDestLat = end.getLat();
     mLastDestLon = end.getLon();
@@ -216,6 +219,10 @@ public final class PiMapsGoogleTraffic
   @MainThread
   public void onNavigationEnded()
   {
+    // Once per trip: location updates outside navigation must not queue work again and again.
+    if (mSessionCleared)
+      return;
+    mSessionCleared = true;
     clear();
     mExecutor.execute(() -> {
       mCookies.clear();
