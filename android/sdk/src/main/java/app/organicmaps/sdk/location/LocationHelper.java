@@ -81,6 +81,9 @@ public class LocationHelper implements BaseLocationProvider.Listener
   // position kilometres ahead of the car (early turn announcements, reroute when GPS comes back).
   private double mTunnelDistanceM;
   private boolean mTunnelActive;
+  // PiMaps (closures): the core was told positions are estimated; cleared at the next real fix (not when the
+  // estimate stops), so the stretch covered without GPS never counts as driven through.
+  private boolean mEstimateReported;
   // PiMaps: a coarse fix (cell towers / Wi-Fi, hundreds of metres) inside a tunnel would make the arrow jump
   // ahead and end the estimate; only fixes at least this good end it.
   private static final float TUNNEL_EXIT_MAX_ACCURACY_M = 50f;
@@ -290,6 +293,11 @@ public class LocationHelper implements BaseLocationProvider.Listener
     mLastRealLocation = location;
     mTunnelGapDone = false;
     mMyPosition = null;
+    if (mEstimateReported)
+    {
+      mEstimateReported = false;
+      Framework.nativeSetEstimatedPosition(false);
+    }
     if (mTunnelActive)
     {
       // PiMaps (tunnels): first real fix after an estimate. If it is behind the estimated position, the core
@@ -385,6 +393,11 @@ public class LocationHelper implements BaseLocationProvider.Listener
     loc.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
     mTunnelDistanceM += step;
     mTunnelActive = true;
+    if (!mEstimateReported)
+    {
+      mEstimateReported = true;
+      Framework.nativeSetEstimatedPosition(true);
+    }
     // No exact coordinates in the log: logs can be shared from the settings.
     Logger.d(TAG, "Tunnel prediction " + Math.round(sinceReal / 1000.0) + " s without GPS, "
                       + Math.round(mTunnelDistanceM) + " m estimated, " + Math.round(useSpeed * 3.6) + " km/h");

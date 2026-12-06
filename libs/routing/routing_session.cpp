@@ -463,6 +463,14 @@ bool RoutingSession::KeepUncertainClosure(uint64_t id)
   return false;
 }
 
+void RoutingSession::SetEstimatedPosition(bool estimated)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (m_estimatedPosition && !estimated)
+    m_closureMarkResumeTime = std::chrono::steady_clock::now() + std::chrono::milliseconds(1500);
+  m_estimatedPosition = estimated;
+}
+
 bool RoutingSession::IsIgnoredClosure(Segment const & segment) const
 {
   return m_drivenClosures.count(segment) != 0 || m_keptClosures.count(segment) != 0;
@@ -484,6 +492,12 @@ bool RoutingSession::MarkDrivenClosures()
     return false;
   bool const hasExternal = m_externalGroups.size() == segs.size();
   size_t const firstAhead = FirstSegmentAhead(m_route->GetCurrentDistanceFromBeginMeters());
+  if (m_estimatedPosition || std::chrono::steady_clock::now() < m_closureMarkResumeTime)
+  {
+    // Passed without GPS (tunnel estimate): skip these segments for good, mark nothing.
+    m_closureScanIdx = std::max(m_closureScanIdx, std::min(firstAhead, segs.size()));
+    return false;
+  }
   bool added = false;
   for (; m_closureScanIdx < firstAhead && m_closureScanIdx < segs.size(); ++m_closureScanIdx)
   {

@@ -43,7 +43,8 @@ CoMaps' own speed-camera data is already removed from Swiss and German maps at m
   (`PiMapsReroutePrompt`). "Keep route" (or no answer) keeps it on the route for the rest of the trip
   (`RoutingSession::KeepUncertainClosure`), so a later re-plan does not avoid it without asking. A closed segment
   (uncertain or not) the driver actually goes through counts as open for the rest of the trip, in the route
-  colours and in the router (`TrafficStash::SetIgnoredClosures`).
+  colours and in the router (`TrafficStash::SetIgnoredClosures`). Only real GPS positions count: segments passed
+  during a tunnel estimate are skipped (`RoutingSession::SetEstimatedPosition`).
 
 ## Driving alerts
 

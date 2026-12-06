@@ -2046,6 +2046,13 @@ JNIEXPORT jlongArray JNICALL Java_app_organicmaps_sdk_Framework_nativeGetUncerta
   return result;
 }
 
+// PiMaps (closures): positions are estimated without GPS (tunnel) from now until the next real fix.
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeSetEstimatedPosition(JNIEnv *, jclass,
+                                                                                      jboolean estimated)
+{
+  frm()->GetRoutingManager().RoutingSession().SetEstimatedPosition(static_cast<bool>(estimated));
+}
+
 // PiMaps (closures): "Keep route" on an uncertain closure: open for the rest of the trip, also for the router.
 JNIEXPORT jboolean JNICALL Java_app_organicmaps_sdk_Framework_nativeKeepUncertainClosure(JNIEnv *, jclass, jlong id)
 {

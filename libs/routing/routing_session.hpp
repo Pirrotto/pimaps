@@ -206,6 +206,9 @@ public:
   /// GetUncertainClosureAhead): its segments count as open for the rest of the trip, also for the router.
   /// False if no such stretch is on the route.
   bool KeepUncertainClosure(uint64_t id);
+  /// PiMaps (closures): true while positions are estimated without GPS (tunnel), until the next real fix. A closed
+  /// segment passed meanwhile is not counted as driven through, not even later.
+  void SetEstimatedPosition(bool estimated);
 
   /// PiMaps: traffic delay only up to the next intermediate stop (the whole rest of the route if there is none).
   double GetTrafficDelayToNextStopSec() const;
@@ -413,6 +416,10 @@ private:
   bool MarkDrivenClosures();
   /// PiMaps (closures): uncertain closures the driver chose to keep on the route; handled like |m_drivenClosures|.
   std::set<Segment> m_keptClosures;
+  bool m_estimatedPosition = false;
+  /// After the estimate, the first real positions may still come from before the fix (extrapolation queue):
+  /// closures are not marked until this time either.
+  std::chrono::steady_clock::time_point m_closureMarkResumeTime;
   bool IsIgnoredClosure(Segment const & segment) const;
   /// Hands |m_drivenClosures| and |m_keptClosures| to the routers (TrafficStash::SetIgnoredClosures).
   void PublishIgnoredClosures() const;

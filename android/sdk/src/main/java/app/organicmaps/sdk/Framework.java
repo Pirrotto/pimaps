@@ -404,6 +404,11 @@ public class Framework
    * {@link #nativeGetUncertainClosureAhead}); it counts as open for the rest of the trip, also when re-planning.
    */
   public static native boolean nativeKeepUncertainClosure(long id);
+  /**
+   * PiMaps (closures): true from the first estimated (tunnel) position until the next real fix; closures passed
+   * meanwhile are not counted as driven through.
+   */
+  public static native void nativeSetEstimatedPosition(boolean estimated);
   /** PiMaps: traffic delay up to the next intermediate stop, or to the destination when there is none. */
   public static native int nativeGetTrafficDelaySecondsToNextStop();
   /**
