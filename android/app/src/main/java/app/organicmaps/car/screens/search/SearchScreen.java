@@ -33,6 +33,12 @@ public class SearchScreen extends BaseMapScreen implements SearchTemplate.Search
 
   @NonNull
   private String mQuery = "";
+  /**
+   * PiMaps: the screen whose search is running. A second voice destination pushes a new search screen and starts its
+   * search before the old screen stops: the old one must not cancel a search that is not its own.
+   */
+  @Nullable
+  private static SearchScreen sSearchOwner;
   @NonNull
   private String mLocale;
 
@@ -111,6 +117,7 @@ public class SearchScreen extends BaseMapScreen implements SearchTemplate.Search
     final double lat = hasLocation ? location.getLat() : 0;
     final double lon = hasLocation ? location.getLon() : 0;
 
+    sSearchOwner = this;
     SearchEngine.INSTANCE.search(getCarContext(), mQuery, false, System.nanoTime(), hasLocation, lat, lon);
     invalidate();
   }
@@ -127,7 +134,11 @@ public class SearchScreen extends BaseMapScreen implements SearchTemplate.Search
   {
     super.onStop(owner);
     SearchEngine.INSTANCE.removeListener(this);
-    SearchEngine.INSTANCE.cancel();
+    if (sSearchOwner == this)
+    {
+      sSearchOwner = null;
+      SearchEngine.INSTANCE.cancel();
+    }
   }
 
   @Override
