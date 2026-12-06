@@ -25,7 +25,8 @@ apksigner verify --print-certs PiMaps.apk
 ```
 
 `apksigner` fa parte degli Android SDK build-tools (`$ANDROID_HOME/build-tools/<versione>/apksigner`). Le righe da
-confrontare sono `Signer #1 certificate SHA-256 digest` e `Signer #1 certificate SHA-1 digest`.
+confrontare sono quelle con `certificate SHA-256 digest` e `certificate SHA-1 digest` (per esempio
+`V2 Signer: certificate SHA-256 digest: …`).
 
 Impronte del certificato di firma PiMaps (da riempire alla prima build pubblica, copiandole dalle note della
 release `public-N` o dall'output del comando qui sopra):
