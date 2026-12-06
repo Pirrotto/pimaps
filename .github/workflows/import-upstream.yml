@@ -27,6 +27,36 @@ jobs:
           echo "UPSTREAM_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
           echo "UPSTREAM_DATE=$(git log -1 --format=%cI)" >> "$GITHUB_ENV"
 
+      - name: Checkout PiMaps main (files that stay PiMaps)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: pimaps-main
+          sparse-checkout: |
+            README.md
+            SECURITY.md
+            CONTRIBUTING.md
+            NOTICE
+          sparse-checkout-cone-mode: false
+
+      - name: Keep the PiMaps repository files
+        # PiMaps: the snapshot carries PiMaps' README, SECURITY, CONTRIBUTING and NOTICE (CoMaps' README goes to
+        # docs/README_CoMaps.md), CoMaps' .forgejo/ under docs/upstream-forgejo/ and no funding.json, exactly like
+        # main, so merging upstream into main never brings the CoMaps versions back. .github/ is dropped below.
+        run: |
+          cd upstream-src
+          if [ -f README.md ]; then mkdir -p docs && mv -f README.md docs/README_CoMaps.md; fi
+          for f in README.md SECURITY.md CONTRIBUTING.md NOTICE; do
+            cp -f "../pimaps-main/$f" "$f"
+          done
+          if [ -d .forgejo ]; then
+            mkdir -p docs/upstream-forgejo
+            cp -a .forgejo/. docs/upstream-forgejo/
+            rm -rf .forgejo
+          fi
+          rm -f funding.json
+          git add -A
+
       - name: Check for files over GitHub's 100 MB limit
         run: |
           cd upstream-src
