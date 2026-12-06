@@ -94,6 +94,53 @@
 </head>
 
 <body onload="showElements()">
+<!-- PiMaps: acknowledgements first; the CoMaps credits and full licence texts follow unchanged. -->
+<div class="section" id="pimaps-credits">
+  <div id="pimaps-credits-it" style="display:none">
+    <h2>PiMaps — ringraziamenti</h2>
+    <ul>
+      <li><b>Dati della mappa:</b> &copy; contributori di <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licenza <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>.</li>
+      <li><b>Codice:</b> <a href="https://codeberg.org/comaps/comaps">CoMaps</a> (<a href="#apache2-license" class="license">Apache 2.0</a>), basato su Organic Maps e MAPS.ME. Grazie a tutti i contributori elencati nel file CONTRIBUTORS.</li>
+      <li><b>Download delle mappe:</b> server di CoMaps e mirror dei partner:
+        <ul>
+      <li><code>cdn-us-1.comaps.app</code>, <code>cdn-us-2.comaps.tech</code>, <code>cdn-fi-1.comaps.app</code>, <code>mapgen-fi-1.comaps.app</code> — CoMaps</li>
+      <li><code>comaps.openstreetmap.fr</code> — OpenStreetMap France</li>
+      <li><code>comaps-cdn.s3-website.cloud.ru</code> — Cloud.ru</li>
+      <li><code>comaps.firewall-gateway.de</code>, <code>comaps-it1.unfoxo.it</code> — mirror</li>
+        </ul>
+        I link di condivisione usano <code>comaps.at</code>.</li>
+      <li><b>Traffico:</b> TomTom, con la chiave personale dell'utente.</li>
+      <li><b>Rilievi e curve di livello:</b> NASA SRTM. <b>Descrizioni dei luoghi:</b> Wikipedia (<a href="#cc-by-sa-4" class="license">CC BY-SA</a>). <b>Foto:</b> Panoramax (vedi sotto).</li>
+      <li><b>Caratteri e icone:</b> Roboto Flex (<a href="#sil-license" class="license">SIL OFL 1.1</a>), Material Symbols (<a href="#apache2-license" class="license">Apache 2.0</a>); i testi completi delle licenze sono più sotto.</li>
+    </ul>
+    <p>PiMaps è un progetto indipendente e non è CoMaps.</p>
+  </div>
+  <div id="pimaps-credits-en" style="display:none">
+    <h2>PiMaps — acknowledgements</h2>
+    <ul>
+      <li><b>Map data:</b> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a> licence.</li>
+      <li><b>Code:</b> <a href="https://codeberg.org/comaps/comaps">CoMaps</a> (<a href="#apache2-license" class="license">Apache 2.0</a>), based on Organic Maps and MAPS.ME. Thanks to all contributors listed in the CONTRIBUTORS file.</li>
+      <li><b>Map downloads:</b> CoMaps servers and partner mirrors:
+        <ul>
+      <li><code>cdn-us-1.comaps.app</code>, <code>cdn-us-2.comaps.tech</code>, <code>cdn-fi-1.comaps.app</code>, <code>mapgen-fi-1.comaps.app</code> — CoMaps</li>
+      <li><code>comaps.openstreetmap.fr</code> — OpenStreetMap France</li>
+      <li><code>comaps-cdn.s3-website.cloud.ru</code> — Cloud.ru</li>
+      <li><code>comaps.firewall-gateway.de</code>, <code>comaps-it1.unfoxo.it</code> — mirror</li>
+        </ul>
+        Share links use <code>comaps.at</code>.</li>
+      <li><b>Traffic:</b> TomTom, with the user's own key.</li>
+      <li><b>Hillshading and contour lines:</b> NASA SRTM. <b>Place descriptions:</b> Wikipedia (<a href="#cc-by-sa-4" class="license">CC BY-SA</a>). <b>Photos:</b> Panoramax (see below).</li>
+      <li><b>Fonts and icons:</b> Roboto Flex (<a href="#sil-license" class="license">SIL OFL 1.1</a>), Material Symbols (<a href="#apache2-license" class="license">Apache 2.0</a>); the full licence texts are further down.</li>
+    </ul>
+    <p>PiMaps is an independent project and is not CoMaps.</p>
+  </div>
+  <script>
+    (function () {
+      var it = (navigator.language || navigator.userLanguage || "").toLowerCase().indexOf("it") === 0;
+      document.getElementById(it ? "pimaps-credits-it" : "pimaps-credits-en").style.display = "block";
+    })();
+  </script>
+</div>
 <div class="section">
   <p lang="en">Map data &copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors, <a href="http://opendatacommons.org/licenses/odbl/">ODbL</a>.</p>
   <p lang="ru">Картографические данные &copy; участники <a href="https://www.openstreetmap.org/">OpenStreetMap</a>, <a href="http://opendatacommons.org/licenses/odbl/">ODbL</a>.</p>
