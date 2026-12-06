@@ -545,7 +545,13 @@ public class MwmActivity extends BaseMwmFragmentActivity
         @Override
         public void onClosureSuggested(int distanceM, long id)
         {
-          pimapsShowClosureCard(distanceM, id);
+          pimapsShowClosureCard(distanceM, id, false);
+        }
+
+        @Override
+        public void onConfirmedClosureSuggested(int distanceM, long id)
+        {
+          pimapsShowClosureCard(distanceM, id, true);
         }
       };
 
@@ -569,17 +575,21 @@ public class MwmActivity extends BaseMwmFragmentActivity
                    prompt::accept, 15_000, prompt::decline);
   }
 
-  /** PiMaps: closure reported by TomTom where Google sees traffic moving; avoid it only on a yes. */
-  private void pimapsShowClosureCard(int distanceM, long id)
+  /**
+   * PiMaps: closure reported by TomTom where Google sees traffic moving; avoid it only on a yes. {@code confirmed}:
+   * the second question, on a kept closure that now looks real ("The closure seems confirmed").
+   */
+  private void pimapsShowClosureCard(int distanceM, long id, boolean confirmed)
   {
     final app.organicmaps.routing.PiMapsReroutePrompt prompt = app.organicmaps.routing.PiMapsReroutePrompt.get();
-    final String title = getString(R.string.pimaps_closure_uncertain);
+    final String title = getString(confirmed ? R.string.pimaps_closure_confirmed : R.string.pimaps_closure_uncertain);
+    final Runnable keep = confirmed ? () -> prompt.keepConfirmedClosure(id) : () -> prompt.keepClosure(id);
+    final Runnable avoid = confirmed ? () -> prompt.acceptConfirmedClosure(id) : () -> prompt.acceptClosure(id);
     pimapsShowCard(
         app.organicmaps.routing.PiMapsIncidents.iconRes(app.organicmaps.routing.PiMapsIncidents.KIND_CLOSED), title,
-        getString(R.string.pimaps_closure_uncertain_why,
+        getString(confirmed ? R.string.pimaps_closure_confirmed_why : R.string.pimaps_closure_uncertain_why,
                   app.organicmaps.routing.PiMapsReroutePrompt.formatDistance(distanceM)),
-        getString(R.string.pimaps_closure_keep), () -> prompt.keepClosure(id), getString(R.string.pimaps_closure_avoid),
-        () -> prompt.acceptClosure(id), 15_000, () -> prompt.keepClosure(id));
+        getString(R.string.pimaps_closure_keep), keep, getString(R.string.pimaps_closure_avoid), avoid, 15_000, keep);
   }
 
   /**

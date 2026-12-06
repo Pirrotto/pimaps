@@ -206,6 +206,13 @@ public:
   /// GetUncertainClosureAhead): its segments count as open for the rest of the trip, also for the router.
   /// False if no such stretch is on the route.
   bool KeepUncertainClosure(uint64_t id);
+  /// PiMaps (closures): the first kept closure at most |maxAheadM| ahead that now looks real (TomTom closed and
+  /// Google stopped or crawling, G0/G1 — set in ApplyTrafficGroups), unless it was already asked about again.
+  /// Same fields as GetUncertainClosureAhead; the id is the one given to KeepUncertainClosure.
+  std::optional<UncertainClosureAhead> GetConfirmedKeptClosureAhead(double maxAheadM) const;
+  /// PiMaps (closures): answer to the second question on the kept closure |id|. |avoid|: it is closed again for
+  /// the route and the routers (the caller re-plans). Either way it is never asked again on this trip.
+  void AnswerConfirmedKeptClosure(uint64_t id, bool avoid);
   /// PiMaps (closures): true while positions are estimated without GPS (tunnel), until the next real fix. A closed
   /// segment passed meanwhile is not counted as driven through, not even later.
   void SetEstimatedPosition(bool estimated);
@@ -416,6 +423,12 @@ private:
   bool MarkDrivenClosures();
   /// PiMaps (closures): uncertain closures the driver chose to keep on the route; handled like |m_drivenClosures|.
   std::set<Segment> m_keptClosures;
+  /// Kept stretches by id (the segments added to |m_keptClosures|), to find and release them later.
+  std::map<uint64_t, std::vector<Segment>> m_keptStretches;
+  /// Kept stretches that looked real after being kept (TomTom closed, Google G0/G1); never cleared on the trip.
+  std::set<uint64_t> m_confirmedKept;
+  /// Kept stretches already asked about again; not asked a second time on the trip.
+  std::set<uint64_t> m_reaskedClosures;
   bool m_estimatedPosition = false;
   /// After the estimate, the first real positions may still come from before the fix (extrapolation queue):
   /// closures are not marked until this time either.

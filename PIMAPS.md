@@ -41,7 +41,9 @@ CoMaps' own speed-camera data is already removed from Swiss and German maps at m
   Google sees traffic flowing on the same segment, the closure is *uncertain*: drawn grey and dashed on the route,
   announced as "Possible closure (reported by TomTom)", and avoided only if the driver says yes
   (`PiMapsReroutePrompt`). "Keep route" (or no answer) keeps it on the route for the rest of the trip
-  (`RoutingSession::KeepUncertainClosure`), so a later re-plan does not avoid it without asking. A closed segment
+  (`RoutingSession::KeepUncertainClosure`), so a later re-plan does not avoid it without asking. If Google later
+  sees traffic stopped there (G0/G1) while TomTom still closes it, the driver is asked once more ("The closure
+  seems confirmed": Avoid / Keep route, `RoutingSession::GetConfirmedKeptClosureAhead`), never twice per trip. A closed segment
   (uncertain or not) the driver actually goes through counts as open for the rest of the trip, in the route
   colours and in the router (`TrafficStash::SetIgnoredClosures`). Only real GPS positions count: segments passed
   during a tunnel estimate are skipped (`RoutingSession::SetEstimatedPosition`).

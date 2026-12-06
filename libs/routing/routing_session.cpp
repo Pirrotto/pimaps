@@ -97,6 +97,9 @@ void RoutingSession::BuildRoute(Checkpoints const & checkpoints, uint32_t timeou
   // PiMaps (closures): a new trip trusts the closures again.
   m_drivenClosures.clear();
   m_keptClosures.clear();
+  m_keptStretches.clear();
+  m_confirmedKept.clear();
+  m_reaskedClosures.clear();
   TrafficStash::SetIgnoredClosures({});
 
   m_isFollowing = false;
@@ -452,8 +455,12 @@ bool RoutingSession::KeepUncertainClosure(uint64_t id)
       continue;
     if (ClosureId(segs[first].GetSegment()) != id)
       continue;
+    auto & stretch = m_keptStretches[id];
     for (size_t i = first; i < segs.size() && segs[i].IsUncertainClosure(); ++i)
+    {
       m_keptClosures.insert(segs[i].GetSegment());
+      stretch.push_back(segs[i].GetSegment());
+    }
     LOG(LINFO, ("PiMaps: uncertain closure kept on the route for this trip:", segs[first].GetSegment()));
     PublishIgnoredClosures();
     if (ApplyTrafficGroups() && m_routeTrafficChangedFn)
@@ -461,6 +468,63 @@ bool RoutingSession::KeepUncertainClosure(uint64_t id)
     return true;
   }
   return false;
+}
+
+std::optional<RoutingSession::UncertainClosureAhead> RoutingSession::GetConfirmedKeptClosureAhead(
+    double maxAheadM) const
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (m_confirmedKept.empty() || !m_route || !m_route->IsValid())
+    return {};
+  auto const & segs = m_route->GetRouteSegments();
+  double const passedM = m_route->GetCurrentDistanceFromBeginMeters();
+  for (size_t i = FirstSegmentAhead(passedM); i < segs.size(); ++i)
+  {
+    double const segStart = i == 0 ? 0.0 : segs[i - 1].GetDistFromBeginningMeters();
+    if (segStart > passedM + maxAheadM)
+      break;
+    Segment const & seg = segs[i].GetSegment();
+    if (m_keptClosures.count(seg) == 0)
+      continue;
+    for (uint64_t const id : m_confirmedKept)
+    {
+      if (m_reaskedClosures.count(id) != 0)
+        continue;
+      auto const it = m_keptStretches.find(id);
+      if (it == m_keptStretches.cend() || std::find(it->second.cbegin(), it->second.cend(), seg) == it->second.cend())
+        continue;
+      UncertainClosureAhead c;
+      c.m_distanceM = std::max(0.0, segStart - passedM);
+      c.m_id = id;
+      return c;
+    }
+  }
+  return {};
+}
+
+void RoutingSession::AnswerConfirmedKeptClosure(uint64_t id, bool avoid)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  m_reaskedClosures.insert(id);
+  if (!avoid)
+    return;
+  auto const it = m_keptStretches.find(id);
+  if (it == m_keptStretches.cend())
+    return;
+  // Released only where no other kept stretch holds the same segment.
+  std::vector<Segment> const released = it->second;
+  m_keptStretches.erase(it);
+  for (Segment const & seg : released)
+  {
+    bool const stillKept = std::any_of(m_keptStretches.cbegin(), m_keptStretches.cend(), [&seg](auto const & kv)
+    { return std::find(kv.second.cbegin(), kv.second.cend(), seg) != kv.second.cend(); });
+    if (!stillKept)
+      m_keptClosures.erase(seg);
+  }
+  LOG(LINFO, ("PiMaps: kept closure looks real, closed again for this trip:", id));
+  PublishIgnoredClosures();
+  if (ApplyTrafficGroups() && m_routeTrafficChangedFn)
+    m_routeTrafficChangedFn();
 }
 
 void RoutingSession::SetEstimatedPosition(bool estimated)
@@ -1661,6 +1725,21 @@ bool RoutingSession::ApplyTrafficGroups()
   {
     SpeedGroup base = m_baseGroups[i];
     SpeedGroup ext = hasExternal ? m_externalGroups[i] : SpeedGroup::Unknown;
+    // A kept closure that TomTom still closes while Google sees traffic stopped or crawling looks real after all:
+    // remembered, so the driver is asked once more (GetConfirmedKeptClosureAhead). It stays kept until answered.
+    if (base == SpeedGroup::TempBlock && (ext == SpeedGroup::G0 || ext == SpeedGroup::G1) &&
+        m_keptClosures.count(segs[i].GetSegment()) != 0)
+    {
+      for (auto const & [id, stretch] : m_keptStretches)
+      {
+        if (m_confirmedKept.count(id) == 0 &&
+            std::find(stretch.cbegin(), stretch.cend(), segs[i].GetSegment()) != stretch.cend())
+        {
+          m_confirmedKept.insert(id);
+          LOG(LINFO, ("PiMaps: kept closure looks confirmed (TomTom closed, Google stopped):", id));
+        }
+      }
+    }
     // A closure the driver already went through, or chose to keep, on this trip is ignored, from either source.
     if (IsIgnoredClosure(segs[i].GetSegment()))
     {

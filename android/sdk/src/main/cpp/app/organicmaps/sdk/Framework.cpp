@@ -2060,6 +2060,28 @@ JNIEXPORT jboolean JNICALL Java_app_organicmaps_sdk_Framework_nativeKeepUncertai
       frm()->GetRoutingManager().RoutingSession().KeepUncertainClosure(static_cast<uint64_t>(id)));
 }
 
+// PiMaps (closures): {distanceM, id} of the next kept closure that now looks real and was not asked again, or null.
+JNIEXPORT jlongArray JNICALL Java_app_organicmaps_sdk_Framework_nativeGetConfirmedKeptClosureAhead(JNIEnv * env,
+                                                                                                   jclass,
+                                                                                                   jdouble maxAheadM)
+{
+  auto const closure = frm()->GetRoutingManager().RoutingSession().GetConfirmedKeptClosureAhead(maxAheadM);
+  if (!closure)
+    return nullptr;
+  jlong const values[] = {static_cast<jlong>(closure->m_distanceM + 0.5), static_cast<jlong>(closure->m_id)};
+  jlongArray result = env->NewLongArray(2);
+  env->SetLongArrayRegion(result, 0, 2, values);
+  return result;
+}
+
+// PiMaps (closures): answer to "the closure seems confirmed"; avoid = closed again (the caller re-plans).
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeAnswerConfirmedKeptClosure(JNIEnv *, jclass, jlong id,
+                                                                                           jboolean avoid)
+{
+  frm()->GetRoutingManager().RoutingSession().AnswerConfirmedKeptClosure(static_cast<uint64_t>(id),
+                                                                         static_cast<bool>(avoid));
+}
+
 // PiMaps: metres left along the active route, -1 without one.
 JNIEXPORT jdouble JNICALL Java_app_organicmaps_sdk_Framework_nativeGetRemainingRouteMeters(JNIEnv *, jclass)
 {

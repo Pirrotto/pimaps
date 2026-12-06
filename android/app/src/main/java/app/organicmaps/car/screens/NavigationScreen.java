@@ -193,7 +193,13 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
         @Override
         public void onClosureSuggested(int distanceM, long id)
         {
-          showClosureAlert(distanceM, id);
+          showClosureAlert(distanceM, id, false);
+        }
+
+        @Override
+        public void onConfirmedClosureSuggested(int distanceM, long id)
+        {
+          showClosureAlert(distanceM, id, true);
         }
       };
 
@@ -254,9 +260,10 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
 
   /**
    * PiMaps: closure reported by TomTom where Google sees traffic moving; avoid it only on "Avoid". "Keep route"
-   * and no answer keep it on the route for the rest of the trip.
+   * and no answer keep it on the route for the rest of the trip. {@code confirmed}: the second question, on a kept
+   * closure that now looks real ("The closure seems confirmed").
    */
-  private void showClosureAlert(int distanceM, long id)
+  private void showClosureAlert(int distanceM, long id, boolean confirmed)
   {
     final CarContext ctx = getCarContext();
     if (ctx.getCarAppApiLevel() < androidx.car.app.versioning.CarAppApiLevels.LEVEL_5)
@@ -264,15 +271,19 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
     final app.organicmaps.routing.PiMapsReroutePrompt prompt = app.organicmaps.routing.PiMapsReroutePrompt.get();
     final int alertId = 0x7069_6d63;  // "pimc"
     final boolean[] answered = {false};
+    final Runnable keep = confirmed ? () -> prompt.keepConfirmedClosure(id) : () -> prompt.keepClosure(id);
+    final Runnable avoid = confirmed ? () -> prompt.acceptConfirmedClosure(id) : () -> prompt.acceptClosure(id);
     try
     {
       final androidx.car.app.AppManager appManager = ctx.getCarService(androidx.car.app.AppManager.class);
       final androidx.car.app.model.Alert alert =
           new androidx.car.app.model.Alert
-              .Builder(alertId, androidx.car.app.model.CarText.create(ctx.getString(R.string.pimaps_closure_uncertain)),
+              .Builder(alertId,
+                       androidx.car.app.model.CarText.create(ctx.getString(
+                           confirmed ? R.string.pimaps_closure_confirmed : R.string.pimaps_closure_uncertain)),
                        15_000)
               .setSubtitle(androidx.car.app.model.CarText.create(ctx.getString(
-                  R.string.pimaps_closure_uncertain_why,
+                  confirmed ? R.string.pimaps_closure_confirmed_why : R.string.pimaps_closure_uncertain_why,
                   app.organicmaps.routing.PiMapsReroutePrompt.formatDistance(distanceM))))
               .setIcon(new CarIcon.Builder(IconCompat.createWithResource(
                                                ctx, app.organicmaps.routing.PiMapsIncidents.iconRes(
@@ -283,7 +294,7 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
                              .setOnClickListener(() -> {
                                answered[0] = true;
                                appManager.dismissAlert(alertId);
-                               prompt.acceptClosure(id);
+                               avoid.run();
                              })
                              .build())
               .addAction(new Action.Builder()
@@ -291,7 +302,7 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
                              .setOnClickListener(() -> {
                                answered[0] = true;
                                appManager.dismissAlert(alertId);
-                               prompt.keepClosure(id);
+                               keep.run();
                              })
                              .build())
               .setCallback(new androidx.car.app.model.AlertCallback() {
@@ -299,7 +310,7 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
                 public void onCancel(int reason)
                 {
                   if (!answered[0])
-                    prompt.keepClosure(id);
+                    keep.run();
                 }
 
                 @Override

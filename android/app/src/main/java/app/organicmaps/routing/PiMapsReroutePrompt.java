@@ -17,7 +17,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * {@link #GROWTH_SEC} more.
  * <p>
  * A closure reported by TomTom where Google sees traffic flowing is uncertain: it is asked about once ("Possible
- * closure (reported by TomTom)") and avoided only on a yes.
+ * closure (reported by TomTom)") and avoided only on a yes. If a kept closure later looks real (TomTom closed,
+ * Google stopped), the driver is asked once more ("The closure seems confirmed").
  */
 public final class PiMapsReroutePrompt
 {
@@ -33,6 +34,12 @@ public final class PiMapsReroutePrompt
      * {@link #acceptClosure} ("Avoid") or {@link #keepClosure} ("Keep route", and no answer) passing {@code id}.
      */
     void onClosureSuggested(int distanceM, long id);
+
+    /**
+     * Show the second question on a kept closure that now looks real. Answer with {@link #acceptConfirmedClosure}
+     * ("Avoid") or {@link #keepConfirmedClosure} ("Keep route", and no answer) passing {@code id}.
+     */
+    void onConfirmedClosureSuggested(int distanceM, long id);
   }
 
   /** How far ahead an uncertain closure is asked about. */
@@ -40,6 +47,9 @@ public final class PiMapsReroutePrompt
   private long mAskedClosureId = -1;
   /** The closure question already answered (phone or car screen): the other screen's answer is ignored. */
   private long mAnsweredClosureId = -1;
+  /** Same two, for the second question on a kept closure ("seems confirmed"). */
+  private long mAskedConfirmedId = -1;
+  private long mAnsweredConfirmedId = -1;
 
   private static final int MIN_DELAY_SEC = 300;
   private static final int GROWTH_SEC = 300;
@@ -93,6 +103,17 @@ public final class PiMapsReroutePrompt
         l.onClosureSuggested((int) closure[0], closure[1]);
       return;
     }
+    // A kept closure that now looks real: asked once more, at once, and never again for it on this trip.
+    final long[] confirmed = Framework.nativeGetConfirmedKeptClosureAhead(CLOSURE_AHEAD_M);
+    if (confirmed != null && confirmed[0] > 0 && confirmed[1] != mAskedConfirmedId && !mListeners.isEmpty())
+    {
+      mAskedConfirmedId = confirmed[1];
+      Logger.i(TAG, "Kept closure looks confirmed, in " + confirmed[0] + " m, asking again");
+      PiMapsAlertGate.speak(context.getString(R.string.pimaps_closure_confirmed), PiMapsAlertGate.PRIORITY_CLOSED);
+      for (Listener l : mListeners)
+        l.onConfirmedClosureSuggested((int) confirmed[0], confirmed[1]);
+      return;
+    }
     if (nowMs - mStartedMs < QUIET_AFTER_START_MS)
       return;
     final int delay = currentDelay();
@@ -141,6 +162,27 @@ public final class PiMapsReroutePrompt
     Logger.i(TAG, "Uncertain closure kept on the route: " + kept);
   }
 
+  /** "Avoid" on the kept closure {@code id} that seems confirmed: closed again, then plan again. */
+  @MainThread
+  public void acceptConfirmedClosure(long id)
+  {
+    if (id == mAnsweredConfirmedId)
+      return;
+    mAnsweredConfirmedId = id;
+    Framework.nativeAnswerConfirmedKeptClosure(id, true);
+    Framework.nativeRebuildRouteAvoidingClosure();
+  }
+
+  /** "Keep route" (or no answer) on the kept closure {@code id} that seems confirmed: it stays kept. */
+  @MainThread
+  public void keepConfirmedClosure(long id)
+  {
+    if (id == mAnsweredConfirmedId)
+      return;
+    mAnsweredConfirmedId = id;
+    Framework.nativeAnswerConfirmedKeptClosure(id, false);
+  }
+
   /** The driver said no (or let the question expire). */
   @MainThread
   public void decline()
@@ -174,5 +216,7 @@ public final class PiMapsReroutePrompt
     mDeclinedAtDelay = -1;
     mAskedClosureId = -1;
     mAnsweredClosureId = -1;
+    mAskedConfirmedId = -1;
+    mAnsweredConfirmedId = -1;
   }
 }

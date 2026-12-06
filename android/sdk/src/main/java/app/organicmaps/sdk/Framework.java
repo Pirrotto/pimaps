@@ -405,6 +405,17 @@ public class Framework
    */
   public static native boolean nativeKeepUncertainClosure(long id);
   /**
+   * PiMaps (closures): {distanceM, id} of the next kept closure that now looks real (TomTom closed, Google stopped)
+   * and was not asked about again on this trip; null when there is none.
+   */
+  @Nullable
+  public static native long[] nativeGetConfirmedKeptClosureAhead(double maxAheadM);
+  /**
+   * PiMaps (closures): answer to "the closure seems confirmed". {@code avoid}: closed again (re-plan afterwards);
+   * either way never asked again on this trip.
+   */
+  public static native void nativeAnswerConfirmedKeptClosure(long id, boolean avoid);
+  /**
    * PiMaps (closures): true from the first estimated (tunnel) position until the next real fix; closures passed
    * meanwhile are not counted as driven through.
    */
