@@ -605,7 +605,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
         new Intent(this, app.organicmaps.help.HelpActivity.class)
             .putExtra(app.organicmaps.help.HelpActivity.EXTRA_OPEN_CREDITS, true)));
     final android.widget.RelativeLayout.LayoutParams lp = new android.widget.RelativeLayout.LayoutParams(
-        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
     lp.addRule(android.widget.RelativeLayout.ALIGN_PARENT_BOTTOM);
     lp.addRule(android.widget.RelativeLayout.ALIGN_PARENT_START);
     container.addView(mPimapsAttribution, lp);
