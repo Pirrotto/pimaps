@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<!-- PiMaps: local privacy page (Settings → About → Privacy). Same content as PRIVACY.md in the repository. -->
+<html>
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Privacy</title>
+  <style>
+    :root { color-scheme: light dark; --primary: #1b211e; --secondary: #3f4943; --link: #2e6b45; --bg: white; }
+    @media screen and (prefers-color-scheme: dark) {
+      :root { --primary: #e7ece8; --secondary: #bfc9c2; --link: #8fd4a6; --bg: black; }
+    }
+    html { color: var(--secondary); background-color: var(--bg); -webkit-text-size-adjust: none; }
+    body { font-family: sans-serif; line-height: 1.45; margin: 1em; }
+    h2, h3 { color: var(--primary); }
+    a, a:visited { color: var(--link); }
+    li { margin-bottom: 0.4em; }
+    .lang { display: none; }
+  </style>
+</head>
+<body>
+<div class="lang" id="privacy-it">
+  <h2>Privacy in PiMaps</h2>
+  <h3>Resta sul telefono</h3>
+  <ul>
+    <li>La tua posizione e i percorsi.</li>
+    <li>Le segnalazioni che fai, i segnalibri, Casa e Lavoro.</li>
+    <li>La chiave TomTom (non va nel backup sul cloud).</li>
+  </ul>
+  <h3>Parte solo se lo attivi</h3>
+  <ul>
+    <li><b>TomTom</b> (con la tua chiave, solo con il traffico acceso): le zone della mappa e del percorso per il traffico, la zona intorno a te per gli incidenti.</li>
+    <li><b>Google</b> (solo dopo il tuo consenso, nelle versioni che lo includono): posizione e destinazione ogni 2 minuti durante la navigazione, con coordinate arrotondate; ogni viaggio è una sessione nuova.</li>
+    <li><b>Server di CoMaps</b>: download e aggiornamento delle mappe.</li>
+    <li><b>OpenStreetMap</b>: solo se fai login per modificare la mappa.</li>
+    <li><b>Riconoscimento vocale del telefono</b>: la dettatura può inviare la voce al servizio vocale del telefono (di solito Google).</li>
+  </ul>
+  <h3>Log</h3>
+  <p>I log sono spenti di default. Quando li attivi, le posizioni, le chiavi e i dati personali (ricerche, nomi, indirizzi, segnalibri, account) vengono tolti prima che siano scritti ed esportati.</p>
+  <h3>Nient'altro</h3>
+  <p>Nessun account, nessuna pubblicità, nessuna statistica inviata a PiMaps.</p>
+  <p>Codice e segnalazioni: <a href="https://github.com/Pirrotto/pimaps">github.com/Pirrotto/pimaps</a></p>
+</div>
+<div class="lang" id="privacy-en">
+  <h2>Privacy in PiMaps</h2>
+  <h3>Stays on your phone</h3>
+  <ul>
+    <li>Your location and routes.</li>
+    <li>Your reports, bookmarks, Home and Work.</li>
+    <li>Your TomTom key (not included in the cloud backup).</li>
+  </ul>
+  <h3>Sent only if you turn it on</h3>
+  <ul>
+    <li><b>TomTom</b> (with your key, only with traffic on): the map and route areas for traffic, the area around you for incidents.</li>
+    <li><b>Google</b> (only after your consent, in the versions that include it): location and destination every 2 minutes while navigating, with rounded coordinates; every trip is a new session.</li>
+    <li><b>CoMaps servers</b>: map downloads and updates.</li>
+    <li><b>OpenStreetMap</b>: only if you log in to edit the map.</li>
+    <li><b>Phone speech recognition</b>: dictation may send your voice to the phone's speech service (usually Google).</li>
+  </ul>
+  <h3>Logs</h3>
+  <p>Logs are off by default. When you turn them on, locations, keys and personal data (searches, names, addresses, bookmarks, accounts) are removed before they are written and exported.</p>
+  <h3>Nothing else</h3>
+  <p>No account, no ads, no statistics sent to PiMaps.</p>
+  <p>Code and issue reports: <a href="https://github.com/Pirrotto/pimaps">github.com/Pirrotto/pimaps</a></p>
+</div>
+<script>
+  (function () {
+    var it = (navigator.language || navigator.userLanguage || "").toLowerCase().indexOf("it") === 0;
+    document.getElementById(it ? "privacy-it" : "privacy-en").style.display = "block";
+  })();
+</script>
+</body>
+</html>
