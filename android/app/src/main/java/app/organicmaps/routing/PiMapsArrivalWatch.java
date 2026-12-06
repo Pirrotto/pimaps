@@ -8,8 +8,11 @@ import android.os.SystemClock;
 import android.widget.Toast;
 import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import app.organicmaps.MwmApplication;
 import app.organicmaps.R;
 import app.organicmaps.sdk.Framework;
+import app.organicmaps.sdk.bookmarks.data.MapObject;
 import app.organicmaps.sdk.routing.RoutingController;
 import app.organicmaps.sdk.util.log.Logger;
 import java.util.List;
@@ -26,6 +29,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
  *   <li>≤ {@link #ASK_M} left and slow for {@link #ASK_SUSTAIN_MS}: the phone and Android Auto ask "Have you
  *       arrived? End / Continue"; nothing ends without an answer.</li>
  * </ul>
+ * Near the destination the route can turn into a long loop (one-way streets, a car park exit): parked 70 m from
+ * it, the route said 611 m. So the two cases that cannot go wrong silently also accept the straight line: the
+ * question (the driver answers) within {@link #ASK_STRAIGHT_M}, the engine switched off within
+ * {@link #CAR_OFF_STRAIGHT_M}. Ending on its own while driving still needs the distance along the route.
  */
 public final class PiMapsArrivalWatch
 {
@@ -42,6 +49,9 @@ public final class PiMapsArrivalWatch
   private static final double ASK_M = 400;
   private static final long ASK_SUSTAIN_MS = 90_000;
   private static final double CAR_OFF_M = 500;
+  /** Straight-line distances to the destination, see the class comment. */
+  private static final double ASK_STRAIGHT_M = 150;
+  private static final double CAR_OFF_STRAIGHT_M = 300;
   private static final float SLOW_MPS = 2.5f;  // 9 km/h
 
   private static final List<Listener> sListeners = new CopyOnWriteArrayList<>();
@@ -90,6 +100,19 @@ public final class PiMapsArrivalWatch
     return sLastLeftM;
   }
 
+  /** Straight-line metres from {@code location} to the final destination, -1 when unknown. */
+  private static double straightMeters(@Nullable Location location)
+  {
+    if (location == null)
+      return -1;
+    final MapObject end = RoutingController.get().getEndPoint();
+    if (end == null)
+      return -1;
+    final float[] out = new float[1];
+    Location.distanceBetween(location.getLatitude(), location.getLongitude(), end.getLat(), end.getLon(), out);
+    return out[0];
+  }
+
   private static void reset()
   {
     sSlowSinceMs = -1;
@@ -112,7 +135,10 @@ public final class PiMapsArrivalWatch
     if (left < 0)
       return;
     final boolean slow = !location.hasSpeed() || location.getSpeed() < SLOW_MPS;
-    if (left > ASK_M || !slow)
+    // Only while slow: the destination lookup is not needed at driving speed.
+    final double straight = slow ? straightMeters(location) : -1;
+    final boolean nearStraight = straight >= 0 && straight <= ASK_STRAIGHT_M;
+    if ((left > ASK_M && !nearStraight) || !slow)
     {
       sSlowSinceMs = -1;
       return;
@@ -132,7 +158,8 @@ public final class PiMapsArrivalWatch
     if (!sAsked && slowFor >= ASK_SUSTAIN_MS && !sListeners.isEmpty())
     {
       sAsked = true;
-      Logger.i(TAG, "Asking whether the driver has arrived (" + Math.round(left) + " m left)");
+      Logger.i(TAG, "Asking whether the driver has arrived (" + Math.round(left) + " m left, "
+                        + Math.round(straight) + " m in a straight line)");
       for (Listener l : sListeners)
         l.onArrivalQuestion();
     }
@@ -143,7 +170,11 @@ public final class PiMapsArrivalWatch
   public static void onCarDisconnected(@NonNull Context ctx)
   {
     final double left = remainingMeters();
-    if (left >= 0 && left <= CAR_OFF_M)
+    if (left < 0)
+      return;
+    final double straight =
+        straightMeters(MwmApplication.from(ctx).getLocationHelper().getSavedLocation());
+    if (left <= CAR_OFF_M || (straight >= 0 && straight <= CAR_OFF_STRAIGHT_M))
       arrive(ctx, left);
   }
 
