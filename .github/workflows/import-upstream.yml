@@ -36,18 +36,30 @@ jobs:
             README.md
             SECURITY.md
             CONTRIBUTING.md
-            NOTICE
+            PRIVACY.md
+            docs/pimaps/NOTICE_HEADER
+            docs/pimaps/CONTRIBUTORS_HEADER
           sparse-checkout-cone-mode: false
 
       - name: Keep the PiMaps repository files
-        # PiMaps: the snapshot carries PiMaps' README, SECURITY, CONTRIBUTING and NOTICE (CoMaps' README goes to
+        # PiMaps: the snapshot carries PiMaps' README, SECURITY, CONTRIBUTING and PRIVACY (CoMaps' README goes to
         # docs/README_CoMaps.md), CoMaps' .forgejo/ under docs/upstream-forgejo/ and no funding.json, exactly like
         # main, so merging upstream into main never brings the CoMaps versions back. .github/ is dropped below.
+        # NOTICE and CONTRIBUTORS keep CoMaps' current text (the Apache licence asks to keep NOTICE) with the PiMaps
+        # header from docs/pimaps/ on top, built the same way main has them.
         run: |
           cd upstream-src
           if [ -f README.md ]; then mkdir -p docs && mv -f README.md docs/README_CoMaps.md; fi
-          for f in README.md SECURITY.md CONTRIBUTING.md NOTICE; do
+          for f in README.md SECURITY.md CONTRIBUTING.md PRIVACY.md docs/pimaps/NOTICE_HEADER docs/pimaps/CONTRIBUTORS_HEADER; do
+            mkdir -p "$(dirname "$f")"
             cp -f "../pimaps-main/$f" "$f"
+          done
+          # header + empty line + CoMaps' file, without the header twice.
+          for pair in NOTICE:docs/pimaps/NOTICE_HEADER CONTRIBUTORS:docs/pimaps/CONTRIBUTORS_HEADER; do
+            file="${pair%%:*}"; header="${pair#*:}"
+            touch "$file"
+            if head -n "$(wc -l < "$header")" "$file" | cmp -s - "$header"; then continue; fi
+            { cat "$header"; echo; cat "$file"; } > "$file.new" && mv -f "$file.new" "$file"
           done
           if [ -d .forgejo ]; then
             mkdir -p docs/upstream-forgejo

@@ -26,7 +26,8 @@
 
 1. Avvia il workflow **Import CoMaps upstream** (Actions → *Import CoMaps upstream* → *Run workflow*, ramo o tag di
    CoMaps, di solito `main`). Copia CoMaps nel ramo `upstream`, con i file di PiMaps (README, SECURITY,
-   CONTRIBUTING, NOTICE) al loro posto, `.forgejo/` spostato in `docs/upstream-forgejo/` e senza `funding.json`.
+   CONTRIBUTING, PRIVACY) al loro posto, NOTICE e CONTRIBUTORS di CoMaps con l'intestazione PiMaps di
+   `docs/pimaps/` in cima, `.forgejo/` spostato in `docs/upstream-forgejo/` e senza `funding.json`.
 2. In locale: `git fetch origin && git checkout -b sync-upstream main && git merge origin/upstream`.
 3. Risolvi i conflitti tenendo le parti segnate `PiMaps:`; poi fai girare i due workflow di controllo.
 4. Apri una pull request da `sync-upstream` verso `main`.
