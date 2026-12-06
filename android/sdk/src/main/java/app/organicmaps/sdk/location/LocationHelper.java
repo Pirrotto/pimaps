@@ -73,6 +73,9 @@ public class LocationHelper implements BaseLocationProvider.Listener
   // The estimate for this GPS gap reached its limit (or was never possible): wait for a real fix.
   private boolean mTunnelGapDone;
   private static final long TUNNEL_MAX_GAP_MS = 3 * 60 * 1000;
+  // Time limit of the current estimate: for a tunnel of the route, the distance to its exit plus the margin at
+  // 15 km/h (13 min of Gotthard queue), never below TUNNEL_MAX_GAP_MS; outside an estimate TUNNEL_MAX_GAP_MS.
+  private long mTunnelMaxGapMs = TUNNEL_MAX_GAP_MS;
   private static final float TUNNEL_MIN_SPEED_MPS = 4.0f; // ~15 km/h: stopped in a queue = no prediction.
   // Never estimate more than this far from the last real fix: a queue in the tunnel would otherwise put the
   // position kilometres ahead of the car (early turn announcements, reroute when GPS comes back).
@@ -294,6 +297,7 @@ public class LocationHelper implements BaseLocationProvider.Listener
       mTunnelActive = false;
       mTunnelDistanceM = 0;
       mTunnelLimitM = 0;
+      mTunnelMaxGapMs = TUNNEL_MAX_GAP_MS;
       if (!mInFirstRun)
         Framework.nativeOnTunnelExit(location.getLatitude(), location.getLongitude(), location.getAccuracy(),
                                      location.getSpeed(), location.getBearing());
@@ -317,13 +321,14 @@ public class LocationHelper implements BaseLocationProvider.Listener
 
     final long now = SystemClock.elapsedRealtime();
     final long sinceReal = now - real.getElapsedRealtimeNanos() / 1_000_000L;
-    if (sinceReal > TUNNEL_MAX_GAP_MS && mTunnelActive)
+    if (sinceReal > mTunnelMaxGapMs && mTunnelActive)
     {
       // Far too long without GPS: give up the estimate so coarse fixes are accepted again.
       mTunnelActive = false;
       mTunnelGapDone = true;
+      mTunnelMaxGapMs = TUNNEL_MAX_GAP_MS;
     }
-    if (sinceReal < TUNNEL_START_GAP_MS || sinceReal > TUNNEL_MAX_GAP_MS)
+    if (sinceReal < TUNNEL_START_GAP_MS || sinceReal > mTunnelMaxGapMs)
       return;
     if (mTunnelGapDone)
       return;
@@ -343,6 +348,7 @@ public class LocationHelper implements BaseLocationProvider.Listener
       // tunnel = {startM, endM, currentM} from the start of the route; the limit counts from the last fix.
       mTunnelLimitM = tunnel[1] + TUNNEL_EXIT_MARGIN_M - tunnel[2];
       mTunnelDistanceM = 0;
+      mTunnelMaxGapMs = Math.max(TUNNEL_MAX_GAP_MS, (long) (mTunnelLimitM / TUNNEL_MIN_SPEED_MPS * 1000.0));
     }
     if (mTunnelDistanceM >= mTunnelLimitM)
     {
@@ -350,6 +356,7 @@ public class LocationHelper implements BaseLocationProvider.Listener
       Logger.d(TAG, "Tunnel estimate ended after " + Math.round(mTunnelDistanceM) + " m");
       mTunnelActive = false;
       mTunnelGapDone = true;
+      mTunnelMaxGapMs = TUNNEL_MAX_GAP_MS;
       return;
     }
 
