@@ -29,11 +29,15 @@ public class CarSensorsManager
 
   private boolean mIsCarCompassUsed = true;
   private boolean mIsCarLocationUsed = true;
+  // PiMaps: the car's speed for tunnels.
+  @NonNull
+  private final PiMapsCarSpeed mCarSpeed;
 
   public CarSensorsManager(@NonNull final CarContext context)
   {
     mCarContext = context;
     mCarSensors = mCarContext.getCarService(CarHardwareManager.class).getCarSensors();
+    mCarSpeed = new PiMapsCarSpeed(context);
   }
 
   @RequiresPermission(ACCESS_FINE_LOCATION)
@@ -52,10 +56,12 @@ public class CarSensorsManager
     if (mIsCarLocationUsed)
       mCarSensors.addCarHardwareLocationListener(CarSensors.UPDATE_RATE_FASTEST, executor,
                                                  this::onCarLocationDataAvailable);
+    mCarSpeed.onStart();
   }
 
   public void onStop()
   {
+    mCarSpeed.onStop();
     if (mIsCarCompassUsed)
       mCarSensors.removeCompassListener(this::onCarCompassDataAvailable);
     else

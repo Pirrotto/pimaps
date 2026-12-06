@@ -52,6 +52,9 @@
 
   <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES"/>
   <uses-permission android:name="androidx.car.app.ACCESS_SURFACE"/>
+  <!-- PiMaps: the car's speed and odometer from Android Auto, for the arrow in tunnels. -->
+  <uses-permission android:name="com.google.android.gms.permission.CAR_SPEED"/>
+  <uses-permission android:name="com.google.android.gms.permission.CAR_MILEAGE"/>
 
   <permission
       android:name="${applicationId}.permission.READ_NAVIGATION_DATA"

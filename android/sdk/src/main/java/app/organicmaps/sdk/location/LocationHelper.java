@@ -78,6 +78,10 @@ public class LocationHelper implements BaseLocationProvider.Listener
   // 15 km/h (13 min of Gotthard queue), never below TUNNEL_MAX_GAP_MS; outside an estimate TUNNEL_MAX_GAP_MS.
   private long mTunnelMaxGapMs = TUNNEL_MAX_GAP_MS;
   private static final float TUNNEL_MIN_SPEED_MPS = 4.0f; // ~15 km/h: stopped in a queue = no prediction.
+  // PiMaps (tunnels): the car's own speed (wheels, via Android Auto) works without sky; used while fresh.
+  private static final long CAR_SPEED_MAX_AGE_MS = 3000;
+  private float mCarSpeedMps = -1f;
+  private long mCarSpeedAtMs;
   // Traffic ahead slower than this share of the measured speed counts as a queue (see onTunnelTick).
   private static final double TUNNEL_QUEUE_RATIO = 0.6;
   // Never estimate more than this far from the last real fix: a queue in the tunnel would otherwise put the
@@ -331,6 +335,19 @@ public class LocationHelper implements BaseLocationProvider.Listener
     notifyLocationUpdated();
   }
 
+  /** PiMaps (tunnels): the car's speed from its own sensors (Android Auto), metres per second. */
+  public void setCarSpeed(float metersPerSecond)
+  {
+    mCarSpeedMps = metersPerSecond;
+    mCarSpeedAtMs = SystemClock.elapsedRealtime();
+  }
+
+  /** The car's speed if it came in the last few seconds, otherwise -1. */
+  private float freshCarSpeed(long now)
+  {
+    return mCarSpeedMps >= 0 && now - mCarSpeedAtMs <= CAR_SPEED_MAX_AGE_MS ? mCarSpeedMps : -1f;
+  }
+
   /** PiMaps (tunnels): car navigation, and a tunnel of the route starts within the window ahead or is under us. */
   private static boolean isAtTunnel()
   {
@@ -367,9 +384,17 @@ public class LocationHelper implements BaseLocationProvider.Listener
       return;
     if (mTunnelGapDone)
       return;
-    final float speed = real.hasSpeed() ? real.getSpeed() : 0f;
+    // The car's wheel speed when Android Auto sends it (it follows every change in the tunnel), otherwise the
+    // last speed measured by GPS.
+    final float carSpeed = freshCarSpeed(now);
+    final float speed = carSpeed >= 0 ? carSpeed : (real.hasSpeed() ? real.getSpeed() : 0f);
     if (speed < TUNNEL_MIN_SPEED_MPS)
+    {
+      // Stopped or crawling: the arrow waits. Restart the clock so moving again does not jump ahead.
+      if (mTunnelActive)
+        mLastNotifyElapsedMs = now;
       return;
+    }
 
     if (!mTunnelActive)
     {
@@ -401,8 +426,9 @@ public class LocationHelper implements BaseLocationProvider.Listener
     // The traffic speed on the road ahead replaces the measured one only for a real queue: it is the router's
     // free-flow speed times the traffic ratio, often well below what cars do (73 instead of 92 km/h), and the
     // arrow fell behind, so turns after the tunnel were announced late.
+    // With the car's own speed there is nothing to guess.
     float useSpeed = speed;
-    final double trafficSpeed = Framework.nativeGetExpectedSpeedAhead();
+    final double trafficSpeed = carSpeed >= 0 ? -1 : Framework.nativeGetExpectedSpeedAhead();
     if (trafficSpeed > 0 && trafficSpeed < TUNNEL_QUEUE_RATIO * useSpeed)
       useSpeed = (float) trafficSpeed;
     final double step = Math.min(useSpeed * dtSec, mTunnelLimitM - mTunnelDistanceM);
@@ -429,7 +455,8 @@ public class LocationHelper implements BaseLocationProvider.Listener
     }
     // No exact coordinates in the log: logs can be shared from the settings.
     Logger.d(TAG, "Tunnel prediction " + Math.round(sinceReal / 1000.0) + " s without GPS, "
-                      + Math.round(mTunnelDistanceM) + " m estimated, " + Math.round(useSpeed * 3.6) + " km/h");
+                      + Math.round(mTunnelDistanceM) + " m estimated, " + Math.round(useSpeed * 3.6) + " km/h"
+                      + (carSpeed >= 0 ? " (car speed)" : ""));
     mSavedLocation = loc;
     mMyPosition = null;
     notifyLocationUpdated();
