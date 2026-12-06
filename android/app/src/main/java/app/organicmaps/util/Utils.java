@@ -515,15 +515,8 @@ public class Utils
   @NonNull
   public static String getDonateUrl(@NonNull Context context)
   {
-    // PiMaps: no donation links (CoMaps donations belong to the CoMaps project).
-    if (BuildConfig.APPLICATION_ID.startsWith("app.pimaps"))
-      return "";
-    final String url = Config.getDonateUrl();
-    // Enable donations by default if not Google or Huawei. Replace comaps.app/donate/ with localized page.
-    if ((url.isEmpty() && !BuildConfig.FLAVOR.equals("google") && !BuildConfig.FLAVOR.equals("huawei"))
-        || url.endsWith("comaps.app/donate/"))
-      return context.getString(R.string.app_site_url) + "donate/";
-    return url;
+    // PiMaps: no donations in any build (CoMaps donations belong to the CoMaps project, linked from About).
+    return "";
   }
 
   public static boolean isAndroidAutoSupported(Context context)
