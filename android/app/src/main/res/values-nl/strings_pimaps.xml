@@ -177,6 +177,6 @@
   </plurals>
   <string name="pimaps_car_speed_title">Autosnelheid in tunnels</string>
   <string name="pimaps_car_speed_granted">Toegestaan: in tunnels volgt de pijl de wielsnelheid van de auto (Android Auto).</string>
-  <string name="pimaps_car_speed_denied">Niet toegestaan: tik om het bij de volgende Android Auto-verbinding gevraagd te krijgen.</string>
+  <string name="pimaps_car_speed_denied">Niet toegestaan: tik om het op de telefoon toe te staan.</string>
   <string name="pimaps_car_speed_pending">PiMaps vraagt het bij de volgende Android Auto-verbinding, nooit tijdens navigatie.</string>
 </resources>

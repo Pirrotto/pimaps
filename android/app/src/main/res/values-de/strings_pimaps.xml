@@ -177,6 +177,6 @@
   </plurals>
   <string name="pimaps_car_speed_title">Autogeschwindigkeit im Tunnel</string>
   <string name="pimaps_car_speed_granted">Erlaubt: Im Tunnel folgt der Pfeil der Radgeschwindigkeit des Autos (Android Auto).</string>
-  <string name="pimaps_car_speed_denied">Nicht erlaubt: tippen, um bei der nächsten Verbindung mit Android Auto gefragt zu werden.</string>
+  <string name="pimaps_car_speed_denied">Nicht erlaubt: Tippen, um es auf dem Handy zu erlauben.</string>
   <string name="pimaps_car_speed_pending">PiMaps fragt bei der nächsten Verbindung mit Android Auto, nie während der Navigation.</string>
 </resources>

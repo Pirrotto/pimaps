@@ -177,6 +177,6 @@
   </plurals>
   <string name="pimaps_car_speed_title">Velocidade do carro em túneis</string>
   <string name="pimaps_car_speed_granted">Permitido: nos túneis a seta segue a velocidade das rodas do carro (Android Auto).</string>
-  <string name="pimaps_car_speed_denied">Não permitido: toque para ser perguntado na próxima conexão com o Android Auto.</string>
+  <string name="pimaps_car_speed_denied">Não permitido: toque para permitir no celular.</string>
   <string name="pimaps_car_speed_pending">O PiMaps vai perguntar na próxima conexão com o Android Auto, nunca durante a navegação.</string>
 </resources>

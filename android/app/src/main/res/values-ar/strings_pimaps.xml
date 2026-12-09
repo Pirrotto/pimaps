@@ -189,6 +189,6 @@
   </plurals>
   <string name="pimaps_car_speed_title">سرعة السيارة في الأنفاق</string>
   <string name="pimaps_car_speed_granted">مسموح: في الأنفاق يتبع السهم سرعة عجلات السيارة (Android Auto).</string>
-  <string name="pimaps_car_speed_denied">غير مسموح: انقر ليُطلب الإذن عند الاتصال التالي بـ Android Auto.</string>
+  <string name="pimaps_car_speed_denied">غير مسموح: انقر للسماح به على الهاتف.</string>
   <string name="pimaps_car_speed_pending">سيطلب PiMaps الإذن عند الاتصال التالي بـ Android Auto، وليس أثناء الملاحة أبدًا.</string>
 </resources>

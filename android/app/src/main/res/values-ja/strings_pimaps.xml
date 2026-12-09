@@ -174,6 +174,6 @@
   </plurals>
   <string name="pimaps_car_speed_title">トンネル内の車速</string>
   <string name="pimaps_car_speed_granted">許可済み：トンネル内では矢印が車の車輪速度に従います（Android Auto）。</string>
-  <string name="pimaps_car_speed_denied">未許可：タップすると次回の Android Auto 接続時に確認します。</string>
+  <string name="pimaps_car_speed_denied">未許可：タップするとスマートフォンで許可できます。</string>
   <string name="pimaps_car_speed_pending">PiMaps は次回の Android Auto 接続時に確認します。ナビ中は確認しません。</string>
 </resources>

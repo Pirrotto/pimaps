@@ -34,8 +34,8 @@ import java.util.concurrent.Executor;
 public final class PiMapsCarSpeed
 {
   private static final String TAG = PiMapsCarSpeed.class.getSimpleName();
-  static final String PERMISSION_SPEED = "com.google.android.gms.permission.CAR_SPEED";
-  static final String PERMISSION_MILEAGE = "com.google.android.gms.permission.CAR_MILEAGE";
+  public static final String PERMISSION_SPEED = "com.google.android.gms.permission.CAR_SPEED";
+  public static final String PERMISSION_MILEAGE = "com.google.android.gms.permission.CAR_MILEAGE";
   private static final String PREFS = "pimaps_car";
   private static final String KEY_ASKED = "speed_permission_asked";
 
@@ -145,9 +145,11 @@ public final class PiMapsCarSpeed
       Logger.i(TAG, "Car speed: permission not granted, asking after navigation");
       return;
     }
-    prefs.edit().putBoolean(KEY_ASKED, true).apply();
     Logger.i(TAG, "Car speed: asking for the permission");
     mCarContext.requestPermissions(Arrays.asList(PERMISSION_SPEED, PERMISSION_MILEAGE), (grantedList, rejected) -> {
+      // PiMaps: "asked" only once there is an answer. On dev-34 the request was lost (no answer ever came)
+      // and it was never shown again.
+      prefs.edit().putBoolean(KEY_ASKED, true).apply();
       Logger.i(TAG, "Car speed permission: granted " + grantedList + ", refused " + rejected);
       if (grantedList.contains(PERMISSION_SPEED))
         startSpeed();

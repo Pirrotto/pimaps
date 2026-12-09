@@ -105,7 +105,12 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
     });
   }
 
-  // PiMaps (tunnels): whether the car's wheel speed may be read through Android Auto; a tap asks again next time.
+  // PiMaps (tunnels): whether the car's wheel speed may be read through Android Auto. A tap asks right here on
+  // the phone (the permission is a normal runtime permission); Android Auto also asks at its next connection.
+  private final androidx.activity.result.ActivityResultLauncher<String[]> mCarSpeedLauncher = registerForActivityResult(
+      new androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions(),
+      this::onCarSpeedResult);
+
   private void initCarSpeedPref()
   {
     final Preference pref = getPreference(getString(R.string.pref_pimaps_car_speed));
@@ -119,8 +124,48 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
       }
       app.organicmaps.car.util.PiMapsCarSpeed.askAgain(requireContext());
       p.setSummary(R.string.pimaps_car_speed_pending);
+      mCarSpeedLauncher.launch(new String[] {app.organicmaps.car.util.PiMapsCarSpeed.PERMISSION_SPEED,
+                                             app.organicmaps.car.util.PiMapsCarSpeed.PERMISSION_MILEAGE});
       return true;
     });
+  }
+
+  private void onCarSpeedResult(@NonNull java.util.Map<String, Boolean> result)
+  {
+    if (!isAdded())
+      return;
+    final Preference pref = getPreference(getString(R.string.pref_pimaps_car_speed));
+    if (app.organicmaps.car.util.PiMapsCarSpeed.isGranted(requireContext()))
+    {
+      app.organicmaps.sdk.util.log.Logger.i("PiMapsCarSpeed", "Car speed: permission granted on the phone");
+      pref.setSummary(R.string.pimaps_car_speed_granted);
+      return;
+    }
+    // No dialog any more (refused before, or "don't ask again"): the app's permission page, where it can be allowed.
+    if (!shouldShowRequestPermissionRationale(app.organicmaps.car.util.PiMapsCarSpeed.PERMISSION_SPEED))
+    {
+      app.organicmaps.sdk.util.log.Logger.i("PiMapsCarSpeed",
+                                            "Car speed: no dialog on the phone, opening app settings");
+      try
+      {
+        startActivity(new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                                 android.net.Uri.fromParts("package", requireContext().getPackageName(),
+                                                                           null)));
+      }
+      catch (android.content.ActivityNotFoundException e)
+      {
+        app.organicmaps.sdk.util.log.Logger.w("PiMapsCarSpeed", "Car speed: app settings not available");
+      }
+    }
+    pref.setSummary(R.string.pimaps_car_speed_pending);
+  }
+
+  // Back from the app's permission page: show the current state.
+  private void updateCarSpeedSummary()
+  {
+    final Preference pref = findPreference(getString(R.string.pref_pimaps_car_speed));
+    if (pref != null && app.organicmaps.car.util.PiMapsCarSpeed.isGranted(requireContext()))
+      pref.setSummary(R.string.pimaps_car_speed_granted);
   }
 
   // PiMaps: one entry to turn logging on and, later, share the zipped log.
@@ -196,6 +241,7 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
     updateVoiceInstructionsPrefsSummary();
     updateRoutingSettingsPrefsSummary();
     updateTrafficStatus();
+    updateCarSpeedSummary();
   }
 
   @Override
