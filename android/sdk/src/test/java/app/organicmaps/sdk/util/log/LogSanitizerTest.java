@@ -57,6 +57,13 @@ public final class LogSanitizerTest
     CASES.add(new Case("12-05 20:19:10.300 (Thread-7) D/OMcore: routing/routing_session.cpp:512 MarkDrivenClosures():"
                            + " PiMaps: closure driven through at (7.65432101, 52.1234567) seg 12",
                        of("7.65432101", "52.1234567"), of("seg 12")));
+    // TomTom traffic tiles: tile coordinates go, the zoom stays.
+    CASES.add(new Case("12-09 07:01:46.466 (Thread-8) D/HttpClient: HttpClient.java:67 run(): Connecting to"
+                           + " https://api.tomtom.com/maps/orbis/traffic/flow/vector/tile/13/4293/2868?apiVersion=2",
+                       of("4293", "2868"), of("/tile/13/x/y?apiVersion=2", "HttpClient.java:67")));
+    CASES.add(new Case("12-09 07:01:47.000 (Thread-8) D/HttpClient: Received HTTP 200 for request ="
+                           + " https://tiles.example.org/vector/12/2145/1433.pbf",
+                       of("2145", "1433"), of("/vector/12/x/y.pbf", "HTTP 200")));
     // TrafficManager with the TomTom key in a URL and a header.
     CASES.add(new Case("12-05 20:21:12.400 (Thread-9) D/HttpClient: HttpClient.java:99 run(): Connecting to"
                            + " https://api.tomtom.com/traffic/flow/tile/10/535/360?key=AbCdEf123456GhIj&apiVersion=1",

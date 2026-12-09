@@ -65,6 +65,9 @@ public final class LogSanitizer
       new Rule("(?i)\\b(?:[0-9a-f]{1,4}:){1,6}:(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*)?\\b(?![:.\\w])", IP),
 
       // ---- positions
+      // Map tile coordinates in URLs ("/tile/13/4293/2868", "/{z}/{x}/{y}.pbf"): x and y locate a ~3 km area; the zoom
+      // stays for debugging.
+      new Rule("(https?://[^\\s?#\"']*/)(\\d{1,2})/\\d+/\\d+(?=[./?#\\s\"']|$)", "$1$2/x/y"),
       // Android Location.toString(): "Location[gps 47.123456,8.123456 hAcc=...": keep provider and the rest.
       new Rule("(Location\\[\\S+ )" + NUM + "\\s*,\\s*" + NUM, "$1" + POS),
       // "lat=47.1, lon=8.5" (any number of decimals) as one position.
