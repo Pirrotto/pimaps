@@ -29,7 +29,7 @@ std::vector<std::pair<Segment, traffic::SpeedGroup>> g_externalGroups;
 bool g_externalPrimary = false;
 
 // Higher is worse: closed, then G0 (stopped) up to G5 (free flow), then unknown.
-int Severity(traffic::SpeedGroup g)
+int StashSeverity(traffic::SpeedGroup g)
 {
   using traffic::SpeedGroup;
   if (g == SpeedGroup::TempBlock)
@@ -76,7 +76,7 @@ traffic::SpeedGroup TrafficStash::GetSpeedGroup(Segment const & segment) const
     return map;
   if (m_externalPrimary)
     return it->second;
-  return Severity(it->second) > Severity(map) ? it->second : map;
+  return StashSeverity(it->second) > StashSeverity(map) ? it->second : map;
 }
 
 traffic::SpeedGroup TrafficStash::GetMapSpeedGroup(Segment const & segment) const
