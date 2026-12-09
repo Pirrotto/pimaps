@@ -8,12 +8,14 @@ import androidx.annotation.RequiresPermission;
 import androidx.car.app.CarContext;
 import androidx.car.app.hardware.CarHardwareManager;
 import androidx.car.app.hardware.common.CarValue;
+import androidx.car.app.hardware.common.OnCarDataAvailableListener;
 import androidx.car.app.hardware.info.CarHardwareLocation;
 import androidx.car.app.hardware.info.CarSensors;
 import androidx.car.app.hardware.info.Compass;
 import androidx.core.content.ContextCompat;
 import app.organicmaps.MwmApplication;
 import app.organicmaps.sdk.Map;
+import app.organicmaps.sdk.location.SensorListener;
 import app.organicmaps.sdk.util.log.Logger;
 import java.util.List;
 import java.util.concurrent.Executor;
@@ -33,6 +35,23 @@ public class CarSensorsManager
   @NonNull
   private final PiMapsCarSpeed mCarSpeed;
 
+  // PiMaps: one listener object each, so remove...() takes away exactly what add...() put in.
+  // A new method reference (this::...) is a new object every time: removing it did nothing, and
+  // after a stop/start of the car screen the car GPS was delivered twice.
+  @NonNull
+  private final OnCarDataAvailableListener<CarHardwareLocation> mCarLocationListener = this::onCarLocationDataAvailable;
+  @NonNull
+  private final OnCarDataAvailableListener<Compass> mCarCompassListener = this::onCarCompassDataAvailable;
+  @NonNull
+  private final SensorListener mPhoneCompassListener = this::onCompassUpdated;
+  private boolean mCarLocationRegistered;
+  private boolean mCarCompassRegistered;
+  private boolean mPhoneCompassRegistered;
+  // PiMaps: last car fix passed on, to drop the same fix delivered again.
+  private long mLastCarFixTime = -1;
+  private double mLastCarFixLat;
+  private double mLastCarFixLon;
+
   public CarSensorsManager(@NonNull final CarContext context)
   {
     mCarContext = context;
@@ -46,29 +65,65 @@ public class CarSensorsManager
     final Executor executor = ContextCompat.getMainExecutor(mCarContext);
 
     if (mIsCarCompassUsed)
-      mCarSensors.addCompassListener(CarSensors.UPDATE_RATE_NORMAL, executor, this::onCarCompassDataAvailable);
+    {
+      if (!mCarCompassRegistered)
+      {
+        mCarSensors.addCompassListener(CarSensors.UPDATE_RATE_NORMAL, executor, mCarCompassListener);
+        mCarCompassRegistered = true;
+      }
+    }
     else
-      MwmApplication.from(mCarContext).getSensorHelper().addListener(this::onCompassUpdated);
+      addPhoneCompass();
 
     if (!MwmApplication.from(mCarContext).getLocationHelper().isActive())
       MwmApplication.from(mCarContext).getLocationHelper().start();
 
-    if (mIsCarLocationUsed)
-      mCarSensors.addCarHardwareLocationListener(CarSensors.UPDATE_RATE_FASTEST, executor,
-                                                 this::onCarLocationDataAvailable);
+    if (mIsCarLocationUsed && !mCarLocationRegistered)
+    {
+      mCarSensors.addCarHardwareLocationListener(CarSensors.UPDATE_RATE_FASTEST, executor, mCarLocationListener);
+      mCarLocationRegistered = true;
+    }
     mCarSpeed.onStart();
   }
 
   public void onStop()
   {
     mCarSpeed.onStop();
-    if (mIsCarCompassUsed)
-      mCarSensors.removeCompassListener(this::onCarCompassDataAvailable);
-    else
-      MwmApplication.from(mCarContext).getSensorHelper().removeListener(this::onCompassUpdated);
+    removeCarCompass();
+    removePhoneCompass();
+    removeCarLocation();
+  }
 
-    if (mIsCarLocationUsed)
-      mCarSensors.removeCarHardwareLocationListener(this::onCarLocationDataAvailable);
+  private void addPhoneCompass()
+  {
+    if (mPhoneCompassRegistered)
+      return;
+    MwmApplication.from(mCarContext).getSensorHelper().addListener(mPhoneCompassListener);
+    mPhoneCompassRegistered = true;
+  }
+
+  private void removePhoneCompass()
+  {
+    if (!mPhoneCompassRegistered)
+      return;
+    MwmApplication.from(mCarContext).getSensorHelper().removeListener(mPhoneCompassListener);
+    mPhoneCompassRegistered = false;
+  }
+
+  private void removeCarCompass()
+  {
+    if (!mCarCompassRegistered)
+      return;
+    mCarSensors.removeCompassListener(mCarCompassListener);
+    mCarCompassRegistered = false;
+  }
+
+  private void removeCarLocation()
+  {
+    if (!mCarLocationRegistered)
+      return;
+    mCarSensors.removeCarHardwareLocationListener(mCarLocationListener);
+    mCarLocationRegistered = false;
   }
 
   private void onCarCompassDataAvailable(@NonNull final Compass compass)
@@ -99,8 +154,16 @@ public class CarSensorsManager
     else if (location.getStatus() == CarValue.STATUS_SUCCESS)
     {
       final Location loc = location.getValue();
-      if (loc != null)
-        MwmApplication.from(mCarContext).getLocationHelper().onLocationChanged(loc);
+      if (loc == null)
+        return;
+      // PiMaps: the same car fix again (same time and place) is not a new position.
+      if (loc.getTime() == mLastCarFixTime && loc.getLatitude() == mLastCarFixLat
+          && loc.getLongitude() == mLastCarFixLon)
+        return;
+      mLastCarFixTime = loc.getTime();
+      mLastCarFixLat = loc.getLatitude();
+      mLastCarFixLon = loc.getLongitude();
+      MwmApplication.from(mCarContext).getLocationHelper().onLocationChanged(loc);
     }
   }
 
@@ -108,14 +171,14 @@ public class CarSensorsManager
   {
     Logger.d(TAG);
     mIsCarLocationUsed = false;
-    mCarSensors.removeCarHardwareLocationListener(this::onCarLocationDataAvailable);
+    removeCarLocation();
   }
 
   private void onCarCompassUnsupported()
   {
     Logger.d(TAG);
     mIsCarCompassUsed = false;
-    mCarSensors.removeCompassListener(this::onCarCompassDataAvailable);
-    MwmApplication.from(mCarContext).getSensorHelper().addListener(this::onCompassUpdated);
+    removeCarCompass();
+    addPhoneCompass();
   }
 }
