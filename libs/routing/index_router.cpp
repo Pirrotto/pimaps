@@ -353,6 +353,11 @@ RouterResultCode IndexRouter::CalculateRoute(Checkpoints const & checkpoints, m2
   auto const & startPoint = checkpoints.GetStart();
   auto const & finalPoint = checkpoints.GetFinish();
 
+  // PiMaps (alternative routes): a calculation with penalties looks for another way. It does not replace the
+  // first route as the one later re-plans adjust to: its state is kept aside for UseAlternative().
+  if (delegate.GetPenalisedSegments())
+    return CalculateAlternative(checkpoints, startDirection, delegate, route);
+
   try
   {
     SCOPE_GUARD(featureRoadGraphClear, [this] { ClearState(); });
@@ -380,6 +385,67 @@ RouterResultCode IndexRouter::CalculateRoute(Checkpoints const & checkpoints, m2
                  e.what()));
     return RouterResultCode::InternalError;
   }
+}
+
+RouterResultCode IndexRouter::CalculateAlternative(Checkpoints const & checkpoints, m2::PointD const & startDirection,
+                                                   RouterDelegate const & delegate, Route & route)
+{
+  auto lastRoute = std::move(m_lastRoute);
+  auto lastFakeEdges = std::move(m_lastFakeEdges);
+  auto const lastRouteId = m_lastRouteId;
+  m_estimator->SetPenalties(delegate.GetPenalisedSegments(), delegate.GetPenaltyFactor());
+  SCOPE_GUARD(restore, [&]()
+  {
+    m_estimator->SetPenalties(nullptr, 1.0);
+    m_lastRoute = std::move(lastRoute);
+    m_lastFakeEdges = std::move(lastFakeEdges);
+    m_lastRouteId = lastRouteId;
+  });
+
+  RouterResultCode code = RouterResultCode::InternalError;
+  try
+  {
+    SCOPE_GUARD(featureRoadGraphClear, [this] { ClearState(); });
+    code = DoCalculateRoute(checkpoints, startDirection, delegate, route);
+  }
+  catch (RootException const & e)
+  {
+    LOG(LERROR, ("PiMaps: alternative route failed:", e.what()));
+    return RouterResultCode::InternalError;
+  }
+  if (code == RouterResultCode::NoError && m_lastRoute && m_lastFakeEdges)
+  {
+    // At most the two alternatives of the current preview.
+    if (m_alternativeStates.size() >= 2)
+      m_alternativeStates.erase(m_alternativeStates.begin());
+    m_alternativeStates[route.GetRouteId()] = {std::move(m_lastRoute), std::move(m_lastFakeEdges)};
+  }
+  return code;
+}
+
+void IndexRouter::UseAlternative(uint64_t routeId)
+{
+  if (routeId == m_lastRouteId)
+    return;
+  auto const it = m_alternativeStates.find(routeId);
+  if (it == m_alternativeStates.end())
+  {
+    // Unknown (e.g. dropped): better no adjustment than one towards the wrong route.
+    m_lastRoute.reset();
+    m_lastFakeEdges.reset();
+    m_lastRouteId = 0;
+    return;
+  }
+  // The route given up stays available, so the driver can go back to it before starting.
+  AlternativeState previous{std::move(m_lastRoute), std::move(m_lastFakeEdges)};
+  uint64_t const previousId = m_lastRouteId;
+  m_lastRoute = std::move(it->second.m_route);
+  m_lastFakeEdges = std::move(it->second.m_fakeEdges);
+  m_lastRouteId = routeId;
+  m_alternativeStates.erase(it);
+  if (previous.m_route && previous.m_fakeEdges && previousId != 0)
+    m_alternativeStates[previousId] = std::move(previous);
+  LOG(LINFO, ("PiMaps: re-plans now follow route", routeId));
 }
 
 std::vector<Segment> IndexRouter::GetBestOutgoingSegments(m2::PointD const & checkpoint, WorldGraph & graph)
@@ -643,6 +709,10 @@ RouterResultCode IndexRouter::DoCalculateRoute(Checkpoints const & checkpoints, 
     m_lastRoute->AddStep(segment, mercator::FromLatLon(starter->GetPoint(segment, true /* front */)));
 
   m_lastFakeEdges = make_unique<FakeEdgesContainer>(std::move(*starter));
+  m_lastRouteId = route.GetRouteId();
+  // PiMaps (alternative routes): a new first route makes the old alternatives meaningless.
+  if (!delegate.GetPenalisedSegments())
+    m_alternativeStates.clear();
 
   return RouterResultCode::NoError;
 }

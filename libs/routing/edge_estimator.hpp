@@ -1,5 +1,6 @@
 #pragma once
 
+#include "routing/pimaps_penalties.hpp"
 #include "routing/vehicle_mask.hpp"
 
 #include "routing_common/num_mwm_id.hpp"
@@ -201,10 +202,23 @@ public:
                                                std::shared_ptr<TrafficStash> trafficStash, DataSource * dataSourcePtr,
                                                std::shared_ptr<NumMwmIds> numMwmIds);
 
+  /// PiMaps (alternative routes): for the current calculation only, see PenalisedSegments. Set and reset by the
+  /// router on its own thread; |segments| null switches it off.
+  void SetPenalties(PenalisedSegments segments, double factor)
+  {
+    m_penalised = std::move(segments);
+    m_penaltyFactor = factor;
+  }
+
 protected:
+  /// PiMaps: the factor to apply to the weight of |segment| (1 when not penalised or not for Purpose::Weight).
+  double GetPenaltyFactor(Segment const & segment, Purpose purpose) const;
+
   VehicleType const m_vehicleType;
   double m_defaultPenalty = 0.0;
   ankerl::unordered_dense::map<int, double> m_turnPenaltyMap;
+  PenalisedSegments m_penalised;
+  double m_penaltyFactor = 1.0;
 
 private:
   double const m_maxWeightSpeedMpS;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "routing/pimaps_penalties.hpp"
 #include "routing/routing_callbacks.hpp"
 
 #include "base/cancellable.hpp"
@@ -25,6 +26,15 @@ public:
   void SetTimeout(uint32_t timeoutSec);
 
   base::Cancellable const & GetCancellable() const { return m_cancellable; }
+  /// PiMaps (alternative routes): this calculation looks for another way, see PenalisedSegments.
+  void SetPenalties(PenalisedSegments segments, double factor)
+  {
+    m_penalised = std::move(segments);
+    m_penaltyFactor = factor;
+  }
+  PenalisedSegments const & GetPenalisedSegments() const { return m_penalised; }
+  double GetPenaltyFactor() const { return m_penaltyFactor; }
+
   void Reset() { return m_cancellable.Reset(); }
   void Cancel() { return m_cancellable.Cancel(); }
   bool IsCancelled() const { return m_cancellable.IsCancelled(); }
@@ -34,5 +44,7 @@ private:
   PointCheckCallback m_pointCallback;
 
   base::Cancellable m_cancellable;
+  PenalisedSegments m_penalised;
+  double m_penaltyFactor = 1.0;
 };
 }  //  namespace routing

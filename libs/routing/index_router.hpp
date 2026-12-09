@@ -18,6 +18,7 @@
 #include "geometry/point2d.hpp"
 #include "geometry/tree4d.hpp"
 
+#include <map>
 #include <memory>
 #include <set>
 #include <string>
@@ -95,6 +96,7 @@ public:
   // IRouter overrides:
   std::string GetName() const override { return m_name; }
   void ClearState() override;
+  void UseAlternative(uint64_t routeId) override;
 
   void SetGuides(GuidesTracks && guides) override;
   RouterResultCode CalculateRoute(Checkpoints const & checkpoints, m2::PointD const & startDirection,
@@ -133,6 +135,9 @@ private:
                                                   std::shared_ptr<AStarProgress> const & progress,
                                                   std::vector<Segment> & subroute);
 
+  /// PiMaps (alternative routes): a calculation with the delegate's penalties, see CalculateRoute().
+  RouterResultCode CalculateAlternative(Checkpoints const & checkpoints, m2::PointD const & startDirection,
+                                        RouterDelegate const & delegate, Route & route);
   RouterResultCode DoCalculateRoute(Checkpoints const & checkpoints, m2::PointD const & startDirection,
                                     RouterDelegate const & delegate, Route & route);
   RouterResultCode CalculateSubroute(Checkpoints const & checkpoints, size_t subrouteIdx,
@@ -308,6 +313,14 @@ private:
   std::unique_ptr<DirectionsEngine> m_directionsEngine;
   std::unique_ptr<SegmentedRoute> m_lastRoute;
   std::unique_ptr<FakeEdgesContainer> m_lastFakeEdges;
+  /// PiMaps (alternative routes): id of the route |m_lastRoute| belongs to, and the state of the alternatives.
+  uint64_t m_lastRouteId = 0;
+  struct AlternativeState
+  {
+    std::unique_ptr<SegmentedRoute> m_route;
+    std::unique_ptr<FakeEdgesContainer> m_fakeEdges;
+  };
+  std::map<uint64_t, AlternativeState> m_alternativeStates;
 
   // If a ckeckpoint is near to the guide track we need to build route through this track.
   GuidesConnections m_guides;

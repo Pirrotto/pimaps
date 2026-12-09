@@ -54,6 +54,15 @@ public:
                       RemoveRouteCallback const & removeRouteCallback, ProgressCallback const & progressCallback,
                       uint32_t timeoutSec = RouterDelegate::kNoTimeout);
 
+  /// PiMaps (alternative routes): calculates a route that avoids |penalties| (their weight times |factor|), once
+  /// the current request is done. A new CalculateRoute(), ClearState() or CancelAlternative() drops it.
+  /// |readyCallback| runs on the GUI thread, unless it was dropped.
+  void CalculateAlternative(Checkpoints const & checkpoints, m2::PointD const & direction, PenalisedSegments penalties,
+                            double factor, ReadyCallbackOwnership const & readyCallback);
+  void CancelAlternative();
+  /// PiMaps (alternative routes): see IRouter::UseAlternative().
+  void UseAlternative(uint64_t routeId);
+
   void SetGuidesTracks(GuidesTracks && guides);
   /// Interrupt routing and clear buffers
   void ClearState();
@@ -76,7 +85,9 @@ private:
 
   /// This function is called in worker thread
   void CalculateRoute();
+  void CalculateAlternativeRoute();
   void ResetDelegate();
+  void ResetAlternative();
   static void LogCode(RouterResultCode code, double const elapsedSec);
 
   /// Blocks callbacks when routing has been cancelled
@@ -91,6 +102,8 @@ private:
     void OnNeedMoreMaps(uint64_t routeId, std::set<std::string> const & absentCounties);
     void OnRemoveRoute(RouterResultCode resultCode);
     void Cancel();
+    /// PiMaps (alternative routes): before the request starts.
+    void SetPenalties(PenalisedSegments segments, double factor);
 
     RouterDelegate const & GetDelegate() const { return m_delegate; }
 
@@ -132,5 +145,12 @@ private:
 
   PointCheckCallback const m_pointCheckCallback;
   uint64_t m_routeCounter = 0;
+
+  /// PiMaps (alternative routes): one waiting or running alternative request.
+  bool m_hasAlternativeRequest = false;
+  Checkpoints m_alternativeCheckpoints;
+  m2::PointD m_alternativeDirection = m2::PointD::Zero();
+  std::shared_ptr<RouterDelegateProxy> m_alternativeProxy;
+  uint64_t m_useAlternativeId = 0;
 };
 }  // namespace routing

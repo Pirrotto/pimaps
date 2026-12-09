@@ -20,6 +20,7 @@
 #include "geometry/rect2d.hpp"
 
 #include <unordered_map>
+#include <unordered_set>
 
 #include "base/assert.hpp"
 #include "base/logging.hpp"
@@ -105,6 +106,9 @@ void RoutingSession::BuildRoute(Checkpoints const & checkpoints, uint32_t timeou
   m_externalSpans.clear();
   m_externalPrimary = false;
   TrafficStash::SetExternalGroups({}, false /* primary */);
+  // PiMaps (alternative routes): a new trip looks for its own alternatives once its best route is there.
+  ClearRouteOptions();
+  m_wantRouteOptions = m_alternativesEnabled;
 
   m_isFollowing = false;
   m_routingRebuildCount = -1;  // -1 for the first rebuild.
@@ -152,6 +156,13 @@ void RoutingSession::DoReadyCallback::operator()(std::shared_ptr<Route> const & 
   ASSERT(m_rs.m_route, ());
   m_rs.AssignRoute(route, e);
   m_callback(*m_rs.m_route, e);
+  // PiMaps (alternative routes): the best route is on screen; now look for the others.
+  if (m_rs.m_wantRouteOptions)
+  {
+    m_rs.m_wantRouteOptions = false;
+    if (e == RouterResultCode::NoError && m_rs.m_route->IsValid() && m_rs.m_state == SessionState::RouteNotStarted)
+      m_rs.StartRouteOptions();
+  }
 }
 
 void RoutingSession::RemoveRoute()
@@ -190,8 +201,13 @@ void RoutingSession::RebuildRouteOnTrafficUpdate()
     case SessionState::NoValidRoute:
     case SessionState::RouteFinished: return;
 
-    case SessionState::RouteBuilding:
+    // PiMaps (alternative routes): while the driver compares routes, the list does not change under the finger.
     case SessionState::RouteNotStarted:
+      if (m_wantRouteOptions || !m_routeOptions.empty())
+        return;
+      startPoint = m_checkpoints.GetPointFrom();
+      break;
+    case SessionState::RouteBuilding:
     case SessionState::RouteNoFollowing:
     case SessionState::RouteRebuilding: startPoint = m_checkpoints.GetPointFrom(); break;
 
@@ -825,6 +841,8 @@ void RoutingSession::Reset()
   RemoveRoute();
   SetState(SessionState::NoValidRoute);
   m_router->ClearState();
+  ClearRouteOptions();
+  m_wantRouteOptions = false;
   // PiMaps (Google traffic): the trip is over, the routers forget Google's groups.
   TrafficStash::SetExternalGroups({}, false /* primary */);
 
@@ -1359,6 +1377,8 @@ bool RoutingSession::EnableFollowMode()
   {
     SetState(SessionState::OnRoute);
     m_isFollowing = true;
+    // PiMaps (alternative routes): driving the chosen one; the others are dropped.
+    DropRouteOptions();
   }
   else if (m_state == SessionState::OffRoute)
   {
@@ -1665,21 +1685,22 @@ void RoutingSession::PublishExternalGroups() const
   TrafficStash::SetExternalGroups(groups, m_externalPrimary);
 }
 
-void RoutingSession::MatchExternalGroups()
+std::vector<SpeedGroup> MatchSpansToRoute(Route const & route,
+                                          std::vector<RoutingSession::ExternalTrafficSpan> const & spans)
 {
-  m_externalGroups.clear();
-  if (!m_route || !m_route->IsValid())
-    return;
-  auto const & segs = m_route->GetRouteSegments();
-  m_externalGroups.assign(segs.size(), SpeedGroup::Unknown);
-  if (m_externalSpans.empty())
-    return;
+  std::vector<SpeedGroup> groups;
+  if (!route.IsValid())
+    return groups;
+  auto const & segs = route.GetRouteSegments();
+  groups.assign(segs.size(), SpeedGroup::Unknown);
+  if (spans.empty())
+    return groups;
 
   // A route segment takes a span's group when its middle lies within kMaxOffsetM of the span and both run the
   // same way (within kMaxAngleDeg), so the opposite carriageway and crossing roads stay uncoloured.
   double constexpr kMaxOffsetM = 30.0;
   double constexpr kMaxAngleDeg = 50.0;
-  m2::PointD const front = m_route->GetPoly().Front();
+  m2::PointD const front = route.GetPoly().Front();
   // Mercator units per metre near the route; routes are local enough for one value.
   double const unitsPerM = mercator::MetersToMercator(1.0) / std::cos(math::DegToRad(mercator::YToLat(front.y)));
   double const maxOffset = kMaxOffsetM * unitsPerM;
@@ -1689,9 +1710,9 @@ void RoutingSession::MatchExternalGroups()
   // thousands of points and a long route tens of thousands of segments).
   auto const key = [](int64_t cx, int64_t cy) { return (cx << 32) ^ (cy & 0xFFFFFFFF); };
   std::unordered_map<int64_t, std::vector<std::pair<uint32_t, uint32_t>>> grid;
-  for (uint32_t k = 0; k < m_externalSpans.size(); ++k)
+  for (uint32_t k = 0; k < spans.size(); ++k)
   {
-    auto const & pts = m_externalSpans[k].m_points;
+    auto const & pts = spans[k].m_points;
     for (uint32_t j = 0; j + 1 < pts.size(); ++j)
     {
       m2::RectD r(pts[j], pts[j + 1]);
@@ -1725,8 +1746,8 @@ void RoutingSession::MatchExternalGroups()
     double const segBearing = BearingDeg(a, cur);
     for (auto const & [k, j] : it->second)
     {
-      auto const & span = m_externalSpans[k];
-      if (Severity(span.m_group) <= Severity(m_externalGroups[i]))
+      auto const & span = spans[k];
+      if (Severity(span.m_group) <= Severity(groups[i]))
         continue;
       if (DistSqToSegment(mid, span.m_points[j], span.m_points[j + 1]) > maxOffset * maxOffset)
         continue;
@@ -1734,9 +1755,18 @@ void RoutingSession::MatchExternalGroups()
       if (diff > 180.0)
         diff = 360.0 - diff;
       if (diff <= kMaxAngleDeg)
-        m_externalGroups[i] = span.m_group;
+        groups[i] = span.m_group;
     }
   }
+  return groups;
+}
+
+void RoutingSession::MatchExternalGroups()
+{
+  m_externalGroups.clear();
+  if (!m_route || !m_route->IsValid())
+    return;
+  m_externalGroups = MatchSpansToRoute(*m_route, m_externalSpans);
 }
 
 bool RoutingSession::ApplyTrafficGroups()
@@ -1848,5 +1878,299 @@ std::string DebugPrint(SessionState state)
   case SessionState::OffRoute: return "OffRoute";
   }
   UNREACHABLE();
+}
+
+// PiMaps (alternative routes) ---------------------------------------------------------------------------------
+namespace
+{
+double constexpr kAlternativePenalty = 1.4;
+double constexpr kMaxSharedShare = 0.75;
+double constexpr kMaxSlowerShare = 1.3;
+size_t constexpr kMaxRouteOptions = 3;
+double constexpr kLessTrafficMinGainSec = 3 * 60;
+double constexpr kShorterMinShare = 0.9;
+
+double SegmentLengthM(std::vector<RouteSegment> const & segs, size_t i)
+{
+  return segs[i].GetDistFromBeginningMeters() - (i > 0 ? segs[i - 1].GetDistFromBeginningMeters() : 0.0);
+}
+
+// Share of |route|'s length on segments that |other| uses too.
+double SharedShare(Route const & route, std::unordered_set<Segment> const & other)
+{
+  auto const & segs = route.GetRouteSegments();
+  double shared = 0.0;
+  double total = 0.0;
+  for (size_t i = 0; i < segs.size(); ++i)
+  {
+    double const len = SegmentLengthM(segs, i);
+    total += len;
+    if (other.count(segs[i].GetSegment()) != 0)
+      shared += len;
+  }
+  return total > 0.0 ? shared / total : 1.0;
+}
+
+std::unordered_set<Segment> RealSegments(Route const & route)
+{
+  std::unordered_set<Segment> out;
+  for (auto const & s : route.GetRouteSegments())
+    if (s.GetSegment().IsRealSegment())
+      out.insert(s.GetSegment());
+  return out;
+}
+}  // namespace
+
+void RoutingSession::StartRouteOptions()
+{
+  ClearRouteOptions();
+  m_routeOptions.push_back(MakeRouteOption(m_route, m_baseGroups));
+  m_routeOptions.back().m_spans = m_externalSpans;
+  m_penaltyRoutes.push_back(m_route);
+  m_selectedRouteOption = 0;
+  LabelRouteOptions();
+  NotifyRouteOptions();
+  RequestAlternative();
+}
+
+void RoutingSession::RequestAlternative()
+{
+  auto penalised = std::make_shared<std::unordered_set<Segment>>();
+  for (auto const & route : m_penaltyRoutes)
+  {
+    auto const segs = RealSegments(*route);
+    penalised->insert(segs.begin(), segs.end());
+  }
+  if (penalised->empty())
+    return;
+  Checkpoints checkpoints(m_checkpoints);
+  checkpoints.SetPointFrom(m_routeOptions.front().m_route->GetPoly().Front());
+  uint64_t const generation = m_routeOptionsGeneration;
+  m_router->CalculateAlternative(checkpoints, m2::PointD::Zero(), std::move(penalised), kAlternativePenalty,
+                                 [this, generation](std::shared_ptr<Route> route, RouterResultCode code)
+                                 { OnAlternativeReady(generation, std::move(route), code); });
+}
+
+void RoutingSession::OnAlternativeReady(uint64_t generation, std::shared_ptr<Route> route, RouterResultCode code)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (generation != m_routeOptionsGeneration || m_state != SessionState::RouteNotStarted || m_routeOptions.empty())
+    return;
+  if (code != RouterResultCode::NoError || !route || !route->IsValid())
+  {
+    LOG(LINFO, ("PiMaps: no alternative route,", code));
+    return;
+  }
+  route->SetRoutingSettings(m_routingSettings);
+  m_penaltyRoutes.push_back(route);
+  if (AcceptAlternative(*route))
+  {
+    std::vector<SpeedGroup> base;
+    for (auto const & s : route->GetRouteSegments())
+      base.push_back(s.GetTraffic());
+    m_routeOptions.push_back(MakeRouteOption(route, std::move(base)));
+    LabelRouteOptions();
+    NotifyRouteOptions();
+  }
+  // Two tries at most (B, then C), whether B was kept or not.
+  if (m_penaltyRoutes.size() < kMaxRouteOptions && m_routeOptions.size() < kMaxRouteOptions)
+    RequestAlternative();
+}
+
+bool RoutingSession::AcceptAlternative(Route const & route) const
+{
+  double const fastest = m_routeOptions.front().m_route->GetTotalTimeSec();
+  if (route.GetTotalTimeSec() > kMaxSlowerShare * fastest)
+  {
+    LOG(LINFO, ("PiMaps: alternative too slow:", route.GetTotalTimeSec(), "s against", fastest, "s"));
+    return false;
+  }
+  for (auto const & s : route.GetRouteSegments())
+  {
+    if (s.GetTraffic() == SpeedGroup::TempBlock)
+    {
+      LOG(LINFO, ("PiMaps: alternative goes through a closure"));
+      return false;
+    }
+  }
+  for (auto const & option : m_routeOptions)
+  {
+    double const shared = SharedShare(route, RealSegments(*option.m_route));
+    if (shared >= kMaxSharedShare)
+    {
+      LOG(LINFO, ("PiMaps: alternative too similar:", shared));
+      return false;
+    }
+  }
+  return true;
+}
+
+RoutingSession::RouteOption RoutingSession::MakeRouteOption(std::shared_ptr<Route> route,
+                                                            std::vector<SpeedGroup> baseGroups) const
+{
+  RouteOption option;
+  option.m_route = std::move(route);
+  option.m_baseGroups = std::move(baseGroups);
+  for (auto const & s : option.m_route->GetRouteSegments())
+  {
+    auto const types = s.GetRoadTypes();
+    option.m_toll = option.m_toll || types.Has(RoutingOptions::Option::Toll);
+    option.m_motorway = option.m_motorway || types.Has(RoutingOptions::Option::Motorway);
+    option.m_ferry = option.m_ferry || types.Has(RoutingOptions::Option::Ferry);
+  }
+  UpdateRouteOption(option);
+  return option;
+}
+
+void RoutingSession::UpdateRouteOption(RouteOption & option) const
+{
+  Route & route = *option.m_route;
+  auto & segs = route.GetRouteSegments();
+  option.m_timeSec = route.GetTotalTimeSec();
+  option.m_lengthM = route.GetTotalDistanceMeters();
+  if (option.m_baseGroups.size() != segs.size())
+    return;
+  // Google's groups replace the map traffic where they cover the route (it is the main source), except closures.
+  auto const external = MatchSpansToRoute(route, option.m_spans);
+  double delay = 0.0;
+  double prevTime = 0.0;
+  for (size_t i = 0; i < segs.size(); ++i)
+  {
+    SpeedGroup const base = option.m_baseGroups[i];
+    double const segTime = std::max(0.0, segs[i].GetTimeFromBeginningSec() - prevTime);
+    prevTime = segs[i].GetTimeFromBeginningSec();
+    SpeedGroup group = base;
+    if (external.size() == segs.size() && external[i] != SpeedGroup::Unknown && base != SpeedGroup::TempBlock)
+      group = external[i];
+    // Only the selected route is the session's; the others are drawn with their merged groups.
+    if (option.m_route != m_route)
+      segs[i].SetTraffic(group);
+    if (IsDrawnSlowdown(group))
+    {
+      double const freeFlow = segTime * SpeedRatio(base);
+      delay += freeFlow / SpeedRatio(group) - freeFlow;
+    }
+  }
+  option.m_trafficDelaySec = delay;
+}
+
+void RoutingSession::LabelRouteOptions()
+{
+  if (m_routeOptions.empty())
+    return;
+  for (auto & option : m_routeOptions)
+    option.m_labels = 0;
+  auto const minBy = [this](auto && key)
+  {
+    size_t best = 0;
+    for (size_t i = 1; i < m_routeOptions.size(); ++i)
+      if (key(m_routeOptions[i]) < key(m_routeOptions[best]))
+        best = i;
+    return best;
+  };
+  size_t const fastest = minBy([](RouteOption const & o) { return o.m_timeSec; });
+  m_routeOptions[fastest].m_labels |= RouteOption::kFastest;
+
+  size_t const lessTraffic = minBy([](RouteOption const & o) { return o.m_trafficDelaySec; });
+  if (lessTraffic != fastest && m_routeOptions[lessTraffic].m_trafficDelaySec <=
+                                    m_routeOptions[fastest].m_trafficDelaySec - kLessTrafficMinGainSec)
+    m_routeOptions[lessTraffic].m_labels |= RouteOption::kLessTraffic;
+
+  size_t const shortest = minBy([](RouteOption const & o) { return o.m_lengthM; });
+  if (m_routeOptions[shortest].m_labels == 0 &&
+      m_routeOptions[shortest].m_lengthM <= kShorterMinShare * m_routeOptions[fastest].m_lengthM)
+    m_routeOptions[shortest].m_labels |= RouteOption::kShortest;
+}
+
+void RoutingSession::NotifyRouteOptions() const
+{
+  if (m_routeOptionsChangedFn)
+    m_routeOptionsChangedFn();
+}
+
+void RoutingSession::ClearRouteOptions()
+{
+  ++m_routeOptionsGeneration;
+  if (m_router)
+    m_router->CancelAlternative();
+  bool const had = m_routeOptions.size() > 1;
+  m_routeOptions.clear();
+  m_penaltyRoutes.clear();
+  m_selectedRouteOption = 0;
+  if (had)
+    NotifyRouteOptions();
+}
+
+void RoutingSession::DropRouteOptions()
+{
+  if (m_routeOptions.empty() && !m_wantRouteOptions)
+    return;
+  m_wantRouteOptions = false;
+  ++m_routeOptionsGeneration;
+  m_router->CancelAlternative();
+  bool const had = m_routeOptions.size() > 1;
+  m_routeOptions.clear();
+  m_penaltyRoutes.clear();
+  m_selectedRouteOption = 0;
+  if (had)
+    NotifyRouteOptions();
+}
+
+bool RoutingSession::SelectRouteOption(size_t index)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (m_state != SessionState::RouteNotStarted || index >= m_routeOptions.size())
+    return false;
+  if (index == m_selectedRouteOption)
+    return true;
+  // The route given up keeps Google's spans of its own and is drawn as an alternative again.
+  auto & previous = m_routeOptions[m_selectedRouteOption];
+  previous.m_spans = m_externalSpans;
+  auto & chosen = m_routeOptions[index];
+  m_selectedRouteOption = index;
+  m_externalSpans = chosen.m_spans;
+  m_externalPrimary = !m_externalSpans.empty();
+  SetPreviewRoute(chosen.m_route, chosen.m_baseGroups);
+  UpdateRouteOption(previous);
+  m_router->UseAlternative(chosen.m_route->GetRouteId());
+  LOG(LINFO, ("PiMaps: route option", index, "selected, route", chosen.m_route->GetRouteId()));
+  NotifyRouteOptions();
+  return true;
+}
+
+void RoutingSession::SetPreviewRoute(std::shared_ptr<Route> const & route, std::vector<SpeedGroup> const & baseGroups)
+{
+  // The segments get back the map traffic they were built with; the session adds the outside source on top.
+  auto & segs = route->GetRouteSegments();
+  for (size_t i = 0; i < segs.size() && i < baseGroups.size(); ++i)
+    segs[i].SetTraffic(baseGroups[i]);
+  RemoveRoute();
+  m_route = route;
+  UpdateFreeFlowTimes();
+  m_baseGroups = baseGroups;
+  m_closureScanIdx = 0;
+  UpdateExternalGroups();
+  ApplyTrafficGroups();
+  m_speedCameraManager.Reset();
+  m_speedCameraManager.SetRoute(m_route);
+}
+
+void RoutingSession::SetRouteOptionTraffic(size_t index, std::vector<ExternalTrafficSpan> && spans)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (m_state != SessionState::RouteNotStarted || index >= m_routeOptions.size())
+    return;
+  if (index == m_selectedRouteOption)
+  {
+    m_routeOptions[index].m_spans = spans;
+    SetExternalTraffic(std::move(spans), true /* primary */);
+  }
+  else
+  {
+    m_routeOptions[index].m_spans = std::move(spans);
+  }
+  UpdateRouteOption(m_routeOptions[index]);
+  LabelRouteOptions();
+  NotifyRouteOptions();
 }
 }  // namespace routing

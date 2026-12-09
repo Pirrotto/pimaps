@@ -59,6 +59,10 @@ public:
   /// Clear all temporary buffers.
   virtual void ClearState() {}
 
+  /// PiMaps (alternative routes): the driver picked the alternative route |routeId| (calculated with penalties):
+  /// later adjustments (re-plans near the route) follow it instead of the first route. Routing thread.
+  virtual void UseAlternative(uint64_t /* routeId */) {}
+
   virtual void SetGuides(GuidesTracks && guides) = 0;
 
   /// Override this function with routing implementation.

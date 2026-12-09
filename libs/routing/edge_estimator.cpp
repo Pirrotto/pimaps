@@ -792,6 +792,13 @@ double CarEstimator::GetTurnPenalty(Purpose purpose, double angle, RoadGeometry 
   return result;
 }
 
+double EdgeEstimator::GetPenaltyFactor(Segment const & segment, Purpose purpose) const
+{
+  if (purpose != Purpose::Weight || !m_penalised || m_penalised->count(segment) == 0)
+    return 1.0;
+  return m_penaltyFactor;
+}
+
 double CarEstimator::CalcSegmentWeight(Segment const & segment, RoadGeometry const & road, Purpose purpose,
                                        std::optional<double> const & weightToSegment) const
 {
@@ -807,6 +814,8 @@ double CarEstimator::CalcSegmentWeight(Segment const & segment, RoadGeometry con
     // speed, so the speed-group factor alone gives realistic times (and a delay that can be shown to the user).
   }
 
+  // PiMaps (alternative routes): never for ETA, so the times shown stay true.
+  result *= GetPenaltyFactor(segment, purpose);
   return result;
 }
 

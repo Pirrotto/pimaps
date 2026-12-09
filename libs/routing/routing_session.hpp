@@ -254,6 +254,46 @@ public:
   };
   void SetExternalTraffic(std::vector<ExternalTrafficSpan> && spans, bool primary = false);
 
+  /// PiMaps (alternative routes): after the best route of a new trip (A) is delivered, up to two other routes are
+  /// looked for with the same router (penalty method: B with A's segments 1.4 times heavier, C with A's and B's),
+  /// one after the other, while the route is only previewed. Kept when they share less than 75% of their length
+  /// with each route already kept, take at most 30% longer than A and have no closure. Starting, a new
+  /// destination or Reset() drop them. Off: nothing changes and nothing extra is computed. Car only (the caller
+  /// decides). Gui thread.
+  struct RouteOption
+  {
+    enum Label : uint8_t
+    {
+      kFastest = 1,
+      kLessTraffic = 2,
+      kShortest = 4,
+    };
+
+    std::shared_ptr<Route> m_route;
+    double m_timeSec = 0.0;
+    double m_lengthM = 0.0;
+    /// Extra time for traffic on the whole route, counted like GetRemainingTrafficDelaySec().
+    double m_trafficDelaySec = 0.0;
+    bool m_toll = false;
+    bool m_motorway = false;
+    bool m_ferry = false;
+    uint8_t m_labels = 0;
+    /// The map traffic (TomTom) each segment was built with, and Google's spans for this route.
+    std::vector<traffic::SpeedGroup> m_baseGroups;
+    std::vector<ExternalTrafficSpan> m_spans;
+  };
+  void SetAlternativesEnabled(bool enabled) { m_alternativesEnabled = enabled; }
+  std::vector<RouteOption> const & GetRouteOptions() const { return m_routeOptions; }
+  size_t GetSelectedRouteOption() const { return m_selectedRouteOption; }
+  /// The previewed route becomes option |index|, without recalculating. False if not in preview or unknown.
+  bool SelectRouteOption(size_t index);
+  /// Google's traffic for option |index| (one request per alternative, in preview): colours and delay.
+  void SetRouteOptionTraffic(size_t index, std::vector<ExternalTrafficSpan> && spans);
+  /// Called (gui thread) when options are added, re-labelled, selected, recoloured or dropped.
+  void SetRouteOptionsChangedListener(std::function<void()> const & fn) { m_routeOptionsChangedFn = fn; }
+  /// Drops the alternatives, keeps the selected route (starting navigation).
+  void DropRouteOptions();
+
   /// PiMaps: while driving on the route, a traffic update does not change the route by itself; the app asks the
   /// driver and calls RebuildRouteForTraffic() on a yes. Off-route and before departure it still re-plans freely.
   /// |throttled|: not more often than every 2 minutes (taps on the traffic question); a closure answer is not.
@@ -407,6 +447,16 @@ private:
   /// Delay on the segments ahead with index below |endSegmentIdx| (exclusive).
   double TrafficDelayUntilSegment(size_t endSegmentIdx) const;
   std::function<void()> m_routeTrafficChangedFn;
+
+  /// PiMaps (alternative routes).
+  bool m_alternativesEnabled = false;
+  bool m_wantRouteOptions = false;
+  uint64_t m_routeOptionsGeneration = 0;
+  std::vector<RouteOption> m_routeOptions;
+  /// Every route found for this trip, kept or not: the next alternative avoids them all.
+  std::vector<std::shared_ptr<Route>> m_penaltyRoutes;
+  size_t m_selectedRouteOption = 0;
+  std::function<void()> m_routeOptionsChangedFn;
   std::vector<ExternalTrafficSpan> m_externalSpans;
   bool m_externalPrimary = false;
   /// Per route segment: speed group from the map traffic, and from |m_externalSpans|.
@@ -415,6 +465,18 @@ private:
   /// Maps |m_externalSpans| on the route (MatchExternalGroups) and hands the result to the routers.
   void UpdateExternalGroups();
   void MatchExternalGroups();
+  /// PiMaps (alternative routes).
+  void StartRouteOptions();
+  void RequestAlternative();
+  void OnAlternativeReady(uint64_t generation, std::shared_ptr<Route> route, RouterResultCode code);
+  bool AcceptAlternative(Route const & route) const;
+  RouteOption MakeRouteOption(std::shared_ptr<Route> route, std::vector<traffic::SpeedGroup> baseGroups) const;
+  void UpdateRouteOption(RouteOption & option) const;
+  void LabelRouteOptions();
+  void NotifyRouteOptions() const;
+  void ClearRouteOptions();
+  /// Puts |route| in place as the previewed route (what AssignRoute() does with a new route).
+  void SetPreviewRoute(std::shared_ptr<Route> const & route, std::vector<traffic::SpeedGroup> const & baseGroups);
   void PublishExternalGroups() const;
   /// Writes the combined group (and the uncertain-closure flag) on every segment; true if anything changed.
   bool ApplyTrafficGroups();
@@ -488,4 +550,8 @@ private:
 void FormatDistance(double dist, std::string & value, std::string & suffix);
 
 std::string DebugPrint(SessionState state);
+/// PiMaps: speed group of each segment of |route| from the outside traffic lines |spans| (Unknown where none runs
+/// along it in the same direction).
+std::vector<traffic::SpeedGroup> MatchSpansToRoute(Route const & route,
+                                                   std::vector<RoutingSession::ExternalTrafficSpan> const & spans);
 }  // namespace routing

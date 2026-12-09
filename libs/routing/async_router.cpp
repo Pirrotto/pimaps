@@ -72,6 +72,12 @@ void AsyncRouter::RouterDelegateProxy::OnRemoveRoute(RouterResultCode resultCode
   m_onRemoveRoute(resultCode);
 }
 
+void AsyncRouter::RouterDelegateProxy::SetPenalties(PenalisedSegments segments, double factor)
+{
+  lock_guard l(m_guard);
+  m_delegate.SetPenalties(std::move(segments), factor);
+}
+
 void AsyncRouter::RouterDelegateProxy::Cancel()
 {
   lock_guard l(m_guard);
@@ -167,6 +173,7 @@ void AsyncRouter::SetRouter(std::unique_ptr<IRouter> && router, std::unique_ptr<
   unique_lock ul(m_guard);
 
   ResetDelegate();
+  ResetAlternative();
 
   m_router = std::move(router);
   m_absentRegionsFinder = std::move(finder);
@@ -185,12 +192,88 @@ void AsyncRouter::CalculateRoute(Checkpoints const & checkpoints, m2::PointD con
   m_adjustToPrevRoute = adjustToPrevRoute;
 
   ResetDelegate();
+  ResetAlternative();
 
   m_delegateProxy = std::make_shared<RouterDelegateProxy>(readyCallback, needMoreMapsCallback, removeRouteCallback,
                                                           m_pointCheckCallback, progressCallback, timeoutSec);
 
   m_hasRequest = true;
   m_threadCondVar.notify_one();
+}
+
+void AsyncRouter::CalculateAlternative(Checkpoints const & checkpoints, m2::PointD const & direction,
+                                       PenalisedSegments penalties, double factor,
+                                       ReadyCallbackOwnership const & readyCallback)
+{
+  unique_lock ul(m_guard);
+  ResetAlternative();
+  m_alternativeCheckpoints = checkpoints;
+  m_alternativeDirection = direction;
+  m_alternativeProxy = std::make_shared<RouterDelegateProxy>(readyCallback, nullptr /* needMoreMaps */,
+                                                             nullptr /* removeRoute */, m_pointCheckCallback,
+                                                             nullptr /* progress */, RouterDelegate::kNoTimeout);
+  m_alternativeProxy->SetPenalties(std::move(penalties), factor);
+  m_hasAlternativeRequest = true;
+  m_threadCondVar.notify_one();
+}
+
+void AsyncRouter::CancelAlternative()
+{
+  unique_lock ul(m_guard);
+  ResetAlternative();
+}
+
+void AsyncRouter::UseAlternative(uint64_t routeId)
+{
+  unique_lock ul(m_guard);
+  m_useAlternativeId = routeId;
+  m_threadCondVar.notify_one();
+}
+
+void AsyncRouter::ResetAlternative()
+{
+  m_hasAlternativeRequest = false;
+  if (m_alternativeProxy)
+  {
+    m_alternativeProxy->Cancel();
+    m_alternativeProxy.reset();
+  }
+}
+
+void AsyncRouter::CalculateAlternativeRoute()
+{
+  Checkpoints checkpoints;
+  m2::PointD direction;
+  std::shared_ptr<RouterDelegateProxy> proxy;
+  std::shared_ptr<IRouter> router;
+  uint64_t routeId = 0;
+  {
+    unique_lock ul(m_guard);
+    if (!m_hasAlternativeRequest || !m_router || !m_alternativeProxy)
+      return;
+    m_hasAlternativeRequest = false;
+    checkpoints = m_alternativeCheckpoints;
+    direction = m_alternativeDirection;
+    proxy = m_alternativeProxy;
+    router = m_router;
+    routeId = ++m_routeCounter;
+  }
+
+  auto route = std::make_shared<Route>(router->GetName(), routeId);
+  RouterResultCode code = RouterResultCode::InternalError;
+  base::Timer timer;
+  try
+  {
+    code = router->CalculateRoute(checkpoints, direction, false /* adjust */, proxy->GetDelegate(), *route);
+  }
+  catch (RootException const & e)
+  {
+    LOG(LERROR, ("PiMaps: exception while calculating an alternative route:", e.Msg()));
+  }
+  LOG(LINFO, ("PiMaps: alternative route", routeId, code, "in", timer.ElapsedSeconds(), "s, ETA",
+              route->GetTotalTimeSec(), "s"));
+  // Note. From here |route| is used on the GUI thread only.
+  GetPlatform().RunTask(Platform::Thread::Gui, [proxy, route, code]() { proxy->OnReady(route, code); });
 }
 
 void AsyncRouter::SetGuidesTracks(GuidesTracks && guides)
@@ -207,6 +290,7 @@ void AsyncRouter::ClearState()
   m_threadCondVar.notify_one();
 
   ResetDelegate();
+  ResetAlternative();
 }
 
 // static
@@ -258,7 +342,8 @@ void AsyncRouter::ThreadFunc()
   {
     {
       unique_lock ul(m_guard);
-      m_threadCondVar.wait(ul, [this]() { return m_threadExit || m_hasRequest || m_clearState; });
+      m_threadCondVar.wait(ul, [this]()
+      { return m_threadExit || m_hasRequest || m_clearState || m_hasAlternativeRequest || m_useAlternativeId != 0; });
 
       if (m_clearState && m_router)
       {
@@ -266,14 +351,31 @@ void AsyncRouter::ThreadFunc()
         m_clearState = false;
       }
 
+      // PiMaps (alternative routes): the driver's choice, before any new calculation.
+      if (m_useAlternativeId != 0)
+      {
+        if (m_router)
+          m_router->UseAlternative(m_useAlternativeId);
+        m_useAlternativeId = 0;
+      }
+
       if (m_threadExit)
         break;
 
-      if (!m_hasRequest)
+      if (!m_hasRequest && !m_hasAlternativeRequest)
         continue;
     }
 
-    CalculateRoute();
+    // A route the user asked for always goes first; an alternative waits for it.
+    bool hasRequest = false;
+    {
+      unique_lock ul(m_guard);
+      hasRequest = m_hasRequest;
+    }
+    if (hasRequest)
+      CalculateRoute();
+    else
+      CalculateAlternativeRoute();
   }
 }
 
