@@ -48,7 +48,26 @@ abstract class BaseXmlSettingsFragment extends PreferenceFragmentCompat
     setDivider(null);
     recyclerView.addItemDecoration(new PiMapsPreferenceCards(requireContext()));
     if (getPreferenceScreen() != null)
+    {
       decorateIcons(getPreferenceScreen());
+      clearViewIds(getPreferenceScreen());
+    }
+  }
+
+  /**
+   * PiMaps: androidx Preference gives every row the view id 0 (its default viewId). Android's content
+   * capture then looks up resource 0 for each visible row and logs "Invalid resource ID 0x00000000".
+   * View.NO_ID keeps the rows without an id, as they were meant to be.
+   */
+  private static void clearViewIds(@NonNull androidx.preference.PreferenceGroup group)
+  {
+    for (int i = 0; i < group.getPreferenceCount(); i++)
+    {
+      final androidx.preference.Preference p = group.getPreference(i);
+      p.setViewId(View.NO_ID);
+      if (p instanceof androidx.preference.PreferenceGroup)
+        clearViewIds((androidx.preference.PreferenceGroup) p);
+    }
   }
 
   /** PiMaps: every preference icon sits in a tonal circle. */
