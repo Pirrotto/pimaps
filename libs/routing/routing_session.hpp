@@ -235,8 +235,10 @@ public:
   /// PiMaps (tunnels): expected speed on the next few hundred metres from traffic, or -1 when unknown.
   double GetExpectedSpeedAheadMps() const;
   /// PiMaps (tunnels): first real fix after a tunnel; if it is behind the estimated position, move back onto the
-  /// route instead of counting it as leaving the route. Call before OnLocationPositionChanged().
-  bool OnTunnelExit(location::GpsInfo const & info);
+  /// route instead of counting it as leaving the route. Call before OnLocationPositionChanged(). It may lie as far
+  /// back as max(2500 m, |estimatedM| + 300 m), |estimatedM| being the distance the estimate went since the last
+  /// real fix. Returns the metres moved back, or -1 if the fix is not on the route behind the position.
+  double OnTunnelExit(location::GpsInfo const & info, double estimatedM = 0.0);
 
   /// PiMaps: fresh traffic is written onto the current route's segments without rebuilding it, so the
   /// route line colours follow the live flow. |fn| is called (gui thread) when the colours changed.

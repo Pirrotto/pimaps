@@ -2088,9 +2088,10 @@ JNIEXPORT jdouble JNICALL Java_app_organicmaps_sdk_Framework_nativeGetExpectedSp
 }
 
 // PiMaps (tunnels): first real fix after a dead-reckoning estimate.
-JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeOnTunnelExit(JNIEnv *, jclass, jdouble lat,
-                                                                          jdouble lon, jfloat accuracy, jfloat speed,
-                                                                          jfloat bearing)
+JNIEXPORT jdouble JNICALL Java_app_organicmaps_sdk_Framework_nativeOnTunnelExit(JNIEnv *, jclass, jdouble lat,
+                                                                             jdouble lon, jfloat accuracy,
+                                                                             jfloat speed, jfloat bearing,
+                                                                             jdouble estimatedM)
 {
   location::GpsInfo info;
   info.m_source = location::EAndroidNative;
@@ -2102,7 +2103,7 @@ JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeOnTunnelExit(JNI
     info.m_speed = speed;
   if (bearing > 0.0f)
     info.m_bearing = bearing;
-  frm()->GetRoutingManager().RoutingSession().OnTunnelExit(info);
+  return frm()->GetRoutingManager().RoutingSession().OnTunnelExit(info, estimatedM);
 }
 
 // PiMaps: the driver agreed to look for a faster way around traffic.

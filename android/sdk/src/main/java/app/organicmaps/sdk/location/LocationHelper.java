@@ -88,6 +88,10 @@ public class LocationHelper implements BaseLocationProvider.Listener
   // position kilometres ahead of the car (early turn announcements, reroute when GPS comes back).
   private double mTunnelDistanceM;
   private boolean mTunnelActive;
+  // PiMaps (tunnels): an estimated position was sent since the last real fix (also once the estimate stopped at its
+  // limit), and how far it went; the first real fix then goes to the core as a tunnel exit.
+  private boolean mEstimatedSinceRealFix;
+  private double mEstimatedSinceRealFixM;
   // PiMaps (closures): the core was told positions are estimated; cleared at the next real fix (not when the
   // estimate stops), so the stretch covered without GPS never counts as driven through.
   private boolean mEstimateReported;
@@ -311,6 +315,12 @@ public class LocationHelper implements BaseLocationProvider.Listener
       }
     }
 
+    // PiMaps (tunnels): read before the estimate state is reset below. An estimate that already stopped at its
+    // limit (or after too long) leaves mTunnelActive false, but the position is still ahead of the car.
+    final boolean estimated = mEstimatedSinceRealFix;
+    final double estimatedM = mEstimatedSinceRealFixM;
+    mEstimatedSinceRealFix = false;
+    mEstimatedSinceRealFixM = 0;
     mSavedLocation = location;
     mLastRealLocation = location;
     mTunnelGapDone = false;
@@ -320,17 +330,21 @@ public class LocationHelper implements BaseLocationProvider.Listener
       mEstimateReported = false;
       Framework.nativeSetEstimatedPosition(false);
     }
-    if (mTunnelActive)
+    mTunnelActive = false;
+    mTunnelDistanceM = 0;
+    mTunnelLimitM = 0;
+    mTunnelMaxGapMs = TUNNEL_MAX_GAP_MS;
+    if (estimated && !mInFirstRun)
     {
       // PiMaps (tunnels): first real fix after an estimate. If it is behind the estimated position, the core
       // moves back onto the route instead of treating it as leaving the route.
-      mTunnelActive = false;
-      mTunnelDistanceM = 0;
-      mTunnelLimitM = 0;
-      mTunnelMaxGapMs = TUNNEL_MAX_GAP_MS;
-      if (!mInFirstRun)
-        Framework.nativeOnTunnelExit(location.getLatitude(), location.getLongitude(), location.getAccuracy(),
-                                     location.getSpeed(), location.getBearing());
+      final double back = Framework.nativeOnTunnelExit(location.getLatitude(), location.getLongitude(),
+                                                       location.getAccuracy(), location.getSpeed(),
+                                                       location.getBearing(), estimatedM);
+      if (back >= 0)
+        Logger.i(TAG, "Tunnel exit: moved back " + Math.round(back) + " m onto the route");
+      else
+        Logger.i(TAG, "Tunnel exit: fix not on the route behind the estimate");
     }
     notifyLocationUpdated();
   }
@@ -448,6 +462,8 @@ public class LocationHelper implements BaseLocationProvider.Listener
     loc.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
     mTunnelDistanceM += step;
     mTunnelActive = true;
+    mEstimatedSinceRealFix = true;
+    mEstimatedSinceRealFixM += step;
     if (!mEstimateReported)
     {
       mEstimateReported = true;

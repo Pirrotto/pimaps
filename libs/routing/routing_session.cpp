@@ -704,19 +704,26 @@ double RoutingSession::GetExpectedSpeedAheadMps() const
   return len / time;
 }
 
-bool RoutingSession::OnTunnelExit(location::GpsInfo const & info)
+double RoutingSession::OnTunnelExit(location::GpsInfo const & info, double estimatedM)
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   if (!m_route || !m_route->IsValid())
-    return false;
-  double constexpr kMaxBackM = 2500.0;
-  if (!m_route->RewindIterator(info, kMaxBackM))
-    return false;
+    return -1.0;
+  // An estimate stopped at its limit (exit + 200 m) can be well ahead of a slower car: look back that far too.
+  double const maxBackM = std::max(2500.0, estimatedM + 300.0);
+  double const before = m_route->GetCurrentDistanceFromBeginMeters();
+  if (!m_route->RewindIterator(info, maxBackM))
+  {
+    LOG(LINFO, ("PiMaps: tunnel exit, fix not on the route behind the estimate (looked back", maxBackM, "m)"));
+    return -1.0;
+  }
   // The fix is on the route (behind the estimate): not a move away.
   m_moveAwayCounter = 0;
   m_moveAwayCounterSinceLastAnnounce = 0;
   m_lastDistance = 0.0;
-  return true;
+  double const back = std::max(0.0, before - m_route->GetCurrentDistanceFromBeginMeters());
+  LOG(LINFO, ("PiMaps: tunnel exit, moved back", back, "m"));
+  return back;
 }
 
 double RoutingSession::GetDistanceAheadOnRoute(m2::PointD const & pt, double maxOffsetM, double headingDeg,

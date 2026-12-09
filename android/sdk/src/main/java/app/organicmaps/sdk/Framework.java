@@ -392,7 +392,12 @@ public class Framework
   public static native double nativeGetExpectedSpeedAhead();
 
   /** PiMaps (tunnels): first real fix after an estimate; keeps it on the route if it is behind the estimate. */
-  public static native void nativeOnTunnelExit(double lat, double lon, float accuracy, float speed, float bearing);
+  /**
+   * PiMaps (tunnels): first real fix after an estimate of |estimatedM| metres. Returns the metres the position was
+   * moved back onto the route, or -1 when the fix is not on it behind the estimate.
+   */
+  public static native double nativeOnTunnelExit(double lat, double lon, float accuracy, float speed, float bearing,
+                                                 double estimatedM);
 
   /** PiMaps: seconds lost to traffic on the rest of the active route. */
   public static native int nativeGetTrafficDelaySeconds();
