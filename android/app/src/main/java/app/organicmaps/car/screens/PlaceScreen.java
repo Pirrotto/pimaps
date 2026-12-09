@@ -163,11 +163,18 @@ public class PlaceScreen extends BaseMapScreen implements OnBackPressedCallback.
     {
       final PiMapsRouteOptions.Option o = list.get(i);
       final String label = PiMapsRouteOptions.label(ctx, o);
+      // PiMaps: RoutePreviewNavigationTemplate refuses rows without a DurationSpan or DistanceSpan (the
+      // car app crashed as soon as a second route arrived). The car draws the time and the length itself.
+      final SpannableString time = new SpannableString(
+          "  · " + ctx.getString(R.string.pimaps_route_arrive_at, PiMapsRouteOptions.arrival(ctx, o)));
+      time.setSpan(DurationSpan.create(Math.max(0, o.timeSec)), 0, 1, SPAN_INCLUSIVE_INCLUSIVE);
+      final SpannableString length = new SpannableString(" ");
+      length.setSpan(DistanceSpan.create(routeLength(o.lengthM)), 0, 1, SPAN_INCLUSIVE_INCLUSIVE);
+      length.setSpan(ForegroundCarColorSpan.create(Colors.DISTANCE), 0, 1, SPAN_EXCLUSIVE_EXCLUSIVE);
       items.addItem(new Row.Builder()
                         .setTitle(label.isEmpty() ? ctx.getString(R.string.pimaps_route_option_n, i + 1) : label)
-                        .addText(PiMapsRouteOptions.duration(ctx, o.timeSec) + " · "
-                                 + ctx.getString(R.string.pimaps_route_arrive_at, PiMapsRouteOptions.arrival(ctx, o)))
-                        .addText(PiMapsRouteOptions.distance(ctx, o))
+                        .addText(time)
+                        .addText(length)
                         .build());
     }
     items.setSelectedIndex(Math.min(options.getSelected(), Math.min(list.size(), 3) - 1));
@@ -193,6 +200,20 @@ public class PlaceScreen extends BaseMapScreen implements OnBackPressedCallback.
     builder.setActionStrip(UiHelpers.createSettingsActionStrip(this, getSurfaceRenderer()));
     builder.setMapActionStrip(UiHelpers.createMapActionStrip(ctx, getSurfaceRenderer()));
     return builder.build();
+  }
+
+  /** PiMaps: a route length for the car's DistanceSpan, in the same units as the phone cards. */
+  @NonNull
+  private static androidx.car.app.model.Distance routeLength(double meters)
+  {
+    if (meters < 1000)
+      return androidx.car.app.model.Distance.create(Math.max(0, Math.round(meters)),
+                                                    androidx.car.app.model.Distance.UNIT_METERS);
+    final double km = meters / 1000.0;
+    return km < 10 ? androidx.car.app.model.Distance.create(Math.round(km * 10) / 10.0,
+                                                            androidx.car.app.model.Distance.UNIT_KILOMETERS_P1)
+                   : androidx.car.app.model.Distance.create(Math.round(km),
+                                                            androidx.car.app.model.Distance.UNIT_KILOMETERS);
   }
 
   @Override
