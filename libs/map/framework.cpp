@@ -2177,6 +2177,14 @@ void Framework::DeactivateHotelSearchMark()
 
 void Framework::OnTapEvent(place_page::BuildInfo const & buildInfo)
 {
+  // PiMaps (alternative routes): in the route preview a tap on another route's line picks it.
+  if (!buildInfo.m_isLongTap && m_routingManager.IsRoutingActive())
+  {
+    double const radiusMerc = 24.0 * df::VisualParams::Instance().GetVisualScale() * m_currentModelView.GetScale();
+    if (m_routingManager.SelectRouteOptionAt(buildInfo.m_mercator, radiusMerc))
+      return;
+  }
+
   auto placePageInfo = BuildPlacePageInfo(buildInfo);
   bool isRoutePoint = placePageInfo.IsRoutePoint();
 

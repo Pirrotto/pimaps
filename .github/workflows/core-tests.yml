@@ -59,7 +59,8 @@ jobs:
             -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
       - name: Build tests
-        run: cmake --build build --target traffic_tests routing_tests
+        # PiMaps: also the map and drape libraries, so changes there are compiled before an APK build.
+        run: cmake --build build --target traffic_tests routing_tests map drape_frontend
 
       - name: Run tests
         env:

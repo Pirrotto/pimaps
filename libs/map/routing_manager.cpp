@@ -30,6 +30,7 @@
 #include "drape_frontend/drape_engine.hpp"
 #include "drape_frontend/route_renderer.hpp"
 #include "drape_frontend/route_shape.hpp"
+#include "drape_frontend/visual_params.hpp"
 
 #include "routing_common/num_mwm_id.hpp"
 #include "routing_common/car_model.hpp"
@@ -47,6 +48,7 @@
 #include "platform/settings.hpp"
 
 #include "geometry/mercator.hpp"  // kPointEqualityEps
+#include "geometry/parametrized_segment.hpp"
 #include "geometry/polyline2d.hpp"
 #include "geometry/simplification.hpp"
 
@@ -637,6 +639,24 @@ void RoutingManager::Init(std::shared_ptr<routing::NumMwmIds> ptr)
         m_routePolylineFn(std::vector<m2::PointD>(route.GetPoly().GetPoints()));
     });
   });
+  // PiMaps (alternative routes): redraw the options and tell the app whenever they change.
+  m_routingSession.SetRouteOptionsChangedListener([this]()
+  {
+    if (m_currentRouterType != RouterType::Vehicle)
+      return;
+    bool const selectionChanged = m_routingSession.GetRouteOptions().size() > 1 || !m_drapeAlternativeSubroutes.empty();
+    if (selectionChanged && IsRoutingActive())
+    {
+      m_routingSession.RouteCall([this](Route const & route)
+      {
+        if (route.IsValid())
+          InsertRoute(route);
+      });
+    }
+    DrawRouteOptions();
+    if (m_routeOptionsFn)
+      m_routeOptionsFn();
+  });
   m_numMwmTree = MakeNumMwmTree(*m_numMwmIDs, m_callbacks.m_countryInfoGetter());
 
   SetRouterImpl(GetLastUsedRouter());
@@ -715,6 +735,8 @@ void RoutingManager::RemoveRoute(bool deactivateFollowing)
     m_transitReadManager->BlockTransitSchemeMode(false /* isBlocked */);
     // Remove all subroutes.
     m_drapeEngine.SafeCall(&df::DrapeEngine::RemoveSubroute, dp::DrapeID(), true /* deactivateFollowing */);
+    lock_guard<mutex> lock(m_drapeSubroutesMutex);
+    m_drapeAlternativeSubroutes.clear();
   }
   else
   {
@@ -732,6 +754,85 @@ void RoutingManager::RemoveRoute(bool deactivateFollowing)
     m_drapeSubroutes.clear();
     m_transitRouteInfo = TransitRouteInfo();
   }
+}
+
+void RoutingManager::RemoveRouteOptionsDrawing()
+{
+  df::DrapeEngineLockGuard lock(m_drapeEngine);
+  lock_guard<mutex> lockSubroutes(m_drapeSubroutesMutex);
+  if (lock)
+  {
+    for (auto const & subrouteId : m_drapeAlternativeSubroutes)
+      lock.Get()->RemoveSubroute(subrouteId, false /* deactivateFollowing */);
+  }
+  m_drapeAlternativeSubroutes.clear();
+}
+
+void RoutingManager::DrawRouteOptions()
+{
+  RemoveRouteOptionsDrawing();
+  auto const & options = m_routingSession.GetRouteOptions();
+  if (!m_drapeEngine || options.size() < 2)
+    return;
+  size_t const selected = m_routingSession.GetSelectedRouteOption();
+  double const maxWidth = 9.0 * df::VisualParams::Instance().GetVisualScale();
+  vector<RouteSegment> segments;
+  for (size_t i = 0; i < options.size(); ++i)
+  {
+    if (i == selected)
+      continue;
+    Route const & route = *options[i].m_route;
+    double distance = 0.0;
+    for (size_t sub = 0; sub < route.GetSubrouteCount(); ++sub)
+    {
+      route.GetSubrouteInfo(sub, segments);
+      auto const startPt = route.GetSubrouteAttrs(sub).GetStart().GetPoint();
+      // Below the selected route (negative depth), without turn arrows, thinner and dimmed (route mask).
+      auto subroute = CreateDrapeSubroute(segments, startPt, distance, -1.0 - static_cast<double>(i),
+                                          RouterType::Vehicle);
+      if (!subroute)
+        continue;
+      distance = segments.back().GetDistFromBeginningMerc();
+      subroute->m_routeType = df::RouteType::Car;
+      subroute->m_isAlternative = true;
+      subroute->m_maxPixelWidth = static_cast<float>(maxWidth);
+      subroute->AddStyle(df::SubrouteStyle(df::kRouteColor, df::kRouteOutlineColor));
+      FillTrafficForRendering(segments, subroute->m_traffic, subroute->m_uncertainClosure);
+      auto const subrouteId =
+          m_drapeEngine.SafeCallWithResult(&df::DrapeEngine::AddSubroute, df::SubrouteConstPtr(subroute.release()));
+      lock_guard<mutex> lock(m_drapeSubroutesMutex);
+      m_drapeAlternativeSubroutes.push_back(subrouteId);
+    }
+  }
+}
+
+bool RoutingManager::SelectRouteOptionAt(m2::PointD const & point, double radiusMerc)
+{
+  auto const & options = m_routingSession.GetRouteOptions();
+  if (options.size() < 2 || m_routingSession.IsFollowing())
+    return false;
+  size_t const selected = m_routingSession.GetSelectedRouteOption();
+  size_t best = options.size();
+  double bestDistSq = radiusMerc * radiusMerc;
+  for (size_t i = 0; i < options.size(); ++i)
+  {
+    if (i == selected)
+      continue;
+    auto const & points = options[i].m_route->GetPoly().GetPoints();
+    for (size_t j = 0; j + 1 < points.size(); ++j)
+    {
+      m2::ParametrizedSegment<m2::PointD> const seg(points[j], points[j + 1]);
+      double const d = seg.SquaredDistanceToPoint(point);
+      if (d < bestDistSq)
+      {
+        bestDistSq = d;
+        best = i;
+      }
+    }
+  }
+  if (best == options.size())
+    return false;
+  return m_routingSession.SelectRouteOption(best);
 }
 
 void RoutingManager::CollectFeaturesAlongRoute(vector<RouteSegment> const & segments, m2::PointD const & startPt,
@@ -1349,6 +1450,8 @@ void RoutingManager::BuildRoute(uint32_t timeoutSec)
   for (auto const & point : routePoints)
     points.push_back(point.m_position);
 
+  // PiMaps (alternative routes): only for the car.
+  m_routingSession.SetAlternativesEnabled(m_alternativesEnabled && m_currentRouterType == RouterType::Vehicle);
   m_routingSession.BuildRoute(Checkpoints(std::move(points)), timeoutSec);
 }
 

@@ -149,6 +149,13 @@ public:
   using RoutePolylineFn = std::function<void(std::vector<m2::PointD> &&)>;
   void SetRoutePolylineListener(RoutePolylineFn const & fn) { m_routePolylineFn = fn; }
 
+  /// PiMaps (alternative routes): the "Show alternative routes" setting; used for car routes only.
+  void SetAlternativesEnabled(bool enabled) { m_alternativesEnabled = enabled; }
+  /// Called (gui thread) when the previewed route options change: new, relabelled, selected, recoloured, dropped.
+  void SetRouteOptionsListener(std::function<void()> const & fn) { m_routeOptionsFn = fn; }
+  /// A tap within |radiusMerc| of a route option's line selects it. True if one was hit (the tap is used up).
+  bool SelectRouteOptionAt(m2::PointD const & point, double radiusMerc);
+
   routing::RoutingSession const & RoutingSession() const { return m_routingSession; }
   routing::RoutingSession & RoutingSession() { return m_routingSession; }
   void SetRouter(routing::RouterType type);
@@ -365,6 +372,9 @@ private:
 
   /// \returns true if the route has warnings.
   bool InsertRoute(routing::Route const & route);
+  /// PiMaps (alternative routes): the options that are not selected, thinner and dimmed, under the route.
+  void DrawRouteOptions();
+  void RemoveRouteOptionsDrawing();
 
   struct RoadInfo
   {
@@ -454,6 +464,10 @@ private:
 
   TransitReadManager * m_transitReadManager = nullptr;
   RoutePolylineFn m_routePolylineFn;
+  bool m_alternativesEnabled = false;
+  std::function<void()> m_routeOptionsFn;
+  /// Drape subroutes of the alternative routes, under |m_drapeSubroutesMutex|.
+  std::vector<dp::DrapeID> m_drapeAlternativeSubroutes;
 
   DECLARE_THREAD_CHECKER(m_threadChecker);
 };
