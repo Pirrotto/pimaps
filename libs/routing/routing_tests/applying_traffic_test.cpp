@@ -20,6 +20,7 @@
 #include "routing/base/astar_algorithm.hpp"
 
 #include <memory>
+#include <unordered_set>
 #include <vector>
 
 namespace applying_traffic_test
@@ -315,5 +316,54 @@ UNIT_TEST(PiMapsGooglePrimaryOrWorse)
   check(SpeedGroup::G5, false /* primary */, SpeedGroup::G1);
   check(SpeedGroup::G0, false /* primary */, SpeedGroup::G0);
   TrafficStash::SetExternalGroups({}, false /* primary */);
+}
+
+// PiMaps (alternative routes): the penalty changes the route choice, never the time.
+UNIT_TEST(PiMapsPenaltyWeightNotEta)
+{
+  TrafficCache const cache;
+  auto const stash = MakeStash(cache);
+  auto const estimator = EdgeEstimator::Create(VehicleType::Car, 90.0 /* maxWeighSpeedKMpH */,
+                                               SpeedKMpH(10.0 /* weight */, 10.0 /* eta */), stash,
+                                               nullptr /* dataSource */, nullptr /* numMwmIds */);
+  RoadGeometry const road(true /* oneWay */, 60.0, 60.0, RoadGeometry::Points({{0.0, 0.0}, {0.0, 0.009}}));
+  TrafficStash::Guard guard(stash);
+  double const weight = estimator->CalcSegmentWeight(kSeg, road, EdgeEstimator::Purpose::Weight);
+  double const eta = estimator->CalcSegmentWeight(kSeg, road, EdgeEstimator::Purpose::ETA);
+
+  auto penalised = make_shared<std::unordered_set<Segment>>();
+  penalised->insert(kSeg);
+  estimator->SetPenalties(penalised, 1.4);
+  TEST_ALMOST_EQUAL_ABS(estimator->CalcSegmentWeight(kSeg, road, EdgeEstimator::Purpose::Weight), 1.4 * weight,
+                        1e-9, ());
+  TEST_ALMOST_EQUAL_ABS(estimator->CalcSegmentWeight(kSeg, road, EdgeEstimator::Purpose::ETA), eta, 1e-9, ());
+  // Another segment is not touched.
+  Segment const other(kTestNumMwmId, 4, 0, true);
+  TEST_ALMOST_EQUAL_ABS(estimator->CalcSegmentWeight(other, road, EdgeEstimator::Purpose::Weight), weight, 1e-9, ());
+  estimator->SetPenalties(nullptr, 1.0);
+  TEST_ALMOST_EQUAL_ABS(estimator->CalcSegmentWeight(kSeg, road, EdgeEstimator::Purpose::Weight), weight, 1e-9, ());
+}
+
+// PiMaps (alternative routes): with the best route's segments (F1, F3) 1.4 times heavier, the router takes the
+// parallel way (F7, F8, F4). No car model: the estimator is built from speeds only.
+UNIT_TEST(PiMapsPenaltyFindsParallelRoad)
+{
+  TrafficCache const cache;
+  auto const stash = MakeStash(cache);
+  auto const estimator = EdgeEstimator::Create(VehicleType::Car, 90.0 /* maxWeighSpeedKMpH */,
+                                               SpeedKMpH(10.0 /* weight */, 10.0 /* eta */), stash,
+                                               nullptr /* dataSource */, nullptr /* numMwmIds */);
+  unique_ptr<WorldGraph> graph = BuildXXGraph(estimator);
+  auto const start = MakeFakeEnding(9 /* featureId */, 0 /* segmentIdx */, m2::PointD(2.0, -1.0), *graph);
+  auto const finish = MakeFakeEnding(6, 0, m2::PointD(3.0, 3.0), *graph);
+  auto starter = MakeStarter(start, finish, *graph);
+  TestRouteGeometry(*starter, Algorithm::Result::OK, {{2, -1}, {2, 0}, {1, 1}, {2, 2}, {3, 3}});
+
+  auto penalised = make_shared<std::unordered_set<Segment>>();
+  penalised->insert(Segment(kTestNumMwmId, 1, 0, true));
+  penalised->insert(Segment(kTestNumMwmId, 3, 0, true));
+  estimator->SetPenalties(penalised, 1.4);
+  TestRouteGeometry(*starter, Algorithm::Result::OK, {{2, -1}, {2, 0}, {3, 0}, {3, 1}, {2, 2}, {3, 3}});
+  estimator->SetPenalties(nullptr, 1.0);
 }
 }  // namespace applying_traffic_test

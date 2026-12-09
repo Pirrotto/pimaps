@@ -30,6 +30,7 @@
 #include <mutex>
 #include <optional>
 #include <string>
+#include <thread>
 #include <vector>
 
 namespace routing_session_test
@@ -1416,6 +1417,201 @@ UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsGoogleGroupsForRoute
       TrafficStash::Guard guard(stash);
       TEST_EQUAL(stash->GetSpeedGroup(segments[2]), traffic::SpeedGroup::Unknown, ());
     }
+    checkedSignal.Signal();
+  });
+  TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
+}
+
+// PiMaps (alternative routes) -----------------------------------------------------------------------------------
+namespace
+{
+// A route of 5 segments along |points| (6 points), with distinct real segments |firstFeature| ... and the times.
+Route MakeTestRoute(vector<m2::PointD> const & points, uint32_t firstFeature, vector<double> const & times,
+                    uint64_t id)
+{
+  Route route("dummy", points.begin(), points.end(), id);
+  vector<RouteSegment> routeSegments;
+  vector<turns::TurnItem> const turns = {{1, turns::CarDirection::None},
+                                         {2, turns::CarDirection::None},
+                                         {3, turns::CarDirection::None},
+                                         {4, turns::CarDirection::None},
+                                         {5, turns::CarDirection::ReachedYourDestination}};
+  vector<Segment> segments;
+  for (uint32_t i = 0; i < 5; ++i)
+    segments.emplace_back(0, firstFeature + i, 0, true);
+  RouteSegmentsFrom(segments, points, turns, {}, routeSegments);
+  FillSegmentInfo(times, routeSegments);
+  route.SetRouteSegments(std::move(routeSegments));
+  route.SetSubroteAttrs(vector<Route::SubrouteAttrs>{
+      Route::SubrouteAttrs(geometry::PointWithAltitude(points.front(), geometry::kDefaultAltitudeMeters),
+                           geometry::PointWithAltitude(points.back(), geometry::kDefaultAltitudeMeters), 0,
+                           points.size() - 1)});
+  return route;
+}
+
+// Gives |best| to a normal call, and the next of |alternatives| to a call with penalties (remembering them).
+class AlternativesRouter : public IRouter
+{
+public:
+  AlternativesRouter(Route const & best, vector<Route> const & alternatives, std::mutex & mutex,
+                     vector<size_t> & penalisedSizes)
+    : m_best(best)
+    , m_alternatives(alternatives)
+    , m_mutex(mutex)
+    , m_penalisedSizes(penalisedSizes)
+  {}
+
+  string GetName() const override { return "dummy"; }
+  void ClearState() override {}
+  void SetGuides(GuidesTracks && /* guides */) override {}
+
+  RouterResultCode CalculateRoute(Checkpoints const &, m2::PointD const &, bool, RouterDelegate const & delegate,
+                                  Route & route) override
+  {
+    if (!delegate.GetPenalisedSegments())
+    {
+      route = m_best;
+      return RouterResultCode::NoError;
+    }
+    std::lock_guard lock(m_mutex);
+    m_penalisedSizes.push_back(delegate.GetPenalisedSegments()->size());
+    TEST_ALMOST_EQUAL_ABS(delegate.GetPenaltyFactor(), 1.4, 1e-9, ());
+    if (m_next >= m_alternatives.size())
+      return RouterResultCode::RouteNotFound;
+    route = m_alternatives[m_next++];
+    return RouterResultCode::NoError;
+  }
+
+  bool FindClosestProjectionToRoad(m2::PointD const &, m2::PointD const &, double, EdgeProj &) override
+  {
+    return false;
+  }
+
+private:
+  Route m_best;
+  vector<Route> m_alternatives;
+  size_t m_next = 0;
+  std::mutex & m_mutex;
+  vector<size_t> & m_penalisedSizes;
+};
+
+vector<m2::PointD> const kAltA = {{0.0, 0.0}, {0.0, 0.01}, {0.0, 0.02}, {0.0, 0.03}, {0.0, 0.04}, {0.0, 0.05}};
+// Parallel to A, 0.005 to the east, same start and end.
+vector<m2::PointD> const kAltB = {{0.0, 0.0}, {0.005, 0.01}, {0.005, 0.02}, {0.005, 0.03}, {0.005, 0.04},
+                                  {0.0, 0.05}};
+vector<double> const kAltTimesA = {60.0, 120.0, 180.0, 240.0, 300.0};
+}  // namespace
+
+// Two parallel roads: B is found; C is too similar to A (same segments) and is dropped. The second try avoids the
+// segments of A and B.
+UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsAlternativeFoundAndSimilarDropped)
+{
+  std::mutex mutex;
+  vector<size_t> penalisedSizes;
+  Route const best = MakeTestRoute(kAltA, 1, kAltTimesA, 90);
+  vector<Route> const alternatives = {MakeTestRoute(kAltB, 11, {70.0, 140.0, 210.0, 280.0, 350.0}, 91),
+                                      MakeTestRoute(kAltA, 1, kAltTimesA, 92)};
+
+  TimedSignal routeBuiltSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    InitRoutingSession();
+    m_session->SetAlternativesEnabled(true);
+    m_session->SetRouter(make_unique<AlternativesRouter>(best, alternatives, mutex, penalisedSizes), nullptr);
+    m_session->SetRoutingCallbacks([&](Route const &, RouterResultCode) { routeBuiltSignal.Signal(); }, nullptr,
+                                   nullptr, nullptr);
+    m_session->BuildRoute(Checkpoints(kAltA.front(), kAltA.back()), RouterDelegate::kNoTimeout);
+  });
+  TEST(routeBuiltSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Route was not built."));
+
+  // Wait for both tries.
+  for (int i = 0; i < 100; ++i)
+  {
+    {
+      std::lock_guard lock(mutex);
+      if (penalisedSizes.size() == 2)
+        break;
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+  }
+  TimedSignal checkedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    {
+      std::lock_guard lock(mutex);
+      TEST_EQUAL(penalisedSizes.size(), 2, ());
+      TEST_EQUAL(penalisedSizes[0], 5, ("B avoids A's segments"));
+      TEST_EQUAL(penalisedSizes[1], 10, ("C avoids A's and B's segments"));
+    }
+    auto const & options = m_session->GetRouteOptions();
+    TEST_EQUAL(options.size(), 2, ());
+    TEST_EQUAL(options[0].m_route->GetRouteId(), 90, ());
+    TEST_EQUAL(options[1].m_route->GetRouteId(), 91, ());
+    TEST((options[0].m_labels & RoutingSession::RouteOption::kFastest) != 0, ());
+    TEST_EQUAL(options[1].m_labels, 0, ());
+    TEST_ALMOST_EQUAL_ABS(options[1].m_timeSec, 350.0, 1e-6, ());
+
+    // Picking B makes it the route, without a new calculation.
+    TEST(m_session->SelectRouteOption(1), ());
+    TEST_EQUAL(m_session->GetRouteForTests()->GetRouteId(), 91, ());
+    TEST_EQUAL(m_session->GetSelectedRouteOption(), 1, ());
+
+    // Starting drops the alternatives.
+    m_session->EnableFollowMode();
+    TEST(m_session->GetRouteOptions().empty(), ());
+    TEST_EQUAL(m_session->GetRouteForTests()->GetRouteId(), 91, ());
+    checkedSignal.Signal();
+  });
+  TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
+}
+
+// An alternative more than 30% slower is dropped; with the setting off nothing is looked for.
+UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsAlternativeTooSlowAndOff)
+{
+  std::mutex mutex;
+  vector<size_t> penalisedSizes;
+  Route const best = MakeTestRoute(kAltA, 1, kAltTimesA, 95);
+  vector<Route> const alternatives = {MakeTestRoute(kAltB, 11, {80.0, 160.0, 240.0, 320.0, 400.0}, 96)};
+
+  TimedSignal routeBuiltSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    InitRoutingSession();
+    m_session->SetAlternativesEnabled(true);
+    m_session->SetRouter(make_unique<AlternativesRouter>(best, alternatives, mutex, penalisedSizes), nullptr);
+    m_session->SetRoutingCallbacks([&](Route const &, RouterResultCode) { routeBuiltSignal.Signal(); }, nullptr,
+                                   nullptr, nullptr);
+    m_session->BuildRoute(Checkpoints(kAltA.front(), kAltA.back()), RouterDelegate::kNoTimeout);
+  });
+  TEST(routeBuiltSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Route was not built."));
+  for (int i = 0; i < 100; ++i)
+  {
+    {
+      std::lock_guard lock(mutex);
+      if (penalisedSizes.size() == 2)
+        break;
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+  }
+
+  TimedSignal offBuiltSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    TEST_EQUAL(m_session->GetRouteOptions().size(), 1, ("400 s against 300 s: dropped"));
+    // Off: a new trip has no options and asks the router nothing more.
+    m_session->SetAlternativesEnabled(false);
+    m_session->SetRoutingCallbacks([&](Route const &, RouterResultCode) { offBuiltSignal.Signal(); }, nullptr,
+                                   nullptr, nullptr);
+    m_session->BuildRoute(Checkpoints(kAltA.front(), kAltA.back()), RouterDelegate::kNoTimeout);
+  });
+  TEST(offBuiltSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Route was not built."));
+  std::this_thread::sleep_for(std::chrono::milliseconds(300));
+  TimedSignal checkedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    TEST(m_session->GetRouteOptions().empty(), ());
+    std::lock_guard lock(mutex);
+    TEST_EQUAL(penalisedSizes.size(), 2, ());
     checkedSignal.Signal();
   });
   TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
