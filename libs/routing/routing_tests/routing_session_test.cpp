@@ -9,6 +9,7 @@
 #include "routing/routing_callbacks.hpp"
 #include "routing/routing_helpers.hpp"
 #include "routing/routing_session.hpp"
+#include "routing/traffic_stash.hpp"
 
 #include "platform/location.hpp"
 
@@ -19,6 +20,7 @@
 #include "base/logging.hpp"
 
 #include "traffic/speed_groups.hpp"
+#include "traffic/traffic_cache.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -1335,6 +1337,85 @@ UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsConfirmedKeptClosure
     TEST(!m_session->GetConfirmedKeptClosureAhead(100000.0).has_value(), ());
     TEST_NOT_EQUAL(segs[2].GetTraffic(), traffic::SpeedGroup::TempBlock, ());
     TEST_NOT_EQUAL(segs[3].GetTraffic(), traffic::SpeedGroup::TempBlock, ());
+    checkedSignal.Signal();
+  });
+  TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
+}
+
+// PiMaps (Google traffic): the session hands Google's groups of the route segments to the routers, and takes them
+// back when Google stops or the trip ends.
+UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsGoogleGroupsForRouter)
+{
+  vector<m2::PointD> const routePoints = {{0.0, 0.0}, {0.0, 0.01}, {0.0, 0.02}, {0.0, 0.03}, {0.0, 0.04}, {0.0, 0.05}};
+  vector<Segment> const segments = {Segment(0, 1, 0, true), Segment(0, 2, 0, true), Segment(0, 3, 0, true),
+                                    Segment(0, 4, 0, true), Segment(0, 5, 0, true)};
+
+  TimedSignal routeBuiltSignal;
+  size_t buildCounter = 0;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    InitRoutingSession();
+
+    Route masterRoute("dummy", routePoints.begin(), routePoints.end(), 79 /* route id */);
+    vector<RouteSegment> routeSegments;
+    vector<turns::TurnItem> const turns = {{1, turns::CarDirection::None},
+                                           {2, turns::CarDirection::None},
+                                           {3, turns::CarDirection::None},
+                                           {4, turns::CarDirection::None},
+                                           {5, turns::CarDirection::ReachedYourDestination}};
+    RouteSegmentsFrom(segments, routePoints, turns, {}, routeSegments);
+    FillSegmentInfo({60.0, 120.0, 180.0, 240.0, 300.0}, routeSegments);
+    masterRoute.SetRouteSegments(std::move(routeSegments));
+    masterRoute.SetSubroteAttrs(vector<Route::SubrouteAttrs>{Route::SubrouteAttrs(
+        geometry::PointWithAltitude(routePoints.front(), geometry::kDefaultAltitudeMeters),
+        geometry::PointWithAltitude(routePoints.back(), geometry::kDefaultAltitudeMeters), 0,
+        routePoints.size() - 1)});
+
+    m_session->SetRouter(make_unique<DummyRouter>(masterRoute, RouterResultCode::NoError, buildCounter), nullptr);
+    m_session->SetRoutingCallbacks(
+        [&routeBuiltSignal](Route const &, RouterResultCode) { routeBuiltSignal.Signal(); },
+        nullptr /* rebuildReadyCallback */, nullptr /* needMoreMapsCallback */, nullptr /* removeRouteCallback */);
+    m_session->BuildRoute(Checkpoints(routePoints.front(), routePoints.back()), RouterDelegate::kNoTimeout);
+  });
+  TEST(routeBuiltSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Route was not built."));
+
+  traffic::TrafficCache const emptyCache;
+  auto stash = make_shared<TrafficStash>(emptyCache, make_shared<NumMwmIds>());
+
+  TimedSignal checkedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    // Google sees a queue on the third and fourth segments that TomTom does not.
+    vector<RoutingSession::ExternalTrafficSpan> spans(1);
+    spans[0].m_points = {routePoints[2], routePoints[3], routePoints[4]};
+    spans[0].m_group = traffic::SpeedGroup::G1;
+    m_session->SetExternalTraffic(std::move(spans), true /* primary */);
+    {
+      TrafficStash::Guard guard(stash);
+      TEST_EQUAL(stash->GetSpeedGroup(segments[2]), traffic::SpeedGroup::G1, ());
+      TEST_EQUAL(stash->GetSpeedGroup(segments[3]), traffic::SpeedGroup::G1, ());
+      TEST_EQUAL(stash->GetSpeedGroup(segments[0]), traffic::SpeedGroup::Unknown, ());
+      // The route keeps TomTom's groups as the map traffic.
+      TEST_EQUAL(stash->GetMapSpeedGroup(segments[2]), traffic::SpeedGroup::Unknown, ());
+    }
+
+    // Google switched off or suspended: gone for the routers.
+    m_session->SetExternalTraffic({}, true /* primary */);
+    {
+      TrafficStash::Guard guard(stash);
+      TEST_EQUAL(stash->GetSpeedGroup(segments[2]), traffic::SpeedGroup::Unknown, ());
+    }
+
+    // End of the trip.
+    vector<RoutingSession::ExternalTrafficSpan> again(1);
+    again[0].m_points = {routePoints[2], routePoints[3]};
+    again[0].m_group = traffic::SpeedGroup::G0;
+    m_session->SetExternalTraffic(std::move(again), true /* primary */);
+    m_session->Reset();
+    {
+      TrafficStash::Guard guard(stash);
+      TEST_EQUAL(stash->GetSpeedGroup(segments[2]), traffic::SpeedGroup::Unknown, ());
+    }
     checkedSignal.Signal();
   });
   TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));

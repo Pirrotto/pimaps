@@ -234,4 +234,93 @@ UNIT_CLASS_TEST(ApplyingTrafficTest, XXGraph_ChangingTraffic)
     TestRouteGeometry(*starter, Algorithm::Result::OK, noTrafficGeom);
   }
 }
+
+// PiMaps (Google traffic): the outside source in the router's weights.
+namespace
+{
+Segment const kF3(kTestNumMwmId, 3 /* featureId */, 0 /* segmentIdx */, true /* forward */);
+vector<m2::PointD> const kViaF3Geom = {{2 /* x */, -1 /* y */}, {2, 0}, {1, 1}, {2, 2}, {3, 3}};
+vector<m2::PointD> const kAroundF3Geom = {{2 /* x */, -1 /* y */}, {2, 0}, {3, 0}, {3, 1}, {2, 2}, {3, 3}};
+}  // namespace
+
+// A queue only Google sees (TomTom has nothing on F3): the router now goes around it.
+UNIT_CLASS_TEST(ApplyingTrafficTest, PiMapsGoogleOnlyQueueOnF3)
+{
+  TrafficStash::SetExternalGroups({{kF3, SpeedGroup::G0}}, true /* primary */);
+  {
+    TrafficStash::Guard guard(GetTrafficStash());
+    TEST_EQUAL(GetTrafficStash()->GetMapSpeedGroup(kF3), SpeedGroup::Unknown, ());
+    TEST_EQUAL(GetTrafficStash()->GetSpeedGroup(kF3), SpeedGroup::G0, ());
+    unique_ptr<WorldGraph> graph = BuildXXGraph(GetEstimator());
+    auto const start = MakeFakeEnding(9 /* featureId */, 0 /* segmentIdx */, m2::PointD(2.0, -1.0), *graph);
+    auto const finish = MakeFakeEnding(6, 0, m2::PointD(3.0, 3.0), *graph);
+    auto starter = MakeStarter(start, finish, *graph);
+    TestRouteGeometry(*starter, Algorithm::Result::OK, kAroundF3Geom);
+  }
+  TrafficStash::SetExternalGroups({}, false /* primary */);
+}
+
+// A TomTom closure stays a closure even if Google sees free flow there.
+UNIT_CLASS_TEST(ApplyingTrafficTest, PiMapsTomTomClosureBeatsGoogle)
+{
+  TrafficInfo::Coloring const coloring = {
+      {{3 /* feature id */, 0 /* segment id */, TrafficInfo::RoadSegmentId::kForwardDirection}, SpeedGroup::TempBlock}};
+  SetTrafficColoring(make_shared<TrafficInfo::Coloring const>(coloring));
+  TrafficStash::SetExternalGroups({{kF3, SpeedGroup::G5}}, true /* primary */);
+  {
+    TrafficStash::Guard guard(GetTrafficStash());
+    // The guard copied an empty cache; the coloring set by hand is still there until it ends.
+    SetTrafficColoring(make_shared<TrafficInfo::Coloring const>(coloring));
+    TEST_EQUAL(GetTrafficStash()->GetSpeedGroup(kF3), SpeedGroup::TempBlock, ());
+    unique_ptr<WorldGraph> graph = BuildXXGraph(GetEstimator());
+    auto const start = MakeFakeEnding(9 /* featureId */, 0 /* segmentIdx */, m2::PointD(2.0, -1.0), *graph);
+    auto const finish = MakeFakeEnding(6, 0, m2::PointD(3.0, 3.0), *graph);
+    auto starter = MakeStarter(start, finish, *graph);
+    TestRouteGeometry(*starter, Algorithm::Result::OK, kAroundF3Geom);
+  }
+  TrafficStash::SetExternalGroups({}, false /* primary */);
+}
+
+// Google as the main source replaces TomTom; as a secondary source the worse of the two counts.
+UNIT_CLASS_TEST(ApplyingTrafficTest, PiMapsGooglePrimaryOrWorse)
+{
+  TrafficInfo::Coloring const coloring = {
+      {{3 /* feature id */, 0 /* segment id */, TrafficInfo::RoadSegmentId::kForwardDirection}, SpeedGroup::G1}};
+  auto const shared = make_shared<TrafficInfo::Coloring const>(coloring);
+
+  TrafficStash::SetExternalGroups({{kF3, SpeedGroup::G5}}, true /* primary */);
+  {
+    TrafficStash::Guard guard(GetTrafficStash());
+    SetTrafficColoring(shared);
+    TEST_EQUAL(GetTrafficStash()->GetSpeedGroup(kF3), SpeedGroup::G5, ());
+    TEST_EQUAL(GetTrafficStash()->GetMapSpeedGroup(kF3), SpeedGroup::G1, ());
+  }
+  TrafficStash::SetExternalGroups({{kF3, SpeedGroup::G5}}, false /* primary */);
+  {
+    TrafficStash::Guard guard(GetTrafficStash());
+    SetTrafficColoring(shared);
+    TEST_EQUAL(GetTrafficStash()->GetSpeedGroup(kF3), SpeedGroup::G1, ());
+  }
+  TrafficStash::SetExternalGroups({{kF3, SpeedGroup::G0}}, false /* primary */);
+  {
+    TrafficStash::Guard guard(GetTrafficStash());
+    SetTrafficColoring(shared);
+    TEST_EQUAL(GetTrafficStash()->GetSpeedGroup(kF3), SpeedGroup::G0, ());
+  }
+  TrafficStash::SetExternalGroups({}, false /* primary */);
+}
+
+// Google switched off: no effect, the route goes through F3 as without traffic.
+UNIT_CLASS_TEST(ApplyingTrafficTest, PiMapsGoogleOff)
+{
+  TrafficStash::SetExternalGroups({{kF3, SpeedGroup::G0}}, true /* primary */);
+  TrafficStash::SetExternalGroups({}, true /* primary */);
+  TrafficStash::Guard guard(GetTrafficStash());
+  TEST_EQUAL(GetTrafficStash()->GetSpeedGroup(kF3), SpeedGroup::Unknown, ());
+  unique_ptr<WorldGraph> graph = BuildXXGraph(GetEstimator());
+  auto const start = MakeFakeEnding(9 /* featureId */, 0 /* segmentIdx */, m2::PointD(2.0, -1.0), *graph);
+  auto const finish = MakeFakeEnding(6, 0, m2::PointD(3.0, 3.0), *graph);
+  auto starter = MakeStarter(start, finish, *graph);
+  TestRouteGeometry(*starter, Algorithm::Result::OK, kViaF3Geom);
+}
 }  // namespace applying_traffic_test

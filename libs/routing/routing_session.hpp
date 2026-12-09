@@ -412,7 +412,10 @@ private:
   /// Per route segment: speed group from the map traffic, and from |m_externalSpans|.
   std::vector<traffic::SpeedGroup> m_baseGroups;
   std::vector<traffic::SpeedGroup> m_externalGroups;
+  /// Maps |m_externalSpans| on the route (MatchExternalGroups) and hands the result to the routers.
   void UpdateExternalGroups();
+  void MatchExternalGroups();
+  void PublishExternalGroups() const;
   /// Writes the combined group (and the uncertain-closure flag) on every segment; true if anything changed.
   bool ApplyTrafficGroups();
   /// PiMaps (closures): closed segments the driver went through on this trip; they count as open until a new trip.

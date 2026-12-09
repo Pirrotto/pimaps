@@ -101,6 +101,10 @@ void RoutingSession::BuildRoute(Checkpoints const & checkpoints, uint32_t timeou
   m_confirmedKept.clear();
   m_reaskedClosures.clear();
   TrafficStash::SetIgnoredClosures({});
+  // PiMaps (Google traffic): a new trip starts from the map traffic until Google answers for it.
+  m_externalSpans.clear();
+  m_externalPrimary = false;
+  TrafficStash::SetExternalGroups({}, false /* primary */);
 
   m_isFollowing = false;
   m_routingRebuildCount = -1;  // -1 for the first rebuild.
@@ -821,6 +825,8 @@ void RoutingSession::Reset()
   RemoveRoute();
   SetState(SessionState::NoValidRoute);
   m_router->ClearState();
+  // PiMaps (Google traffic): the trip is over, the routers forget Google's groups.
+  TrafficStash::SetExternalGroups({}, false /* primary */);
 
   m_passedDistanceOnRouteMeters = 0.0;
   m_isFollowing = false;
@@ -1639,6 +1645,27 @@ void RoutingSession::SetExternalTraffic(std::vector<ExternalTrafficSpan> && span
 }
 
 void RoutingSession::UpdateExternalGroups()
+{
+  MatchExternalGroups();
+  PublishExternalGroups();
+}
+
+void RoutingSession::PublishExternalGroups() const
+{
+  // PiMaps (Google traffic): the routers weigh the route segments with Google too (TrafficStash::GetSpeedGroup),
+  // so a re-plan avoids a queue only Google sees. Only the segments of the current route are known.
+  std::vector<std::pair<Segment, SpeedGroup>> groups;
+  if (m_route && m_route->IsValid() && m_externalGroups.size() == m_route->GetRouteSegments().size())
+  {
+    auto const & segs = m_route->GetRouteSegments();
+    for (size_t i = 0; i < segs.size(); ++i)
+      if (m_externalGroups[i] != SpeedGroup::Unknown && segs[i].GetSegment().IsRealSegment())
+        groups.emplace_back(segs[i].GetSegment(), m_externalGroups[i]);
+  }
+  TrafficStash::SetExternalGroups(groups, m_externalPrimary);
+}
+
+void RoutingSession::MatchExternalGroups()
 {
   m_externalGroups.clear();
   if (!m_route || !m_route->IsValid())

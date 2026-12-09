@@ -23,7 +23,31 @@ namespace
 // PiMaps (closures): shared by the session (GUI thread) and the routers (routing thread).
 std::mutex g_ignoredClosuresMutex;
 std::vector<Segment> g_ignoredClosures;
+// PiMaps (Google traffic): same sharing for the outside source.
+std::mutex g_externalMutex;
+std::vector<std::pair<Segment, traffic::SpeedGroup>> g_externalGroups;
+bool g_externalPrimary = false;
+
+// Higher is worse: closed, then G0 (stopped) up to G5 (free flow), then unknown.
+int Severity(traffic::SpeedGroup g)
+{
+  using traffic::SpeedGroup;
+  if (g == SpeedGroup::TempBlock)
+    return 100;
+  if (g == SpeedGroup::Unknown || g >= SpeedGroup::Count)
+    return 0;
+  return 10 - static_cast<int>(g);  // G0 = 10 ... G5 = 5
+}
 }  // namespace
+
+// static
+void TrafficStash::SetExternalGroups(std::vector<std::pair<Segment, traffic::SpeedGroup>> const & groups,
+                                     bool primary)
+{
+  std::lock_guard lock(g_externalMutex);
+  g_externalGroups = groups;
+  g_externalPrimary = primary && !groups.empty();
+}
 
 // static
 void TrafficStash::SetIgnoredClosures(std::vector<Segment> const & segments)
@@ -40,6 +64,22 @@ TrafficStash::TrafficStash(traffic::TrafficCache const & source, shared_ptr<NumM
 }
 
 traffic::SpeedGroup TrafficStash::GetSpeedGroup(Segment const & segment) const
+{
+  traffic::SpeedGroup const map = GetMapSpeedGroup(segment);
+  if (m_externalGroups.empty() || m_ignoredClosures.count(segment) != 0)
+    return map;
+  auto const it = m_externalGroups.find(segment);
+  if (it == m_externalGroups.cend() || it->second == traffic::SpeedGroup::Unknown)
+    return map;
+  // A TomTom closure stays a closure whatever Google says (the session asks the driver about those).
+  if (map == traffic::SpeedGroup::TempBlock)
+    return map;
+  if (m_externalPrimary)
+    return it->second;
+  return Severity(it->second) > Severity(map) ? it->second : map;
+}
+
+traffic::SpeedGroup TrafficStash::GetMapSpeedGroup(Segment const & segment) const
 {
   auto itMwm = m_mwmToTraffic.find(segment.GetMwmId());
   if (itMwm == m_mwmToTraffic.cend())
@@ -81,7 +121,14 @@ void TrafficStash::CopyTraffic()
     CHECK(kv.second, ());
     SetColoring(numMwmId, kv.second);
   }
-  std::lock_guard lock(g_ignoredClosuresMutex);
-  m_ignoredClosures = std::unordered_set<Segment>(g_ignoredClosures.begin(), g_ignoredClosures.end());
+  {
+    std::lock_guard lock(g_ignoredClosuresMutex);
+    m_ignoredClosures = std::unordered_set<Segment>(g_ignoredClosures.begin(), g_ignoredClosures.end());
+  }
+  std::lock_guard lock(g_externalMutex);
+  m_externalGroups.clear();
+  for (auto const & [segment, group] : g_externalGroups)
+    m_externalGroups[segment] = group;
+  m_externalPrimary = g_externalPrimary;
 }
 }  // namespace routing
