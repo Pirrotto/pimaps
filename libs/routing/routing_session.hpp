@@ -478,6 +478,9 @@ private:
   RouteOption MakeRouteOption(std::shared_ptr<Route> route, std::vector<traffic::SpeedGroup> baseGroups) const;
   void UpdateRouteOption(RouteOption & option) const;
   void LabelRouteOptions();
+  /// The route is shown but not driven yet. In preview the state can already be OnRoute (a position on the route
+  /// moves the iterator and sets it), so the state alone does not tell.
+  bool IsRoutePreview() const;
   void NotifyRouteOptions() const;
   void ClearRouteOptions();
   /// Puts |route| in place as the previewed route (what AssignRoute() does with a new route).

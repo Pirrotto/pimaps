@@ -160,8 +160,13 @@ void RoutingSession::DoReadyCallback::operator()(std::shared_ptr<Route> const & 
   if (m_rs.m_wantRouteOptions)
   {
     m_rs.m_wantRouteOptions = false;
-    if (e == RouterResultCode::NoError && m_rs.m_route->IsValid() && m_rs.m_state == SessionState::RouteNotStarted)
+    // Warnings (e.g. a road with a toll the driver did not avoid) do not block the route: alternatives too.
+    bool const usable = e == RouterResultCode::NoError || e == RouterResultCode::HasWarnings;
+    if (usable && m_rs.m_route->IsValid() && m_rs.IsRoutePreview())
       m_rs.StartRouteOptions();
+    else
+      LOG(LINFO, ("PiMaps: no alternatives for this route, code", e, "state", m_rs.m_state, "following",
+                  m_rs.m_isFollowing));
   }
 }
 
@@ -193,6 +198,10 @@ void RoutingSession::RebuildRouteOnTrafficUpdate()
   if (!m_router || m_checkpoints.GetPoints().size() < 2 || m_checkpoints.IsFinished())
     return;
 
+  // PiMaps (alternative routes): while the driver compares routes, the list does not change under the finger.
+  if ((m_wantRouteOptions || !m_routeOptions.empty()) && !m_isFollowing)
+    return;
+
   {
     startPoint = m_lastGoodPosition;
 
@@ -201,10 +210,7 @@ void RoutingSession::RebuildRouteOnTrafficUpdate()
     case SessionState::NoValidRoute:
     case SessionState::RouteFinished: return;
 
-    // PiMaps (alternative routes): while the driver compares routes, the list does not change under the finger.
     case SessionState::RouteNotStarted:
-      if (m_wantRouteOptions || !m_routeOptions.empty())
-        return;
       startPoint = m_checkpoints.GetPointFrom();
       break;
     case SessionState::RouteBuilding:
@@ -1284,6 +1290,14 @@ void RoutingSession::AssignRoute(std::shared_ptr<Route> const & route, RouterRes
     return;
   }
 
+  // PiMaps (alternative routes): a re-plan in preview (e.g. the car moved off the route) replaces the options; they
+  // are looked for again for the new route.
+  if (!m_routeOptions.empty())
+  {
+    ClearRouteOptions();
+    m_wantRouteOptions = m_alternativesEnabled && !m_isFollowing;
+  }
+
   RemoveRoute();
   SetState(SessionState::RouteNotStarted);
   m_lastCompletionPercent = 0;
@@ -1977,11 +1991,32 @@ void RoutingSession::RequestAlternative()
                                  { OnAlternativeReady(generation, std::move(route), code); });
 }
 
+bool RoutingSession::IsRoutePreview() const
+{
+  if (m_isFollowing || !m_route || !m_route->IsValid())
+    return false;
+  return m_state == SessionState::RouteNotStarted || m_state == SessionState::OnRoute ||
+         m_state == SessionState::OffRoute;
+}
+
 void RoutingSession::OnAlternativeReady(uint64_t generation, std::shared_ptr<Route> route, RouterResultCode code)
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
-  if (generation != m_routeOptionsGeneration || m_state != SessionState::RouteNotStarted || m_routeOptions.empty())
+  if (generation != m_routeOptionsGeneration)
+  {
+    LOG(LINFO, ("PiMaps: alternative dropped, generation", generation, "expected", m_routeOptionsGeneration));
     return;
+  }
+  if (!IsRoutePreview())
+  {
+    LOG(LINFO, ("PiMaps: alternative dropped, not in preview: state", m_state, "following", m_isFollowing));
+    return;
+  }
+  if (m_routeOptions.empty())
+  {
+    LOG(LINFO, ("PiMaps: alternative dropped, no route options"));
+    return;
+  }
   if (code != RouterResultCode::NoError || !route || !route->IsValid())
   {
     LOG(LINFO, ("PiMaps: no alternative route,", code));
@@ -1995,6 +2030,8 @@ void RoutingSession::OnAlternativeReady(uint64_t generation, std::shared_ptr<Rou
     for (auto const & s : route->GetRouteSegments())
       base.push_back(s.GetTraffic());
     m_routeOptions.push_back(MakeRouteOption(route, std::move(base)));
+    LOG(LINFO, ("PiMaps: alternative", m_routeOptions.size() == 2 ? "B" : "C", "kept, route", route->GetRouteId(),
+                "ETA", route->GetTotalTimeSec(), "s,", route->GetTotalDistanceMeters(), "m"));
     LabelRouteOptions();
     NotifyRouteOptions();
   }
@@ -2145,7 +2182,7 @@ void RoutingSession::DropRouteOptions()
 bool RoutingSession::SelectRouteOption(size_t index)
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
-  if (m_state != SessionState::RouteNotStarted || index >= m_routeOptions.size())
+  if (!IsRoutePreview() || index >= m_routeOptions.size())
     return false;
   if (index == m_selectedRouteOption)
     return true;
@@ -2184,7 +2221,7 @@ void RoutingSession::SetPreviewRoute(std::shared_ptr<Route> const & route, std::
 void RoutingSession::SetRouteOptionTraffic(size_t index, std::vector<ExternalTrafficSpan> && spans)
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
-  if (m_state != SessionState::RouteNotStarted || index >= m_routeOptions.size())
+  if (!IsRoutePreview() || index >= m_routeOptions.size())
     return;
   if (index == m_selectedRouteOption)
   {

@@ -359,8 +359,40 @@ public class RoutingController
     mHasContainerSavedState = true;
   }
 
+  // PiMaps: the route points of the build in progress, so the same request does not start again 0.1 s later
+  // (Android Auto asked twice: before and after setting the start); a second calculation also cancelled the
+  // alternative routes of the first.
+  @Nullable
+  private String mBuildingPoints;
+
+  @NonNull
+  private static String pointsKey()
+  {
+    final StringBuilder sb = new StringBuilder();
+    final RouteMarkData[] points = Framework.nativeGetRoutePoints();
+    if (points != null)
+      for (RouteMarkData p : points)
+      {
+        // "My position" moves with the GPS: the same request whatever its coordinates.
+        sb.append(p.mPointType).append(':');
+        if (p.mIsMyPosition)
+          sb.append("me");
+        else
+          sb.append(Math.round(p.mLat * 1e6)).append(',').append(Math.round(p.mLon * 1e6));
+        sb.append(';');
+      }
+    return sb.toString();
+  }
+
   private void build()
   {
+    final String points = pointsKey();
+    if (mBuildState == BuildState.BUILDING && points.equals(mBuildingPoints))
+    {
+      Logger.d(TAG, "build: same points, already building");
+      return;
+    }
+    mBuildingPoints = points;
     Framework.nativeRemoveRoute();
     mCachedRoutingInfo = null;
     mCachedRoutePlan = null;

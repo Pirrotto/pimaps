@@ -1531,11 +1531,12 @@ class AlternativesRouter : public IRouter
 {
 public:
   AlternativesRouter(Route const & best, vector<Route> const & alternatives, std::mutex & mutex,
-                     vector<size_t> & penalisedSizes)
+                     vector<size_t> & penalisedSizes, int alternativeDelayMs = 0)
     : m_best(best)
     , m_alternatives(alternatives)
     , m_mutex(mutex)
     , m_penalisedSizes(penalisedSizes)
+    , m_alternativeDelayMs(alternativeDelayMs)
   {}
 
   string GetName() const override { return "dummy"; }
@@ -1550,6 +1551,8 @@ public:
       route = m_best;
       return RouterResultCode::NoError;
     }
+    if (m_alternativeDelayMs > 0)
+      std::this_thread::sleep_for(std::chrono::milliseconds(m_alternativeDelayMs));
     std::lock_guard lock(m_mutex);
     m_penalisedSizes.push_back(delegate.GetPenalisedSegments()->size());
     TEST_ALMOST_EQUAL_ABS(delegate.GetPenaltyFactor(), 1.4, 1e-9, ());
@@ -1570,7 +1573,22 @@ private:
   size_t m_next = 0;
   std::mutex & m_mutex;
   vector<size_t> & m_penalisedSizes;
+  int m_alternativeDelayMs = 0;
 };
+
+// Waits (off the gui thread) until the router got |count| calls with penalties.
+void WaitForPenalisedCalls(std::mutex & mutex, vector<size_t> const & sizes, size_t count)
+{
+  for (int i = 0; i < 100; ++i)
+  {
+    {
+      std::lock_guard lock(mutex);
+      if (sizes.size() >= count)
+        return;
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+  }
+}
 
 vector<m2::PointD> const kAltA = {{0.0, 0.0}, {0.0, 0.01}, {0.0, 0.02}, {0.0, 0.03}, {0.0, 0.04}, {0.0, 0.05}};
 // Parallel to A, 0.005 to the east, same start and end.
@@ -1689,6 +1707,89 @@ UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsAlternativeTooSlowAn
     TEST(m_session->GetRouteOptions().empty(), ());
     std::lock_guard lock(mutex);
     TEST_EQUAL(penalisedSizes.size(), 2, ());
+    checkedSignal.Signal();
+  });
+  TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
+}
+
+// The same route asked twice in a row (Android Auto did): the alternatives of the second still arrive.
+UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsAlternativeAfterDoubleBuild)
+{
+  std::mutex mutex;
+  vector<size_t> penalisedSizes;
+  Route const best = MakeTestRoute(kAltA, 1, kAltTimesA, 97);
+  vector<Route> const alternatives = {MakeTestRoute(kAltB, 11, {70.0, 140.0, 210.0, 280.0, 350.0}, 98)};
+
+  TimedSignal routeBuiltSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    InitRoutingSession();
+    m_session->SetAlternativesEnabled(true);
+    m_session->SetRouter(make_unique<AlternativesRouter>(best, alternatives, mutex, penalisedSizes), nullptr);
+    m_session->SetRoutingCallbacks([&](Route const &, RouterResultCode) { routeBuiltSignal.Signal(); }, nullptr,
+                                   nullptr, nullptr);
+    m_session->BuildRoute(Checkpoints(kAltA.front(), kAltA.back()), RouterDelegate::kNoTimeout);
+    m_session->BuildRoute(Checkpoints(kAltA.front(), kAltA.back()), RouterDelegate::kNoTimeout);
+  });
+  TEST(routeBuiltSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Route was not built."));
+  WaitForPenalisedCalls(mutex, penalisedSizes, 2);
+
+  TimedSignal checkedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    auto const & options = m_session->GetRouteOptions();
+    TEST_EQUAL(options.size(), 2, ());
+    TEST_EQUAL(options[1].m_route->GetRouteId(), 98, ());
+    checkedSignal.Signal();
+  });
+  TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
+}
+
+// A position on the route during the preview sets the state to OnRoute (not following): the alternative is still
+// kept and can be selected. This is what dropped every alternative on the road.
+UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsAlternativeWithPositionInPreview)
+{
+  std::mutex mutex;
+  vector<size_t> penalisedSizes;
+  Route const best = MakeTestRoute(kAltA, 1, kAltTimesA, 99);
+  vector<Route> const alternatives = {MakeTestRoute(kAltB, 11, {70.0, 140.0, 210.0, 280.0, 350.0}, 100)};
+
+  TimedSignal routeBuiltSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    InitRoutingSession();
+    m_session->SetAlternativesEnabled(true);
+    m_session->SetRouter(make_unique<AlternativesRouter>(best, alternatives, mutex, penalisedSizes,
+                                                         300 /* alternativeDelayMs */),
+                         nullptr);
+    m_session->SetRoutingCallbacks([&](Route const &, RouterResultCode) { routeBuiltSignal.Signal(); }, nullptr,
+                                   nullptr, nullptr);
+    m_session->BuildRoute(Checkpoints(kAltA.front(), kAltA.back()), RouterDelegate::kNoTimeout);
+  });
+  TEST(routeBuiltSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Route was not built."));
+
+  TimedSignal movedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    location::GpsInfo info;
+    info.m_horizontalAccuracy = 5.0;
+    info.m_verticalAccuracy = 5.0;
+    info.m_longitude = 0.0;
+    info.m_latitude = 0.001;
+    info.m_speed = measurement_utils::KmphToMps(30);
+    TEST_EQUAL(m_session->OnLocationPositionChanged(info), SessionState::OnRoute, ());
+    TEST(!m_session->IsFollowing(), ());
+    movedSignal.Signal();
+  });
+  TEST(movedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Position was not set."));
+  WaitForPenalisedCalls(mutex, penalisedSizes, 2);
+
+  TimedSignal checkedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    TEST_EQUAL(m_session->GetRouteOptions().size(), 2, ());
+    TEST(m_session->SelectRouteOption(1), ());
+    TEST_EQUAL(m_session->GetRouteForTests()->GetRouteId(), 100, ());
     checkedSignal.Signal();
   });
   TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
