@@ -149,4 +149,30 @@
   <string name="pimaps_key_no_connection">Geen verbinding: de sleutel is opgeslagen en wordt later gecontroleerd.</string>
   <string name="pimaps_key_requests_today">Verzoeken vandaag: %d</string>
   <string name="pimaps_status_google_suspended">gepauzeerd tot morgen (fout %1$s)</string>
+  <string name="pimaps_route_alternatives_title">Alternatieve routes tonen</string>
+  <string name="pimaps_route_alternatives_summary">Tot twee andere autoroutes om uit te kiezen, met tijd, verkeer en afstand. Te voet en met de fiets: één route.</string>
+  <string name="pimaps_route_options_title">Routes</string>
+  <string name="pimaps_route_fastest">Snelste</string>
+  <string name="pimaps_route_less_traffic">Minder verkeer</string>
+  <string name="pimaps_route_shortest">Korter</string>
+  <string name="pimaps_route_option_n">Route %d</string>
+  <string name="pimaps_route_minutes_short">%d min</string>
+  <string name="pimaps_route_hours_short">%1$d u %2$02d min</string>
+  <string name="pimaps_route_meters_short">%d m</string>
+  <string name="pimaps_route_km_short">%d km</string>
+  <string name="pimaps_route_km_decimal">%.1f km</string>
+  <string name="pimaps_route_traffic_delay">+%d min verkeer</string>
+  <string name="pimaps_route_arrive_at">Aankomst %s</string>
+  <string name="pimaps_route_cd_arrival">aankomst %s</string>
+  <string name="pimaps_route_toll">Tol</string>
+  <string name="pimaps_route_motorway">Snelweg</string>
+  <string name="pimaps_route_ferry">Veerboot</string>
+  <plurals name="pimaps_route_cd_km">
+    <item quantity="one">%d kilometer</item>
+    <item quantity="other">%d kilometer</item>
+  </plurals>
+  <plurals name="pimaps_route_cd_traffic">
+    <item quantity="one">%d minuut verkeer</item>
+    <item quantity="other">%d minuten verkeer</item>
+  </plurals>
 </resources>

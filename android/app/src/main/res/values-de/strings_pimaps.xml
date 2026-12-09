@@ -149,4 +149,30 @@
   <string name="pimaps_key_no_connection">Keine Verbindung: Der Schlüssel ist gespeichert und wird später geprüft.</string>
   <string name="pimaps_key_requests_today">Anfragen heute: %d</string>
   <string name="pimaps_status_google_suspended">bis morgen ausgesetzt (Fehler %1$s)</string>
+  <string name="pimaps_route_alternatives_title">Alternative Routen zeigen</string>
+  <string name="pimaps_route_alternatives_summary">Bis zu zwei weitere Autorouten zur Wahl, mit Zeit, Verkehr und Entfernung. Zu Fuß und mit dem Rad: eine Route.</string>
+  <string name="pimaps_route_options_title">Routen</string>
+  <string name="pimaps_route_fastest">Schnellste</string>
+  <string name="pimaps_route_less_traffic">Weniger Verkehr</string>
+  <string name="pimaps_route_shortest">Kürzer</string>
+  <string name="pimaps_route_option_n">Route %d</string>
+  <string name="pimaps_route_minutes_short">%d Min.</string>
+  <string name="pimaps_route_hours_short">%1$d Std. %2$02d Min.</string>
+  <string name="pimaps_route_meters_short">%d m</string>
+  <string name="pimaps_route_km_short">%d km</string>
+  <string name="pimaps_route_km_decimal">%.1f km</string>
+  <string name="pimaps_route_traffic_delay">+%d Min. Verkehr</string>
+  <string name="pimaps_route_arrive_at">Ankunft %s</string>
+  <string name="pimaps_route_cd_arrival">Ankunft %s</string>
+  <string name="pimaps_route_toll">Maut</string>
+  <string name="pimaps_route_motorway">Autobahn</string>
+  <string name="pimaps_route_ferry">Fähre</string>
+  <plurals name="pimaps_route_cd_km">
+    <item quantity="one">%d Kilometer</item>
+    <item quantity="other">%d Kilometer</item>
+  </plurals>
+  <plurals name="pimaps_route_cd_traffic">
+    <item quantity="one">%d Minute Verkehr</item>
+    <item quantity="other">%d Minuten Verkehr</item>
+  </plurals>
 </resources>

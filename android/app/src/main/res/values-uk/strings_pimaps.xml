@@ -151,4 +151,34 @@
   <string name="pimaps_key_no_connection">Немає з’єднання: ключ збережено, його буде перевірено пізніше.</string>
   <string name="pimaps_key_requests_today">Запитів сьогодні: %d</string>
   <string name="pimaps_status_google_suspended">призупинено до завтра (помилка %1$s)</string>
+  <string name="pimaps_route_alternatives_title">Показувати альтернативні маршрути</string>
+  <string name="pimaps_route_alternatives_summary">До двох інших автомаршрутів на вибір, із часом, заторами й відстанню. Пішки й на велосипеді: один маршрут.</string>
+  <string name="pimaps_route_options_title">Маршрути</string>
+  <string name="pimaps_route_fastest">Найшвидший</string>
+  <string name="pimaps_route_less_traffic">Менше заторів</string>
+  <string name="pimaps_route_shortest">Коротший</string>
+  <string name="pimaps_route_option_n">Маршрут %d</string>
+  <string name="pimaps_route_minutes_short">%d хв</string>
+  <string name="pimaps_route_hours_short">%1$d год %2$02d хв</string>
+  <string name="pimaps_route_meters_short">%d м</string>
+  <string name="pimaps_route_km_short">%d км</string>
+  <string name="pimaps_route_km_decimal">%.1f км</string>
+  <string name="pimaps_route_traffic_delay">+%d хв через затори</string>
+  <string name="pimaps_route_arrive_at">Прибуття %s</string>
+  <string name="pimaps_route_cd_arrival">прибуття %s</string>
+  <string name="pimaps_route_toll">Платна</string>
+  <string name="pimaps_route_motorway">Автомагістраль</string>
+  <string name="pimaps_route_ferry">Пором</string>
+  <plurals name="pimaps_route_cd_km">
+    <item quantity="one">%d кілометр</item>
+    <item quantity="few">%d кілометри</item>
+    <item quantity="many">%d кілометрів</item>
+    <item quantity="other">%d кілометра</item>
+  </plurals>
+  <plurals name="pimaps_route_cd_traffic">
+    <item quantity="one">%d хвилина в заторах</item>
+    <item quantity="few">%d хвилини в заторах</item>
+    <item quantity="many">%d хвилин у заторах</item>
+    <item quantity="other">%d хвилини в заторах</item>
+  </plurals>
 </resources>

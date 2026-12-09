@@ -148,4 +148,28 @@
   <string name="pimaps_key_no_connection">接続なし：キーは保存され、後で確認されます。</string>
   <string name="pimaps_key_requests_today">今日のリクエスト：%d</string>
   <string name="pimaps_status_google_suspended">明日まで停止中（エラー %1$s）</string>
+  <string name="pimaps_route_alternatives_title">代替ルートを表示</string>
+  <string name="pimaps_route_alternatives_summary">時間・渋滞・距離付きで、車のルートを最大2本まで追加で選べます。徒歩と自転車は1ルート。</string>
+  <string name="pimaps_route_options_title">ルート</string>
+  <string name="pimaps_route_fastest">最速</string>
+  <string name="pimaps_route_less_traffic">渋滞が少ない</string>
+  <string name="pimaps_route_shortest">短い</string>
+  <string name="pimaps_route_option_n">ルート %d</string>
+  <string name="pimaps_route_minutes_short">%d 分</string>
+  <string name="pimaps_route_hours_short">%1$d 時間 %2$02d 分</string>
+  <string name="pimaps_route_meters_short">%d m</string>
+  <string name="pimaps_route_km_short">%d km</string>
+  <string name="pimaps_route_km_decimal">%.1f km</string>
+  <string name="pimaps_route_traffic_delay">渋滞 +%d 分</string>
+  <string name="pimaps_route_arrive_at">%s 到着</string>
+  <string name="pimaps_route_cd_arrival">%s 到着</string>
+  <string name="pimaps_route_toll">有料</string>
+  <string name="pimaps_route_motorway">高速道路</string>
+  <string name="pimaps_route_ferry">フェリー</string>
+  <plurals name="pimaps_route_cd_km">
+    <item quantity="other">%d キロメートル</item>
+  </plurals>
+  <plurals name="pimaps_route_cd_traffic">
+    <item quantity="other">%d 分の渋滞</item>
+  </plurals>
 </resources>

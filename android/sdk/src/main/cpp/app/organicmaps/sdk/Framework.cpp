@@ -1918,6 +1918,129 @@ JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeSetExternalTraff
   frm()->GetRoutingManager().RoutingSession().SetExternalTraffic(std::move(spans), primary == JNI_TRUE);
 }
 
+// PiMaps (alternative routes) ---------------------------------------------------------------------------------------
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeSetAlternativesEnabled(JNIEnv *, jclass,
+                                                                                    jboolean enabled)
+{
+  frm()->GetRoutingManager().SetAlternativesEnabled(enabled == JNI_TRUE);
+}
+
+// Per option, kRouteOptionFields values: time s, length m, traffic delay s, toll, motorway, ferry, labels (bits).
+JNIEXPORT jdoubleArray JNICALL Java_app_organicmaps_sdk_Framework_nativeGetRouteOptions(JNIEnv * env, jclass)
+{
+  auto const & options = frm()->GetRoutingManager().RoutingSession().GetRouteOptions();
+  std::vector<jdouble> values;
+  values.reserve(options.size() * 7);
+  for (auto const & o : options)
+  {
+    values.push_back(o.m_timeSec);
+    values.push_back(o.m_lengthM);
+    values.push_back(o.m_trafficDelaySec);
+    values.push_back(o.m_toll ? 1.0 : 0.0);
+    values.push_back(o.m_motorway ? 1.0 : 0.0);
+    values.push_back(o.m_ferry ? 1.0 : 0.0);
+    values.push_back(static_cast<jdouble>(o.m_labels));
+  }
+  jdoubleArray result = env->NewDoubleArray(static_cast<jsize>(values.size()));
+  if (!values.empty())
+    env->SetDoubleArrayRegion(result, 0, static_cast<jsize>(values.size()), values.data());
+  return result;
+}
+
+JNIEXPORT jint JNICALL Java_app_organicmaps_sdk_Framework_nativeGetSelectedRouteOption(JNIEnv *, jclass)
+{
+  return static_cast<jint>(frm()->GetRoutingManager().RoutingSession().GetSelectedRouteOption());
+}
+
+JNIEXPORT jboolean JNICALL Java_app_organicmaps_sdk_Framework_nativeSelectRouteOption(JNIEnv *, jclass, jint index)
+{
+  if (index < 0)
+    return JNI_FALSE;
+  return frm()->GetRoutingManager().RoutingSession().SelectRouteOption(static_cast<size_t>(index)) ? JNI_TRUE
+                                                                                                    : JNI_FALSE;
+}
+
+// lat,lon pairs of option |index|'s line, every |step|-th point plus the last one (for the Google request).
+JNIEXPORT jdoubleArray JNICALL Java_app_organicmaps_sdk_Framework_nativeGetRouteOptionPoints(JNIEnv * env, jclass,
+                                                                                         jint index)
+{
+  auto const & options = frm()->GetRoutingManager().RoutingSession().GetRouteOptions();
+  std::vector<jdouble> values;
+  if (index >= 0 && static_cast<size_t>(index) < options.size())
+  {
+    auto const & points = options[static_cast<size_t>(index)].m_route->GetPoly().GetPoints();
+    for (auto const & p : points)
+    {
+      auto const ll = mercator::ToLatLon(p);
+      values.push_back(ll.m_lat);
+      values.push_back(ll.m_lon);
+    }
+  }
+  jdoubleArray result = env->NewDoubleArray(static_cast<jsize>(values.size()));
+  if (!values.empty())
+    env->SetDoubleArrayRegion(result, 0, static_cast<jsize>(values.size()), values.data());
+  return result;
+}
+
+// Google's traffic for option |index|, same arrays as nativeSetExternalTraffic.
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeSetRouteOptionTraffic(JNIEnv * env, jclass,
+                                                                                   jint index, jdoubleArray latLons,
+                                                                                   jintArray counts,
+                                                                                   jintArray groups)
+{
+  if (index < 0)
+    return;
+  jsize const n = env->GetArrayLength(counts);
+  if (env->GetArrayLength(groups) != n)
+    return;
+  jsize const coords = env->GetArrayLength(latLons);
+  std::vector<jint> c(n), g(n);
+  std::vector<jdouble> ll(coords);
+  if (n > 0)
+  {
+    env->GetIntArrayRegion(counts, 0, n, c.data());
+    env->GetIntArrayRegion(groups, 0, n, g.data());
+  }
+  if (coords > 0)
+    env->GetDoubleArrayRegion(latLons, 0, coords, ll.data());
+  std::vector<routing::RoutingSession::ExternalTrafficSpan> spans;
+  size_t pos = 0;
+  for (jsize i = 0; i < n; ++i)
+  {
+    if (c[i] < 0 || pos + 2 * static_cast<size_t>(c[i]) > ll.size())
+      return;
+    if (g[i] < 0 || g[i] > static_cast<jint>(traffic::SpeedGroup::TempBlock))
+    {
+      pos += 2 * static_cast<size_t>(c[i]);
+      continue;
+    }
+    routing::RoutingSession::ExternalTrafficSpan span;
+    span.m_group = static_cast<traffic::SpeedGroup>(g[i]);
+    for (jint k = 0; k < c[i]; ++k, pos += 2)
+      span.m_points.push_back(mercator::FromLatLon(ll[pos], ll[pos + 1]));
+    spans.push_back(std::move(span));
+  }
+  frm()->GetRoutingManager().RoutingSession().SetRouteOptionTraffic(static_cast<size_t>(index), std::move(spans));
+}
+
+// |listener| is a Runnable, run on the gui thread when the options change.
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeSetRouteOptionsListener(JNIEnv * env, jclass,
+                                                                                    jobject listener)
+{
+  if (listener == nullptr)
+  {
+    frm()->GetRoutingManager().SetRouteOptionsListener(nullptr);
+    return;
+  }
+  auto const ref = jni::make_global_ref(listener);
+  frm()->GetRoutingManager().SetRouteOptionsListener([ref]()
+  {
+    JNIEnv * env = jni::GetEnv();
+    jmethodID const run = jni::GetMethodID(env, *ref, "run", "()V");
+    env->CallVoidMethod(*ref, run);
+  });
+}
+
 // PiMaps: incident marks (TomTom + own reports). kinds[] use pimaps::IncidentKind values.
 JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeSetIncidents(JNIEnv * env, jclass, jdoubleArray lats,
                                                                           jdoubleArray lons, jintArray kinds)

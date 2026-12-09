@@ -149,4 +149,30 @@
   <string name="pimaps_key_no_connection">Sem conexão: a chave foi salva e será verificada mais tarde.</string>
   <string name="pimaps_key_requests_today">Solicitações hoje: %d</string>
   <string name="pimaps_status_google_suspended">suspenso até amanhã (erro %1$s)</string>
+  <string name="pimaps_route_alternatives_title">Mostrar rotas alternativas</string>
+  <string name="pimaps_route_alternatives_summary">Até duas outras rotas de carro para escolher, com tempo, trânsito e distância. A pé e de bicicleta: uma rota.</string>
+  <string name="pimaps_route_options_title">Rotas</string>
+  <string name="pimaps_route_fastest">Mais rápida</string>
+  <string name="pimaps_route_less_traffic">Menos trânsito</string>
+  <string name="pimaps_route_shortest">Mais curta</string>
+  <string name="pimaps_route_option_n">Rota %d</string>
+  <string name="pimaps_route_minutes_short">%d min</string>
+  <string name="pimaps_route_hours_short">%1$d h %2$02d min</string>
+  <string name="pimaps_route_meters_short">%d m</string>
+  <string name="pimaps_route_km_short">%d km</string>
+  <string name="pimaps_route_km_decimal">%.1f km</string>
+  <string name="pimaps_route_traffic_delay">+%d min de trânsito</string>
+  <string name="pimaps_route_arrive_at">Chegada %s</string>
+  <string name="pimaps_route_cd_arrival">chegada %s</string>
+  <string name="pimaps_route_toll">Pedágio</string>
+  <string name="pimaps_route_motorway">Rodovia</string>
+  <string name="pimaps_route_ferry">Balsa</string>
+  <plurals name="pimaps_route_cd_km">
+    <item quantity="one">%d quilômetro</item>
+    <item quantity="other">%d quilômetros</item>
+  </plurals>
+  <plurals name="pimaps_route_cd_traffic">
+    <item quantity="one">%d minuto de trânsito</item>
+    <item quantity="other">%d minutos de trânsito</item>
+  </plurals>
 </resources>

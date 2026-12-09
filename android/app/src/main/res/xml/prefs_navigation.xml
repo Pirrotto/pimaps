@@ -63,6 +63,15 @@
     android:widgetLayout="@layout/preference_switch"
     app:icon="@drawable/ic_pimaps_set_speed_alert"
     app:singleLineTitle="false" />
+  <!-- PiMaps (alternative routes): up to two other car routes in the preview (PiMapsRouteOptions). -->
+  <SwitchPreferenceCompat
+    android:key="@string/pref_pimaps_route_alternatives"
+    android:defaultValue="true"
+    android:title="@string/pimaps_route_alternatives_title"
+    android:summary="@string/pimaps_route_alternatives_summary"
+    android:widgetLayout="@layout/preference_switch"
+    app:icon="@drawable/ic_pimaps_set_reroute"
+    app:singleLineTitle="false" />
   <!-- PiMaps: opens the guided TomTom key screen (PiMapsTomTomKeyDialog). -->
   <Preference
     android:key="@string/pref_tomtom_api_key"

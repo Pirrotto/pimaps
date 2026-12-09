@@ -362,6 +362,48 @@ public final class PiMapsGoogleTraffic
   @NonNull
   private Result fetch(@NonNull Context ctx, double oLat, double oLon, double dLat, double dLon)
   {
+    return fetch(ctx, oLat, oLon, dLat, dLon, null);
+  }
+
+  /**
+   * PiMaps (alternative routes): one request for route option |index| of the preview, from its first to its last
+   * point, through |via| (lat, lon) when given, so Google answers for that way. Only with Google on, accepted and
+   * not suspended; errors count towards the suspension like the others.
+   */
+  @MainThread
+  public void fetchForRouteOption(@NonNull Context ctx, int index, @NonNull double[] points, @Nullable double[] via)
+  {
+    if (!isEnabled(ctx) || isSuspended(ctx) || points.length < 4)
+      return;
+    final Context app = ctx.getApplicationContext();
+    mAppContext = app;
+    final int generation = mGeneration;
+    final int n = points.length;
+    mExecutor.execute(() -> {
+      final Result r = fetch(app, points[0], points[1], points[n - 2], points[n - 1], via);
+      r.generation = generation;
+      mMain.post(() -> onRouteOptionResult(index, r));
+    });
+  }
+
+  @MainThread
+  private void onRouteOptionResult(int index, @NonNull Result r)
+  {
+    if (r.generation != mGeneration || mAppContext == null || !isEnabled(mAppContext))
+      return;
+    Logger.i(TAG, "Google traffic for route option " + index + ": " + (r.ok ? "" : "failed, ") + r.status);
+    if (r.ok)
+      PreferenceManager.getDefaultSharedPreferences(mAppContext).edit().remove(PREF_FAILS).apply();
+    else if (r.serverError)
+      countServerError(mAppContext, r.status);
+    if (r.ok && !RoutingController.get().isNavigating())
+      Framework.nativeSetRouteOptionTraffic(index, r.latLons, r.counts, r.groups);
+  }
+
+  @NonNull
+  private Result fetch(@NonNull Context ctx, double oLat, double oLon, double dLat, double dLon,
+                       @Nullable double[] via)
+  {
     final Result r = new Result();
     try
     {
@@ -378,7 +420,13 @@ public final class PiMapsGoogleTraffic
         request(ctx, WARM_URL, true);
         mWarmed = true;
       }
-      final String pb = DIRECTIONS_PB.replace("{OLAT}", fmt(oLat))
+      // A via point is one more waypoint between origin and destination.
+      final String template = via == null || via.length < 2
+                                ? DIRECTIONS_PB
+                                : DIRECTIONS_PB.replace("!6e2!1m4!3m2!3d{DLAT}",
+                                                        "!6e2!1m4!3m2!3d" + fmt(via[0]) + "!4d" + fmt(via[1])
+                                                            + "!6e2!1m4!3m2!3d{DLAT}");
+      final String pb = template.replace("{OLAT}", fmt(oLat))
                             .replace("{OLNG}", fmt(oLon))
                             .replace("{DLAT}", fmt(dLat))
                             .replace("{DLNG}", fmt(dLon))

@@ -148,4 +148,28 @@
   <string name="pimaps_key_no_connection">无网络连接：密钥已保存，稍后验证。</string>
   <string name="pimaps_key_requests_today">今日请求：%d</string>
   <string name="pimaps_status_google_suspended">已暂停至明天（错误 %1$s）</string>
+  <string name="pimaps_route_alternatives_title">显示备选路线</string>
+  <string name="pimaps_route_alternatives_summary">最多再提供两条驾车路线供选择，附时间、路况和距离。步行和骑行：一条路线。</string>
+  <string name="pimaps_route_options_title">路线</string>
+  <string name="pimaps_route_fastest">最快</string>
+  <string name="pimaps_route_less_traffic">拥堵较少</string>
+  <string name="pimaps_route_shortest">较短</string>
+  <string name="pimaps_route_option_n">路线 %d</string>
+  <string name="pimaps_route_minutes_short">%d 分钟</string>
+  <string name="pimaps_route_hours_short">%1$d 小时 %2$02d 分</string>
+  <string name="pimaps_route_meters_short">%d 米</string>
+  <string name="pimaps_route_km_short">%d 公里</string>
+  <string name="pimaps_route_km_decimal">%.1f 公里</string>
+  <string name="pimaps_route_traffic_delay">路况 +%d 分钟</string>
+  <string name="pimaps_route_arrive_at">%s 到达</string>
+  <string name="pimaps_route_cd_arrival">%s 到达</string>
+  <string name="pimaps_route_toll">收费</string>
+  <string name="pimaps_route_motorway">高速公路</string>
+  <string name="pimaps_route_ferry">轮渡</string>
+  <plurals name="pimaps_route_cd_km">
+    <item quantity="other">%d 公里</item>
+  </plurals>
+  <plurals name="pimaps_route_cd_traffic">
+    <item quantity="other">%d 分钟拥堵</item>
+  </plurals>
 </resources>

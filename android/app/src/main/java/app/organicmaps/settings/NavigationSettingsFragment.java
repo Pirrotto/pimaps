@@ -91,6 +91,11 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
       // Stays off until "Accept".
       return false;
     });
+    final Preference alternatives = getPreference(getString(R.string.pref_pimaps_route_alternatives));
+    alternatives.setOnPreferenceChangeListener((p, value) -> {
+      app.organicmaps.routing.PiMapsRouteOptions.get().onSettingChanged((Boolean) value);
+      return true;
+    });
     final Preference enforcement = getPreference(getString(R.string.pref_pimaps_enforcement_alerts));
     enforcement.setOnPreferenceChangeListener((p, value) -> {
       // Redraw the pins once the new value is stored.

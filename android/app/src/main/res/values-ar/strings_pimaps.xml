@@ -153,4 +153,38 @@
   <string name="pimaps_key_no_connection">لا يوجد اتصال: تم حفظ المفتاح وسيُتحقق منه لاحقًا.</string>
   <string name="pimaps_key_requests_today">طلبات اليوم: %d</string>
   <string name="pimaps_status_google_suspended">متوقف حتى الغد (خطأ %1$s)</string>
+  <string name="pimaps_route_alternatives_title">إظهار مسارات بديلة</string>
+  <string name="pimaps_route_alternatives_summary">حتى مساران آخران بالسيارة للاختيار بينها، مع الوقت والزحام والمسافة. سيرًا وبالدراجة: مسار واحد.</string>
+  <string name="pimaps_route_options_title">المسارات</string>
+  <string name="pimaps_route_fastest">الأسرع</string>
+  <string name="pimaps_route_less_traffic">زحام أقل</string>
+  <string name="pimaps_route_shortest">أقصر</string>
+  <string name="pimaps_route_option_n">المسار %d</string>
+  <string name="pimaps_route_minutes_short">%d د</string>
+  <string name="pimaps_route_hours_short">%1$d س %2$02d د</string>
+  <string name="pimaps_route_meters_short">%d م</string>
+  <string name="pimaps_route_km_short">%d كم</string>
+  <string name="pimaps_route_km_decimal">%.1f كم</string>
+  <string name="pimaps_route_traffic_delay">+%d د زحام</string>
+  <string name="pimaps_route_arrive_at">الوصول %s</string>
+  <string name="pimaps_route_cd_arrival">الوصول %s</string>
+  <string name="pimaps_route_toll">رسوم</string>
+  <string name="pimaps_route_motorway">طريق سريع</string>
+  <string name="pimaps_route_ferry">عبّارة</string>
+  <plurals name="pimaps_route_cd_km">
+    <item quantity="zero">%d كيلومتر</item>
+    <item quantity="one">%d كيلومتر</item>
+    <item quantity="two">%d كيلومتران</item>
+    <item quantity="few">%d كيلومترات</item>
+    <item quantity="many">%d كيلومترًا</item>
+    <item quantity="other">%d كيلومتر</item>
+  </plurals>
+  <plurals name="pimaps_route_cd_traffic">
+    <item quantity="zero">%d دقيقة زحام</item>
+    <item quantity="one">%d دقيقة زحام</item>
+    <item quantity="two">%d دقيقتان زحام</item>
+    <item quantity="few">%d دقائق زحام</item>
+    <item quantity="many">%d دقيقة زحام</item>
+    <item quantity="other">%d دقيقة زحام</item>
+  </plurals>
 </resources>

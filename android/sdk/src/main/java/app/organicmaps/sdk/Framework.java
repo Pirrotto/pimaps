@@ -362,6 +362,17 @@ public class Framework
    * primary: the spans replace the map (TomTom) traffic where they cover the route; TomTom stays elsewhere.
    */
   public static native void nativeSetExternalTraffic(double[] latLons, int[] counts, int[] groups, boolean primary);
+
+  // PiMaps (alternative routes): see RouteOptions, which reads these.
+  public static native void nativeSetAlternativesEnabled(boolean enabled);
+  @NonNull
+  public static native double[] nativeGetRouteOptions();
+  public static native int nativeGetSelectedRouteOption();
+  public static native boolean nativeSelectRouteOption(int index);
+  @NonNull
+  public static native double[] nativeGetRouteOptionPoints(int index);
+  public static native void nativeSetRouteOptionTraffic(int index, double[] latLons, int[] counts, int[] groups);
+  public static native void nativeSetRouteOptionsListener(@Nullable Runnable listener);
   /** PiMaps: while driving, traffic never changes the route by itself; call this when the driver says yes. */
   public static native void nativeRebuildRouteForTraffic();
   /** PiMaps (closures): the driver chose to avoid an uncertain closure; re-plan now (not throttled). */

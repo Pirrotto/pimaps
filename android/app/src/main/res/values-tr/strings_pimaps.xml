@@ -149,4 +149,30 @@
   <string name="pimaps_key_no_connection">Bağlantı yok: anahtar kaydedildi, daha sonra denetlenecek.</string>
   <string name="pimaps_key_requests_today">Bugünkü istekler: %d</string>
   <string name="pimaps_status_google_suspended">yarına kadar askıda (hata %1$s)</string>
+  <string name="pimaps_route_alternatives_title">Alternatif rotaları göster</string>
+  <string name="pimaps_route_alternatives_summary">Süre, trafik ve mesafeyle seçebileceğiniz en fazla iki araç rotası daha. Yürüyerek ve bisikletle: tek rota.</string>
+  <string name="pimaps_route_options_title">Rotalar</string>
+  <string name="pimaps_route_fastest">En hızlı</string>
+  <string name="pimaps_route_less_traffic">Daha az trafik</string>
+  <string name="pimaps_route_shortest">Daha kısa</string>
+  <string name="pimaps_route_option_n">Rota %d</string>
+  <string name="pimaps_route_minutes_short">%d dk</string>
+  <string name="pimaps_route_hours_short">%1$d sa %2$02d dk</string>
+  <string name="pimaps_route_meters_short">%d m</string>
+  <string name="pimaps_route_km_short">%d km</string>
+  <string name="pimaps_route_km_decimal">%.1f km</string>
+  <string name="pimaps_route_traffic_delay">Trafik: +%d dk</string>
+  <string name="pimaps_route_arrive_at">Varış %s</string>
+  <string name="pimaps_route_cd_arrival">varış %s</string>
+  <string name="pimaps_route_toll">Ücretli</string>
+  <string name="pimaps_route_motorway">Otoyol</string>
+  <string name="pimaps_route_ferry">Feribot</string>
+  <plurals name="pimaps_route_cd_km">
+    <item quantity="one">%d kilometre</item>
+    <item quantity="other">%d kilometre</item>
+  </plurals>
+  <plurals name="pimaps_route_cd_traffic">
+    <item quantity="one">%d dakika trafik</item>
+    <item quantity="other">%d dakika trafik</item>
+  </plurals>
 </resources>

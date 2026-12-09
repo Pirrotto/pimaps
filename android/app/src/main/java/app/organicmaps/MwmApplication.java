@@ -167,6 +167,8 @@ public class MwmApplication extends Application implements Application.ActivityL
     return mOrganicMaps.init(() -> {
       ThemeSwitcher.INSTANCE.initialize(this);
       ThemeSwitcher.INSTANCE.restart(false);
+      // PiMaps (alternative routes): the setting to the core, the options to the app.
+      app.organicmaps.routing.PiMapsRouteOptions.get().init(this);
       ProcessLifecycleOwner.get().getLifecycle().addObserver(mProcessLifecycleObserver);
       onComplete.run();
     });

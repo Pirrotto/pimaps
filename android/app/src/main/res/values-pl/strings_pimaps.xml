@@ -151,4 +151,34 @@
   <string name="pimaps_key_no_connection">Brak połączenia: klucz został zapisany i zostanie sprawdzony później.</string>
   <string name="pimaps_key_requests_today">Zapytania dzisiaj: %d</string>
   <string name="pimaps_status_google_suspended">wstrzymane do jutra (błąd %1$s)</string>
+  <string name="pimaps_route_alternatives_title">Pokazuj trasy alternatywne</string>
+  <string name="pimaps_route_alternatives_summary">Do dwóch innych tras samochodowych do wyboru, z czasem, ruchem i odległością. Pieszo i rowerem: jedna trasa.</string>
+  <string name="pimaps_route_options_title">Trasy</string>
+  <string name="pimaps_route_fastest">Najszybsza</string>
+  <string name="pimaps_route_less_traffic">Mniejszy ruch</string>
+  <string name="pimaps_route_shortest">Krótsza</string>
+  <string name="pimaps_route_option_n">Trasa %d</string>
+  <string name="pimaps_route_minutes_short">%d min</string>
+  <string name="pimaps_route_hours_short">%1$d godz. %2$02d min</string>
+  <string name="pimaps_route_meters_short">%d m</string>
+  <string name="pimaps_route_km_short">%d km</string>
+  <string name="pimaps_route_km_decimal">%.1f km</string>
+  <string name="pimaps_route_traffic_delay">+%d min przez ruch</string>
+  <string name="pimaps_route_arrive_at">Przyjazd %s</string>
+  <string name="pimaps_route_cd_arrival">przyjazd %s</string>
+  <string name="pimaps_route_toll">Płatna</string>
+  <string name="pimaps_route_motorway">Autostrada</string>
+  <string name="pimaps_route_ferry">Prom</string>
+  <plurals name="pimaps_route_cd_km">
+    <item quantity="one">%d kilometr</item>
+    <item quantity="few">%d kilometry</item>
+    <item quantity="many">%d kilometrów</item>
+    <item quantity="other">%d kilometra</item>
+  </plurals>
+  <plurals name="pimaps_route_cd_traffic">
+    <item quantity="one">%d minuta w korku</item>
+    <item quantity="few">%d minuty w korku</item>
+    <item quantity="many">%d minut w korku</item>
+    <item quantity="other">%d minuty w korku</item>
+  </plurals>
 </resources>
