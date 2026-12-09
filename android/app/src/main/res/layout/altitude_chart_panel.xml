@@ -15,6 +15,17 @@
   android:orientation="vertical"
   tools:showIn="@layout/fragment_routing">
 
+  <!-- PiMaps (alternative routes): one glass card per route, filled by PiMapsRouteOptionsView. -->
+  <androidx.recyclerview.widget.RecyclerView
+    android:id="@+id/pimaps_route_options"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipToPadding="false"
+    android:orientation="horizontal"
+    android:overScrollMode="never"
+    android:visibility="gone"
+    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
   <LinearLayout
     android:id="@+id/time_elevation_line"
     android:layout_width="match_parent"

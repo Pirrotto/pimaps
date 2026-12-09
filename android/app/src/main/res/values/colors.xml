@@ -170,6 +170,8 @@
   <!-- PiMaps traffic delay chip -->
   <color name="pimaps_delay_bg">#FCEBEB</color>
   <color name="pimaps_delay_text">#A32D2D</color>
+  <color name="pimaps_delay_amber">#9A5B00</color> <!-- PiMaps (alternative routes): 5-15 min of traffic -->
+  <color name="pimaps_glass_opaque">#FFFFFFFF</color> <!-- PiMaps: glass surfaces in Eco mode -->
   <color name="pimaps_nav_green">#1A6B51</color> <!-- PiMaps: navigation banner -->
   <color name="pimaps_glass">#F2FFFFFF</color> <!-- PiMaps: translucent floating surfaces -->
   <color name="pimaps_glass_stroke">#1F000000</color>

@@ -186,4 +186,7 @@
 
   <dimen name="routing_toolbar_button">40dp</dimen>
   <dimen name="bookmark_category_margin_start">56dp</dimen>
+  <!-- PiMaps (alternative routes): route card outline -->
+  <dimen name="pimaps_route_card_stroke">1dp</dimen>
+  <dimen name="pimaps_route_card_stroke_selected">2dp</dimen>
 </resources>

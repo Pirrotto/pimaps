@@ -160,8 +160,12 @@ public final class PiMapsRouteOptions
     final List<Option> options = new ArrayList<>();
     for (int at = 0, i = 0; at + FIELDS <= v.length; at += FIELDS, i++)
       options.add(new Option(i, v, at));
+    final int previous = mSelected;
     mOptions = Collections.unmodifiableList(options);
     mSelected = options.isEmpty() ? 0 : Math.min(Framework.nativeGetSelectedRouteOption(), options.size() - 1);
+    // Another route is now the previewed one: what the app read from the old one is refreshed.
+    if (!options.isEmpty() && previous != mSelected)
+      app.organicmaps.sdk.routing.RoutingController.get().onRouteOptionSelected();
     if (options.size() < 2)
       mGoogleAsked.clear();
     else

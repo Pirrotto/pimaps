@@ -64,6 +64,17 @@
       tools:text="5 h 55 min • 1555km"
       tools:visibility="visible" />
 
+    <!-- PiMaps (alternative routes): in landscape the route cards take the place of the time line. -->
+    <androidx.recyclerview.widget.RecyclerView
+      android:id="@+id/pimaps_route_options"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:clipToPadding="false"
+      android:orientation="horizontal"
+      android:overScrollMode="never"
+      android:visibility="gone"
+      app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
     <com.google.android.material.button.MaterialButton
       android:id="@+id/btn__manage_route"
       style="@style/Widget.Material3.Button.TextButton"

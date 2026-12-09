@@ -157,6 +157,18 @@ public class RoutingController
       mContainer.onBuiltRoute();
   }
 
+  /**
+   * PiMaps (alternative routes): the previewed route was replaced by another option (no new build): refresh what
+   * was read from the old one (time, distance, geometry for Android Auto).
+   */
+  public void onRouteOptionSelected()
+  {
+    if (!isPlanning() || mBuildState != BuildState.BUILT)
+      return;
+    updateCachedRoutingInfo(Framework.nativeGetRouteFollowingInfo());
+    updateRouteGeometry();
+  }
+
   private void updateRouteGeometry()
   {
     mRouteGeometry = RouteGeometry.from(mRouteGeometry.mRevision + 1,

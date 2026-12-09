@@ -17,11 +17,13 @@ import androidx.car.app.model.DistanceSpan;
 import androidx.car.app.model.DurationSpan;
 import androidx.car.app.model.ForegroundCarColorSpan;
 import androidx.car.app.model.Header;
+import androidx.car.app.model.ItemList;
 import androidx.car.app.model.Pane;
 import androidx.car.app.model.PaneTemplate;
 import androidx.car.app.model.Row;
 import androidx.car.app.model.Template;
 import androidx.car.app.navigation.model.MapWithContentTemplate;
+import androidx.car.app.navigation.model.RoutePreviewNavigationTemplate;
 import androidx.core.graphics.drawable.IconCompat;
 import androidx.lifecycle.LifecycleOwner;
 import app.organicmaps.MwmApplication;
@@ -34,6 +36,7 @@ import app.organicmaps.car.util.Colors;
 import app.organicmaps.car.util.OnBackPressedCallback;
 import app.organicmaps.car.util.RoutingHelpers;
 import app.organicmaps.car.util.UiHelpers;
+import app.organicmaps.routing.PiMapsRouteOptions;
 import app.organicmaps.routing.ResultCodesHelper;
 import app.organicmaps.sdk.Framework;
 import app.organicmaps.sdk.Router;
@@ -42,6 +45,7 @@ import app.organicmaps.sdk.bookmarks.data.Metadata;
 import app.organicmaps.sdk.routing.RoutingController;
 import app.organicmaps.sdk.routing.RoutingInfo;
 import app.organicmaps.sdk.util.Config;
+import java.util.List;
 import java.util.Objects;
 
 public class PlaceScreen extends BaseMapScreen implements OnBackPressedCallback.Callback, RoutingController.Container
@@ -59,6 +63,8 @@ public class PlaceScreen extends BaseMapScreen implements OnBackPressedCallback.
 
   @NonNull
   private final OnBackPressedCallback mOnBackPressedCallback;
+  /** PiMaps (alternative routes): redraw when the route options change (new one, selection). */
+  private final PiMapsRouteOptions.Listener mRouteOptionsListener = (options, selected) -> invalidate();
 
   private PlaceScreen(@NonNull Builder builder)
   {
@@ -72,6 +78,9 @@ public class PlaceScreen extends BaseMapScreen implements OnBackPressedCallback.
   @Override
   protected Template onGetTemplateImpl()
   {
+    // PiMaps (alternative routes): with more than one route, the car's own route preview list.
+    if (!mAddStopMode && !mIsBuildError && PiMapsRouteOptions.get().hasChoice())
+      return createRouteOptionsTemplate();
     final MapWithContentTemplate.Builder builder = new MapWithContentTemplate.Builder();
     builder.setMapController(UiHelpers.createMapController(getCarContext(), getSurfaceRenderer()));
     builder.setActionStrip(UiHelpers.createSettingsActionStrip(this, getSurfaceRenderer()));
@@ -126,7 +135,64 @@ public class PlaceScreen extends BaseMapScreen implements OnBackPressedCallback.
   {
     super.onResume(owner);
     if (!mAddStopMode)
+    {
       mRoutingController.attach(this);
+      PiMapsRouteOptions.get().addListener(mRouteOptionsListener);
+    }
+  }
+
+  @Override
+  public void onPause(@NonNull LifecycleOwner owner)
+  {
+    super.onPause(owner);
+    PiMapsRouteOptions.get().removeListener(mRouteOptionsListener);
+  }
+
+  /**
+   * PiMaps (alternative routes): up to 3 routes, each row with its label, time and arrival, and length. Choosing a
+   * row shows that route on the car's map; "Start" drives it. Short texts only.
+   */
+  @NonNull
+  private Template createRouteOptionsTemplate()
+  {
+    final CarContext ctx = getCarContext();
+    final PiMapsRouteOptions options = PiMapsRouteOptions.get();
+    final List<PiMapsRouteOptions.Option> list = options.getOptions();
+    final ItemList.Builder items = new ItemList.Builder();
+    for (int i = 0; i < list.size() && i < 3; i++)
+    {
+      final PiMapsRouteOptions.Option o = list.get(i);
+      final String label = PiMapsRouteOptions.label(ctx, o);
+      items.addItem(new Row.Builder()
+                        .setTitle(label.isEmpty() ? ctx.getString(R.string.pimaps_route_option_n, i + 1) : label)
+                        .addText(PiMapsRouteOptions.duration(ctx, o.timeSec) + " · "
+                                 + ctx.getString(R.string.pimaps_route_arrive_at, PiMapsRouteOptions.arrival(ctx, o)))
+                        .addText(PiMapsRouteOptions.distance(ctx, o))
+                        .build());
+    }
+    items.setSelectedIndex(Math.min(options.getSelected(), Math.min(list.size(), 3) - 1));
+    items.setOnSelectedListener(options::select);
+
+    final RoutePreviewNavigationTemplate.Builder builder = new RoutePreviewNavigationTemplate.Builder();
+    if (ctx.getCarAppApiLevel() >= 7)
+      builder.setHeader(createHeader());
+    else
+    {
+      getCarContext().getOnBackPressedDispatcher().addCallback(this, mOnBackPressedCallback);
+      builder.setHeaderAction(Action.BACK);
+      builder.setTitle(mMapObject != null ? mMapObject.getTitle() : ctx.getString(R.string.pimaps_route_options_title));
+    }
+    builder.setItemList(items.build());
+    builder.setNavigateAction(new Action.Builder()
+                                  .setTitle(ctx.getString(R.string.p2p_start))
+                                  .setOnClickListener(() -> {
+                                    Config.acceptRoutingDisclaimer();
+                                    mRoutingController.start();
+                                  })
+                                  .build());
+    builder.setActionStrip(UiHelpers.createSettingsActionStrip(this, getSurfaceRenderer()));
+    builder.setMapActionStrip(UiHelpers.createMapActionStrip(ctx, getSurfaceRenderer()));
+    return builder.build();
   }
 
   @Override
