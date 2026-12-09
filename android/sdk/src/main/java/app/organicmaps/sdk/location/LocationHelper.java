@@ -94,6 +94,12 @@ public class LocationHelper implements BaseLocationProvider.Listener
   // PiMaps (tunnels): an estimated position was sent since the last real fix (also once the estimate stopped at its
   // limit), and how far it went; the first real fix then goes to the core as a tunnel exit.
   private boolean mEstimatedSinceRealFix;
+  private double mTunnelLengthM;
+  // PiMaps: positions dropped since the last summary line.
+  private static final long DROPPED_SUMMARY_MS = 60_000;
+  private long mDroppedSummaryAtMs;
+  private int mDroppedOtherSource;
+  private int mDroppedDuplicates;
   private double mEstimatedSinceRealFixM;
   // PiMaps (closures): the core was told positions are estimated; cleared at the next real fix (not when the
   // estimate stops), so the stretch covered without GPS never counts as driven through.
@@ -296,7 +302,9 @@ public class LocationHelper implements BaseLocationProvider.Listener
     }
     if (mCurrentProvider != null && !mCurrentProvider.equals(location.getProvider()))
     {
-      Logger.d(TAG, "REJECTED: provider = " + mLocationProvider.getClass().getSimpleName() + " location = " + location);
+      // PiMaps: counted, and summed up once a minute (one line per position filled the log).
+      mDroppedOtherSource++;
+      logDroppedSummary();
       return;
     }
 
@@ -313,7 +321,8 @@ public class LocationHelper implements BaseLocationProvider.Listener
                               && location.getLongitude() == mSavedLocation.getLongitude();
       if (isExactDuplicate)
       {
-        Logger.d(TAG, "Rejected exact duplicate: " + location);
+        mDroppedDuplicates++;
+        logDroppedSummary();
         return;
       }
     }
@@ -333,7 +342,7 @@ public class LocationHelper implements BaseLocationProvider.Listener
       mEstimateReported = false;
       Framework.nativeSetEstimatedPosition(false);
     }
-    mTunnelActive = false;
+    endTunnelEstimate("GPS back");
     mTunnelDistanceM = 0;
     mTunnelLimitM = 0;
     mTunnelMaxGapMs = TUNNEL_MAX_GAP_MS;
@@ -350,6 +359,29 @@ public class LocationHelper implements BaseLocationProvider.Listener
         Logger.i(TAG, "Tunnel exit: fix not on the route behind the estimate");
     }
     notifyLocationUpdated();
+  }
+
+  /** PiMaps: one line a minute for the positions dropped (other source, exact duplicates). */
+  private void logDroppedSummary()
+  {
+    final long now = SystemClock.elapsedRealtime();
+    if (mDroppedSummaryAtMs == 0)
+      mDroppedSummaryAtMs = now;
+    if (now - mDroppedSummaryAtMs < DROPPED_SUMMARY_MS)
+      return;
+    Logger.i(TAG, "Positions dropped in the last " + Math.round((now - mDroppedSummaryAtMs) / 1000.0) + " s: "
+                      + mDroppedOtherSource + " from another source, " + mDroppedDuplicates + " duplicates");
+    mDroppedSummaryAtMs = now;
+    mDroppedOtherSource = 0;
+    mDroppedDuplicates = 0;
+  }
+
+  /** PiMaps (tunnels): the estimate stops; one line with how far it went and why. */
+  private void endTunnelEstimate(@NonNull String reason)
+  {
+    if (mTunnelActive)
+      Logger.i(TAG, "Tunnel: estimate ended, " + Math.round(mTunnelDistanceM) + " m estimated, reason: " + reason);
+    mTunnelActive = false;
   }
 
   /** PiMaps (tunnels): the car's speed from its own sensors (Android Auto), metres per second. */
@@ -393,7 +425,7 @@ public class LocationHelper implements BaseLocationProvider.Listener
     if (sinceReal > mTunnelMaxGapMs && mTunnelActive)
     {
       // Far too long without GPS: give up the estimate so coarse fixes are accepted again.
-      mTunnelActive = false;
+      endTunnelEstimate("too long");
       mTunnelGapDone = true;
       mTunnelMaxGapMs = TUNNEL_MAX_GAP_MS;
     }
@@ -424,14 +456,14 @@ public class LocationHelper implements BaseLocationProvider.Listener
       }
       // tunnel = {startM, endM, currentM} from the start of the route; the limit counts from the last fix.
       mTunnelLimitM = tunnel[1] + TUNNEL_EXIT_MARGIN_M - tunnel[2];
+      mTunnelLengthM = tunnel[1] - tunnel[0];
       mTunnelDistanceM = 0;
       mTunnelMaxGapMs = Math.max(TUNNEL_MAX_GAP_MS, (long) (mTunnelLimitM / TUNNEL_MIN_SPEED_MPS * 1000.0));
     }
     if (mTunnelDistanceM >= mTunnelLimitM)
     {
       // Past the exit plus margin: stop estimating and take whatever fix comes next.
-      Logger.d(TAG, "Tunnel estimate ended after " + Math.round(mTunnelDistanceM) + " m");
-      mTunnelActive = false;
+      endTunnelEstimate("limit reached");
       mTunnelGapDone = true;
       mTunnelMaxGapMs = TUNNEL_MAX_GAP_MS;
       return;
@@ -446,11 +478,15 @@ public class LocationHelper implements BaseLocationProvider.Listener
     // With the car's own speed there is nothing to guess. Without it, the entry speed is capped by the speed limit
     // of the road in the tunnel (+5%): cars slow down in tunnels, and the arrow ran ahead.
     float useSpeed = speed;
+    String source = carSpeed >= 0 ? "car" : "GPS";
     if (carSpeed < 0)
     {
       final double limit = Framework.nativeGetSpeedLimitAhead(TUNNEL_LIMIT_LOOKAHEAD_M);
       if (limit > 0 && limit * TUNNEL_LIMIT_MARGIN < useSpeed)
+      {
         useSpeed = (float) (limit * TUNNEL_LIMIT_MARGIN);
+        source = "limit";
+      }
     }
     final double trafficSpeed = carSpeed >= 0 ? -1 : Framework.nativeGetExpectedSpeedAhead();
     if (trafficSpeed > 0 && trafficSpeed < TUNNEL_QUEUE_RATIO * useSpeed)
@@ -471,6 +507,9 @@ public class LocationHelper implements BaseLocationProvider.Listener
     loc.setTime(System.currentTimeMillis());
     loc.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
     mTunnelDistanceM += step;
+    if (!mTunnelActive)
+      Logger.i(TAG, "Tunnel: estimate started, tunnel " + Math.round(mTunnelLengthM) + " m, speed "
+                        + Math.round(useSpeed * 3.6) + " km/h, source: " + source);
     mTunnelActive = true;
     mEstimatedSinceRealFix = true;
     mEstimatedSinceRealFixM += step;

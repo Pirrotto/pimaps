@@ -157,7 +157,9 @@ public final class Logger
 
   private static class WriteTask implements Runnable
   {
-    private static final int MAX_SIZE = 3000000;
+    // PiMaps: 5 MB, then app.log becomes app.log.1 (replacing the older one): about two long trips are kept,
+    // where recreating the file at 3 MB lost everything before the last ~40 minutes of navigation.
+    private static final int MAX_SIZE = 5_000_000;
     @NonNull
     private final String mFilePath;
     @NonNull
@@ -176,7 +178,15 @@ public final class Logger
       try
       {
         File file = new File(mFilePath);
-        if (!file.exists() || file.length() > MAX_SIZE)
+        if (file.exists() && file.length() > MAX_SIZE)
+        {
+          final File previous = new File(mFilePath + ".1");
+          if (previous.exists() && !previous.delete())
+            Log.w(TAG, "Can't delete " + previous);
+          if (!file.renameTo(previous))
+            Log.w(TAG, "Can't rotate " + file);
+        }
+        if (!file.exists())
         {
           fw = new FileWriter(file, false);
           fw.write(LogsManager.INSTANCE.getSystemInformation());

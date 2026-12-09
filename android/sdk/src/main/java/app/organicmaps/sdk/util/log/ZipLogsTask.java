@@ -123,7 +123,8 @@ class ZipLogsTask implements Runnable
   private static boolean isTextLog(@NonNull String name)
   {
     final String lower = name.toLowerCase(java.util.Locale.ROOT);
-    return lower.endsWith(".log") || lower.endsWith(".txt");
+    // PiMaps: also the rotated app.log.1.
+    return lower.endsWith(".log") || lower.endsWith(".txt") || lower.matches(".*\\.log\\.\\d+");
   }
 
   private void saveSystemLogcat(String path)
