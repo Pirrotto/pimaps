@@ -172,4 +172,8 @@
   <plurals name="pimaps_route_cd_traffic">
     <item quantity="other">%d 分钟拥堵</item>
   </plurals>
+  <string name="pimaps_car_speed_title">隧道中的车速</string>
+  <string name="pimaps_car_speed_granted">已允许：在隧道中，箭头跟随汽车的车轮速度（Android Auto）。</string>
+  <string name="pimaps_car_speed_denied">未允许：点按后将在下次连接 Android Auto 时请求。</string>
+  <string name="pimaps_car_speed_pending">PiMaps 将在下次连接 Android Auto 时请求，导航期间绝不请求。</string>
 </resources>

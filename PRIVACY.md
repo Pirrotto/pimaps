@@ -6,6 +6,7 @@
 - Your location and routes.
 - Your reports, bookmarks, Home and Work.
 - Your TomTom key (not included in the cloud backup).
+- With Android Auto, if you allow it, PiMaps reads the car's wheel speed to follow your position in tunnels. The value stays on the phone and is neither stored nor sent.
 
 ## Sent only if you turn it on
 - **TomTom** (with your key, only with traffic on): the map and route areas for traffic, the area around you for incidents.
@@ -28,6 +29,7 @@ No account, no ads, no statistics sent to PiMaps.
 - La tua posizione e i percorsi.
 - Le segnalazioni che fai, i segnalibri, Casa e Lavoro.
 - La chiave TomTom (non va nel backup sul cloud).
+- Con Android Auto, se lo permetti, PiMaps legge la velocità delle ruote dell'auto per seguire la posizione in galleria. Il dato resta sul telefono e non viene salvato né inviato.
 
 ## Parte solo se lo attivi
 - **TomTom** (con la tua chiave, solo con il traffico acceso): le zone della mappa e del percorso per il traffico, la zona intorno a te per gli incidenti.

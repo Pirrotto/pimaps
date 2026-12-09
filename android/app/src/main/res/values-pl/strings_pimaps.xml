@@ -181,4 +181,8 @@
     <item quantity="many">%d minut w korku</item>
     <item quantity="other">%d minuty w korku</item>
   </plurals>
+  <string name="pimaps_car_speed_title">Prędkość auta w tunelu</string>
+  <string name="pimaps_car_speed_granted">Dozwolone: w tunelu strzałka podąża za prędkością kół auta (Android Auto).</string>
+  <string name="pimaps_car_speed_denied">Niedozwolone: dotknij, aby prośba pojawiła się przy następnym połączeniu z Android Auto.</string>
+  <string name="pimaps_car_speed_pending">PiMaps zapyta przy następnym połączeniu z Android Auto, nigdy podczas nawigacji.</string>
 </resources>

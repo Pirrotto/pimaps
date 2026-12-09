@@ -2087,6 +2087,13 @@ JNIEXPORT jdouble JNICALL Java_app_organicmaps_sdk_Framework_nativeGetExpectedSp
   return frm()->GetRoutingManager().RoutingSession().GetExpectedSpeedAheadMps();
 }
 
+// PiMaps (tunnels): speed limit of the route at or ahead of the position, m/s, -1 when unknown.
+JNIEXPORT jdouble JNICALL Java_app_organicmaps_sdk_Framework_nativeGetSpeedLimitAhead(JNIEnv *, jclass,
+                                                                                    jdouble maxAheadM)
+{
+  return frm()->GetRoutingManager().RoutingSession().GetSpeedLimitAheadMps(maxAheadM);
+}
+
 // PiMaps (tunnels): first real fix after a dead-reckoning estimate.
 JNIEXPORT jdouble JNICALL Java_app_organicmaps_sdk_Framework_nativeOnTunnelExit(JNIEnv *, jclass, jdouble lat,
                                                                              jdouble lon, jfloat accuracy,

@@ -184,4 +184,9 @@
     <item quantity="one">%d minute of traffic</item>
     <item quantity="other">%d minutes of traffic</item>
   </plurals>
+  <!-- PiMaps (tunnels): car speed permission -->
+  <string name="pimaps_car_speed_title">Car speed in tunnels</string>
+  <string name="pimaps_car_speed_granted">Allowed: in tunnels the arrow follows the car\'s wheel speed (Android Auto).</string>
+  <string name="pimaps_car_speed_denied">Not allowed: tap to be asked at the next Android Auto connection.</string>
+  <string name="pimaps_car_speed_pending">PiMaps will ask at the next Android Auto connection, never while navigating.</string>
 </resources>

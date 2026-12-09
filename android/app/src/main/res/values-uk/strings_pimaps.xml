@@ -181,4 +181,8 @@
     <item quantity="many">%d хвилин у заторах</item>
     <item quantity="other">%d хвилини в заторах</item>
   </plurals>
+  <string name="pimaps_car_speed_title">Швидкість авто в тунелі</string>
+  <string name="pimaps_car_speed_granted">Дозволено: у тунелі стрілка стежить за швидкістю коліс авто (Android Auto).</string>
+  <string name="pimaps_car_speed_denied">Не дозволено: натисніть, щоб запит з’явився під час наступного підключення Android Auto.</string>
+  <string name="pimaps_car_speed_pending">PiMaps запитає під час наступного підключення Android Auto, ніколи під час навігації.</string>
 </resources>

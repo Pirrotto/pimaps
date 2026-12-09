@@ -91,6 +91,7 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
       // Stays off until "Accept".
       return false;
     });
+    initCarSpeedPref();
     final Preference alternatives = getPreference(getString(R.string.pref_pimaps_route_alternatives));
     alternatives.setOnPreferenceChangeListener((p, value) -> {
       app.organicmaps.routing.PiMapsRouteOptions.get().onSettingChanged((Boolean) value);
@@ -100,6 +101,24 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
     enforcement.setOnPreferenceChangeListener((p, value) -> {
       // Redraw the pins once the new value is stored.
       requireView().post(() -> app.organicmaps.routing.PiMapsIncidents.get().refreshMarks());
+      return true;
+    });
+  }
+
+  // PiMaps (tunnels): whether the car's wheel speed may be read through Android Auto; a tap asks again next time.
+  private void initCarSpeedPref()
+  {
+    final Preference pref = getPreference(getString(R.string.pref_pimaps_car_speed));
+    final boolean granted = app.organicmaps.car.util.PiMapsCarSpeed.isGranted(requireContext());
+    pref.setSummary(granted ? R.string.pimaps_car_speed_granted : R.string.pimaps_car_speed_denied);
+    pref.setOnPreferenceClickListener(p -> {
+      if (app.organicmaps.car.util.PiMapsCarSpeed.isGranted(requireContext()))
+      {
+        p.setSummary(R.string.pimaps_car_speed_granted);
+        return true;
+      }
+      app.organicmaps.car.util.PiMapsCarSpeed.askAgain(requireContext());
+      p.setSummary(R.string.pimaps_car_speed_pending);
       return true;
     });
   }

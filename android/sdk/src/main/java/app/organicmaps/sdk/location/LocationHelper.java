@@ -84,6 +84,9 @@ public class LocationHelper implements BaseLocationProvider.Listener
   private long mCarSpeedAtMs;
   // Traffic ahead slower than this share of the measured speed counts as a queue (see onTunnelTick).
   private static final double TUNNEL_QUEUE_RATIO = 0.6;
+  // Speed limit of the road ahead, plus 5%, caps the entry speed when the car's speed is unknown.
+  private static final double TUNNEL_LIMIT_MARGIN = 1.05;
+  private static final double TUNNEL_LIMIT_LOOKAHEAD_M = 200;
   // Never estimate more than this far from the last real fix: a queue in the tunnel would otherwise put the
   // position kilometres ahead of the car (early turn announcements, reroute when GPS comes back).
   private double mTunnelDistanceM;
@@ -440,8 +443,15 @@ public class LocationHelper implements BaseLocationProvider.Listener
     // The traffic speed on the road ahead replaces the measured one only for a real queue: it is the router's
     // free-flow speed times the traffic ratio, often well below what cars do (73 instead of 92 km/h), and the
     // arrow fell behind, so turns after the tunnel were announced late.
-    // With the car's own speed there is nothing to guess.
+    // With the car's own speed there is nothing to guess. Without it, the entry speed is capped by the speed limit
+    // of the road in the tunnel (+5%): cars slow down in tunnels, and the arrow ran ahead.
     float useSpeed = speed;
+    if (carSpeed < 0)
+    {
+      final double limit = Framework.nativeGetSpeedLimitAhead(TUNNEL_LIMIT_LOOKAHEAD_M);
+      if (limit > 0 && limit * TUNNEL_LIMIT_MARGIN < useSpeed)
+        useSpeed = (float) (limit * TUNNEL_LIMIT_MARGIN);
+    }
     final double trafficSpeed = carSpeed >= 0 ? -1 : Framework.nativeGetExpectedSpeedAhead();
     if (trafficSpeed > 0 && trafficSpeed < TUNNEL_QUEUE_RATIO * useSpeed)
       useSpeed = (float) trafficSpeed;

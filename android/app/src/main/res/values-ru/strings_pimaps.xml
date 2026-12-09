@@ -181,4 +181,8 @@
     <item quantity="many">%d минут в пробках</item>
     <item quantity="other">%d минуты в пробках</item>
   </plurals>
+  <string name="pimaps_car_speed_title">Скорость авто в туннеле</string>
+  <string name="pimaps_car_speed_granted">Разрешено: в туннеле стрелка следует за скоростью колёс автомобиля (Android Auto).</string>
+  <string name="pimaps_car_speed_denied">Не разрешено: нажмите, чтобы запрос появился при следующем подключении Android Auto.</string>
+  <string name="pimaps_car_speed_pending">PiMaps спросит при следующем подключении Android Auto, никогда во время навигации.</string>
 </resources>

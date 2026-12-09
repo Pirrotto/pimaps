@@ -175,4 +175,8 @@
     <item quantity="one">%d minuto de tráfico</item>
     <item quantity="other">%d minutos de tráfico</item>
   </plurals>
+  <string name="pimaps_car_speed_title">Velocidad del coche en túneles</string>
+  <string name="pimaps_car_speed_granted">Permitido: en los túneles la flecha sigue la velocidad de las ruedas del coche (Android Auto).</string>
+  <string name="pimaps_car_speed_denied">No permitido: toca para que se pida en la próxima conexión con Android Auto.</string>
+  <string name="pimaps_car_speed_pending">PiMaps lo pedirá en la próxima conexión con Android Auto, nunca durante la navegación.</string>
 </resources>

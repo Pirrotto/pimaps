@@ -396,6 +396,8 @@ public class Framework
    * PiMaps (tunnels): first real fix after an estimate of |estimatedM| metres. Returns the metres the position was
    * moved back onto the route, or -1 when the fix is not on it behind the estimate.
    */
+  /** PiMaps (tunnels): speed limit of the route at or within maxAheadM of the position, m/s; -1 when unknown. */
+  public static native double nativeGetSpeedLimitAhead(double maxAheadM);
   public static native double nativeOnTunnelExit(double lat, double lon, float accuracy, float speed, float bearing,
                                                  double estimatedM);
 

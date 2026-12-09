@@ -54,6 +54,19 @@ public final class PiMapsCarSpeed
   private final OnCarDataAvailableListener<Gyroscope> mGyroProbe = this::onGyroscopeProbe;
   private final OnCarDataAvailableListener<Accelerometer> mAccelProbe = this::onAccelerometerProbe;
 
+  /** The phone holds the car speed permission (it is granted on the phone, for Android Auto). */
+  public static boolean isGranted(@NonNull Context context)
+  {
+    return ContextCompat.checkSelfPermission(context, PERMISSION_SPEED) == PackageManager.PERMISSION_GRANTED;
+  }
+
+  /** Ask again at the next Android Auto connection (never during navigation). */
+  public static void askAgain(@NonNull Context context)
+  {
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ASKED, false).apply();
+    Logger.i(TAG, "Car speed: permission will be asked at the next Android Auto connection");
+  }
+
   public PiMapsCarSpeed(@NonNull CarContext carContext)
   {
     mCarContext = carContext;

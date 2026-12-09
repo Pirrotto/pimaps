@@ -175,4 +175,8 @@
     <item quantity="one">%d dakika trafik</item>
     <item quantity="other">%d dakika trafik</item>
   </plurals>
+  <string name="pimaps_car_speed_title">Tünelde araç hızı</string>
+  <string name="pimaps_car_speed_granted">İzin verildi: tünellerde ok, aracın tekerlek hızını izler (Android Auto).</string>
+  <string name="pimaps_car_speed_denied">İzin verilmedi: bir sonraki Android Auto bağlantısında sorulması için dokunun.</string>
+  <string name="pimaps_car_speed_pending">PiMaps bir sonraki Android Auto bağlantısında sorar, navigasyon sırasında asla.</string>
 </resources>

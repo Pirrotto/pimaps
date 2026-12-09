@@ -677,6 +677,25 @@ double RoutingSession::TrafficDelayUntilSegment(size_t endSegmentIdx) const
   return delay;
 }
 
+double RoutingSession::GetSpeedLimitAheadMps(double maxAheadM) const
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (!m_route || !m_route->IsValid())
+    return -1.0;
+  auto const & segs = m_route->GetRouteSegments();
+  double const passedM = m_route->GetCurrentDistanceFromBeginMeters();
+  for (size_t i = FirstSegmentAhead(passedM); i < segs.size(); ++i)
+  {
+    double const segStart = i > 0 ? segs[i - 1].GetDistFromBeginningMeters() : 0.0;
+    if (segStart > passedM + maxAheadM)
+      break;
+    auto const & limit = segs[i].GetSpeedLimit();
+    if (limit.IsValid() && limit.IsNumeric())
+      return measurement_utils::KmphToMps(static_cast<double>(limit.GetSpeedKmPH()));
+  }
+  return -1.0;
+}
+
 double RoutingSession::GetExpectedSpeedAheadMps() const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());

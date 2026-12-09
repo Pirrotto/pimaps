@@ -234,6 +234,9 @@ public:
 
   /// PiMaps (tunnels): expected speed on the next few hundred metres from traffic, or -1 when unknown.
   double GetExpectedSpeedAheadMps() const;
+  /// PiMaps (tunnels): speed limit (OSM maxspeed) of the route where the position is, or of the first stretch within
+  /// |maxAheadM| that has one; -1 when unknown.
+  double GetSpeedLimitAheadMps(double maxAheadM) const;
   /// PiMaps (tunnels): first real fix after a tunnel; if it is behind the estimated position, move back onto the
   /// route instead of counting it as leaving the route. Call before OnLocationPositionChanged(). It may lie as far
   /// back as max(2500 m, |estimatedM| + 300 m), |estimatedM| being the distance the estimate went since the last

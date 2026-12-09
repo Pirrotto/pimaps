@@ -72,6 +72,13 @@
     android:widgetLayout="@layout/preference_switch"
     app:icon="@drawable/ic_pimaps_set_reroute"
     app:singleLineTitle="false" />
+  <!-- PiMaps (tunnels): car speed permission for Android Auto; tap to be asked again (PiMapsCarSpeed). -->
+  <Preference
+    android:key="@string/pref_pimaps_car_speed"
+    android:persistent="false"
+    android:title="@string/pimaps_car_speed_title"
+    app:icon="@drawable/ic_pimaps_set_speed_alert"
+    app:singleLineTitle="false" />
   <!-- PiMaps: opens the guided TomTom key screen (PiMapsTomTomKeyDialog). -->
   <Preference
     android:key="@string/pref_tomtom_api_key"
