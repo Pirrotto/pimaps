@@ -416,7 +416,9 @@ Framework::Framework(FrameworkParams const & params, bool loadMaps)
       f();
     };
     m_trafficManager.RequestCorridor(std::move(polyline), fire);
-    GetPlatform().RunDelayedTask(Platform::Thread::Gui, std::chrono::seconds(3), fire);
+    // Delayed tasks are not supported on the gui thread (CHECK in Platform): wait on the background one.
+    GetPlatform().RunDelayedTask(Platform::Thread::Background, std::chrono::seconds(3),
+                                 [fire]() { GetPlatform().RunTask(Platform::Thread::Gui, fire); });
   });
 
   // Init storage with needed callback.
