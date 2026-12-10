@@ -263,9 +263,10 @@ public:
   void SetExternalTraffic(std::vector<ExternalTrafficSpan> && spans, bool primary = false);
 
   /// PiMaps (alternative routes): after the best route of a new trip (A) is delivered, up to two other routes are
-  /// looked for with the same router (penalty method: B with A's segments 1.4 times heavier, C with A's and B's),
-  /// one after the other, while the route is only previewed. Kept when they share less than 75% of their length
-  /// with each route already kept, take at most 30% longer than A and have no closure. Starting, a new
+  /// looked for with the same router (penalty method), one try after the other, while the route is only
+  /// previewed. The tries: around A's queues, the whole of what was found (harder each time), one half of A.
+  /// Kept when they share less than 75% of their length with each route already kept (90% with 2 km apart, any
+  /// share with 300 m apart and 1 min faster), take at most 30% longer than A and have no closure. Starting, a new
   /// destination or Reset() drop them. Off: nothing changes and nothing extra is computed. Car only (the caller
   /// decides). Gui thread.
   struct RouteOption
@@ -463,6 +464,8 @@ private:
   std::vector<RouteOption> m_routeOptions;
   /// Every route found for this trip, kept or not: the next alternative avoids them all.
   std::vector<std::shared_ptr<Route>> m_penaltyRoutes;
+  /// Index of the next kind of try (kAlternativeTries in the .cpp).
+  size_t m_alternativeTry = 0;
   size_t m_selectedRouteOption = 0;
   std::function<void()> m_routeOptionsChangedFn;
   std::vector<ExternalTrafficSpan> m_externalSpans;

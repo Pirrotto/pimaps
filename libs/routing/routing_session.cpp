@@ -28,6 +28,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 
 #include <utility>
 
@@ -1993,7 +1994,42 @@ double constexpr kAlternativePenalty = 1.4;
 // PiMaps: each further try penalises harder (1.4, 2.1, 2.8, 3.5): on dev-35 both tries at 1.4 came back 82-97%
 // the same as A on a 22 km trip to work, and the driver saw no choice.
 double constexpr kAlternativePenaltyStep = 0.7;
-size_t constexpr kMaxAlternativeTries = 4;
+// PiMaps (step 2): the kinds of try, in order. Jam: only A's slow stretches (plus 1 km each side) are heavy,
+// so the try looks for the way around the queue. Whole: all routes found so far, harder each time. Halves:
+// only one half of A, so a try can differ where the other one could not.
+enum class AltRecipe
+{
+  Jam,
+  Whole,
+  SecondHalf,
+  FirstHalf,
+};
+struct AltTry
+{
+  AltRecipe m_recipe;
+  double m_penalty;
+};
+AltTry constexpr kAlternativeTries[] = {{AltRecipe::Jam, 4.0},        {AltRecipe::Whole, 1.4},
+                                        {AltRecipe::Whole, 2.1},      {AltRecipe::SecondHalf, 3.0},
+                                        {AltRecipe::FirstHalf, 3.0},  {AltRecipe::Whole, 2.8}};
+double constexpr kJamMarginM = 1000.0;
+double constexpr kJamMinLengthM = 300.0;
+// A try that is this much faster than a route is a real choice even when it differs by little (a way around a
+// queue can be 1 km).
+double constexpr kFasterMinGainSec = 60.0;
+double constexpr kFasterMinDifferentM = 300.0;
+
+char const * RecipeName(AltRecipe r)
+{
+  switch (r)
+  {
+  case AltRecipe::Jam: return "around the queues";
+  case AltRecipe::Whole: return "whole route";
+  case AltRecipe::SecondHalf: return "second half";
+  case AltRecipe::FirstHalf: return "first half";
+  }
+  return "";
+}
 double constexpr kMaxSharedShare = 0.75;
 // A different stretch this long is a real choice even when the rest is shared (82% of 22 km is 4 km apart).
 double constexpr kMinDifferentM = 2000.0;
@@ -2048,23 +2084,82 @@ void RoutingSession::StartRouteOptions()
 
 void RoutingSession::RequestAlternative()
 {
-  auto penalised = std::make_shared<std::unordered_set<Segment>>();
-  for (auto const & route : m_penaltyRoutes)
-  {
-    auto const segs = RealSegments(*route);
-    penalised->insert(segs.begin(), segs.end());
-  }
-  if (penalised->empty())
+  if (m_routeOptions.empty())
     return;
-  Checkpoints checkpoints(m_checkpoints);
-  checkpoints.SetPointFrom(m_routeOptions.front().m_route->GetPoly().Front());
-  uint64_t const generation = m_routeOptionsGeneration;
-  size_t const tries = m_penaltyRoutes.size();  // A, plus the alternatives tried so far.
-  double const penalty = kAlternativePenalty + kAlternativePenaltyStep * static_cast<double>(tries - 1);
-  LOG(LINFO, ("PiMaps: looking for alternative", tries, "with penalty", penalty));
-  m_router->CalculateAlternative(checkpoints, m2::PointD::Zero(), std::move(penalised), penalty,
-                                 [this, generation](std::shared_ptr<Route> route, RouterResultCode code)
-                                 { OnAlternativeReady(generation, std::move(route), code); });
+  Route const & a = *m_routeOptions.front().m_route;
+  auto const & segs = a.GetRouteSegments();
+  double const total = a.GetTotalDistanceMeters();
+  // The next try that has something to penalise; a try with nothing (no queue on A) costs no call.
+  while (m_alternativeTry < std::size(kAlternativeTries))
+  {
+    AltTry const t = kAlternativeTries[m_alternativeTry++];
+    auto penalised = std::make_shared<std::unordered_set<Segment>>();
+    switch (t.m_recipe)
+    {
+    case AltRecipe::Whole:
+      for (auto const & route : m_penaltyRoutes)
+      {
+        auto const real = RealSegments(*route);
+        penalised->insert(real.begin(), real.end());
+      }
+      break;
+    case AltRecipe::SecondHalf:
+    case AltRecipe::FirstHalf:
+      for (size_t i = 0; i < segs.size(); ++i)
+      {
+        double const startM = i > 0 ? segs[i - 1].GetDistFromBeginningMeters() : 0.0;
+        bool const second = startM >= 0.5 * total;
+        if (segs[i].GetSegment().IsRealSegment() && second == (t.m_recipe == AltRecipe::SecondHalf))
+          penalised->insert(segs[i].GetSegment());
+      }
+      break;
+    case AltRecipe::Jam:
+    {
+      // Slow stretches of A (merged traffic, Google memory included), each widened by kJamMarginM.
+      std::vector<std::pair<double, double>> jams;
+      double slowM = 0.0;
+      for (size_t i = 0; i < segs.size(); ++i)
+      {
+        if (!IsDrawnSlowdown(segs[i].GetTraffic()))
+          continue;
+        double const startM = i > 0 ? segs[i - 1].GetDistFromBeginningMeters() : 0.0;
+        double const endM = segs[i].GetDistFromBeginningMeters();
+        slowM += endM - startM;
+        if (!jams.empty() && startM - jams.back().second <= kJamMarginM)
+          jams.back().second = endM;
+        else
+          jams.emplace_back(startM, endM);
+      }
+      if (slowM < kJamMinLengthM)
+        break;
+      for (size_t i = 0; i < segs.size(); ++i)
+      {
+        double const startM = i > 0 ? segs[i - 1].GetDistFromBeginningMeters() : 0.0;
+        double const endM = segs[i].GetDistFromBeginningMeters();
+        for (auto const & [from, to] : jams)
+        {
+          if (endM >= from - kJamMarginM && startM <= to + kJamMarginM && segs[i].GetSegment().IsRealSegment())
+          {
+            penalised->insert(segs[i].GetSegment());
+            break;
+          }
+        }
+      }
+      break;
+    }
+    }
+    if (penalised->empty())
+      continue;
+    Checkpoints checkpoints(m_checkpoints);
+    checkpoints.SetPointFrom(a.GetPoly().Front());
+    uint64_t const generation = m_routeOptionsGeneration;
+    LOG(LINFO, ("PiMaps: looking for alternative", m_alternativeTry, "(", RecipeName(t.m_recipe), ") with penalty",
+                t.m_penalty, "on", penalised->size(), "segments"));
+    m_router->CalculateAlternative(checkpoints, m2::PointD::Zero(), std::move(penalised), t.m_penalty,
+                                   [this, generation](std::shared_ptr<Route> route, RouterResultCode code)
+                                   { OnAlternativeReady(generation, std::move(route), code); });
+    return;
+  }
 }
 
 bool RoutingSession::IsRoutePreview() const
@@ -2111,8 +2206,8 @@ void RoutingSession::OnAlternativeReady(uint64_t generation, std::shared_ptr<Rou
     LabelRouteOptions();
     NotifyRouteOptions();
   }
-  // Up to kMaxAlternativeTries tries, each one harder, until there are B and C.
-  if (m_penaltyRoutes.size() < 1 + kMaxAlternativeTries && m_routeOptions.size() < kMaxRouteOptions)
+  // The next kind of try, until there are B and C or the tries run out.
+  if (m_routeOptions.size() < kMaxRouteOptions)
     RequestAlternative();
 }
 
@@ -2137,7 +2232,9 @@ bool RoutingSession::AcceptAlternative(Route const & route) const
     double const shared = SharedShare(route, RealSegments(*option.m_route));
     double const differentM = (1.0 - shared) * route.GetTotalDistanceMeters();
     bool const longDifference = shared < kMaxSharedShareLong && differentM >= kMinDifferentM;
-    if (shared >= kMaxSharedShare && !longDifference)
+    bool const faster = route.GetTotalTimeSec() + kFasterMinGainSec <= option.m_route->GetTotalTimeSec() &&
+                        differentM >= kFasterMinDifferentM;
+    if (shared >= kMaxSharedShare && !longDifference && !faster)
     {
       LOG(LINFO, ("PiMaps: alternative too similar:", shared, "shared,", static_cast<int>(differentM), "m apart"));
       return false;
@@ -2237,6 +2334,7 @@ void RoutingSession::ClearRouteOptions()
   bool const had = m_routeOptions.size() > 1;
   m_routeOptions.clear();
   m_penaltyRoutes.clear();
+  m_alternativeTry = 0;
   m_selectedRouteOption = 0;
   if (had)
     NotifyRouteOptions();
@@ -2252,6 +2350,7 @@ void RoutingSession::DropRouteOptions()
   bool const had = m_routeOptions.size() > 1;
   m_routeOptions.clear();
   m_penaltyRoutes.clear();
+  m_alternativeTry = 0;
   m_selectedRouteOption = 0;
   if (had)
     NotifyRouteOptions();
