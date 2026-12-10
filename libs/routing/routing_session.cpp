@@ -367,6 +367,13 @@ double SpeedRatio(traffic::SpeedGroup g)
   return 0.01 * traffic::kSpeedGroupThresholdPercentage[static_cast<size_t>(g)];
 }
 
+// PiMaps (A3): the router counts traffic in the time only within kTrafficFullEtaMinutes of the start of its request
+// (straight line at 60 km/h); the session uses the same rule, so delays and free-flow times match the route's times.
+bool WithinFullTraffic(m2::PointD const & from, m2::PointD const & point)
+{
+  return mercator::DistanceOnEarth(from, point) / 1000.0 * kTrafficMinutesPerKm <= kTrafficFullEtaMinutes;
+}
+
 // Slowdowns that are also drawn on the route line.
 bool IsDrawnSlowdown(traffic::SpeedGroup g)
 {
@@ -392,11 +399,14 @@ void RoutingSession::UpdateFreeFlowTimes()
   auto const & segs = m_route->GetRouteSegments();
   m_freeFlowTimeSec.reserve(segs.size());
   double prevTime = 0.0;
+  m2::PointD const start = m_route->GetPoly().Front();
   for (auto const & s : segs)
   {
     double const segTime = std::max(0.0, s.GetTimeFromBeginningSec() - prevTime);
     prevTime = s.GetTimeFromBeginningSec();
-    m_freeFlowTimeSec.push_back(segTime * SpeedRatio(s.GetTraffic()));
+    // PiMaps (A3): beyond the full-traffic distance the router's time has no traffic in it.
+    bool const withTraffic = WithinFullTraffic(start, s.GetJunction().GetPoint());
+    m_freeFlowTimeSec.push_back(withTraffic ? segTime * SpeedRatio(s.GetTraffic()) : segTime);
   }
 }
 
@@ -670,11 +680,16 @@ double RoutingSession::TrafficDelayUntilSegment(size_t endSegmentIdx) const
   double const passedM = m_route->GetCurrentDistanceFromBeginMeters();
   double delay = 0.0;
   size_t const end = std::min(endSegmentIdx, segs.size());
+  m2::PointD const here = m_route->GetFollowedPolyline().GetCurrentIter().m_pt;
   for (size_t i = FirstSegmentAhead(passedM); i < end; ++i)
   {
     auto const group = segs[i].GetTraffic();
     // Only the slowdowns drawn on the route line (G0..G3), so a red ETA always has a coloured stretch behind it.
     if (!IsDrawnSlowdown(group))
+      continue;
+    // PiMaps (A3): only queues within the full-traffic distance from here; a queue beyond counts again as the car
+    // gets closer.
+    if (!WithinFullTraffic(here, segs[i].GetJunction().GetPoint()))
       continue;
     double const freeFlow = m_freeFlowTimeSec[i];
     double segDelay = freeFlow / SpeedRatio(group) - freeFlow;
@@ -2336,11 +2351,16 @@ void RoutingSession::UpdateRouteOption(RouteOption & option) const
   {
     double time = 0.0;
     double prev = 0.0;
+    m2::PointD const start = route.GetPoly().Front();
     for (size_t i = 0; i < segs.size(); ++i)
     {
       double const segTime = std::max(0.0, segs[i].GetTimeFromBeginningSec() - prev);
       prev = segs[i].GetTimeFromBeginningSec();
-      time += segTime * SpeedRatio(option.m_builtGroups[i]) / SpeedRatio(option.m_baseGroups[i]);
+      // PiMaps (A3): traffic beyond the full-traffic distance is not in the time (see WithinFullTraffic).
+      if (WithinFullTraffic(start, segs[i].GetJunction().GetPoint()))
+        time += segTime * SpeedRatio(option.m_builtGroups[i]) / SpeedRatio(option.m_baseGroups[i]);
+      else
+        time += segTime;
     }
     option.m_timeSec = time;
   }
@@ -2359,7 +2379,7 @@ void RoutingSession::UpdateRouteOption(RouteOption & option) const
     // Only the selected route is the session's; the others are drawn with their merged groups.
     if (option.m_route != m_route)
       segs[i].SetTraffic(group);
-    if (IsDrawnSlowdown(group))
+    if (IsDrawnSlowdown(group) && WithinFullTraffic(route.GetPoly().Front(), segs[i].GetJunction().GetPoint()))
     {
       double const freeFlow = segTime * SpeedRatio(base);
       delay += freeFlow / SpeedRatio(group) - freeFlow;

@@ -7,7 +7,11 @@
 
 #include "routing_common/num_mwm_id.hpp"
 
+#include "geometry/latlon.hpp"
+#include "geometry/point2d.hpp"
+
 #include <memory>
+#include <optional>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -21,6 +25,17 @@ class TrafficCache;
 
 namespace routing
 {
+/// PiMaps (A3): a queue far ahead will most likely look different when the car gets there. Its weight in the
+/// router falls with the minutes needed to reach it: full up to 15 min, then down to 50% at 30 min and 30% at 45
+/// min, 30% beyond. Minutes are the straight-line distance from the start of the request at 60 km/h (the router
+/// does not know the time to each segment while it searches).
+double TrafficAheadWeight(double minutesAhead);
+/// PiMaps (A3): the time shown counts traffic in full, but only this far ahead: beyond it a queue says little
+/// about the moment the car arrives, and the full delay of a queue that will be gone made the ETA too late.
+double constexpr kTrafficFullEtaMinutes = 45.0;
+/// Minutes per km at the 60 km/h used for the estimate above.
+double constexpr kTrafficMinutesPerKm = 1.0;
+
 class TrafficStash final
 {
 public:
@@ -57,6 +72,10 @@ public:
   /// PiMaps: some traffic is known (TomTom tiles or Google), i.e. traffic is on. Without it, roads without data
   /// get no "normal for the hour" factor (EdgeEstimator), so traffic off costs nothing.
   bool HasTraffic() const { return !m_mwmToTraffic.empty() || !m_externalGroups.empty(); }
+  /// PiMaps (A3): start point (mercator) of the current routing request; set after the Guard, cleared with it.
+  void SetRequestStart(m2::PointD const & mercator);
+  /// Estimated minutes from the request start to |point|; nothing when no start is set.
+  std::optional<double> MinutesFromRequestStart(ms::LatLon const & point) const;
 
   /// PiMaps (closures): segments the driver went through although they were marked closed. Every router then
   /// treats them as open until the list changes; an empty list (new trip) forgets them. Any thread.
@@ -80,6 +99,7 @@ private:
     m_ignoredClosures.clear();
     m_externalGroups.clear();
     m_externalPrimary = false;
+    m_requestStart.reset();
   }
 
   traffic::TrafficCache const & m_source;
@@ -90,5 +110,6 @@ private:
   /// Copy of the outside groups taken with the traffic, same reason.
   ankerl::unordered_dense::map<Segment, traffic::SpeedGroup, std::hash<Segment>> m_externalGroups;
   bool m_externalPrimary = false;
+  std::optional<ms::LatLon> m_requestStart;
 };
 }  // namespace routing

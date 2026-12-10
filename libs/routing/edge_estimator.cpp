@@ -833,6 +833,19 @@ double CarEstimator::CalcSegmentWeight(Segment const & segment, RoadGeometry con
     // PiMaps (A2): only the weight, never the ETA.
     if (speedGroup == SpeedGroup::Unknown && purpose == Purpose::Weight && m_trafficStash->HasTraffic())
       trafficFactor = UnknownTrafficWeightFactor(road.GetHighwayType());
+    else if (speedGroup != SpeedGroup::Unknown && speedGroup != SpeedGroup::TempBlock)
+    {
+      // PiMaps (A3): a queue far ahead weighs less (closures always in full); the ETA counts it only within
+      // kTrafficFullEtaMinutes. See TrafficAheadWeight().
+      auto const minutes = m_trafficStash->MinutesFromRequestStart(road.GetPoint(segment.GetPointId(false)));
+      if (minutes)
+      {
+        if (purpose == Purpose::Weight)
+          trafficFactor = 1.0 + (trafficFactor - 1.0) * TrafficAheadWeight(*minutes);
+        else if (*minutes > kTrafficFullEtaMinutes)
+          trafficFactor = 1.0;
+      }
+    }
     result *= trafficFactor;
     // PiMaps: no extra 1.8x penalty. It compensated for coarse MAPS.ME traffic data; TomTom flow is measured
     // speed, so the speed-group factor alone gives realistic times (and a delay that can be shown to the user).

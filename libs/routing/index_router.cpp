@@ -588,6 +588,9 @@ RouterResultCode IndexRouter::DoCalculateRoute(Checkpoints const & checkpoints, 
   m_lastRoute.reset();
 
   TrafficStash::Guard guard(m_trafficStash);
+  // PiMaps (A3): queues weigh less the farther they are from where this request starts.
+  if (m_trafficStash)
+    m_trafficStash->SetRequestStart(checkpoints.GetPointFrom());
   unique_ptr<WorldGraph> graph = MakeWorldGraph();
 
   vector<Segment> segments;
@@ -1051,6 +1054,8 @@ RouterResultCode IndexRouter::AdjustRoute(Checkpoints const & checkpoints, m2::P
 {
   base::Timer timer;
   TrafficStash::Guard guard(m_trafficStash);
+  if (m_trafficStash)
+    m_trafficStash->SetRequestStart(checkpoints.GetPointFrom());  // PiMaps (A3)
   auto graph = MakeWorldGraph();
   graph->SetMode(WorldGraphMode::NoLeaps);
 

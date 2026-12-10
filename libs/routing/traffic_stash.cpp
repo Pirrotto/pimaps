@@ -6,6 +6,9 @@
 
 #include "indexer/mwm_set.hpp"
 
+#include "geometry/distance_on_sphere.hpp"
+#include "geometry/mercator.hpp"
+
 #include "platform/local_country_file.hpp"
 
 #include "base/assert.hpp"
@@ -68,6 +71,29 @@ void TrafficStash::SetIgnoredClosures(std::vector<Segment> const & segments)
 {
   std::lock_guard lock(g_ignoredClosuresMutex);
   g_ignoredClosures = segments;
+}
+
+double TrafficAheadWeight(double minutesAhead)
+{
+  if (minutesAhead <= 15.0)
+    return 1.0;
+  if (minutesAhead <= 30.0)
+    return 1.0 - 0.5 * (minutesAhead - 15.0) / 15.0;
+  if (minutesAhead <= 45.0)
+    return 0.5 - 0.2 * (minutesAhead - 30.0) / 15.0;
+  return 0.3;
+}
+
+void TrafficStash::SetRequestStart(m2::PointD const & mercator)
+{
+  m_requestStart = mercator::ToLatLon(mercator);
+}
+
+std::optional<double> TrafficStash::MinutesFromRequestStart(ms::LatLon const & point) const
+{
+  if (!m_requestStart)
+    return {};
+  return ms::DistanceOnEarth(*m_requestStart, point) / 1000.0 * kTrafficMinutesPerKm;
 }
 
 TrafficStash::TrafficStash(traffic::TrafficCache const & source, shared_ptr<NumMwmIds> numMwmIds)

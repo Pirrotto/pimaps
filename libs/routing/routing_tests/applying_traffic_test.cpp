@@ -11,6 +11,8 @@
 #include "routing/routing_session.hpp"
 #include "routing/traffic_stash.hpp"
 
+#include "geometry/mercator.hpp"
+
 #include "routing_common/car_model.hpp"
 
 #include "indexer/classificator_loader.hpp"
@@ -380,6 +382,47 @@ UNIT_TEST(PiMapsUnknownRoadNotFreeWithTrafficOn)
                           estimator->CalcSegmentWeight(noData, road, EdgeEstimator::Purpose::ETA), 1e-9,
                           ("the time shown is not changed"));
   }
+}
+
+// PiMaps (A3): the same queue 5 km and 50 km from the start of the request. Near, it weighs in full; far, about
+// 30% of the increase. The time shown counts the near one in full and the far one (beyond 45 min) not at all.
+UNIT_TEST(PiMapsQueueWeightFallsWithDistance)
+{
+  TrafficCache const cache;
+  auto const stash = MakeStash(cache);
+  auto const estimator = EdgeEstimator::Create(VehicleType::Car, 90.0 /* maxWeighSpeedKMpH */,
+                                               SpeedKMpH(10.0 /* weight */, 10.0 /* eta */), stash,
+                                               nullptr /* dataSource */, nullptr /* numMwmIds */);
+  // ~1 km of road starting 5 km and 50 km north of the start (0, 0).
+  RoadGeometry const near(true /* oneWay */, 60.0, 60.0, RoadGeometry::Points({{0.045, 0.0}, {0.054, 0.0}}));
+  RoadGeometry const far(true /* oneWay */, 60.0, 60.0, RoadGeometry::Points({{0.45, 0.0}, {0.459, 0.0}}));
+  auto const weights = [&](RoadGeometry const & road, EdgeEstimator::Purpose purpose)
+  {
+    TrafficStash::Guard guard(stash);
+    stash->SetRequestStart(mercator::FromLatLon(0.0, 0.0));
+    return estimator->CalcSegmentWeight(kSeg, road, purpose);
+  };
+
+  TrafficStash::SetExternalGroups({}, false /* primary */);
+  double const freeNear = weights(near, EdgeEstimator::Purpose::Weight);
+  double const freeFar = weights(far, EdgeEstimator::Purpose::Weight);
+  double const etaFreeNear = weights(near, EdgeEstimator::Purpose::ETA);
+  double const etaFreeFar = weights(far, EdgeEstimator::Purpose::ETA);
+
+  TrafficStash::SetExternalGroups({{kSeg, SpeedGroup::G0}}, true /* primary */);
+  double const riseNear = weights(near, EdgeEstimator::Purpose::Weight) - freeNear;
+  double const riseFar = weights(far, EdgeEstimator::Purpose::Weight) - freeFar;
+  TEST_GREATER(riseNear, 0.0, ());
+  TEST_ALMOST_EQUAL_ABS(riseFar / riseNear, 0.3, 0.02, ());
+  TEST_GREATER(weights(near, EdgeEstimator::Purpose::ETA), 2.0 * etaFreeNear, ("near: full traffic in the time"));
+  TEST_ALMOST_EQUAL_ABS(weights(far, EdgeEstimator::Purpose::ETA), etaFreeFar, 1e-9, ("far: none in the time"));
+
+  // The weight rule itself.
+  TEST_ALMOST_EQUAL_ABS(TrafficAheadWeight(10.0), 1.0, 1e-9, ());
+  TEST_ALMOST_EQUAL_ABS(TrafficAheadWeight(30.0), 0.5, 1e-9, ());
+  TEST_ALMOST_EQUAL_ABS(TrafficAheadWeight(45.0), 0.3, 1e-9, ());
+  TEST_ALMOST_EQUAL_ABS(TrafficAheadWeight(90.0), 0.3, 1e-9, ());
+  TrafficStash::SetExternalGroups({}, false /* primary */);
 }
 
 // PiMaps (alternative routes): with the best route's segments (F1, F3) 1.4 times heavier, the router takes the
