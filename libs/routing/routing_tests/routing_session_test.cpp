@@ -21,12 +21,14 @@
 #include "geometry/point_with_altitude.hpp"
 
 #include "base/logging.hpp"
+#include "base/math.hpp"
 
 #include "traffic/speed_groups.hpp"
 #include "traffic/traffic_cache.hpp"
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <initializer_list>
 #include <limits>
 #include <memory>
@@ -2142,6 +2144,51 @@ UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsCoarseFixesDoNotLeav
       rebuild = m_session->OnLocationPositionChanged(PiMapsFix(0.0027 + 0.0003 * i, 0.012 + 0.0003 * i)) ==
                 SessionState::RouteNeedsRebuild;
     TEST(rebuild, ("precise fixes off the route still start a rebuild"));
+    checkedSignal.Signal();
+  });
+  TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
+}
+
+// A roundabout of 25 m radius entered from the south; the route takes the 1st exit (east). A closure on the 2nd exit
+// (30 degrees further round) starts 13 m from the route but leaves it at once: not on the route. A closure on the
+// 1st exit runs along the route: on the route.
+UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsIncidentLineOnRoundabout)
+{
+  auto const m = [](double x, double y) { return m2::PointD(x / 111320.0, y / 111320.0); };
+  double const r = 25.0;
+  vector<m2::PointD> routePoints = {m(0, -300), m(0, -r)};
+  for (double deg : {-60.0, -30.0, 0.0})
+    routePoints.push_back(m(r * cos(deg * math::pi / 180.0), r * sin(deg * math::pi / 180.0)));
+  routePoints.push_back(m(80, 0));
+  routePoints.push_back(m(400, 0));
+  BuildPiMapsTestRoute(*this, routePoints);
+
+  TimedSignal checkedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    using P = RoutingSession::IncidentLinePoint;
+    // 2nd exit: from the ring at 30 degrees, outwards (bearing 60 degrees from north).
+    double const ox = r * cos(math::pi / 6.0), oy = r * sin(math::pi / 6.0);
+    double const ux = sin(math::pi / 3.0), uy = cos(math::pi / 3.0);
+    vector<P> secondExit;
+    for (double in : {0.0, 30.0, 60.0, 100.0})
+      secondExit.push_back({m(ox + ux * in, oy + uy * in), 60.0, in});
+    size_t matched = 0;
+    TEST_EQUAL(m_session->GetIncidentLineAheadOnRoute(secondExit, 5000.0, matched), -1.0, ());
+    TEST_EQUAL(matched, 1, ("only the start of the 2nd exit is next to the route"));
+
+    // 1st exit: along the route eastwards.
+    vector<P> firstExit;
+    for (double in : {0.0, 30.0, 60.0, 100.0})
+      firstExit.push_back({m(r + in, 0), 90.0, in});
+    TEST_GREATER_OR_EQUAL(m_session->GetIncidentLineAheadOnRoute(firstExit, 5000.0, matched), 0.0, ());
+    TEST_EQUAL(matched, 4, ());
+
+    // The same line the other way (opposite carriageway): not on the route.
+    vector<P> opposite;
+    for (double in : {0.0, 30.0, 60.0, 100.0})
+      opposite.push_back({m(r + 100 - in, 0), 270.0, in});
+    TEST_EQUAL(m_session->GetIncidentLineAheadOnRoute(opposite, 5000.0, matched), -1.0, ());
     checkedSignal.Signal();
   });
   TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));

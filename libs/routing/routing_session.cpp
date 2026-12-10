@@ -783,7 +783,7 @@ double RoutingSession::OnTunnelExit(location::GpsInfo const & info, double estim
 }
 
 double RoutingSession::GetDistanceAheadOnRoute(m2::PointD const & pt, double maxOffsetM, double headingDeg,
-                                               double maxAheadM) const
+                                               double maxAheadM, double maxHeadingDiffDeg) const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   if (!m_route || !m_route->IsValid())
@@ -815,7 +815,7 @@ double RoutingSession::GetDistanceAheadOnRoute(m2::PointD const & pt, double max
       double diff = std::fabs(BearingDeg(a, b) - headingDeg);
       if (diff > 180.0)
         diff = 360.0 - diff;
-      if (diff > 90.0)
+      if (diff > maxHeadingDiffDeg)
         continue;
     }
     double const along = segStartDist + t * segLen - passedM;
@@ -825,6 +825,30 @@ double RoutingSession::GetDistanceAheadOnRoute(m2::PointD const & pt, double max
     best = along;
   }
   return best;
+}
+
+double RoutingSession::GetIncidentLineAheadOnRoute(std::vector<IncidentLinePoint> const & points,
+                                                   double maxAheadM, size_t & matched) const
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  matched = 0;
+  bool inside = false;
+  double start = -1.0;
+  for (auto const & p : points)
+  {
+    double const along = GetDistanceAheadOnRoute(p.m_pt, kIncidentLineOffsetM, p.m_headingDeg,
+                                                 maxAheadM + p.m_inM, kIncidentLineMaxTurnDeg);
+    if (along < 0.0)
+      continue;
+    ++matched;
+    inside |= p.m_inM >= kIncidentLineInM;
+    // Where the line starts along the route, from the first point found on it.
+    if (start < 0.0)
+      start = std::max(0.0, along - p.m_inM);
+  }
+  if (matched < kIncidentLineMinPoints || !inside || start > maxAheadM)
+    return -1.0;
+  return start;
 }
 
 bool RoutingSession::GetNextTrafficJam(double & distanceM, double & delaySec, double & startFromBeginM,

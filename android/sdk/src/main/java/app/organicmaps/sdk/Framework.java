@@ -399,9 +399,16 @@ public class Framework
   /** PiMaps: police / speed-camera warnings are forbidden at this position (Switzerland, Germany, ...). */
   public static native boolean nativeIsEnforcementAlertProhibited(double lat, double lon);
 
-  /** PiMaps: metres along the active route to the point, or -1 when it is not on the road ahead. */
+  /** PiMaps: metres along the active route to the point, or -1 when it is not within maxOffsetM of the road ahead. */
   public static native double nativeGetDistanceAheadOnRoute(double lat, double lon, double headingDeg,
-                                                            double maxAheadM);
+                                                            double maxOffsetM, double maxAheadM);
+
+  /**
+   * PiMaps: an incident line on the road ahead? points: lat, lon, heading (-1 unknown), metres from the start, for
+   * each point. Returns {metres along the route to its start or -1, points found on the route}.
+   */
+  @NonNull
+  public static native double[] nativeGetIncidentLineAheadOnRoute(@NonNull double[] points, double maxAheadM);
 
   /** PiMaps (tunnels): expected speed ahead from traffic in m/s, or -1 when unknown. */
   public static native double nativeGetExpectedSpeedAhead();

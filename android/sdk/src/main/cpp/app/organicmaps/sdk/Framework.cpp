@@ -2123,14 +2123,36 @@ JNIEXPORT jboolean JNICALL Java_app_organicmaps_sdk_Framework_nativeIsEnforcemen
   return static_cast<jboolean>(pimaps::IsEnforcementAlertProhibited(regionId));
 }
 
-// PiMaps: metres along the active route to (lat, lon), or -1 if it is not on the road ahead.
+// PiMaps: metres along the active route to (lat, lon), or -1 if it is not within maxOffsetM of the road ahead.
 JNIEXPORT jdouble JNICALL Java_app_organicmaps_sdk_Framework_nativeGetDistanceAheadOnRoute(JNIEnv *, jclass,
                                                                                         jdouble lat, jdouble lon,
                                                                                         jdouble headingDeg,
+                                                                                        jdouble maxOffsetM,
                                                                                         jdouble maxAheadM)
 {
-  return frm()->GetRoutingManager().RoutingSession().GetDistanceAheadOnRoute(mercator::FromLatLon(lat, lon), 40.0,
-                                                                             headingDeg, maxAheadM);
+  return frm()->GetRoutingManager().RoutingSession().GetDistanceAheadOnRoute(mercator::FromLatLon(lat, lon),
+                                                                             maxOffsetM, headingDeg, maxAheadM);
+}
+
+// PiMaps: an incident line on the road ahead? points holds lat, lon, heading (-1 unknown), metres from the start
+// for each point. Returns {metres along the route to its start or -1, points found on the route}.
+JNIEXPORT jdoubleArray JNICALL Java_app_organicmaps_sdk_Framework_nativeGetIncidentLineAheadOnRoute(
+    JNIEnv * env, jclass, jdoubleArray points, jdouble maxAheadM)
+{
+  jsize const n = env->GetArrayLength(points);
+  std::vector<jdouble> v(n);
+  if (n > 0)
+    env->GetDoubleArrayRegion(points, 0, n, v.data());
+  std::vector<routing::RoutingSession::IncidentLinePoint> line;
+  for (jsize i = 0; i + 3 < n; i += 4)
+    line.push_back({mercator::FromLatLon(v[i], v[i + 1]), v[i + 2], v[i + 3]});
+  size_t matched = 0;
+  double const along =
+      frm()->GetRoutingManager().RoutingSession().GetIncidentLineAheadOnRoute(line, maxAheadM, matched);
+  jdouble const out[2] = {along, static_cast<jdouble>(matched)};
+  jdoubleArray result = env->NewDoubleArray(2);
+  env->SetDoubleArrayRegion(result, 0, 2, out);
+  return result;
 }
 
 // PiMaps (tunnels): expected speed on the road ahead from traffic, m/s, or -1.

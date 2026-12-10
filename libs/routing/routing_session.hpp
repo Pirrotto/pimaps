@@ -240,7 +240,28 @@ public:
   /// PiMaps: metres from the current position along the route to |pt| (mercator), or -1 when |pt| is not
   /// within |maxOffsetM| of the route polyline in the next |maxAheadM|. |headingDeg| >= 0: direction the point
   /// applies to; stretches of route going the other way (opposite carriageway) are ignored.
-  double GetDistanceAheadOnRoute(m2::PointD const & pt, double maxOffsetM, double headingDeg, double maxAheadM) const;
+  /// |maxHeadingDiffDeg|: how far the route may turn from |headingDeg| there.
+  double GetDistanceAheadOnRoute(m2::PointD const & pt, double maxOffsetM, double headingDeg, double maxAheadM,
+                                 double maxHeadingDiffDeg = 90.0) const;
+
+  /// PiMaps: a point of an incident line (TomTom draws it along the road it applies to).
+  struct IncidentLinePoint
+  {
+    m2::PointD m_pt;          // mercator
+    double m_headingDeg = -1;  // direction of the line there, -1 if unknown
+    double m_inM = 0.0;        // metres from the line's start
+  };
+  /// PiMaps: is an incident line on the road ahead? A closure on the next exit of a roundabout starts a few metres
+  /// from the route but leaves it at once: the line is on the route only if at least kIncidentLineMinPoints of its
+  /// points are within kIncidentLineOffsetM of the route ahead, going the same way (kIncidentLineMaxTurnDeg), one
+  /// of them at least kIncidentLineInM from its start. Returns metres along the route to its start, or -1;
+  /// |matched| gets how many points were on the route.
+  static double constexpr kIncidentLineOffsetM = 15.0;
+  static double constexpr kIncidentLineMaxTurnDeg = 45.0;
+  static double constexpr kIncidentLineInM = 30.0;
+  static size_t constexpr kIncidentLineMinPoints = 2;
+  double GetIncidentLineAheadOnRoute(std::vector<IncidentLinePoint> const & points, double maxAheadM,
+                                     size_t & matched) const;
 
   /// PiMaps (tunnels): expected speed on the next few hundred metres from traffic, or -1 when unknown.
   double GetExpectedSpeedAheadMps() const;

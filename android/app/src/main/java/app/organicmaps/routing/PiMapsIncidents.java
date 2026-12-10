@@ -83,6 +83,12 @@ public final class PiMapsIncidents
     public final boolean mine;
     /** Direction of travel the incident applies to, degrees from north; NaN when unknown. */
     public final double headingDeg;
+    /**
+     * Points along a TomTom line (its start, then 30, 60 and 100 m in), each as lat, lon, heading, metres in; null
+     * for points and lines shorter than 30 m.
+     */
+    @Nullable
+    final double[] line;
 
     Incident(@NonNull String id, double lat, double lon, int kind, @NonNull String description, long expiresAtMs,
              boolean mine)
@@ -93,6 +99,13 @@ public final class PiMapsIncidents
     Incident(@NonNull String id, double lat, double lon, int kind, @NonNull String description, long expiresAtMs,
              boolean mine, double headingDeg)
     {
+      this(id, lat, lon, kind, description, expiresAtMs, mine, headingDeg, null);
+    }
+
+    Incident(@NonNull String id, double lat, double lon, int kind, @NonNull String description, long expiresAtMs,
+             boolean mine, double headingDeg, @Nullable double[] line)
+    {
+      this.line = line;
       this.headingDeg = headingDeg;
       this.id = id;
       this.lat = lat;
@@ -124,6 +137,8 @@ public final class PiMapsIncidents
   private List<Incident> mTomTom = new ArrayList<>();
   private final List<Incident> mMine = new ArrayList<>();
   private final Set<String> mAnnounced = new HashSet<>();
+  // PiMaps: incidents already logged as discarded (see logDiscarded).
+  private final Set<String> mDiscardLogged = new HashSet<>();
   private boolean mMineLoaded;
   @Nullable
   private Context mAppContext;
@@ -403,7 +418,7 @@ public final class PiMapsIncidents
         if (events != null && events.length() > 0 && events.optJSONObject(0) != null)
           description = events.optJSONObject(0).optString("description", "");
         final String id = "tt:" + props.optString("id", start[0] + "," + start[1]);
-        out.add(new Incident(id, start[0], start[1], kind, description, 0, false, heading));
+        out.add(new Incident(id, start[0], start[1], kind, description, 0, false, heading, linePoints(geom)));
       }
       final int total = out.size();
       if (total > MAX_TOMTOM)
@@ -486,6 +501,61 @@ public final class PiMapsIncidents
     if (coords.length() >= 2)
       return new double[] {coords.optDouble(1), coords.optDouble(0)};
     return null;
+  }
+
+  /** PiMaps: where along an incident line its points are checked against the route. */
+  private static final double[] LINE_POINTS_IN_M = {0, 30, 60, 100};
+  /** PiMaps: a point incident (no line) is on the route within this distance of it (was 40 m). */
+  private static final double POINT_OFFSET_M = 20;
+  /** PiMaps: incidents this close (straight line) but not on the route are logged once, without coordinates. */
+  private static final double DISCARD_LOG_M = 150;
+
+  /**
+   * PiMaps: points of a LineString incident at {@link #LINE_POINTS_IN_M} from its start, each as lat, lon, heading
+   * of the line there, metres in; null for points and lines shorter than 30 m (checked as points).
+   */
+  @Nullable
+  private static double[] linePoints(@NonNull JSONObject geom)
+  {
+    if (!"LineString".equals(geom.optString("type")))
+      return null;
+    final JSONArray coords = geom.optJSONArray("coordinates");
+    if (coords == null || coords.length() < 2)
+      return null;
+    final List<double[]> pts = new ArrayList<>();  // lat, lon
+    for (int i = 0; i < coords.length(); i++)
+    {
+      final JSONArray c = coords.optJSONArray(i);
+      if (c != null && c.length() >= 2)
+        pts.add(new double[] {c.optDouble(1), c.optDouble(0)});
+    }
+    final double[] out = new double[4 * LINE_POINTS_IN_M.length];
+    int found = 0;
+    double walked = 0;
+    final float[] r = new float[2];
+    for (int i = 1; i < pts.size() && found < LINE_POINTS_IN_M.length; i++)
+    {
+      final double[] a = pts.get(i - 1);
+      final double[] b = pts.get(i);
+      Location.distanceBetween(a[0], a[1], b[0], b[1], r);
+      final double len = r[0];
+      if (len <= 0)
+        continue;
+      final double heading = (r[1] + 360) % 360;
+      while (found < LINE_POINTS_IN_M.length && LINE_POINTS_IN_M[found] <= walked + len)
+      {
+        final double t = (LINE_POINTS_IN_M[found] - walked) / len;
+        out[4 * found] = a[0] + (b[0] - a[0]) * t;
+        out[4 * found + 1] = a[1] + (b[1] - a[1]) * t;
+        out[4 * found + 2] = heading;
+        out[4 * found + 3] = LINE_POINTS_IN_M[found];
+        ++found;
+      }
+      walked += len;
+    }
+    if (found < 2)
+      return null;
+    return found == LINE_POINTS_IN_M.length ? out : java.util.Arrays.copyOf(out, 4 * found);
   }
 
   /**
@@ -641,9 +711,24 @@ public final class PiMapsIncidents
       Location.distanceBetween(location.getLatitude(), location.getLongitude(), inc.lat, inc.lon, dist);
       if (dist[0] > PREFILTER_M)
         continue;
-      final double d = Framework.nativeGetDistanceAheadOnRoute(inc.lat, inc.lon,
-                                                               Double.isNaN(inc.headingDeg) ? -1 : inc.headingDeg,
-                                                               ALERT_DISTANCE_M + 200);
+      final double d;
+      if (inc.line != null)
+      {
+        // A line counts only where it runs along the route, not where it just starts next to it (dev-40: a closure
+        // on the next exit of a roundabout announced as "road closed").
+        final double[] r = Framework.nativeGetIncidentLineAheadOnRoute(inc.line, ALERT_DISTANCE_M + 200);
+        d = r[0];
+        if (d < 0)
+          logDiscarded(inc, dist[0], (int) r[1] + " of " + inc.line.length / 4 + " line points on the route");
+      }
+      else
+      {
+        d = Framework.nativeGetDistanceAheadOnRoute(inc.lat, inc.lon,
+                                                     Double.isNaN(inc.headingDeg) ? -1 : inc.headingDeg,
+                                                     POINT_OFFSET_M, ALERT_DISTANCE_M + 200);
+        if (d < 0)
+          logDiscarded(inc, dist[0], "point not within " + (int) POINT_OFFSET_M + " m of the route ahead");
+      }
       if (d < 0 || d > ALERT_DISTANCE_M)
         continue;
       if (d < 100)
@@ -671,6 +756,14 @@ public final class PiMapsIncidents
     Logger.i(TAG, "Incident alert: " + text);
     for (Listener l : mListeners)
       l.onIncidentAhead(best, meters);
+  }
+
+  /** PiMaps: a nearby incident that is not on the route ahead, once per incident; no coordinates. */
+  private void logDiscarded(@NonNull Incident inc, double straightM, @NonNull String why)
+  {
+    if (straightM > DISCARD_LOG_M || !mDiscardLogged.add(inc.id))
+      return;
+    Logger.d(TAG, "Incident discarded: kind " + inc.kind + ", " + Math.round(straightM) + " m away, " + why);
   }
 
   // ---------------------------------------------------------------- own reports
