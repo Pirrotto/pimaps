@@ -1002,8 +1002,9 @@ SessionState RoutingSession::OnLocationPositionChanged(GpsInfo const & info)
   }
 
   // PiMaps: a coarse fix (in a tunnel queue, 400-500 m phone fixes) says nothing about leaving the route.
+  // Only while following the route: before the start, the upstream rule is kept.
   double const maxAccuracy = m_routingSettings.m_maxAccuracyForMoveAwayM;
-  if (maxAccuracy > 0.0 && info.m_horizontalAccuracy > maxAccuracy)
+  if (m_state == SessionState::OnRoute && maxAccuracy > 0.0 && info.m_horizontalAccuracy > maxAccuracy)
   {
     ++m_coarseFixesIgnored;
     auto const now = std::chrono::steady_clock::now();
