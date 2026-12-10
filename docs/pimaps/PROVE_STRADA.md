@@ -21,12 +21,17 @@ Nel log:
 
 - [ ] Durante la galleria la freccia avanza a una velocità credibile (non scappa avanti, non si ferma).
 - [ ] All'uscita la freccia torna sulla posizione vera, senza ricalcolo del percorso.
+- [ ] Fermo in coda poco prima della galleria, poi ripartendo: la freccia non fa un salto in avanti.
+- [ ] In coda dentro o vicino alla galleria: nessun ricalcolo e nessuna proposta di percorso più veloce.
 
 Nel log:
 - `Tunnel: estimate started, tunnel N m, speed N km/h, source: car|GPS|limit` (inizio stima)
 - `Tunnel: estimate ended, N m estimated, reason: GPS back` (fine stima)
 - `Tunnel exit: moved back N m onto the route` oppure `Tunnel exit: fix not behind the estimate`
 - NESSUNA riga `PiMaps: off the route, … counter …` nei 10 secondi dopo l'uscita
+- `Tunnel: ignored fused fix, accuracy N m` (fix imprecisi o con velocità incoerente scartati vicino alla galleria)
+- `Tunnel: ignored implausible fused fix` (durante la stima, fix senza direzione valida: la stima continua)
+- `PiMaps: coarse fixes not counted as leaving the route: N` (al massimo una al minuto, fix peggiori di 40 m)
 
 ## 3. Una sosta con l'auto spenta lontano dalla meta, poi ripresa
 
@@ -54,9 +59,15 @@ Nel log:
 
 - [ ] Una coda viene annunciata una volta sola: non si ripete mentre ci sei dentro né dopo un ricalcolo.
 - [ ] Viene annunciata di nuovo solo se il ritardo cresce di almeno 5 minuti.
+- [ ] Una coda che si allunga verso di te non viene annunciata di nuovo; tra due avvisi di coda passano almeno 3 min.
+- [ ] Incidenti: nessun "Strada chiusa" per una chiusura su un'altra uscita della rotatoria o su una strada vicina.
 
 Nel log:
 - `Traffic jam alert: …` una volta per coda (contare le righe per la stessa coda)
+- `Jam: same as an announced one, shared N%, M m from it` (coda riconosciuta come già annunciata)
+- `Incident discarded: kind K, N m away, X of Y line points on the route` (incidente vicino ma non sul percorso)
+- `PiMaps: persistent queues: chains X km, near incidents Y km, on route Z km` (code persistenti: con i lavori
+  minori "near incidents" deve restare basso)
 
 ## 6. Riavvio a freddo con traffico attivo subito
 
