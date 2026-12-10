@@ -1,0 +1,128 @@
+# PiMaps: everything the two APK builds (arm64 for release, x86_64 for the smoke test) prepare in the same way, after
+# the checkout: submodules, map symbols, Java, NDK, Gradle cache, signing key, Roboto Flex. ccache stays in each job
+# (one cache per ABI).
+name: PiMaps build preparation
+description: Submodules, map symbols, Java 21, Android NDK, Gradle cache, signing key, font.
+inputs:
+  ndk-version:
+    description: Android NDK version
+    required: true
+  keystore-b64:
+    description: PiMaps keystore (base64), empty = public CoMaps debug key
+    required: false
+    default: ""
+  keystore-password:
+    description: PiMaps keystore password
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Submodules (cached)
+      id: subcache
+      uses: actions/cache@v4
+      with:
+        path: |
+          .git/modules
+          3party
+        key: submodules-${{ hashFiles('.gitmodules') }}-${{ github.sha }}
+        restore-keys: submodules-${{ hashFiles('.gitmodules') }}-
+
+    - name: Update submodules
+      shell: bash
+      run: |
+        # Some upstream submodules use URLs relative to the CoMaps repo on Codeberg.
+        sed -i 's#url = \.\./#url = https://codeberg.org/comaps/#' .gitmodules
+        git submodule sync --recursive
+        git submodule update --depth 1 --init --recursive --jobs 8
+
+    - name: Map symbols cache
+      id: symcache
+      uses: actions/cache@v4
+      with:
+        path: |
+          data/symbols/*/light/symbols.*
+          data/symbols/*/dark/symbols.*
+          data/symbols/*/design
+        key: symbols-v1-${{ hashFiles('data/styles/*/*/symbols/**', 'data/styles/*/*/*dpi/**', 'data/styles/*/*/6plus/**', 'tools/unix/generate_symbols.sh', 'tools/skin_generator/**') }}
+
+    - name: Generate map symbols (icons on the map)
+      if: steps.symcache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq qt6-base-dev qt6-svg-dev qt6-positioning-dev libicu-dev libfreetype-dev \
+          libharfbuzz-dev libgl-dev libglvnd-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev \
+          libwayland-dev libxkbcommon-dev wayland-protocols extra-cmake-modules optipng ninja-build python3-venv >/dev/null
+        if [ ! -d 3party/boost/boost ]; then (cd 3party/boost && ./bootstrap.sh >/dev/null && ./b2 headers >/dev/null); fi
+        source ./tools/unix/activate_venv.sh
+        [ -f libs/platform/localized_types_map.cpp ] || python3 ./tools/python/generate_desktop_ui_strings.py
+        bash ./tools/unix/generate_symbols.sh
+
+    - name: Verify map symbols
+      shell: bash
+      run: |
+        for r in mdpi hdpi xhdpi xxhdpi xxxhdpi 6plus; do for s in light dark; do
+          test -s data/symbols/$r/$s/symbols.png && test -s data/symbols/$r/$s/symbols.sdf || { echo "missing $r/$s"; exit 1; }
+        done; done
+        ls -l data/symbols/xxhdpi/light/
+
+    - name: Java 21
+      uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: "21"
+
+    - name: Android NDK
+      shell: bash
+      run: |
+        yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${{ inputs.ndk-version }}" >/dev/null
+        echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+
+    - name: Gradle cache
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.gradle/caches/modules-2
+          ~/.gradle/wrapper
+        key: gradle-${{ hashFiles('android/gradle/libs.versions.toml', 'android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+        restore-keys: gradle-
+
+    - name: Signing key
+      env:
+        KS_B64: ${{ inputs.keystore-b64 }}
+        KS_PW: ${{ inputs.keystore-password }}
+      shell: bash
+      run: |
+        if [ -n "$KS_B64" ] && [ -n "$KS_PW" ]; then
+          echo "$KS_B64" | base64 -d > android/app/pimaps-dev.keystore
+          cat > android/app/secure.properties.test <<EOF
+        project.ext["secretTestStoreFile"] = "pimaps-dev.keystore"
+        project.ext["secretTestStorePassword"] = "$KS_PW"
+        project.ext["secretTestKeyAlias"] = "pimaps"
+        project.ext["secretTestKeyPassword"] = "$KS_PW"
+        EOF
+          echo "Using PiMaps signing key"
+        else
+          echo "::warning::PiMaps signing secrets missing - signing with the public CoMaps debug key"
+        fi
+
+    - name: Roboto Flex font (SIL OFL 1.1)
+      # PiMaps: fixed commit of google/fonts and checked SHA-256, so the APK always gets the same files.
+      # A mismatch stops the build. To update: pick a new commit, download both files, put the new hashes here.
+      env:
+        FONTS_COMMIT: 4662aa00aa3cbe69de11428b65ead922c2ab9683
+        FONT_SHA256: 9b523f7d82593df0107173849ebb8c817471a1df4b4fb2c3cbf40cfd810c8281
+        OFL_SHA256: 9cbaed04b20c853f99840efe5dc96956f6f6120ed83a0ade35f9281a2b63e5d0
+      shell: bash
+      run: |
+        set -euo pipefail
+        DIR=android/app/src/main/assets/fonts
+        BASE="https://raw.githubusercontent.com/google/fonts/$FONTS_COMMIT/ofl/robotoflex"
+        mkdir -p "$DIR"
+        curl -fsSL --retry 3 -o "$DIR/RobotoFlex.ttf" "$BASE/RobotoFlex%5BGRAD,opsz,slnt,wdth,wght%5D.ttf"
+        curl -fsSL --retry 3 -o "$DIR/RobotoFlex-OFL.txt" "$BASE/OFL.txt"
+        echo "$FONT_SHA256  $DIR/RobotoFlex.ttf" | sha256sum -c -
+        echo "$OFL_SHA256  $DIR/RobotoFlex-OFL.txt" | sha256sum -c -
+        ls -la "$DIR"
+
