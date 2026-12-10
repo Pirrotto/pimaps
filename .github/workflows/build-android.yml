@@ -4,6 +4,8 @@ name: Build PiMaps APK
 # Signed with the PiMaps key from repository secrets when present
 # (PIMAPS_KEYSTORE_B64 + PIMAPS_KEYSTORE_PASSWORD); otherwise with the public
 # CoMaps debug key, which is only good for testing.
+# PiMaps: build -> smoke-test (the APK started on an emulator, tools/pimaps/smoke_test.sh) -> publish. A crash or
+# an ANR in the smoke test stops the release.
 on:
   workflow_dispatch:
     inputs:
@@ -182,12 +184,111 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: PiMaps-dev-apk
-          path: out/PiMaps-dev.apk
+          path: |
+            out/PiMaps-dev.apk
+            out/notes.md
           retention-days: 30
+
+  # PiMaps: the APK started on an emulator before any release. The core and Java tests do not start the app (the
+  # dev-37 crash on route building went through them). The release is published only if this passes.
+  smoke-test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            tools/pimaps
+            data/countries.txt
+            android/sdk/src/main/java/app/organicmaps/sdk/util/log/LogSanitizer.java
+
+      - name: APK
+        uses: actions/download-artifact@v4
+        with:
+          name: PiMaps-dev-apk
+          path: out
+
+      - name: Zurich map (CoMaps map server, same version as the app)
+        run: |
+          VERSION=$(python3 -c "import json;print(json.load(open('data/countries.txt'))['v'])")
+          SERIES=$(python3 -c "import json;print(json.load(open('data/countries.txt'))['map_series'])")
+          echo "MAP_VERSION=$VERSION" >> "$GITHUB_ENV"
+          if curl -fsSL --retry 3 -o "$RUNNER_TEMP/Switzerland_Zurich.mwm" \
+               "https://mapgen-fi-1.comaps.app/maps/$SERIES/$VERSION/Switzerland_Zurich.mwm"; then
+            echo "MAP_FILE=$RUNNER_TEMP/Switzerland_Zurich.mwm" >> "$GITHUB_ENV"
+            ls -l "$RUNNER_TEMP/Switzerland_Zurich.mwm"
+          else
+            echo "::warning::Zurich map not downloaded: the scenario runs without it (no route)"
+          fi
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Scenario on the emulator (API 34, x86_64; the arm64 APK runs through ARM translation)
+        id: scenario
+        uses: reactivecircus/android-emulator-runner@v2.33.0
+        env:
+          PIMAPS_TOMTOM_TEST_KEY: ${{ secrets.PIMAPS_TOMTOM_TEST_KEY }}
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash tools/pimaps/smoke_test.sh out/PiMaps-dev.apk smoke
+
+      - name: Infrastructure or app?
+        if: failure()
+        run: |
+          if [ ! -f smoke/.started ]; then
+            echo "::error::The emulator did not start (infrastructure, not the app). Re-run this job by hand."
+          else
+            echo "::error::The app failed the smoke test: see the smoke-test artifact (clean logcat, last screen)."
+          fi
+
+      - name: Clean logcat (LogSanitizer)
+        if: always()
+        run: |
+          if [ -f smoke/logcat-raw.txt ]; then
+            mkdir -p /tmp/sanitize
+            javac -d /tmp/sanitize android/sdk/src/main/java/app/organicmaps/sdk/util/log/LogSanitizer.java \
+              tools/pimaps/SanitizeLog.java
+            java -cp /tmp/sanitize SanitizeLog smoke/logcat-raw.txt smoke/logcat.txt
+          fi
+          rm -f smoke/logcat-raw.txt smoke/ui.xml
+
+      - name: Smoke test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test
+          path: |
+            smoke/logcat.txt
+            smoke/last-screen.png
+            smoke/install.txt
+          retention-days: 14
+
+  publish:
+    needs: smoke-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: APK
+        uses: actions/download-artifact@v4
+        with:
+          name: PiMaps-dev-apk
+          path: out
 
       - name: Publish pre-release (downloadable from phone)
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           if [[ "${{ inputs.public && 'true' || 'false' }}" == "true" ]]; then TAG="public-${GITHUB_RUN_NUMBER}";
           elif [[ "$GITHUB_REF" == refs/tags/dev-* ]]; then TAG="$GITHUB_REF_NAME"; else TAG="dev-${GITHUB_RUN_NUMBER}"; fi
