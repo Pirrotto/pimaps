@@ -113,7 +113,7 @@ jobs:
         uses: hendrikmuhs/ccache-action@v1.2
         with:
           key: ccache-arm64
-          max-size: 2G
+          max-size: 4G
 
       - name: Signing key
         env:
@@ -180,6 +180,28 @@ jobs:
             echo '```'
           } > out/notes.md
 
+      - name: Build x86_64 APK for the smoke test
+        # PiMaps: the emulator of the smoke test is x86_64 and cannot load the arm64 libraries (first run, dev-39:
+        # "liborganicmaps.so not found"). Same code and variant, x86_64 only; never published.
+        working-directory: android
+        env:
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+          CMAKE_CXX_COMPILER_LAUNCHER: ccache
+          PIMAPS_OSM_CLIENT_ID: ${{ secrets.PIMAPS_OSM_CLIENT_ID }}
+          PIMAPS_OSM_CLIENT_ID_DEV: ${{ secrets.PIMAPS_OSM_CLIENT_ID_DEV }}
+        run: |
+          ./gradlew --no-daemon -Px86_64 assembleWebBeta
+          f=$(find app/build/outputs/apk -name '*.apk' -newer ../out/PiMaps-dev.apk | head -1)
+          ls -l "$f"
+          cp "$f" ../out/PiMaps-smoke-x86_64.apk
+
+      - name: Upload smoke-test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PiMaps-smoke-apk
+          path: out/PiMaps-smoke-x86_64.apk
+          retention-days: 7
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
@@ -205,10 +227,10 @@ jobs:
             data/countries.txt
             android/sdk/src/main/java/app/organicmaps/sdk/util/log/LogSanitizer.java
 
-      - name: APK
+      - name: APK (x86_64 build of the same code)
         uses: actions/download-artifact@v4
         with:
-          name: PiMaps-dev-apk
+          name: PiMaps-smoke-apk
           path: out
 
       - name: Zurich map (CoMaps map server, same version as the app)
@@ -230,7 +252,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Scenario on the emulator (API 34, x86_64; the arm64 APK runs through ARM translation)
+      - name: Scenario on the emulator (API 34, x86_64)
         id: scenario
         uses: reactivecircus/android-emulator-runner@v2.33.0
         env:
@@ -242,7 +264,7 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          script: bash tools/pimaps/smoke_test.sh out/PiMaps-dev.apk smoke
+          script: bash tools/pimaps/smoke_test.sh out/PiMaps-smoke-x86_64.apk smoke
 
       - name: Infrastructure or app?
         if: failure()
