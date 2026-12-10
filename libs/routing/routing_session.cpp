@@ -937,6 +937,7 @@ void RoutingSession::SetState(SessionState state)
 
 SessionState RoutingSession::OnLocationPositionChanged(GpsInfo const & info)
 {
+  m_lastFixAccuracyM = info.m_horizontalAccuracy;  // PiMaps
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   ASSERT_NOT_EQUAL(m_state, SessionState::NoValidRoute, ());
   ASSERT(m_router, ());
@@ -997,6 +998,21 @@ SessionState RoutingSession::OnLocationPositionChanged(GpsInfo const & info)
   {
     --m_tunnelExitGraceFixes;
     LOG(LINFO, ("PiMaps: tunnel exit, fix off the route ignored,", m_tunnelExitGraceFixes, "left"));
+    return m_state;
+  }
+
+  // PiMaps: a coarse fix (in a tunnel queue, 400-500 m phone fixes) says nothing about leaving the route.
+  double const maxAccuracy = m_routingSettings.m_maxAccuracyForMoveAwayM;
+  if (maxAccuracy > 0.0 && info.m_horizontalAccuracy > maxAccuracy)
+  {
+    ++m_coarseFixesIgnored;
+    auto const now = std::chrono::steady_clock::now();
+    if (now - m_coarseFixesLoggedAt >= std::chrono::minutes(1))
+    {
+      LOG(LINFO, ("PiMaps: coarse fixes not counted as leaving the route:", m_coarseFixesIgnored));
+      m_coarseFixesLoggedAt = now;
+      m_coarseFixesIgnored = 0;
+    }
     return m_state;
   }
 
@@ -2461,6 +2477,10 @@ void RoutingSession::CheckFasterRoute()
       m_checkpoints.IsFinished() || m_fasterOffer)
     return;
   if (m_route->GetCurrentDistanceToEndMeters() < 1500.0)
+    return;
+  // PiMaps: not from a guessed position (tunnel estimate) or a coarse fix: dev-40 computed "gain -584 s" from a
+  // fix 500 m off.
+  if (m_estimatedPosition || m_lastFixAccuracyM > 40.0)
     return;
   auto const now = std::chrono::steady_clock::now();
   // A check that never came back (dropped by a re-plan) does not block the next one for long.

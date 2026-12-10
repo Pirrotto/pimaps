@@ -59,6 +59,10 @@ public:
   /// It should me removed. But desktop crashes after removal.
   size_t m_notSoCloseMaxPointsCount;
   double m_notSoCloseMaxDistMeters;
+
+  /// PiMaps: a fix less precise than this does not count towards leaving the route (0 = every fix counts). In a
+  /// tunnel queue (dev-40) 400-500 m phone fixes caused two false re-plans.
+  double m_maxAccuracyForMoveAwayM = 0.0;
 };
 
 RoutingSettings GetRoutingSettings(VehicleType vehicleType);

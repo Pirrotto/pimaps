@@ -98,6 +98,14 @@ jobs:
             android/sdk/src/test/java/app/organicmaps/sdk/location/TunnelClockTest.java
           java -cp /tmp/tunnelclock app.organicmaps.sdk.location.TunnelClockTest
 
+      - name: Tunnel fix rules test (plain JVM)
+        run: |
+          mkdir -p /tmp/tunnelfix
+          javac -d /tmp/tunnelfix \
+            android/sdk/src/main/java/app/organicmaps/sdk/location/TunnelFixFilter.java \
+            android/sdk/src/test/java/app/organicmaps/sdk/location/TunnelFixFilterTest.java
+          java -cp /tmp/tunnelfix app.organicmaps.sdk.location.TunnelFixFilterTest
+
       - name: Traffic jam announcements test (plain JVM)
         run: |
           mkdir -p /tmp/jamannouncer

@@ -8,6 +8,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.location.Location;
 import android.location.LocationManager;
+import android.os.Build;
 import android.os.Handler;
 import android.os.SystemClock;
 import android.text.TextUtils;
@@ -111,12 +112,13 @@ public class LocationHelper implements BaseLocationProvider.Listener
   // next provider decision (the car's GPS coming back after a tunnel was ignored for 3 s).
   private static final float PRECISE_SOURCE_ACCURACY_M = 20f;
   // PiMaps (tunnels): when the car's GPS goes silent at or in a tunnel of the route, the phone keeps sending
-  // positions it makes up from its own sensors, claiming 16-40 m. They drifted off the road and dragged the
-  // arrow with them; another source is taken there only when it is at least this good.
-  private static final float TUNNEL_OTHER_SOURCE_MAX_ACCURACY_M = 10f;
+  // positions it makes up from its own sensors; another source is taken there only as TunnelFixFilter allows.
   public static final String TUNNEL_PROVIDER = "pimaps_tunnel";
   @Nullable
   private Location mLastRealLocation;
+  // PiMaps (tunnels): the last fix of at most TunnelFixFilter.GOOD_ACCURACY_M; its source is trusted near a tunnel.
+  @Nullable
+  private Location mLastGoodFix;
   private long mLastNotifyElapsedMs;
   private final Runnable mTunnelRunnable = this::onTunnelTick;
 
@@ -277,15 +279,41 @@ public class LocationHelper implements BaseLocationProvider.Listener
       return;
     }
 
-    // PiMaps (tunnels): see TUNNEL_OTHER_SOURCE_MAX_ACCURACY_M.
-    final Location lastReal = mLastRealLocation;
-    if (lastReal != null && location.getAccuracy() > TUNNEL_OTHER_SOURCE_MAX_ACCURACY_M
-        && lastReal.getAccuracy() <= TUNNEL_OTHER_SOURCE_MAX_ACCURACY_M
-        && !TextUtils.equals(location.getProvider(), lastReal.getProvider()) && (mTunnelActive || isAtTunnel()))
+    // PiMaps (tunnels): near or in a tunnel, a fix from another source than the last good one (at most 10 m, in
+    // the last 60 s) must be precise and agree with the car's speed (dev-40: fused fixes of 52-72 m at 26-32 m/s
+    // in a queue at 16 km/h made the route be re-planned).
+    final Location good = mLastGoodFix;
+    final boolean otherThanGood = good != null
+                               && location.getElapsedRealtimeNanos() - good.getElapsedRealtimeNanos()
+                                      <= TunnelFixFilter.GOOD_FIX_MAX_AGE_MS * 1_000_000L
+                               && !TextUtils.equals(location.getProvider(), good.getProvider());
+    if (otherThanGood || (mTunnelActive && mLastRealLocation != null
+                          && !TextUtils.equals(location.getProvider(), mLastRealLocation.getProvider())))
     {
-      Logger.d(TAG, "Tunnel: ignored " + location.getProvider() + " fix, accuracy "
-                        + Math.round(location.getAccuracy()) + " m");
-      return;
+      final boolean atTunnel = mTunnelActive || isAtTunnel();
+      if (atTunnel)
+      {
+        final float carSpeed = freshCarSpeed(SystemClock.elapsedRealtime());
+        if (otherThanGood
+            && !TunnelFixFilter.acceptOtherSource(location.getAccuracy(), location.hasSpeed(), location.getSpeed(),
+                                                  carSpeed))
+        {
+          Logger.d(TAG, "Tunnel: ignored " + location.getProvider() + " fix, accuracy "
+                            + Math.round(location.getAccuracy()) + " m");
+          return;
+        }
+        // During an estimate the other source ends it only with a known direction and a plausible speed.
+        if (mTunnelActive)
+        {
+          final boolean hasBAcc = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && location.hasBearingAccuracy();
+          final float bAcc = hasBAcc ? location.getBearingAccuracyDegrees() : 0f;
+          if (!TunnelFixFilter.closesEstimate(hasBAcc, bAcc, location.hasSpeed(), location.getSpeed(), carSpeed))
+          {
+            Logger.d(TAG, "Tunnel: ignored implausible " + location.getProvider() + " fix");
+            return;
+          }
+        }
+      }
     }
 
     updateProviderDecision(location);
@@ -335,6 +363,8 @@ public class LocationHelper implements BaseLocationProvider.Listener
     mEstimatedSinceRealFixM = 0;
     mSavedLocation = location;
     mLastRealLocation = location;
+    if (location.getAccuracy() <= TunnelFixFilter.GOOD_ACCURACY_M)
+      mLastGoodFix = location;
     mTunnelGapDone = false;
     mMyPosition = null;
     if (mEstimateReported)

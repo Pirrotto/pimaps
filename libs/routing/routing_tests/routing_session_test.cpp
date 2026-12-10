@@ -10,6 +10,8 @@
 #include "routing/routing_helpers.hpp"
 #include "routing/pimaps_faster_route.hpp"
 #include "routing/routing_session.hpp"
+#include "routing/routing_settings.hpp"
+#include "routing/vehicle_mask.hpp"
 #include "routing/traffic_stash.hpp"
 
 #include "platform/location.hpp"
@@ -2110,6 +2112,39 @@ UNIT_TEST(PiMapsFasterRouteDecider)
   TEST(d.ShouldOffer(way(1, 4 * 60), t0 + std::chrono::minutes(11)), ());
   d.Reset();
   TEST(d.ShouldOffer(way(1, 4 * 60), t0), ());
+}
+
+// PiMaps: in a car, coarse fixes (more than 40 m) never count as leaving the route: in a tunnel queue (dev-40)
+// 400-500 m phone fixes started two false re-plans. Precise fixes as far off still do.
+UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsCoarseFixesDoNotLeaveRoute)
+{
+  vector<m2::PointD> const routePoints = {{0.0, 0.0}, {0.0, 0.01}, {0.0, 0.02}, {0.0, 0.03}, {0.0, 0.04}};
+  BuildPiMapsTestRoute(*this, routePoints);
+
+  TimedSignal checkedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    m_session->SetRoutingSettings(GetRoutingSettings(VehicleType::Car));
+    m_session->EnableFollowMode();
+    for (double lat : {0.002, 0.004, 0.006})
+      TEST_EQUAL(m_session->OnLocationPositionChanged(PiMapsFix(0.0, lat)), SessionState::OnRoute, (lat));
+
+    // 20 fixes 300 m beside the route, accuracy 60 m, moving away: no rebuild.
+    for (int i = 0; i < 20; ++i)
+    {
+      auto fix = PiMapsFix(0.0027 + 0.0002 * i, 0.007 + 0.0002 * i);
+      fix.m_horizontalAccuracy = 60.0;
+      TEST_NOT_EQUAL(m_session->OnLocationPositionChanged(fix), SessionState::RouteNeedsRebuild, (i));
+    }
+    // The same with accuracy 5 m: the route is left.
+    bool rebuild = false;
+    for (int i = 0; i < 20 && !rebuild; ++i)
+      rebuild = m_session->OnLocationPositionChanged(PiMapsFix(0.0027 + 0.0003 * i, 0.012 + 0.0003 * i)) ==
+                SessionState::RouteNeedsRebuild;
+    TEST(rebuild, ("precise fixes off the route still start a rebuild"));
+    checkedSignal.Signal();
+  });
+  TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
 }
 
 // The same route asked twice in a row (Android Auto did): the alternatives of the second still arrive.

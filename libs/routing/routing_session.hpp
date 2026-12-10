@@ -528,6 +528,10 @@ private:
   uint64_t m_fasterOfferId = 0;
   uint64_t m_fasterCheckToken = 0;
   bool m_fasterCheckRunning = false;
+  /// PiMaps: accuracy of the last fix (m), and the coarse fixes not counted towards leaving the route.
+  double m_lastFixAccuracyM = 0.0;
+  uint32_t m_coarseFixesIgnored = 0;
+  std::chrono::steady_clock::time_point m_coarseFixesLoggedAt;
   std::chrono::steady_clock::time_point m_fasterCheckStartedAt;
   /// Traffic of |numId| changed while the options are shown: their map traffic, times and labels follow it.
   void RefreshRouteOptionsTraffic(NumMwmId numId, traffic::TrafficInfo::Coloring const & coloring);
