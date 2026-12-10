@@ -47,6 +47,19 @@ double constexpr kPersistentIncidentM = 500.0;
 /// Marks the pieces of the runs of G0/G1 at least kPersistentQueueMinM long, in (group, length m) pieces that follow
 /// each other on the road.
 std::vector<bool> PersistentRuns(std::vector<std::pair<traffic::SpeedGroup, double>> const & pieces);
+/// PiMaps (A6): a slow (G0/G1) TomTom line, in mercator, for QueuesAlongRoads().
+struct QueueLine
+{
+  std::vector<m2::PointD> m_points;
+  /// The line holds for both directions and its points may run either way.
+  bool m_bothDirections = false;
+};
+/// PiMaps (A6): which lines belong to a queue of at least kPersistentQueueMinM along one road in one direction.
+/// A line continues into another only when its end touches the other's start (about 20 m) and the two directions
+/// differ by 45 degrees at most; each line keeps one successor (the straightest), and a line's queue is the longest
+/// chain through it (its successors and predecessors), so streets crossing in a city centre do not add up.
+/// |queues|, if given, gets the number of queues (chains) found.
+std::vector<bool> QueuesAlongRoads(std::vector<QueueLine> const & lines, size_t * queues = nullptr);
 
 class TrafficStash final
 {

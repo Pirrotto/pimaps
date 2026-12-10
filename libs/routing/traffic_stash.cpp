@@ -13,9 +13,15 @@
 
 #include "base/assert.hpp"
 #include "base/checked_cast.hpp"
+#include "base/math.hpp"
 
+#include <algorithm>
+#include <cmath>
+#include <functional>
+#include <limits>
 #include <map>
 #include <mutex>
+#include <set>
 
 namespace routing
 {
@@ -108,6 +114,115 @@ std::vector<bool> PersistentRuns(std::vector<std::pair<traffic::SpeedGroup, doub
     i = j;
   }
   return out;
+}
+
+std::vector<bool> QueuesAlongRoads(std::vector<QueueLine> const & lines, size_t * queues)
+{
+  // Nodes: each line as given (orientation 0) and, if it holds for both directions, reversed (orientation 1).
+  struct Node
+  {
+    size_t m_line;
+    m2::PointD m_start, m_end, m_startDir, m_endDir;
+  };
+  std::vector<Node> nodes;
+  std::vector<double> lengthM(lines.size(), 0.0);
+  for (size_t i = 0; i < lines.size(); ++i)
+  {
+    auto const & pts = lines[i].m_points;
+    if (pts.size() < 2)
+      continue;
+    for (size_t k = 1; k < pts.size(); ++k)
+      lengthM[i] += mercator::DistanceOnEarth(pts[k - 1], pts[k]);
+    nodes.push_back({i, pts.front(), pts.back(), pts[1] - pts[0], pts.back() - pts[pts.size() - 2]});
+    if (lines[i].m_bothDirections)
+      nodes.push_back({i, pts.back(), pts.front(), pts[pts.size() - 2] - pts.back(), pts[0] - pts[1]});
+  }
+
+  double constexpr kCell = 2e-4;  // mercator units, about 15-20 m in central Europe
+  double const kMaxAngleCos = std::cos(45.0 * math::pi / 180.0);
+  auto const cellOf = [](m2::PointD const & p)
+  { return std::make_pair(static_cast<int64_t>(std::floor(p.x / kCell)), static_cast<int64_t>(std::floor(p.y / kCell))); };
+  std::map<std::pair<int64_t, int64_t>, std::vector<size_t>> starts;
+  for (size_t n = 0; n < nodes.size(); ++n)
+    starts[cellOf(nodes[n].m_start)].push_back(n);
+
+  // One successor per node: the start next to its end with the smallest turn (45 degrees at most).
+  size_t constexpr kNone = std::numeric_limits<size_t>::max();
+  std::vector<size_t> next(nodes.size(), kNone);
+  std::vector<std::vector<size_t>> prev(nodes.size());
+  for (size_t n = 0; n < nodes.size(); ++n)
+  {
+    auto const c = cellOf(nodes[n].m_end);
+    double const endLen = nodes[n].m_endDir.Length();
+    double bestCos = kMaxAngleCos;
+    for (int64_t dx = -1; dx <= 1; ++dx)
+    {
+      for (int64_t dy = -1; dy <= 1; ++dy)
+      {
+        auto const it = starts.find({c.first + dx, c.second + dy});
+        if (it == starts.end())
+          continue;
+        for (size_t m : it->second)
+        {
+          if (nodes[m].m_line == nodes[n].m_line)
+            continue;
+          double const startLen = nodes[m].m_startDir.Length();
+          if (endLen <= 0.0 || startLen <= 0.0)
+            continue;
+          double const cosAngle = m2::DotProduct(nodes[n].m_endDir, nodes[m].m_startDir) / (endLen * startLen);
+          if (cosAngle >= bestCos)
+          {
+            bestCos = cosAngle;
+            next[n] = m;
+          }
+        }
+      }
+    }
+    if (next[n] != kNone)
+      prev[next[n]].push_back(n);
+  }
+
+  // Longest chain through each node: forward along the successors, backward along the longest predecessors.
+  // A line seen twice in one chain (a loop) stops it.
+  std::vector<bool> result(lines.size(), false);
+  for (size_t n = 0; n < nodes.size(); ++n)
+  {
+    std::set<size_t> used = {nodes[n].m_line};
+    double forward = 0.0;
+    for (size_t m = next[n]; m != kNone && used.insert(nodes[m].m_line).second; m = next[m])
+      forward += lengthM[nodes[m].m_line];
+    std::function<double(size_t, std::set<size_t> &)> back = [&](size_t node, std::set<size_t> & seen) -> double
+    {
+      double best = 0.0;
+      for (size_t p : prev[node])
+      {
+        if (!seen.insert(nodes[p].m_line).second)
+          continue;
+        best = std::max(best, lengthM[nodes[p].m_line] + back(p, seen));
+        seen.erase(nodes[p].m_line);
+      }
+      return best;
+    };
+    double const backward = back(n, used);
+    if (lengthM[nodes[n].m_line] + forward + backward >= kPersistentQueueMinM)
+      result[nodes[n].m_line] = true;
+  }
+  if (queues)
+  {
+    // A queue starts at a persistent line none of whose predecessors is persistent.
+    std::set<size_t> firsts;
+    for (size_t n = 0; n < nodes.size(); ++n)
+    {
+      if (!result[nodes[n].m_line])
+        continue;
+      bool const continued = std::any_of(prev[n].begin(), prev[n].end(),
+                                         [&](size_t p) { return result[nodes[p].m_line]; });
+      if (!continued)
+        firsts.insert(nodes[n].m_line);
+    }
+    *queues = firsts.size();
+  }
+  return result;
 }
 
 // static

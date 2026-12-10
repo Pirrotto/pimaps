@@ -742,58 +742,32 @@ void TrafficManager::UpdatePersistentQueues()
     return m_tileCache.at(*r.m_tile).m_lines[r.m_index];
   };
 
-  // G0/G1 lines that touch end to end (also across tiles, which cut lines at their border) form one queue.
-  std::vector<size_t> parent(refs.size());
-  for (size_t i = 0; i < parent.size(); ++i)
-    parent[i] = i;
-  std::function<size_t(size_t)> const find = [&](size_t i) { return parent[i] == i ? i : parent[i] = find(parent[i]); };
-  double constexpr kCell = 2e-4;  // mercator units, about 15-20 m here
-  std::map<std::pair<int64_t, int64_t>, std::vector<size_t>> ends;
-  auto const cellOf = [](m2::PointD const & p)
-  { return std::make_pair(static_cast<int64_t>(std::floor(p.x / kCell)), static_cast<int64_t>(std::floor(p.y / kCell))); };
+  // G0/G1 lines that continue each other along one road in one direction (also across tiles, which cut lines at
+  // their border) form one queue; streets crossing in a city centre do not add up (routing::QueuesAlongRoads).
+  std::vector<size_t> slowRefs;
+  std::vector<routing::QueueLine> queueLines;
   for (size_t i = 0; i < refs.size(); ++i)
   {
     auto const & line = lineOf(refs[i]);
     if (line.m_group != SpeedGroup::G0 && line.m_group != SpeedGroup::G1)
       continue;
-    for (auto const & p : {line.m_points.front(), line.m_points.back()})
-    {
-      auto const c = cellOf(p);
-      for (int64_t dx = -1; dx <= 1; ++dx)
-      {
-        for (int64_t dy = -1; dy <= 1; ++dy)
-        {
-          auto const it = ends.find({c.first + dx, c.second + dy});
-          if (it == ends.end())
-            continue;
-          for (size_t j : it->second)
-            parent[find(i)] = find(j);
-        }
-      }
-      ends[c].push_back(i);
-    }
+    slowRefs.push_back(i);
+    queueLines.push_back({line.m_points, line.m_bothDirections});
   }
-  std::map<size_t, double> chainM;
-  for (size_t i = 0; i < refs.size(); ++i)
-  {
-    auto const g = lineOf(refs[i]).m_group;
-    if (g == SpeedGroup::G0 || g == SpeedGroup::G1)
-      chainM[find(i)] += refs[i].m_lengthM;
-  }
+  size_t queues = 0;
+  auto const inQueue = routing::QueuesAlongRoads(queueLines, &queues);
 
   std::vector<bool> persistent(refs.size(), false);
   double persistentM = 0.0;
-  std::set<size_t> stretches;
-  for (size_t i = 0; i < refs.size(); ++i)
+  size_t stretches = 0;
+  for (size_t k = 0; k < slowRefs.size(); ++k)
   {
-    auto const g = lineOf(refs[i]).m_group;
-    if ((g == SpeedGroup::G0 || g == SpeedGroup::G1) && chainM[find(i)] >= routing::kPersistentQueueMinM)
-    {
-      persistent[i] = true;
-      persistentM += refs[i].m_lengthM;
-      stretches.insert(find(i));
-    }
+    if (!inQueue[k])
+      continue;
+    persistent[slowRefs[k]] = true;
+    persistentM += refs[slowRefs[k]].m_lengthM;
   }
+  stretches = queues;
   // Slow lines (G0..G3) within 500 m of roadworks, an accident or a closure: that queue lasts too.
   for (size_t i = 0; i < refs.size() && !incidents.empty(); ++i)
   {
@@ -817,7 +791,7 @@ void TrafficManager::UpdatePersistentQueues()
     {
       persistent[i] = true;
       persistentM += refs[i].m_lengthM;
-      stretches.insert(refs.size() + i);
+      ++stretches;
     }
   }
 
@@ -842,7 +816,7 @@ void TrafficManager::UpdatePersistentQueues()
     }
   }
 
-  std::pair<int, size_t> const summary{static_cast<int>(std::round(persistentM / 100.0)), stretches.size()};
+  std::pair<int, size_t> const summary{static_cast<int>(std::round(persistentM / 100.0)), stretches};
   if (summary != m_lastPersistentLog)
   {
     m_lastPersistentLog = summary;

@@ -468,6 +468,49 @@ UNIT_TEST(PiMapsPersistentQueueKeepsFullWeight)
   TrafficStash::SetPersistentExternal({});
 }
 
+// PiMaps (A6): slow TomTom lines join into one queue only along one road in one direction.
+UNIT_TEST(PiMapsQueuesAlongRoads)
+{
+  // About 1 m in degrees of latitude / longitude near the equator.
+  double constexpr kDeg = 1.0 / 111320.0;
+  auto const pt = [](double eastM, double northM) { return mercator::FromLatLon(northM * kDeg, eastM * kDeg); };
+
+  // 1) Six slow lines of 600 m in a row, same direction: a 3.6 km queue.
+  {
+    vector<QueueLine> lines;
+    for (int i = 0; i < 6; ++i)
+      lines.push_back({{pt(600.0 * i, 0.0), pt(600.0 * (i + 1), 0.0)}, false});
+    size_t queues = 0;
+    auto const marks = QueuesAlongRoads(lines, &queues);
+    TEST_EQUAL(marks, vector<bool>(6, true), ());
+    TEST_EQUAL(queues, 1, ());
+  }
+  // 2) A grid of 12 slow lines of 300 m crossing at right angles (3 streets each way, 2 lines each): 3.6 km in
+  // all, but no street is longer than 600 m, so no queue.
+  {
+    vector<QueueLine> lines;
+    for (int k = 0; k < 3; ++k)
+    {
+      for (int i = 0; i < 2; ++i)
+      {
+        lines.push_back({{pt(300.0 * i, 300.0 * k), pt(300.0 * (i + 1), 300.0 * k)}, false});  // eastwards
+        lines.push_back({{pt(300.0 * k, 300.0 * i), pt(300.0 * k, 300.0 * (i + 1))}, false});  // northwards
+      }
+    }
+    TEST_EQUAL(lines.size(), 12, ());
+    auto const marks = QueuesAlongRoads(lines);
+    TEST_EQUAL(marks, vector<bool>(12, false), ());
+  }
+  // 3) Two lines in a row with a U-turn (180 degrees): not joined, even if long. And a both-directions line that
+  // runs the other way joins in its reversed sense.
+  {
+    vector<QueueLine> lines = {{{pt(0.0, 0.0), pt(2000.0, 0.0)}, false}, {{pt(2000.0, 0.0), pt(0.0, 0.0)}, false}};
+    TEST_EQUAL(QueuesAlongRoads(lines), vector<bool>({false, false}), ());
+    lines = {{{pt(0.0, 0.0), pt(2000.0, 0.0)}, false}, {{pt(3500.0, 0.0), pt(2000.0, 0.0)}, true}};
+    TEST_EQUAL(QueuesAlongRoads(lines), vector<bool>({true, true}), ("3.5 km once reversed"));
+  }
+}
+
 // PiMaps (alternative routes): with the best route's segments (F1, F3) 1.4 times heavier, the router takes the
 // parallel way (F7, F8, F4). No car model: the estimator is built from speeds only.
 UNIT_TEST(PiMapsPenaltyFindsParallelRoad)
