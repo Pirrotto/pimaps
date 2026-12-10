@@ -64,6 +64,9 @@ public:
   /// the current route (and of the alternatives), not the whole road network; elsewhere the router sees TomTom
   /// only. An empty list switches the source off. Any thread.
   static void SetExternalGroups(std::vector<std::pair<Segment, traffic::SpeedGroup>> const & groups, bool primary);
+  /// PiMaps: what SetExternalGroups() got last, for tests.
+  static std::vector<std::pair<Segment, traffic::SpeedGroup>> GetExternalGroupsForTests();
+  static bool IsExternalPrimaryForTests();
 
 private:
   void CopyTraffic();

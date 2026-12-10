@@ -43,6 +43,8 @@ uint64_t ClosureId(routing::Segment const & seg)
 int constexpr kOnRouteMissedCount = 10;
 // PiMaps (tunnels): fixes after a tunnel exit that may be off the route (GPS still settling).
 uint32_t constexpr kTunnelExitGraceFixes = 5;
+// PiMaps (Google traffic memory): how long an answer of Google counts for the routers.
+auto constexpr kExternalMemory = std::chrono::minutes(10);
 int constexpr kAnnounceRouteMissedCount = 20;
 
 double constexpr kShowLanesMinDistInMeters = 500.0;
@@ -107,7 +109,8 @@ void RoutingSession::BuildRoute(Checkpoints const & checkpoints, uint32_t timeou
   // PiMaps (Google traffic): a new trip starts from the map traffic until Google answers for it.
   m_externalSpans.clear();
   m_externalPrimary = false;
-  TrafficStash::SetExternalGroups({}, false /* primary */);
+  // What Google said in the last minutes (an earlier try for the same trip, say) still counts.
+  UpdateExternalGroups();
   // PiMaps (alternative routes): a new trip looks for its own alternatives once its best route is there.
   ClearRouteOptions();
   m_wantRouteOptions = m_alternativesEnabled;
@@ -1715,7 +1718,19 @@ void RoutingSession::SetExternalTraffic(std::vector<ExternalTrafficSpan> && span
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   m_externalSpans = std::move(spans);
   m_externalPrimary = primary && !m_externalSpans.empty();
-  UpdateExternalGroups();
+  MatchExternalGroups();
+  if (!primary)
+  {
+    // Google switched off, or its last answer is too old: forget all it said.
+    if (!m_learnedExternal.empty())
+      LOG(LINFO, ("PiMaps: Google traffic memory cleared"));
+    m_learnedExternal.clear();
+  }
+  else if (m_route && m_route->IsValid())
+  {
+    LearnExternal(*m_route, m_externalGroups);
+  }
+  PublishExternalGroups();
   if (ApplyTrafficGroups() && m_routeTrafficChangedFn)
     m_routeTrafficChangedFn();
 }
@@ -1728,17 +1743,52 @@ void RoutingSession::UpdateExternalGroups()
 
 void RoutingSession::PublishExternalGroups() const
 {
-  // PiMaps (Google traffic): the routers weigh the route segments with Google too (TrafficStash::GetSpeedGroup),
-  // so a re-plan avoids a queue only Google sees. Only the segments of the current route are known.
-  std::vector<std::pair<Segment, SpeedGroup>> groups;
+  // PiMaps (Google traffic): the routers weigh segments with Google too (TrafficStash::GetSpeedGroup), so a
+  // re-plan avoids a queue only Google sees. The memory covers every route Google answered for in the last
+  // minutes; the current route's own spans fill in what the memory does not have.
+  auto const now = std::chrono::steady_clock::now();
+  std::unordered_map<Segment, SpeedGroup> merged;
+  for (auto const & [segment, learned] : m_learnedExternal)
+    if (now - learned.m_at <= kExternalMemory)
+      merged.emplace(segment, learned.m_group);
   if (m_route && m_route->IsValid() && m_externalGroups.size() == m_route->GetRouteSegments().size())
   {
     auto const & segs = m_route->GetRouteSegments();
     for (size_t i = 0; i < segs.size(); ++i)
       if (m_externalGroups[i] != SpeedGroup::Unknown && segs[i].GetSegment().IsRealSegment())
-        groups.emplace_back(segs[i].GetSegment(), m_externalGroups[i]);
+        merged.emplace(segs[i].GetSegment(), m_externalGroups[i]);  // Only where the memory has nothing.
   }
-  TrafficStash::SetExternalGroups(groups, m_externalPrimary);
+  std::vector<std::pair<Segment, SpeedGroup>> groups;
+  groups.reserve(merged.size());
+  for (auto const & [segment, group] : merged)
+    if (group != SpeedGroup::Unknown)
+      groups.emplace_back(segment, group);
+  // The memory only holds Google's answers, so it is the main source as much as the current spans.
+  bool const primary = m_externalPrimary || !m_learnedExternal.empty();
+  TrafficStash::SetExternalGroups(groups, primary);
+}
+
+void RoutingSession::LearnExternal(Route const & route, std::vector<SpeedGroup> const & groups)
+{
+  auto const & segs = route.GetRouteSegments();
+  if (groups.size() != segs.size())
+    return;
+  auto const now = std::chrono::steady_clock::now();
+  for (auto it = m_learnedExternal.begin(); it != m_learnedExternal.end();)
+  {
+    if (now - it->second.m_at > kExternalMemory)
+      it = m_learnedExternal.erase(it);
+    else
+      ++it;
+  }
+  for (size_t i = 0; i < segs.size(); ++i)
+    if (segs[i].GetSegment().IsRealSegment())
+      m_learnedExternal[segs[i].GetSegment()] = LearnedGroup{groups[i], now};
+  size_t slow = 0;
+  for (auto const & [segment, learned] : m_learnedExternal)
+    if (learned.m_group != SpeedGroup::Unknown)
+      ++slow;
+  LOG(LINFO, ("PiMaps: Google traffic memory:", m_learnedExternal.size(), "segments,", slow, "slow"));
 }
 
 std::vector<SpeedGroup> MatchSpansToRoute(Route const & route,
@@ -2258,6 +2308,9 @@ void RoutingSession::SetRouteOptionTraffic(size_t index, std::vector<ExternalTra
   }
   else
   {
+    // What Google says about this alternative counts for every later calculation too.
+    LearnExternal(*m_routeOptions[index].m_route, MatchSpansToRoute(*m_routeOptions[index].m_route, spans));
+    PublishExternalGroups();
     m_routeOptions[index].m_spans = std::move(spans);
   }
   UpdateRouteOption(m_routeOptions[index]);

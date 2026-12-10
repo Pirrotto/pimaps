@@ -34,6 +34,7 @@
 #include <queue>
 #include <set>
 #include <string>
+#include <unordered_map>
 
 namespace location
 {
@@ -488,6 +489,17 @@ private:
   /// Puts |route| in place as the previewed route (what AssignRoute() does with a new route).
   void SetPreviewRoute(std::shared_ptr<Route> const & route, std::vector<traffic::SpeedGroup> const & baseGroups);
   void PublishExternalGroups() const;
+  /// PiMaps (Google traffic memory): what Google said about each road segment in any of its answers (the route,
+  /// the alternatives, the rechecks), kept 10 minutes (kExternalMemory). kUnknown means "Google: not slow"
+  /// and is kept too, so an older slow answer for the same segment does not come back. Every routing call uses
+  /// the slow ones, not only the segments of the current route.
+  struct LearnedGroup
+  {
+    traffic::SpeedGroup m_group = traffic::SpeedGroup::Unknown;
+    std::chrono::steady_clock::time_point m_at;
+  };
+  std::unordered_map<Segment, LearnedGroup> m_learnedExternal;
+  void LearnExternal(Route const & route, std::vector<traffic::SpeedGroup> const & groups);
   /// Writes the combined group (and the uncertain-closure flag) on every segment; true if anything changed.
   bool ApplyTrafficGroups();
   /// PiMaps (closures): closed segments the driver went through on this trip; they count as open until a new trip.

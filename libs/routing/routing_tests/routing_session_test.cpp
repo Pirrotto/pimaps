@@ -1871,6 +1871,72 @@ UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsAlternativeLongDiffe
   TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
 }
 
+// Google's answers are remembered segment by segment for every later calculation: B's queue stays known after
+// A's answer comes in, a "not slow" answer for A takes A's queue away, and Google off forgets everything.
+UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsGoogleTrafficMemory)
+{
+  std::mutex mutex;
+  vector<size_t> penalisedSizes;
+  Route const best = MakeTestRoute(kAltA, 1, kAltTimesA, 103);
+  vector<Route> const alternatives = {MakeTestRoute(kAltB, 11, {70.0, 140.0, 210.0, 280.0, 350.0}, 104)};
+
+  TimedSignal routeBuiltSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    InitRoutingSession();
+    m_session->SetAlternativesEnabled(true);
+    m_session->SetRouter(make_unique<AlternativesRouter>(best, alternatives, mutex, penalisedSizes), nullptr);
+    m_session->SetRoutingCallbacks([&](Route const &, RouterResultCode) { routeBuiltSignal.Signal(); }, nullptr,
+                                   nullptr, nullptr);
+    m_session->BuildRoute(Checkpoints(kAltA.front(), kAltA.back()), RouterDelegate::kNoTimeout);
+  });
+  TEST(routeBuiltSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Route was not built."));
+  WaitForPenalisedCalls(mutex, penalisedSizes, 2);
+  std::this_thread::sleep_for(std::chrono::milliseconds(200));
+
+  TimedSignal checkedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    TEST_EQUAL(m_session->GetRouteOptions().size(), 2, ());
+    auto const countFeatures = [](uint32_t from, uint32_t to, traffic::SpeedGroup group)
+    {
+      size_t n = 0;
+      for (auto const & [segment, g] : TrafficStash::GetExternalGroupsForTests())
+        if (segment.GetFeatureId() >= from && segment.GetFeatureId() <= to && g == group)
+          ++n;
+      return n;
+    };
+
+    // Google for B (not selected): a queue on all of B.
+    vector<RoutingSession::ExternalTrafficSpan> spansB(1);
+    spansB[0].m_points = kAltB;
+    spansB[0].m_group = traffic::SpeedGroup::G1;
+    m_session->SetRouteOptionTraffic(1, std::move(spansB));
+    TEST_EQUAL(countFeatures(11, 15, traffic::SpeedGroup::G1), 5, ());
+    TEST(TrafficStash::IsExternalPrimaryForTests(), ());
+
+    // Google for A: slow too. B's queue is still known.
+    vector<RoutingSession::ExternalTrafficSpan> spansA(1);
+    spansA[0].m_points = kAltA;
+    spansA[0].m_group = traffic::SpeedGroup::G2;
+    m_session->SetExternalTraffic(std::move(spansA), true /* primary */);
+    TEST_EQUAL(countFeatures(1, 5, traffic::SpeedGroup::G2), 5, ());
+    TEST_EQUAL(countFeatures(11, 15, traffic::SpeedGroup::G1), 5, ());
+
+    // A new answer for A with nothing slow: A's queue goes, B's stays.
+    m_session->SetExternalTraffic({}, true /* primary */);
+    TEST_EQUAL(countFeatures(1, 5, traffic::SpeedGroup::G2), 0, ());
+    TEST_EQUAL(countFeatures(11, 15, traffic::SpeedGroup::G1), 5, ());
+
+    // Google off (or stale): nothing is left.
+    m_session->SetExternalTraffic({}, false /* primary */);
+    TEST(TrafficStash::GetExternalGroupsForTests().empty(), ());
+    TEST(!TrafficStash::IsExternalPrimaryForTests(), ());
+    checkedSignal.Signal();
+  });
+  TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
+}
+
 // The same route asked twice in a row (Android Auto did): the alternatives of the second still arrive.
 UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsAlternativeAfterDoubleBuild)
 {

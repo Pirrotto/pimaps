@@ -50,6 +50,20 @@ void TrafficStash::SetExternalGroups(std::vector<std::pair<Segment, traffic::Spe
 }
 
 // static
+std::vector<std::pair<Segment, traffic::SpeedGroup>> TrafficStash::GetExternalGroupsForTests()
+{
+  std::lock_guard lock(g_externalMutex);
+  return g_externalGroups;
+}
+
+// static
+bool TrafficStash::IsExternalPrimaryForTests()
+{
+  std::lock_guard lock(g_externalMutex);
+  return g_externalPrimary;
+}
+
+// static
 void TrafficStash::SetIgnoredClosures(std::vector<Segment> const & segments)
 {
   std::lock_guard lock(g_ignoredClosuresMutex);
