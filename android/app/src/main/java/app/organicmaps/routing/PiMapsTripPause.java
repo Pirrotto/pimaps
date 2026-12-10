@@ -35,7 +35,7 @@ public final class PiMapsTripPause
   /** Still moving fast (a lost connection while driving): look again after this long. */
   private static final float MOVING_MPS = 5f;
   /** A paused trip is offered again for this long. */
-  static final long MAX_PAUSE_MS = 4L * 60 * 60 * 1000;
+  static final long MAX_PAUSE_MS = 90L * 60 * 1000;  // 1 h 30: coffee, shopping, lunch; later is a new trip.
   /** Closer than this to the destination at the next connection: the trip is over. */
   static final float ARRIVED_M = 300f;
 
@@ -138,7 +138,7 @@ public final class PiMapsTripPause
         .putFloat(KEY_LON, (float) end.getLon())
         .apply();
     Logger.i(TAG, "Trip paused: offered again at the next Android Auto connection within "
-                      + MAX_PAUSE_MS / 3_600_000 + " h");
+                      + MAX_PAUSE_MS / 60_000 + " min");
   }
 
   private static void forget(@NonNull Context context)
