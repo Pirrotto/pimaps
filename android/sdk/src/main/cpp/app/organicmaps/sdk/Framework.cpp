@@ -1960,6 +1960,12 @@ JNIEXPORT jboolean JNICALL Java_app_organicmaps_sdk_Framework_nativeSelectRouteO
                                                                                                     : JNI_FALSE;
 }
 
+// PiMaps: the user is dragging the phone's route cards (the automatic choice of the fastest waits).
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeSetRouteOptionsHeld(JNIEnv *, jclass, jboolean held)
+{
+  frm()->GetRoutingManager().RoutingSession().SetRouteOptionsHeld(held == JNI_TRUE);
+}
+
 // lat,lon pairs of option |index|'s line, every |step|-th point plus the last one (for the Google request).
 JNIEXPORT jdoubleArray JNICALL Java_app_organicmaps_sdk_Framework_nativeGetRouteOptionPoints(JNIEnv * env, jclass,
                                                                                          jint index)

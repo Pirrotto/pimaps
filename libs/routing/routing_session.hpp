@@ -295,7 +295,11 @@ public:
   std::vector<RouteOption> const & GetRouteOptions() const { return m_routeOptions; }
   size_t GetSelectedRouteOption() const { return m_selectedRouteOption; }
   /// The previewed route becomes option |index|, without recalculating. False if not in preview or unknown.
-  bool SelectRouteOption(size_t index);
+  /// |byUser|: a tap on a card, a line or a car row; from then on this preview keeps the user's choice.
+  bool SelectRouteOption(size_t index, bool byUser = true);
+  /// PiMaps: while the user drags the phone's cards, the automatic choice of the fastest waits for the end of
+  /// the gesture, so the selection does not change under the finger.
+  void SetRouteOptionsHeld(bool held);
   /// Google's traffic for option |index| (one request per alternative, in preview): colours and delay.
   void SetRouteOptionTraffic(size_t index, std::vector<ExternalTrafficSpan> && spans);
   /// Called (gui thread) when options are added, re-labelled, selected, recoloured or dropped.
@@ -484,6 +488,10 @@ private:
   RouteOption MakeRouteOption(std::shared_ptr<Route> route, std::vector<traffic::SpeedGroup> baseGroups) const;
   void UpdateRouteOption(RouteOption & option) const;
   void LabelRouteOptions();
+  /// PiMaps: the fastest option becomes the selected one, unless the user picked one or holds the cards.
+  void AutoSelectFastest();
+  bool m_userPickedRouteOption = false;
+  bool m_routeOptionsHeld = false;
   /// The route is shown but not driven yet. In preview the state can already be OnRoute (a position on the route
   /// moves the iterator and sets it), so the state alone does not tell.
   bool IsRoutePreview() const;

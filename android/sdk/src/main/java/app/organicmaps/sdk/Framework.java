@@ -369,6 +369,8 @@ public class Framework
   public static native double[] nativeGetRouteOptions();
   public static native int nativeGetSelectedRouteOption();
   public static native boolean nativeSelectRouteOption(int index);
+  /** PiMaps: true while the user drags the route cards; the automatic choice of the fastest waits. */
+  public static native void nativeSetRouteOptionsHeld(boolean held);
   @NonNull
   public static native double[] nativeGetRouteOptionPoints(int index);
   public static native void nativeSetRouteOptionTraffic(int index, double[] latLons, int[] counts, int[] groups);

@@ -1988,6 +1988,85 @@ UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsAlternativeAroundQue
   TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
 }
 
+// B arrives 2 min faster than A: it becomes the selected route by itself, so "Start" right away goes with it.
+// The cards keep their order (A stays first).
+UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsFastestSelectedByItself)
+{
+  std::mutex mutex;
+  vector<size_t> penalisedSizes;
+  Route const best = MakeTestRoute(kAltA, 1, kAltTimesA, 107);
+  vector<Route> const alternatives = {MakeTestRoute(kAltB, 11, {36.0, 72.0, 108.0, 144.0, 180.0}, 108)};
+
+  TimedSignal routeBuiltSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    InitRoutingSession();
+    m_session->SetAlternativesEnabled(true);
+    m_session->SetRouter(make_unique<AlternativesRouter>(best, alternatives, mutex, penalisedSizes), nullptr);
+    m_session->SetRoutingCallbacks([&](Route const &, RouterResultCode) { routeBuiltSignal.Signal(); }, nullptr,
+                                   nullptr, nullptr);
+    m_session->BuildRoute(Checkpoints(kAltA.front(), kAltA.back()), RouterDelegate::kNoTimeout);
+  });
+  TEST(routeBuiltSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Route was not built."));
+  WaitForPenalisedCalls(mutex, penalisedSizes, 2);
+  std::this_thread::sleep_for(std::chrono::milliseconds(200));
+
+  TimedSignal checkedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    auto const & options = m_session->GetRouteOptions();
+    TEST_EQUAL(options.size(), 2, ());
+    TEST_EQUAL(options[0].m_route->GetRouteId(), 107, ("the cards keep their order"));
+    TEST_EQUAL(m_session->GetSelectedRouteOption(), 1, ());
+    TEST_EQUAL(m_session->GetRouteForTests()->GetRouteId(), 108, ());
+    checkedSignal.Signal();
+  });
+  TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
+}
+
+// The user tapped A before B arrived: B, although faster, does not take the selection away.
+UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsUserChoiceKept)
+{
+  std::mutex mutex;
+  vector<size_t> penalisedSizes;
+  Route const best = MakeTestRoute(kAltA, 1, kAltTimesA, 109);
+  vector<Route> const alternatives = {MakeTestRoute(kAltB, 11, {36.0, 72.0, 108.0, 144.0, 180.0}, 110)};
+
+  TimedSignal routeBuiltSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    InitRoutingSession();
+    m_session->SetAlternativesEnabled(true);
+    m_session->SetRouter(make_unique<AlternativesRouter>(best, alternatives, mutex, penalisedSizes,
+                                                         300 /* alternativeDelayMs */),
+                         nullptr);
+    m_session->SetRoutingCallbacks([&](Route const &, RouterResultCode) { routeBuiltSignal.Signal(); }, nullptr,
+                                   nullptr, nullptr);
+    m_session->BuildRoute(Checkpoints(kAltA.front(), kAltA.back()), RouterDelegate::kNoTimeout);
+  });
+  TEST(routeBuiltSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Route was not built."));
+
+  TimedSignal pickedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    TEST(m_session->SelectRouteOption(0), ("a tap on A"));
+    pickedSignal.Signal();
+  });
+  TEST(pickedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Not picked."));
+  WaitForPenalisedCalls(mutex, penalisedSizes, 2);
+  std::this_thread::sleep_for(std::chrono::milliseconds(400));
+
+  TimedSignal checkedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    TEST_EQUAL(m_session->GetRouteOptions().size(), 2, ());
+    TEST((m_session->GetRouteOptions()[1].m_labels & RoutingSession::RouteOption::kFastest) != 0, ());
+    TEST_EQUAL(m_session->GetSelectedRouteOption(), 0, ("the user's choice stays"));
+    checkedSignal.Signal();
+  });
+  TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
+}
+
 // The same route asked twice in a row (Android Auto did): the alternatives of the second still arrive.
 UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsAlternativeAfterDoubleBuild)
 {

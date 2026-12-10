@@ -42,6 +42,15 @@ public final class PiMapsRouteOptionsView implements PiMapsRouteOptions.Listener
     mTimeLine = timeLine;
     mList.setAdapter(mAdapter);
     mList.setItemAnimator(null);  // Our own transform/opacity animation; no default size changes.
+    // PiMaps: while the cards are dragged, the core does not move the selection to the fastest route; it does at
+    // the end of the gesture, so no other route gets selected under the finger.
+    mList.addOnScrollListener(new RecyclerView.OnScrollListener() {
+      @Override
+      public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState)
+      {
+        app.organicmaps.sdk.Framework.nativeSetRouteOptionsHeld(newState == RecyclerView.SCROLL_STATE_DRAGGING);
+      }
+    });
     mList.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
       @Override
       public void onViewAttachedToWindow(@NonNull View v)
@@ -53,6 +62,7 @@ public final class PiMapsRouteOptionsView implements PiMapsRouteOptions.Listener
       public void onViewDetachedFromWindow(@NonNull View v)
       {
         PiMapsRouteOptions.get().removeListener(PiMapsRouteOptionsView.this);
+        app.organicmaps.sdk.Framework.nativeSetRouteOptionsHeld(false);
       }
     });
     if (mList.isAttachedToWindow())

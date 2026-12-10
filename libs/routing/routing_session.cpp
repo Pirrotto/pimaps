@@ -2204,6 +2204,7 @@ void RoutingSession::OnAlternativeReady(uint64_t generation, std::shared_ptr<Rou
     LOG(LINFO, ("PiMaps: alternative", m_routeOptions.size() == 2 ? "B" : "C", "kept, route", route->GetRouteId(),
                 "ETA", route->GetTotalTimeSec(), "s,", route->GetTotalDistanceMeters(), "m"));
     LabelRouteOptions();
+    AutoSelectFastest();
     NotifyRouteOptions();
   }
   // The next kind of try, until there are B and C or the tries run out.
@@ -2320,6 +2321,33 @@ void RoutingSession::LabelRouteOptions()
     m_routeOptions[shortest].m_labels |= RouteOption::kShortest;
 }
 
+void RoutingSession::AutoSelectFastest()
+{
+  // PiMaps: "Start" right away must go with the fastest route, not with A just because it came first. The cards
+  // keep their order; only the selection moves. A choice of the user is never overridden.
+  if (m_userPickedRouteOption || m_routeOptionsHeld || m_routeOptions.size() < 2)
+    return;
+  for (size_t i = 0; i < m_routeOptions.size(); ++i)
+  {
+    if ((m_routeOptions[i].m_labels & RouteOption::kFastest) != 0)
+    {
+      if (i != m_selectedRouteOption)
+        SelectRouteOption(i, false /* byUser */);
+      return;
+    }
+  }
+}
+
+void RoutingSession::SetRouteOptionsHeld(bool held)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (m_routeOptionsHeld == held)
+    return;
+  m_routeOptionsHeld = held;
+  if (!held)
+    AutoSelectFastest();
+}
+
 void RoutingSession::NotifyRouteOptions() const
 {
   if (m_routeOptionsChangedFn)
@@ -2336,6 +2364,7 @@ void RoutingSession::ClearRouteOptions()
   m_penaltyRoutes.clear();
   m_alternativeTry = 0;
   m_selectedRouteOption = 0;
+  m_userPickedRouteOption = false;
   if (had)
     NotifyRouteOptions();
 }
@@ -2352,15 +2381,18 @@ void RoutingSession::DropRouteOptions()
   m_penaltyRoutes.clear();
   m_alternativeTry = 0;
   m_selectedRouteOption = 0;
+  m_userPickedRouteOption = false;
   if (had)
     NotifyRouteOptions();
 }
 
-bool RoutingSession::SelectRouteOption(size_t index)
+bool RoutingSession::SelectRouteOption(size_t index, bool byUser)
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   if (!IsRoutePreview() || index >= m_routeOptions.size())
     return false;
+  if (byUser)
+    m_userPickedRouteOption = true;
   if (index == m_selectedRouteOption)
     return true;
   // The route given up keeps Google's spans of its own and is drawn as an alternative again.
@@ -2373,7 +2405,8 @@ bool RoutingSession::SelectRouteOption(size_t index)
   SetPreviewRoute(chosen.m_route, chosen.m_baseGroups);
   UpdateRouteOption(previous);
   m_router->UseAlternative(chosen.m_route->GetRouteId());
-  LOG(LINFO, ("PiMaps: route option", index, "selected, route", chosen.m_route->GetRouteId()));
+  LOG(LINFO, ("PiMaps: route option", index, byUser ? "selected by the user" : "selected as the fastest", ", route",
+              chosen.m_route->GetRouteId()));
   NotifyRouteOptions();
   return true;
 }
@@ -2414,6 +2447,7 @@ void RoutingSession::SetRouteOptionTraffic(size_t index, std::vector<ExternalTra
   }
   UpdateRouteOption(m_routeOptions[index]);
   LabelRouteOptions();
+  AutoSelectFastest();
   NotifyRouteOptions();
 }
 }  // namespace routing
