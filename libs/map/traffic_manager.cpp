@@ -767,39 +767,34 @@ void TrafficManager::UpdatePersistentQueues()
   auto const inQueue = routing::QueuesAlongRoads(queueLines, &queues);
 
   std::vector<bool> persistent(refs.size(), false);
-  double persistentM = 0.0;
-  size_t stretches = 0;
+  double chainsM = 0.0;
   for (size_t k = 0; k < slowRefs.size(); ++k)
   {
     if (!inQueue[k])
       continue;
     persistent[slowRefs[k]] = true;
-    persistentM += refs[slowRefs[k]].m_lengthM;
+    chainsM += refs[slowRefs[k]].m_lengthM;
   }
-  stretches = queues;
-  // Slow lines (G0..G3) within 500 m of roadworks, an accident or a closure: that queue lasts too.
-  for (size_t i = 0; i < refs.size() && !incidents.empty(); ++i)
+  size_t stretches = queues;
+  // G0/G1 lines within 500 m of a closure, an accident or serious roadworks: that queue lasts too (a G3 stretch
+  // there is slow traffic, not a queue).
+  double nearM = 0.0;
+  if (!incidents.empty())
   {
-    if (persistent[i])
-      continue;
-    auto const & pts = lineOf(refs[i]).m_points;
-    bool near = false;
-    for (auto const & inc : incidents)
+    std::vector<std::pair<SpeedGroup, std::vector<m2::PointD>>> lines;
+    lines.reserve(refs.size());
+    for (auto const & r : refs)
     {
-      for (size_t k = 1; k < pts.size() && !near; ++k)
-      {
-        m2::PointD const ab = pts[k] - pts[k - 1];
-        double const len2 = ab.SquaredLength();
-        double const t = len2 > 0.0 ? std::clamp(m2::DotProduct(inc - pts[k - 1], ab) / len2, 0.0, 1.0) : 0.0;
-        near = mercator::DistanceOnEarth(inc, pts[k - 1] + ab * t) <= routing::kPersistentIncidentM;
-      }
-      if (near)
-        break;
+      auto const & line = lineOf(r);
+      lines.emplace_back(line.m_group, line.m_points);
     }
-    if (near)
+    auto const near = routing::QueuesNearIncidents(lines, incidents);
+    for (size_t i = 0; i < refs.size(); ++i)
     {
+      if (persistent[i] || !near[i])
+        continue;
       persistent[i] = true;
-      persistentM += refs[i].m_lengthM;
+      nearM += refs[i].m_lengthM;
       ++stretches;
     }
   }
@@ -825,12 +820,14 @@ void TrafficManager::UpdatePersistentQueues()
     }
   }
 
-  std::pair<int, size_t> const summary{static_cast<int>(std::round(persistentM / 100.0)), stretches};
+  std::pair<int, size_t> const summary{static_cast<int>(std::round((chainsM + nearM) / 100.0)), stretches};
   if (summary != m_lastPersistentLog)
   {
     m_lastPersistentLog = summary;
-    LOG(LINFO, ("PiMaps: persistent queues", summary.first / 10.0, "km on", summary.second, "stretches"));
+    LOG(LINFO, ("PiMaps: persistent queues", summary.first / 10.0, "km on", summary.second, "stretches: chains",
+                std::round(chainsM / 100.0) / 10.0, "km, near incidents", std::round(nearM / 100.0) / 10.0, "km"));
   }
+  routing::TrafficStash::SetPersistentSummary(chainsM, nearM);
   routing::TrafficStash::SetPersistentMap(std::move(byCountry));
 }
 

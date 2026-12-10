@@ -41,6 +41,7 @@ bool g_externalPrimary = false;
 std::mutex g_persistentMutex;
 std::map<std::string, std::set<traffic::TrafficInfo::RoadSegmentId>> g_persistentMap;
 std::unordered_set<Segment> g_persistentExternal;
+std::pair<double, double> g_persistentSummary{0.0, 0.0};  // PiMaps: chains, near incidents (metres)
 
 traffic::TrafficInfo::RoadSegmentId ToRoadSegmentId(Segment const & segment)
 {
@@ -233,6 +234,20 @@ void TrafficStash::SetPersistentMap(std::map<std::string, std::set<traffic::Traf
 }
 
 // static
+void TrafficStash::SetPersistentSummary(double chainsM, double nearIncidentsM)
+{
+  std::lock_guard lock(g_persistentMutex);
+  g_persistentSummary = {chainsM, nearIncidentsM};
+}
+
+// static
+std::pair<double, double> TrafficStash::GetPersistentSummary()
+{
+  std::lock_guard lock(g_persistentMutex);
+  return g_persistentSummary;
+}
+
+// static
 void TrafficStash::SetPersistentExternal(std::vector<Segment> const & segments)
 {
   std::lock_guard lock(g_persistentMutex);
@@ -260,6 +275,36 @@ bool TrafficStash::IsPersistent(Segment const & segment) const
     return false;
   auto const it = m_persistentMap.find(segment.GetMwmId());
   return it != m_persistentMap.cend() && it->second.count(ToRoadSegmentId(segment)) != 0;
+}
+
+bool IsLastingIncident(bool roadworks, int magnitudeOfDelay)
+{
+  return !roadworks || magnitudeOfDelay >= kPersistentRoadworksMinMagnitude;
+}
+
+std::vector<bool> QueuesNearIncidents(std::vector<std::pair<traffic::SpeedGroup, std::vector<m2::PointD>>> const & lines,
+                                      std::vector<m2::PointD> const & incidents)
+{
+  std::vector<bool> near(lines.size(), false);
+  for (size_t i = 0; i < lines.size() && !incidents.empty(); ++i)
+  {
+    auto const & [group, pts] = lines[i];
+    if (group != traffic::SpeedGroup::G0 && group != traffic::SpeedGroup::G1)
+      continue;
+    for (auto const & inc : incidents)
+    {
+      for (size_t k = 1; k < pts.size() && !near[i]; ++k)
+      {
+        m2::PointD const ab = pts[k] - pts[k - 1];
+        double const len2 = ab.SquaredLength();
+        double const t = len2 > 0.0 ? std::clamp(m2::DotProduct(inc - pts[k - 1], ab) / len2, 0.0, 1.0) : 0.0;
+        near[i] = mercator::DistanceOnEarth(inc, pts[k - 1] + ab * t) <= kPersistentIncidentM;
+      }
+      if (near[i])
+        break;
+    }
+  }
+  return near;
 }
 
 double TrafficAheadWeight(double minutesAhead)

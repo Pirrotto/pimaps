@@ -1422,8 +1422,28 @@ void RoutingSession::AssignRoute(std::shared_ptr<Route> const & route, RouterRes
   m_closureScanIdx = 0;
   UpdateExternalGroups();
   ApplyTrafficGroups();
+  LogPersistentOnRoute();
   m_speedCameraManager.Reset();
   m_speedCameraManager.SetRoute(m_route);
+}
+
+void RoutingSession::LogPersistentOnRoute()
+{
+  // PiMaps (A6): where the persistent queues come from, and how much of them the route meets; once per change.
+  if (!m_numMwmIds || !m_route || !m_route->IsValid())
+    return;
+  auto const & segs = m_route->GetRouteSegments();
+  double onRouteM = 0.0;
+  for (size_t i = 0; i < segs.size(); ++i)
+    if (segs[i].GetSegment().IsRealSegment() && TrafficStash::IsPersistentNow(*m_numMwmIds, segs[i].GetSegment()))
+      onRouteM += SegmentLengthM(segs, i);
+  auto const [chainsM, nearM] = TrafficStash::GetPersistentSummary();
+  std::array<long, 3> const key{std::lround(chainsM / 100.0), std::lround(nearM / 100.0), std::lround(onRouteM / 100.0)};
+  if (key == m_lastPersistentRouteLog)
+    return;
+  m_lastPersistentRouteLog = key;
+  LOG(LINFO, ("PiMaps: persistent queues: chains", key[0] / 10.0, "km, near incidents", key[1] / 10.0,
+              "km, on route", key[2] / 10.0, "km"));
 }
 
 void RoutingSession::SetRouter(std::unique_ptr<IRouter> && router, std::unique_ptr<AbsentRegionsFinder> && finder)

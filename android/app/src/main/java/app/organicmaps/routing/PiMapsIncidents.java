@@ -89,6 +89,8 @@ public final class PiMapsIncidents
      */
     @Nullable
     final double[] line;
+    /** TomTom's magnitudeOfDelay (0 unknown, 1 minor, 2 moderate, 3 major, 4 undefined), -1 for own reports. */
+    final int magnitude;
 
     Incident(@NonNull String id, double lat, double lon, int kind, @NonNull String description, long expiresAtMs,
              boolean mine)
@@ -99,13 +101,14 @@ public final class PiMapsIncidents
     Incident(@NonNull String id, double lat, double lon, int kind, @NonNull String description, long expiresAtMs,
              boolean mine, double headingDeg)
     {
-      this(id, lat, lon, kind, description, expiresAtMs, mine, headingDeg, null);
+      this(id, lat, lon, kind, description, expiresAtMs, mine, headingDeg, null, -1);
     }
 
     Incident(@NonNull String id, double lat, double lon, int kind, @NonNull String description, long expiresAtMs,
-             boolean mine, double headingDeg, @Nullable double[] line)
+             boolean mine, double headingDeg, @Nullable double[] line, int magnitude)
     {
       this.line = line;
+      this.magnitude = magnitude;
       this.headingDeg = headingDeg;
       this.id = id;
       this.lat = lat;
@@ -418,7 +421,8 @@ public final class PiMapsIncidents
         if (events != null && events.length() > 0 && events.optJSONObject(0) != null)
           description = events.optJSONObject(0).optString("description", "");
         final String id = "tt:" + props.optString("id", start[0] + "," + start[1]);
-        out.add(new Incident(id, start[0], start[1], kind, description, 0, false, heading, linePoints(geom)));
+        out.add(new Incident(id, start[0], start[1], kind, description, 0, false, heading, linePoints(geom),
+                             props.optInt("magnitudeOfDelay", 0)));
       }
       final int total = out.size();
       if (total > MAX_TOMTOM)
@@ -672,15 +676,17 @@ public final class PiMapsIncidents
     final double[] lats = new double[all.size()];
     final double[] lons = new double[all.size()];
     final int[] kinds = new int[all.size()];
+    final int[] magnitudes = new int[all.size()];
     for (int i = 0; i < all.size(); i++)
     {
       lats[i] = all.get(i).lat;
       lons[i] = all.get(i).lon;
       kinds[i] = all.get(i).kind;
+      magnitudes[i] = all.get(i).magnitude;
     }
     try
     {
-      Framework.nativeSetIncidents(lats, lons, kinds);
+      Framework.nativeSetIncidents(lats, lons, kinds, magnitudes);
     }
     catch (Throwable e)
     {

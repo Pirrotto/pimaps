@@ -533,4 +533,32 @@ UNIT_TEST(PiMapsPenaltyFindsParallelRoad)
   TestRouteGeometry(*starter, Algorithm::Result::OK, {{2, -1}, {2, 0}, {3, 0}, {3, 1}, {2, 2}, {3, 3}});
   estimator->SetPenalties(nullptr, 1.0);
 }
+
+// PiMaps (A6): queues next to incidents. Minor roadworks do not make anything last; next to serious ones only G0/G1
+// lines count, a G3 stretch is slow traffic (dev-40: 13 km "persistent" next to roadworks).
+UNIT_TEST(PiMapsQueuesNearIncidents)
+{
+  using traffic::SpeedGroup;
+  TEST(!IsLastingIncident(true /* roadworks */, 1), ("minor roadworks"));
+  TEST(!IsLastingIncident(true, 0), ("roadworks of unknown delay"));
+  TEST(!IsLastingIncident(true, -1), ("own roadworks report"));
+  TEST(IsLastingIncident(true, 2), ("moderate roadworks"));
+  TEST(IsLastingIncident(false /* closure, accident */, 0), ());
+
+  double constexpr kDeg = 1.0 / 111320.0;
+  auto const pt = [](double eastM, double northM) { return mercator::FromLatLon(northM * kDeg, eastM * kDeg); };
+  vector<m2::PointD> const roadworks = {pt(0.0, 0.0)};
+  vector<pair<SpeedGroup, vector<m2::PointD>>> const lines = {
+      {SpeedGroup::G3, {pt(-800.0, 20.0), pt(-100.0, 20.0)}},  // G3 next to the roadworks: not a queue
+      {SpeedGroup::G3, {pt(100.0, 20.0), pt(900.0, 20.0)}},
+      {SpeedGroup::G1, {pt(-300.0, -20.0), pt(-50.0, -20.0)}},  // G1 next to them: lasting
+      {SpeedGroup::G0, {pt(2000.0, 0.0), pt(2500.0, 0.0)}},     // G0 1.5 km away: not near
+  };
+  auto const near = QueuesNearIncidents(lines, roadworks);
+  TEST_EQUAL(near.size(), 4, ());
+  TEST(!near[0] && !near[1], ("G3 stretches near roadworks are not persistent"));
+  TEST(near[2], ("G1 next to the roadworks is"));
+  TEST(!near[3], ("too far"));
+  TEST(QueuesNearIncidents(lines, {}) == vector<bool>(4, false), ("no incidents"));
+}
 }  // namespace applying_traffic_test

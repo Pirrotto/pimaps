@@ -29,6 +29,7 @@
 #include <functional>
 #include <limits>
 #include <map>
+#include <array>
 #include <chrono>
 #include <memory>
 #include <optional>
@@ -557,6 +558,9 @@ private:
   double m_lastFixAccuracyM = 0.0;
   uint32_t m_coarseFixesIgnored = 0;
   std::chrono::steady_clock::time_point m_coarseFixesLoggedAt;
+  // PiMaps (A6): last "persistent queues" line of the route (chains, near incidents, on route; 100 m units).
+  std::array<long, 3> m_lastPersistentRouteLog{-1, -1, -1};
+  void LogPersistentOnRoute();
   std::chrono::steady_clock::time_point m_fasterCheckStartedAt;
   /// Traffic of |numId| changed while the options are shown: their map traffic, times and labels follow it.
   void RefreshRouteOptionsTraffic(NumMwmId numId, traffic::TrafficInfo::Coloring const & coloring);

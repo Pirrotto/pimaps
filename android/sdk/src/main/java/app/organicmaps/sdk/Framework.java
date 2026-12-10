@@ -393,8 +393,11 @@ public class Framework
   /** PiMaps (closures): the driver chose to avoid an uncertain closure; re-plan now (not throttled). */
   public static native void nativeRebuildRouteAvoidingClosure();
 
-  /** PiMaps: incident marks on the map; kinds use pimaps::IncidentKind values. */
-  public static native void nativeSetIncidents(double[] lats, double[] lons, int[] kinds);
+  /**
+   * PiMaps: incident marks on the map; kinds use pimaps::IncidentKind values; magnitudes are TomTom's
+   * magnitudeOfDelay (-1 unknown), for the queues next to serious roadworks.
+   */
+  public static native void nativeSetIncidents(double[] lats, double[] lons, int[] kinds, int[] magnitudes);
 
   /** PiMaps: police / speed-camera warnings are forbidden at this position (Switzerland, Germany, ...). */
   public static native boolean nativeIsEnforcementAlertProhibited(double lat, double lon);

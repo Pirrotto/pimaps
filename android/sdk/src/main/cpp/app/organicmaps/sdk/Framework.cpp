@@ -48,6 +48,7 @@
 
 #include "routing/following_info.hpp"
 #include "routing/speed_camera_manager.hpp"
+#include "routing/traffic_stash.hpp"
 
 #include "platform/country_file.hpp"
 #include "platform/local_country_file.hpp"
@@ -2088,30 +2089,38 @@ JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeSetRouteOptionsL
 
 // PiMaps: incident marks (TomTom + own reports). kinds[] use pimaps::IncidentKind values.
 JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeSetIncidents(JNIEnv * env, jclass, jdoubleArray lats,
-                                                                          jdoubleArray lons, jintArray kinds)
+                                                                          jdoubleArray lons, jintArray kinds,
+                                                                          jintArray magnitudes)
 {
   jsize const n = env->GetArrayLength(kinds);
-  if (env->GetArrayLength(lats) != n || env->GetArrayLength(lons) != n)
+  if (env->GetArrayLength(lats) != n || env->GetArrayLength(lons) != n || env->GetArrayLength(magnitudes) != n)
     return;
   std::vector<jdouble> la(n), lo(n);
-  std::vector<jint> k(n);
+  std::vector<jint> k(n), mag(n);
   if (n > 0)
   {
     env->GetDoubleArrayRegion(lats, 0, n, la.data());
     env->GetDoubleArrayRegion(lons, 0, n, lo.data());
     env->GetIntArrayRegion(kinds, 0, n, k.data());
+    env->GetIntArrayRegion(magnitudes, 0, n, mag.data());
   }
   std::vector<pimaps::Incident> incidents;
   incidents.reserve(n);
   for (jsize i = 0; i < n; ++i)
     incidents.push_back({mercator::FromLatLon(la[i], lo[i]), static_cast<pimaps::IncidentKind>(k[i])});
   pimaps::SetIncidents(frm()->GetBookmarkManager(), incidents);
-  // PiMaps (A6): queues next to roadworks, accidents and closures last: routing keeps their full weight.
+  // PiMaps (A6): queues next to closures, accidents and serious roadworks (TomTom magnitudeOfDelay, -1 unknown)
+  // last: routing keeps their full weight.
   std::vector<m2::PointD> lasting;
-  for (auto const & incident : incidents)
-    if (incident.m_kind == pimaps::IncidentKind::Roadworks || incident.m_kind == pimaps::IncidentKind::Accident ||
-        incident.m_kind == pimaps::IncidentKind::Closed)
+  for (jsize i = 0; i < n; ++i)
+  {
+    auto const & incident = incidents[i];
+    bool const roadworks = incident.m_kind == pimaps::IncidentKind::Roadworks;
+    if ((roadworks || incident.m_kind == pimaps::IncidentKind::Accident ||
+         incident.m_kind == pimaps::IncidentKind::Closed) &&
+        routing::IsLastingIncident(roadworks, mag[i]))
       lasting.push_back(incident.m_point);
+  }
   frm()->GetTrafficManager().SetPersistentIncidents(std::move(lasting));
 }
 

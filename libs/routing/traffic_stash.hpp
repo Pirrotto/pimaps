@@ -60,6 +60,15 @@ struct QueueLine
 /// chain through it (its successors and predecessors), so streets crossing in a city centre do not add up.
 /// |queues|, if given, gets the number of queues (chains) found.
 std::vector<bool> QueuesAlongRoads(std::vector<QueueLine> const & lines, size_t * queues = nullptr);
+/// PiMaps (A6): TomTom's magnitudeOfDelay from which roadworks make the queue next to them last (2 = moderate).
+/// Closures and accidents always do; minor roadworks do not (dev-40: 13 km of persistent queues from them).
+int constexpr kPersistentRoadworksMinMagnitude = 2;
+/// |magnitudeOfDelay| < 0: unknown (own reports).
+bool IsLastingIncident(bool roadworks, int magnitudeOfDelay);
+/// PiMaps (A6): which lines are a queue next to a lasting incident: G0/G1 only (a G3 stretch near roadworks is
+/// slow traffic, not a queue), within kPersistentIncidentM of one of |incidents| (mercator).
+std::vector<bool> QueuesNearIncidents(std::vector<std::pair<traffic::SpeedGroup, std::vector<m2::PointD>>> const & lines,
+                                      std::vector<m2::PointD> const & incidents);
 
 class TrafficStash final
 {
@@ -115,6 +124,9 @@ public:
   static void SetExternalGroups(std::vector<std::pair<Segment, traffic::SpeedGroup>> const & groups, bool primary);
   /// PiMaps (A6): persistent TomTom segments by country file name (TrafficManager). Any thread.
   static void SetPersistentMap(std::map<std::string, std::set<traffic::TrafficInfo::RoadSegmentId>> byCountry);
+  /// PiMaps (A6): metres of those queues from chains of G0/G1 and next to incidents, for the session's log line.
+  static void SetPersistentSummary(double chainsM, double nearIncidentsM);
+  static std::pair<double, double> GetPersistentSummary();
   /// PiMaps (A6): persistent segments from Google (the session, along the routes it knows). Any thread.
   static void SetPersistentExternal(std::vector<Segment> const & segments);
   /// PiMaps (A6): the same check for the session (gui thread), without a stash.
