@@ -228,7 +228,11 @@ public:
    * costs, startFromBeginM its start measured from the route beginning (stable id for "already announced").
    */
   /// Only jams starting within |maxAheadM| are looked for.
-  bool GetNextTrafficJam(double & distanceM, double & delaySec, double & startFromBeginM, double maxAheadM) const;
+  /// PiMaps: |jamSegments| (optional) gets the slow segments of that jam with their length ahead of the car, and
+  /// |current| the segment the car is on, so a jam can be recognised after a re-plan (distances start again).
+  bool GetNextTrafficJam(double & distanceM, double & delaySec, double & startFromBeginM, double maxAheadM,
+                         std::vector<std::pair<Segment, double>> * jamSegments = nullptr,
+                         Segment * current = nullptr) const;
   /// PiMaps: metres from the current position along the route to |pt| (mercator), or -1 when |pt| is not
   /// within |maxOffsetM| of the route polyline in the next |maxAheadM|. |headingDeg| >= 0: direction the point
   /// applies to; stretches of route going the other way (opposite carriageway) are ignored.

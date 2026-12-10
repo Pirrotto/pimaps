@@ -183,6 +183,7 @@ public class NavigationService extends Service implements LocationListener
     MwmApplication.from(this).getLocationHelper().removeListener(this);
     PiMapsGoogleTraffic.get().onNavigationEnded();
     PiMapsReroutePrompt.get().reset();
+    TrafficAlerts.reset();
     PiMapsArrivalWatch.onNavigationEnded();
     TtsPlayer.INSTANCE.stop();
 

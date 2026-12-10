@@ -90,6 +90,14 @@ jobs:
             android/app/src/test/java/app/organicmaps/routing/PiMapsChimeRulesTest.java
           java -cp /tmp/chimerules app.organicmaps.routing.PiMapsChimeRulesTest
 
+      - name: Traffic jam announcements test (plain JVM)
+        run: |
+          mkdir -p /tmp/jamannouncer
+          javac -d /tmp/jamannouncer \
+            android/app/src/main/java/app/organicmaps/routing/JamAnnouncer.java \
+            android/app/src/test/java/app/organicmaps/routing/JamAnnouncerTest.java
+          java -cp /tmp/jamannouncer app.organicmaps.routing.JamAnnouncerTest
+
       - name: Android SDK path
         run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties
 

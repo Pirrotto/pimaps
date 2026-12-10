@@ -1875,6 +1875,36 @@ JNIEXPORT jdoubleArray JNICALL Java_app_organicmaps_sdk_Framework_nativeGetNextT
   return result;
 }
 
+// PiMaps: the next traffic jam as segments, to recognise it after a re-plan: {segment the car is on, then key and
+// length in cm of each slow segment of the jam}, or null. A key packs mwm, feature, segment and direction.
+JNIEXPORT jlongArray JNICALL Java_app_organicmaps_sdk_Framework_nativeGetNextTrafficJamSegments(JNIEnv * env, jclass,
+                                                                                               jdouble maxAheadM)
+{
+  double distance = 0.0, delay = 0.0, start = 0.0;
+  std::vector<std::pair<routing::Segment, double>> segments;
+  routing::Segment current;
+  if (!frm()->GetRoutingManager().RoutingSession().GetNextTrafficJam(distance, delay, start, maxAheadM, &segments,
+                                                                      &current))
+    return nullptr;
+  auto const key = [](routing::Segment const & s) -> jlong
+  {
+    return static_cast<jlong>((static_cast<uint64_t>(s.GetMwmId() & 0xFFFF) << 47) |
+                              (static_cast<uint64_t>(s.GetFeatureId()) << 15) |
+                              (static_cast<uint64_t>(s.GetSegmentIdx() & 0x3FFF) << 1) | (s.IsForward() ? 1 : 0));
+  };
+  std::vector<jlong> values;
+  values.reserve(1 + 2 * segments.size());
+  values.push_back(key(current));
+  for (auto const & [segment, length] : segments)
+  {
+    values.push_back(key(segment));
+    values.push_back(static_cast<jlong>(std::llround(length * 100.0)));
+  }
+  jlongArray result = env->NewLongArray(static_cast<jsize>(values.size()));
+  env->SetLongArrayRegion(result, 0, static_cast<jsize>(values.size()), values.data());
+  return result;
+}
+
 // PiMaps: congested stretches from Google directions. latLons holds lat,lon pairs of every span one after the other;
 // counts[i] is the number of points of span i and groups[i] its traffic::SpeedGroup value. Empty arrays clear them.
 // primary: these spans replace the map traffic where they cover the route (TomTom stays the fallback elsewhere).

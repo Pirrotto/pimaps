@@ -828,7 +828,8 @@ double RoutingSession::GetDistanceAheadOnRoute(m2::PointD const & pt, double max
 }
 
 bool RoutingSession::GetNextTrafficJam(double & distanceM, double & delaySec, double & startFromBeginM,
-                                       double maxAheadM) const
+                                       double maxAheadM, std::vector<std::pair<Segment, double>> * jamSegments,
+                                       Segment * current) const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   if (!m_route || !m_route->IsValid())
@@ -850,7 +851,12 @@ bool RoutingSession::GetNextTrafficJam(double & distanceM, double & delaySec, do
   double jamStart = 0.0;
   double lastSlowEnd = 0.0;
   double delay = 0.0;
-  for (size_t i = FirstSegmentAhead(passedM); i < segs.size(); ++i)
+  if (jamSegments)
+    jamSegments->clear();
+  size_t const firstAhead = FirstSegmentAhead(passedM);
+  if (current && firstAhead < segs.size())
+    *current = segs[firstAhead].GetSegment();
+  for (size_t i = firstAhead; i < segs.size(); ++i)
   {
     double const segStart = i > 0 ? segs[i - 1].GetDistFromBeginningMeters() : 0.0;
     double const segEnd = segs[i].GetDistFromBeginningMeters();
@@ -879,6 +885,8 @@ bool RoutingSession::GetNextTrafficJam(double & distanceM, double & delaySec, do
       double const freeFlow = m_freeFlowTimeSec[i];
       delay += freeFlow / SpeedRatio(g) - freeFlow;
       lastSlowEnd = segEnd;
+      if (jamSegments && segs[i].GetSegment().IsRealSegment())
+        jamSegments->emplace_back(segs[i].GetSegment(), std::max(0.0, segEnd - std::max(segStart, passedM)));
     }
   }
 

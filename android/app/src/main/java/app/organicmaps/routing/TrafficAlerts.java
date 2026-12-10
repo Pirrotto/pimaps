@@ -9,7 +9,9 @@ import app.organicmaps.sdk.util.log.Logger;
 
 /**
  * PiMaps: spoken warning for a traffic jam ahead on the route, e.g. "Traffic jam in 2 kilometres, about 5 minutes
- * of delay". Each jam is announced once; called on every location update during navigation.
+ * of delay". Each jam is announced once per trip, recognised by its road segments (JamAnnouncer), also inside a
+ * long jam and after a re-plan; again only if its delay grew by 5 min. Called on every location update during
+ * navigation; reset() when navigation ends.
  */
 final class TrafficAlerts
 {
@@ -19,14 +21,19 @@ final class TrafficAlerts
   private static final double ANNOUNCE_DISTANCE_M = 4000;
   /** Ignore jams costing less than this. */
   private static final double MIN_DELAY_SEC = 120;
-  /** Two jam starts closer than this (along the route) are the same jam. */
-  private static final double SAME_JAM_M = 600;
   private static final long MIN_INTERVAL_MS = 60_000;
 
-  private static double sAnnouncedJamStart = -1e9;
-  private static long sLastAnnounceMs;
+  private static final JamAnnouncer sAnnouncer = new JamAnnouncer();
+  private static long sLastAnnounceMs = -MIN_INTERVAL_MS;
 
   private TrafficAlerts() {}
+
+  /** A trip ended: the jams of the next one are all new (re-plans do not reset). */
+  static void reset()
+  {
+    sAnnouncer.reset();
+    sLastAnnounceMs = -MIN_INTERVAL_MS;
+  }
 
   static void onLocationUpdated(@NonNull Context context)
   {
@@ -35,13 +42,25 @@ final class TrafficAlerts
       return;
     final double distanceM = jam[0];
     final double delaySec = jam[1];
-    final double jamStart = jam[2];
     if (distanceM > ANNOUNCE_DISTANCE_M || delaySec < MIN_DELAY_SEC)
-      return;
-    if (Math.abs(jamStart - sAnnouncedJamStart) < SAME_JAM_M)
       return;
     final long now = SystemClock.elapsedRealtime();
     if (now - sLastAnnounceMs < MIN_INTERVAL_MS)
+      return;
+    // PiMaps: the jam as road segments, so the same jam is not announced again (see JamAnnouncer).
+    final long[] raw = Framework.nativeGetNextTrafficJamSegments(ANNOUNCE_DISTANCE_M);
+    if (raw == null || raw.length < 3)
+      return;
+    final long current = raw[0];
+    final int count = (raw.length - 1) / 2;
+    final long[] keys = new long[count];
+    final double[] lengths = new double[count];
+    for (int i = 0; i < count; ++i)
+    {
+      keys[i] = raw[1 + 2 * i];
+      lengths[i] = raw[2 + 2 * i] / 100.0;
+    }
+    if (!sAnnouncer.shouldAnnounce(keys, lengths, current, delaySec))
       return;
 
     final int minutes = Math.max(1, (int) Math.round(delaySec / 60.0));
@@ -60,7 +79,7 @@ final class TrafficAlerts
     }
     if (!PiMapsAlertGate.speak(text, PiMapsAlertGate.PRIORITY_JAM))
       return;
-    sAnnouncedJamStart = jamStart;
+    sAnnouncer.announced(keys, lengths, delaySec);
     sLastAnnounceMs = now;
     Logger.i(TAG, "Traffic jam alert: " + text);
   }
