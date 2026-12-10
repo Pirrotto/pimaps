@@ -2087,7 +2087,7 @@ void RoutingSession::StartRouteOptionsAfterGate()
   uint64_t const token = ++m_routeOptionsGateToken;
   std::shared_ptr<Route> const route = m_route;
   auto const askedAt = std::chrono::steady_clock::now();
-  m_routeOptionsGate(std::vector<m2::PointD>(route->GetPoly().GetPolyline().GetPoints()),
+  m_routeOptionsGate(std::vector<m2::PointD>(route->GetPoly().GetPoints()),
                      [this, token, route, askedAt]()
   {
     CHECK_THREAD_CHECKER(m_threadChecker, ());
