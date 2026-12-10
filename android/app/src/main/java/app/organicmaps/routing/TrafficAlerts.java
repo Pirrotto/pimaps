@@ -21,10 +21,12 @@ final class TrafficAlerts
   private static final double ANNOUNCE_DISTANCE_M = 4000;
   /** Ignore jams costing less than this. */
   private static final double MIN_DELAY_SEC = 120;
-  private static final long MIN_INTERVAL_MS = 60_000;
+  /** At least this between two announcements (dev-40: 60 s let one queue be announced twice in a row). */
+  private static final long MIN_INTERVAL_MS = 180_000;
 
   private static final JamAnnouncer sAnnouncer = new JamAnnouncer();
   private static long sLastAnnounceMs = -MIN_INTERVAL_MS;
+  private static String sLastMatchLog;
 
   private TrafficAlerts() {}
 
@@ -33,6 +35,7 @@ final class TrafficAlerts
   {
     sAnnouncer.reset();
     sLastAnnounceMs = -MIN_INTERVAL_MS;
+    sLastMatchLog = null;
   }
 
   static void onLocationUpdated(@NonNull Context context)
@@ -49,18 +52,40 @@ final class TrafficAlerts
       return;
     // PiMaps: the jam as road segments, so the same jam is not announced again (see JamAnnouncer).
     final long[] raw = Framework.nativeGetNextTrafficJamSegments(ANNOUNCE_DISTANCE_M);
-    if (raw == null || raw.length < 3)
+    if (raw == null || raw.length < 4)
       return;
     final long current = raw[0];
-    final int count = (raw.length - 1) / 2;
+    final int count = (int) raw[1];
+    if (count <= 0 || raw.length < 2 + 2 * count)
+      return;
     final long[] keys = new long[count];
     final double[] lengths = new double[count];
     for (int i = 0; i < count; ++i)
     {
-      keys[i] = raw[1 + 2 * i];
-      lengths[i] = raw[2 + 2 * i] / 100.0;
+      keys[i] = raw[2 + 2 * i];
+      lengths[i] = raw[3 + 2 * i] / 100.0;
     }
-    if (!sAnnouncer.shouldAnnounce(keys, lengths, current, delaySec))
+    // The road after the jam's end: a jam announced there is the same queue grown towards the car.
+    final int afterCount = (raw.length - 2 - 2 * count) / 2;
+    final long[] afterKeys = new long[afterCount];
+    final double[] afterGaps = new double[afterCount];
+    for (int i = 0; i < afterCount; ++i)
+    {
+      afterKeys[i] = raw[2 + 2 * count + 2 * i];
+      afterGaps[i] = raw[3 + 2 * count + 2 * i] / 100.0;
+    }
+    final boolean announce = sAnnouncer.shouldAnnounce(keys, lengths, afterKeys, afterGaps, current, delaySec);
+    final JamAnnouncer.Match match = sAnnouncer.lastMatch();
+    if (match != null)
+    {
+      // Once per change, not at every position.
+      final String line = "Jam: same as an announced one, shared " + Math.round(match.share * 100) + "%, "
+                        + Math.round(match.gapM) + " m from it" + (announce ? ", delay grew" : "");
+      if (!line.equals(sLastMatchLog))
+        Logger.d(TAG, line);
+      sLastMatchLog = line;
+    }
+    if (!announce)
       return;
 
     final int minutes = Math.max(1, (int) Math.round(delaySec / 60.0));
@@ -79,7 +104,7 @@ final class TrafficAlerts
     }
     if (!PiMapsAlertGate.speak(text, PiMapsAlertGate.PRIORITY_JAM))
       return;
-    sAnnouncer.announced(keys, lengths, delaySec);
+    sAnnouncer.announced(keys, lengths, afterKeys, afterGaps, delaySec);
     sLastAnnounceMs = now;
     Logger.i(TAG, "Traffic jam alert: " + text);
   }

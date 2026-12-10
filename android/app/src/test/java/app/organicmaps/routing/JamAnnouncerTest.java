@@ -80,6 +80,28 @@ public final class JamAnnouncerTest
       check(tick(a, keys(0, 20), lengths(20, 250), 996, 600), "new trip: announced");
     }
 
+    // 5) The queue grows back towards the car (dev-40): a jam on segments 0..9 announced; later the jam ahead is
+    //    segments -6..-1, which end right where the announced one starts. The same queue: merged, not announced.
+    {
+      final JamAnnouncer a = new JamAnnouncer();
+      check(tick(a, keys(0, 10), lengths(10, 250), 990, 600), "jam announced");
+      final long[] grown = keys(-6, 0);
+      final long[] after = {1000, 1001, 1002};
+      final double[] gaps = {0, 250, 500};
+      check(!a.shouldAnnounce(grown, lengths(6, 250), after, gaps, 980, 650), "grown towards the car: not announced");
+      check(a.lastMatch() != null && a.lastMatch().gapM == 0, "match logged with its distance");
+      a.announced(grown, lengths(6, 250), after, gaps, 650);
+      // Merged: the grown part now belongs to the announced jam.
+      check(!a.shouldAnnounce(keys(-6, -2), lengths(4, 250), 975, 650), "grown part merged");
+      // Grown by 6 minutes: announced again.
+      check(a.shouldAnnounce(grown, lengths(6, 250), after, gaps, 980, 600 + 360), "grown and +6 min: announced");
+      // A jam ending 600 m before the announced one is another jam.
+      final long[] far = keys(-20, -14);
+      check(a.shouldAnnounce(far, lengths(6, 250), new long[] {987, 988, 1000}, new double[] {0, 250, 600}, 960, 300),
+            "jam 600 m before: announced");
+      check(a.lastMatch() == null, "no match for another jam");
+    }
+
     System.out.println(sChecks + " checks, " + sFailures + " failures");
     if (sFailures > 0)
       System.exit(1);

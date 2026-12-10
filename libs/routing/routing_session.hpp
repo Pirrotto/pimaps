@@ -232,7 +232,11 @@ public:
   /// |current| the segment the car is on, so a jam can be recognised after a re-plan (distances start again).
   bool GetNextTrafficJam(double & distanceM, double & delaySec, double & startFromBeginM, double maxAheadM,
                          std::vector<std::pair<Segment, double>> * jamSegments = nullptr,
-                         Segment * current = nullptr) const;
+                         Segment * current = nullptr,
+                         std::vector<std::pair<Segment, double>> * afterSegments = nullptr) const;
+  /// PiMaps: |afterSegments| gets the segments of the road after the jam's last slow segment, up to this far, with
+  /// how far after the jam's end each starts (a jam announced there is the same queue grown towards the car).
+  static double constexpr kJamAfterM = 500.0;
   /// PiMaps: metres from the current position along the route to |pt| (mercator), or -1 when |pt| is not
   /// within |maxOffsetM| of the route polyline in the next |maxAheadM|. |headingDeg| >= 0: direction the point
   /// applies to; stretches of route going the other way (opposite carriageway) are ignored.

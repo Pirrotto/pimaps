@@ -829,7 +829,7 @@ double RoutingSession::GetDistanceAheadOnRoute(m2::PointD const & pt, double max
 
 bool RoutingSession::GetNextTrafficJam(double & distanceM, double & delaySec, double & startFromBeginM,
                                        double maxAheadM, std::vector<std::pair<Segment, double>> * jamSegments,
-                                       Segment * current) const
+                                       Segment * current, std::vector<std::pair<Segment, double>> * afterSegments) const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   if (!m_route || !m_route->IsValid())
@@ -851,8 +851,11 @@ bool RoutingSession::GetNextTrafficJam(double & distanceM, double & delaySec, do
   double jamStart = 0.0;
   double lastSlowEnd = 0.0;
   double delay = 0.0;
+  size_t lastSlowIdx = 0;
   if (jamSegments)
     jamSegments->clear();
+  if (afterSegments)
+    afterSegments->clear();
   size_t const firstAhead = FirstSegmentAhead(passedM);
   if (current && firstAhead < segs.size())
     *current = segs[firstAhead].GetSegment();
@@ -885,6 +888,7 @@ bool RoutingSession::GetNextTrafficJam(double & distanceM, double & delaySec, do
       double const freeFlow = m_freeFlowTimeSec[i];
       delay += freeFlow / SpeedRatio(g) - freeFlow;
       lastSlowEnd = segEnd;
+      lastSlowIdx = i;
       if (jamSegments && segs[i].GetSegment().IsRealSegment())
         jamSegments->emplace_back(segs[i].GetSegment(), std::max(0.0, segEnd - std::max(segStart, passedM)));
     }
@@ -892,6 +896,17 @@ bool RoutingSession::GetNextTrafficJam(double & distanceM, double & delaySec, do
 
   if (!inJam)
     return false;
+  if (afterSegments)
+  {
+    for (size_t i = lastSlowIdx + 1; i < segs.size(); ++i)
+    {
+      double const gap = segs[i - 1].GetDistFromBeginningMeters() - lastSlowEnd;
+      if (gap > kJamAfterM)
+        break;
+      if (segs[i].GetSegment().IsRealSegment())
+        afterSegments->emplace_back(segs[i].GetSegment(), std::max(0.0, gap));
+    }
+  }
   distanceM = jamStart - passedM;
   delaySec = delay;
   startFromBeginM = jamStart;
