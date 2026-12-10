@@ -61,7 +61,7 @@
     android:title="@string/pimaps_speed_warning_title"
     android:summary="@string/pimaps_speed_warning_summary"
     android:widgetLayout="@layout/preference_switch"
-    app:icon="@drawable/ic_pimaps_set_speed_alert"
+    app:icon="@drawable/ic_pimaps_set_bell"
     app:singleLineTitle="false" />
   <!-- PiMaps (alternative routes): up to two other car routes in the preview (PiMapsRouteOptions). -->
   <SwitchPreferenceCompat
@@ -70,7 +70,7 @@
     android:title="@string/pimaps_route_alternatives_title"
     android:summary="@string/pimaps_route_alternatives_summary"
     android:widgetLayout="@layout/preference_switch"
-    app:icon="@drawable/ic_pimaps_set_reroute"
+    app:icon="@drawable/ic_pimaps_set_alt_route"
     app:singleLineTitle="false" />
   <!-- PiMaps: a short sound for the faster-route and closure questions, off by default (PiMapsChime). -->
   <SwitchPreferenceCompat
@@ -79,7 +79,7 @@
     android:title="@string/pimaps_chime_title"
     android:summary="@string/pimaps_chime_summary"
     android:widgetLayout="@layout/preference_switch"
-    app:icon="@drawable/ic_voice_on"
+    app:icon="@drawable/ic_pimaps_set_volume"
     app:singleLineTitle="false" />
   <!-- PiMaps: plays the sound once ("Listen"), right under its switch. -->
   <Preference
@@ -93,7 +93,7 @@
     android:key="@string/pref_pimaps_car_speed"
     android:persistent="false"
     android:title="@string/pimaps_car_speed_title"
-    app:icon="@drawable/ic_pimaps_set_speed_alert"
+    app:icon="@drawable/ic_pimaps_set_directions_car"
     app:singleLineTitle="false" />
   <!-- PiMaps: opens the guided TomTom key screen (PiMapsTomTomKeyDialog). -->
   <Preference
@@ -108,7 +108,7 @@
     android:title="@string/pimaps_google_traffic_title"
     android:summary="@string/pimaps_google_traffic_summary"
     android:widgetLayout="@layout/preference_switch"
-    app:icon="@drawable/ic_pimaps_set_globe"
+    app:icon="@drawable/ic_pimaps_set_traffic_light"
     app:singleLineTitle="false" />
   <SwitchPreferenceCompat
     android:key="@string/pref_pimaps_traffic_only_nav"
@@ -116,7 +116,7 @@
     android:title="@string/pimaps_traffic_only_nav_title"
     android:summary="@string/pimaps_traffic_only_nav_summary"
     android:widgetLayout="@layout/preference_switch"
-    app:icon="@drawable/ic_pimaps_set_traffic"
+    app:icon="@drawable/ic_pimaps_set_navigation"
     app:singleLineTitle="false" />
   <SwitchPreferenceCompat
     android:key="@string/pref_pimaps_enforcement_alerts"
@@ -146,7 +146,7 @@
     android:key="@string/pref_android_auto_support"
     android:persistent="false"
     android:title="@string/pref_aa_support_title"
-    app:icon="@drawable/ic_pimaps_set_car"
+    app:icon="@drawable/ic_pimaps_set_devices"
     app:singleLineTitle="false" />
   <Preference
     android:key="@string/pref_traffic_status"
