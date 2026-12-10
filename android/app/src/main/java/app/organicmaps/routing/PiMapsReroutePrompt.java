@@ -109,6 +109,9 @@ public final class PiMapsReroutePrompt
                             PiMapsAlertGate.PRIORITY_CLOSED);
       for (Listener l : mListeners)
         l.onClosureSuggested((int) closure[0], closure[1]);
+      final long closureId = closure[1];
+      PiMapsChime.get().onQuestion(context, PiMapsChimeRules.Event.CLOSURE_UNCERTAIN, closureId, closure[0],
+                                   () -> mAnsweredClosureId != closureId);
       return;
     }
     // A kept closure that now looks real: asked once more, at once, and never again for it on this trip.
@@ -121,6 +124,9 @@ public final class PiMapsReroutePrompt
                             PiMapsAlertGate.PRIORITY_CLOSED);
       for (Listener l : mListeners)
         l.onConfirmedClosureSuggested((int) confirmed[0], confirmed[1]);
+      final long confirmedId = confirmed[1];
+      PiMapsChime.get().onQuestion(context, PiMapsChimeRules.Event.CLOSURE_CONFIRMED, confirmedId, confirmed[0],
+                                   () -> mAnsweredConfirmedId != confirmedId);
       return;
     }
     if (nowMs - mStartedMs < QUIET_AFTER_START_MS)
@@ -142,6 +148,10 @@ public final class PiMapsReroutePrompt
     Logger.i(TAG, "Suggesting a faster route, " + gain + " s earlier");
     for (Listener l : mListeners)
       l.onRerouteSuggested(gain, reason);
+    PiMapsChime.get().onQuestion(context, PiMapsChimeRules.Event.FASTER_ROUTE, id, 0, () -> {
+      final double[] open = Framework.nativeGetFasterRouteOffer();
+      return open != null && open.length > 0 && (long) open[0] == id;
+    });
   }
 
   /** The why of the faster-route question: the road of the queue, else its length, else a plain line. */
@@ -238,6 +248,7 @@ public final class PiMapsReroutePrompt
   @MainThread
   public void reset()
   {
+    PiMapsChime.get().resetTrip();
     mStartedMs = -1;
     mLastCheckMs = -CHECK_INTERVAL_MS;
     mShownOfferId = -1;

@@ -72,6 +72,22 @@
     android:widgetLayout="@layout/preference_switch"
     app:icon="@drawable/ic_pimaps_set_reroute"
     app:singleLineTitle="false" />
+  <!-- PiMaps: a short sound for the faster-route and closure questions, off by default (PiMapsChime). -->
+  <SwitchPreferenceCompat
+    android:key="@string/pref_pimaps_route_chime"
+    android:defaultValue="false"
+    android:title="@string/pimaps_chime_title"
+    android:summary="@string/pimaps_chime_summary"
+    android:widgetLayout="@layout/preference_switch"
+    app:icon="@drawable/ic_voice_on"
+    app:singleLineTitle="false" />
+  <!-- PiMaps: plays the sound once ("Listen"), right under its switch. -->
+  <Preference
+    android:key="@string/pref_pimaps_route_chime_listen"
+    android:persistent="false"
+    android:title="@string/pimaps_chime_listen"
+    app:iconSpaceReserved="true"
+    app:singleLineTitle="false" />
   <!-- PiMaps (tunnels): car speed permission for Android Auto; tap to be asked again (PiMapsCarSpeed). -->
   <Preference
     android:key="@string/pref_pimaps_car_speed"

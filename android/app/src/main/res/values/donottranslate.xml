@@ -63,6 +63,8 @@
   <string name="pref_pimaps_eco" translatable="false">pref_pimaps_eco</string>
   <string name="pref_pimaps_route_alternatives" translatable="false">pref_pimaps_route_alternatives</string>
   <string name="pref_pimaps_car_speed" translatable="false">pref_pimaps_car_speed</string>
+  <string name="pref_pimaps_route_chime" translatable="false">pref_pimaps_route_chime</string>
+  <string name="pref_pimaps_route_chime_listen" translatable="false">pref_pimaps_route_chime_listen</string>
   <string name="pref_pimaps_essential_map" translatable="false">pref_pimaps_essential_map</string>
 
   <string name="notification_ticker_ltr" translatable="false">%1$s: %2$s</string>

@@ -91,6 +91,7 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
       // Stays off until "Accept".
       return false;
     });
+    initChimePrefs();
     initCarSpeedPref();
     final Preference alternatives = getPreference(getString(R.string.pref_pimaps_route_alternatives));
     alternatives.setOnPreferenceChangeListener((p, value) -> {
@@ -110,6 +111,16 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
   private final androidx.activity.result.ActivityResultLauncher<String[]> mCarSpeedLauncher = registerForActivityResult(
       new androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions(),
       this::onCarSpeedResult);
+
+  // PiMaps: "Listen" plays the route-change sound once; the switch itself is a plain stored preference.
+  private void initChimePrefs()
+  {
+    final Preference listen = getPreference(getString(R.string.pref_pimaps_route_chime_listen));
+    listen.setOnPreferenceClickListener(p -> {
+      app.organicmaps.routing.PiMapsChime.get().preview(requireContext());
+      return true;
+    });
+  }
 
   private void initCarSpeedPref()
   {

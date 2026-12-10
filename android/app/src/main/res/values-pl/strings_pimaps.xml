@@ -190,4 +190,7 @@
   <string name="pimaps_faster_why_length">Omijając korek długości %1$s</string>
   <string name="pimaps_faster_why_other">Inna trasa z mniejszym ruchem</string>
   <string name="pimaps_faster_yes">Zmień trasę</string>
+  <string name="pimaps_chime_title">Dźwięk przy zmianach trasy</string>
+  <string name="pimaps_chime_summary">Krótki dźwięk, gdy PiMaps proponuje szybszą trasę lub pyta, czy ominąć możliwe zamknięcie, także przy wyłączonych komunikatach głosowych</string>
+  <string name="pimaps_chime_listen">Posłuchaj</string>
 </resources>

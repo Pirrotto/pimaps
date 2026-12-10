@@ -317,6 +317,12 @@ public enum TtsPlayer
         speak(textToSpeak);
   }
 
+  /** PiMaps: the voice is speaking now (the route-change sound waits for it). */
+  public boolean isSpeaking()
+  {
+    return mTts != null && mTts.isSpeaking();
+  }
+
   public void stop()
   {
     if (isReady())

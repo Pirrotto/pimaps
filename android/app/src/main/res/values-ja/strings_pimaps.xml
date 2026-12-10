@@ -181,4 +181,7 @@
   <string name="pimaps_faster_why_length">長さ %1$s の渋滞を回避</string>
   <string name="pimaps_faster_why_other">交通量の少ない別ルート</string>
   <string name="pimaps_faster_yes">ルートを変更</string>
+  <string name="pimaps_chime_title">ルート変更の通知音</string>
+  <string name="pimaps_chime_summary">PiMaps がより速いルートを提案したときや、通行止めの可能性を避けるか尋ねるときに短い音を鳴らします（音声案内がオフでも）</string>
+  <string name="pimaps_chime_listen">試聴</string>
 </resources>

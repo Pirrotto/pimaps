@@ -187,4 +187,8 @@
   <string name="pimaps_faster_why_length">Evitando una coda di %1$s</string>
   <string name="pimaps_faster_why_other">Un altro percorso con meno traffico</string>
   <string name="pimaps_faster_yes">Cambia percorso</string>
+  <!-- PiMaps: suono per i cambi di percorso -->
+  <string name="pimaps_chime_title">Suono per i cambi di percorso</string>
+  <string name="pimaps_chime_summary">Un breve suono quando PiMaps propone un percorso più veloce o chiede se evitare una possibile chiusura, anche con le istruzioni vocali spente</string>
+  <string name="pimaps_chime_listen">Ascolta</string>
 </resources>

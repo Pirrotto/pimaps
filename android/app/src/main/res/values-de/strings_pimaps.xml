@@ -184,4 +184,7 @@
   <string name="pimaps_faster_why_length">Einen Stau von %1$s umfahren</string>
   <string name="pimaps_faster_why_other">Ein anderer Weg mit weniger Verkehr</string>
   <string name="pimaps_faster_yes">Route wechseln</string>
+  <string name="pimaps_chime_title">Ton bei Routenwechseln</string>
+  <string name="pimaps_chime_summary">Ein kurzer Ton, wenn PiMaps eine schnellere Route vorschlägt oder fragt, ob eine mögliche Sperrung umfahren werden soll, auch bei ausgeschalteten Sprachanweisungen</string>
+  <string name="pimaps_chime_listen">Anhören</string>
 </resources>

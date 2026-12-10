@@ -181,4 +181,7 @@
   <string name="pimaps_faster_why_length">避开长 %1$s 的拥堵</string>
   <string name="pimaps_faster_why_other">另一条车流更少的路线</string>
   <string name="pimaps_faster_yes">更换路线</string>
+  <string name="pimaps_chime_title">路线变更提示音</string>
+  <string name="pimaps_chime_summary">PiMaps 建议更快路线或询问是否避开可能的封路时播放短提示音，即使语音导航已关闭</string>
+  <string name="pimaps_chime_listen">试听</string>
 </resources>

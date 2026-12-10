@@ -184,4 +184,7 @@
   <string name="pimaps_faster_why_length">En évitant un bouchon de %1$s</string>
   <string name="pimaps_faster_why_other">Un autre itinéraire avec moins de trafic</string>
   <string name="pimaps_faster_yes">Changer d\'itinéraire</string>
+  <string name="pimaps_chime_title">Son pour les changements d\'itinéraire</string>
+  <string name="pimaps_chime_summary">Un son bref quand PiMaps propose un itinéraire plus rapide ou demande s\'il faut éviter une fermeture possible, même avec les instructions vocales désactivées</string>
+  <string name="pimaps_chime_listen">Écouter</string>
 </resources>

@@ -184,4 +184,7 @@
   <string name="pimaps_faster_why_length">Een file van %1$s vermijden</string>
   <string name="pimaps_faster_why_other">Een andere weg met minder verkeer</string>
   <string name="pimaps_faster_yes">Route wijzigen</string>
+  <string name="pimaps_chime_title">Geluid bij routewijzigingen</string>
+  <string name="pimaps_chime_summary">Een kort geluid wanneer PiMaps een snellere route voorstelt of vraagt of een mogelijke afsluiting vermeden moet worden, ook met gesproken instructies uit</string>
+  <string name="pimaps_chime_listen">Beluisteren</string>
 </resources>

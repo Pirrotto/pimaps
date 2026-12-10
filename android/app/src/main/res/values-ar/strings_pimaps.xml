@@ -196,4 +196,7 @@
   <string name="pimaps_faster_why_length">بتجنب ازدحام بطول %1$s</string>
   <string name="pimaps_faster_why_other">طريق آخر بازدحام أقل</string>
   <string name="pimaps_faster_yes">تغيير المسار</string>
+  <string name="pimaps_chime_title">صوت لتغييرات المسار</string>
+  <string name="pimaps_chime_summary">صوت قصير عندما يقترح PiMaps مسارًا أسرع أو يسأل هل يتجنب إغلاقًا محتملًا، حتى مع إيقاف التعليمات الصوتية</string>
+  <string name="pimaps_chime_listen">استمع</string>
 </resources>

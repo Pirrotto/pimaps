@@ -184,4 +184,7 @@
   <string name="pimaps_faster_why_length">Evitando un atasco de %1$s</string>
   <string name="pimaps_faster_why_other">Otra ruta con menos tráfico</string>
   <string name="pimaps_faster_yes">Cambiar de ruta</string>
+  <string name="pimaps_chime_title">Sonido para los cambios de ruta</string>
+  <string name="pimaps_chime_summary">Un sonido breve cuando PiMaps propone una ruta más rápida o pregunta si evitar un posible cierre, también con las instrucciones de voz desactivadas</string>
+  <string name="pimaps_chime_listen">Escuchar</string>
 </resources>

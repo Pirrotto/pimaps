@@ -190,4 +190,7 @@
   <string name="pimaps_faster_why_length">В объезд пробки длиной %1$s</string>
   <string name="pimaps_faster_why_other">Другой путь, где меньше пробок</string>
   <string name="pimaps_faster_yes">Сменить маршрут</string>
+  <string name="pimaps_chime_title">Звук при смене маршрута</string>
+  <string name="pimaps_chime_summary">Короткий звук, когда PiMaps предлагает более быстрый маршрут или спрашивает, объехать ли возможное перекрытие, даже при выключенных голосовых подсказках</string>
+  <string name="pimaps_chime_listen">Прослушать</string>
 </resources>

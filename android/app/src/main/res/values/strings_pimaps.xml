@@ -195,4 +195,8 @@
   <string name="pimaps_faster_why_length">Avoiding a %1$s queue</string>
   <string name="pimaps_faster_why_other">Another way with less traffic</string>
   <string name="pimaps_faster_yes">Switch route</string>
+  <!-- PiMaps: route-change sound -->
+  <string name="pimaps_chime_title">Sound for route changes</string>
+  <string name="pimaps_chime_summary">A short sound when PiMaps suggests a faster route or asks whether to avoid a possible closure, also with voice instructions off</string>
+  <string name="pimaps_chime_listen">Listen</string>
 </resources>
