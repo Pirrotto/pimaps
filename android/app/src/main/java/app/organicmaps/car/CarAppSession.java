@@ -149,6 +149,8 @@ public final class CarAppSession extends Session implements DefaultLifecycleObse
     if (mDisplayManager.isCarDisplayUsed())
     {
       ThemeUtils.update(getCarContext());
+      // PiMaps: back after a stop: a pending pause is called off, an old paused trip is forgotten.
+      app.organicmaps.routing.PiMapsTripPause.onCarConnected(getCarContext());
       restoreRoute();
     }
     if (!mInitFailed)
@@ -176,6 +178,8 @@ public final class CarAppSession extends Session implements DefaultLifecycleObse
   {
     // PiMaps: car switched off near the destination: the trip is over.
     app.organicmaps.routing.PiMapsArrivalWatch.onCarDisconnected(getCarContext());
+    // PiMaps: switched off elsewhere: a stop on the way, the trip is paused after a short while.
+    app.organicmaps.routing.PiMapsTripPause.onCarDisconnected(getCarContext());
     mDisplayManager.removeListener(DisplayType.Car, this);
     Framework.nativeSetCarScreenMode(false);
   }

@@ -562,6 +562,11 @@ public class RoutingController
 
   private void cancelInternal()
   {
+    cancelInternal(false /* keepSavedRoute */);
+  }
+
+  private void cancelInternal(boolean keepSavedRoute)
+  {
     Logger.d(TAG, "cancelInternal");
 
     mWaitingPoiPickType = null;
@@ -570,7 +575,9 @@ public class RoutingController
     setState(State.NONE);
 
     applyRemovingIntermediatePointsTransaction();
-    Framework.nativeDeleteSavedRoutePoints();
+    // PiMaps (pause): a paused trip keeps its saved points, so it can be offered again.
+    if (!keepSavedRoute)
+      Framework.nativeDeleteSavedRoutePoints();
     Framework.nativeCloseRouting();
     mCachedRoutingInfo = null;
     mCachedRoutePlan = null;
@@ -605,6 +612,23 @@ public class RoutingController
 
     Logger.d(TAG, "cancel: none");
     return false;
+  }
+
+  /**
+   * PiMaps (pause): stops navigating like cancel(), but the route points stay saved (start, remaining stops,
+   * destination), so restoreRoute() can offer the same trip again later. Returns false when not navigating.
+   */
+  public boolean pauseNavigation()
+  {
+    if (!isNavigating())
+      return false;
+    Logger.i(TAG, "pause: navigating, route points kept");
+    Framework.nativeSaveRoutePoints();
+    cancelInternal(true /* keepSavedRoute */);
+    cancelNavigation(true);
+    if (mContainer != null)
+      mContainer.updateMenu();
+    return true;
   }
 
   private void startPlanning()
