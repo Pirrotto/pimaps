@@ -517,6 +517,7 @@ private:
   void StartRouteOptionsAfterGate();
   void OnFasterCandidate(uint64_t token, std::shared_ptr<Route> route, RouterResultCode code);
   void ForgetFasterRoute();
+  bool FullTraffic(m2::PointD const & from, RouteSegment const & seg) const;
   FasterRouteDecider m_fasterDecider;
   std::optional<FasterRouteOffer> m_fasterOffer;
   FasterRouteDecider::Candidate m_fasterCandidate;

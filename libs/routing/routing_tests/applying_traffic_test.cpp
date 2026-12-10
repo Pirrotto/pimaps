@@ -425,6 +425,49 @@ UNIT_TEST(PiMapsQueueWeightFallsWithDistance)
   TrafficStash::SetExternalGroups({}, false /* primary */);
 }
 
+// PiMaps (A6): a long queue (5 km of G0) 60 km away keeps its full weight and time; a short slow stretch (1 km of
+// G2) 60 km away weighs 30% of its increase, as in A3.
+UNIT_TEST(PiMapsPersistentQueueKeepsFullWeight)
+{
+  // The 3 km rule on pieces that follow each other.
+  auto const marks = PersistentRuns({{SpeedGroup::G0, 1000.0}, {SpeedGroup::G1, 1000.0}, {SpeedGroup::G0, 1000.0},
+                                     {SpeedGroup::G0, 1000.0}, {SpeedGroup::G0, 1000.0}, {SpeedGroup::G5, 500.0},
+                                     {SpeedGroup::G2, 1000.0}, {SpeedGroup::G0, 2000.0}});
+  TEST_EQUAL(marks, vector<bool>({true, true, true, true, true, false, false, false}), ());
+
+  TrafficCache const cache;
+  auto const stash = MakeStash(cache);
+  auto const estimator = EdgeEstimator::Create(VehicleType::Car, 90.0 /* maxWeighSpeedKMpH */,
+                                               SpeedKMpH(10.0 /* weight */, 10.0 /* eta */), stash,
+                                               nullptr /* dataSource */, nullptr /* numMwmIds */);
+  RoadGeometry const far(true /* oneWay */, 60.0, 60.0, RoadGeometry::Points({{0.54, 0.0}, {0.549, 0.0}}));
+  Segment const longQueue(kTestNumMwmId, 3 /* featureId */, 0, true);
+  Segment const shortSlow(kTestNumMwmId, 4 /* featureId */, 0, true);
+  auto const weight = [&](Segment const & segment, EdgeEstimator::Purpose purpose)
+  {
+    TrafficStash::Guard guard(stash);
+    stash->SetRequestStart(mercator::FromLatLon(0.0, 0.0));
+    return estimator->CalcSegmentWeight(segment, far, purpose);
+  };
+
+  TrafficStash::SetExternalGroups({}, false /* primary */);
+  TrafficStash::SetPersistentExternal({});
+  double const free = weight(longQueue, EdgeEstimator::Purpose::Weight);
+  double const etaFree = weight(longQueue, EdgeEstimator::Purpose::ETA);
+
+  TrafficStash::SetExternalGroups({{longQueue, SpeedGroup::G0}, {shortSlow, SpeedGroup::G2}}, true /* primary */);
+  TrafficStash::SetPersistentExternal({longQueue});
+  double const fullG0 = free * 100.0 / traffic::kSpeedGroupThresholdPercentage[static_cast<size_t>(SpeedGroup::G0)];
+  double const fullG2 = free * 100.0 / traffic::kSpeedGroupThresholdPercentage[static_cast<size_t>(SpeedGroup::G2)];
+  TEST_ALMOST_EQUAL_ABS(weight(longQueue, EdgeEstimator::Purpose::Weight), fullG0, 1e-6, ("long queue: full weight"));
+  TEST_GREATER(weight(longQueue, EdgeEstimator::Purpose::ETA), 2.0 * etaFree, ("and full time beyond 45 min"));
+  double const riseShort = weight(shortSlow, EdgeEstimator::Purpose::Weight) - free;
+  TEST_ALMOST_EQUAL_ABS(riseShort / (fullG2 - free), 0.3, 0.01, ("short slow stretch: 30% as in A3"));
+
+  TrafficStash::SetExternalGroups({}, false /* primary */);
+  TrafficStash::SetPersistentExternal({});
+}
+
 // PiMaps (alternative routes): with the best route's segments (F1, F3) 1.4 times heavier, the router takes the
 // parallel way (F7, F8, F4). No car model: the estimator is built from speeds only.
 UNIT_TEST(PiMapsPenaltyFindsParallelRoad)

@@ -8,6 +8,8 @@
 
 #include "indexer/data_source.hpp"
 
+#include "routing/traffic_stash.hpp"
+
 #include "platform/platform.hpp"
 #include "platform/settings.hpp"
 
@@ -16,6 +18,7 @@
 #include "base/timer.hpp"
 
 #include <algorithm>
+#include <functional>
 #include <cmath>
 #include <ctime>
 #include <limits>
@@ -628,7 +631,8 @@ void TrafficManager::UpdateTraffic(std::string const & apiKey, std::vector<tomto
       ++tilesOk;
       linesTotal += lines.size();
       tomtom_traffic::MatchFlowLines(m_dataSource, tomtom_traffic::TileRect(tile), tile.m_zoom, lines,
-                                     cached.m_coloring);
+                                     cached.m_coloring, &cached.m_lineOf);
+      cached.m_lines = std::move(lines);
     }
     else
     {
@@ -669,6 +673,8 @@ void TrafficManager::UpdateTraffic(std::string const & apiKey, std::vector<tomto
   for (auto const & kv : merged)
     segments += kv.second.size();
 
+  // PiMaps (A6): before routing gets the new colours, so a rebuild already knows which queues last.
+  UpdatePersistentQueues();
   PushColorings(std::move(merged));
 
   std::string diag = std::string(lastInfo.m_legacyApi ? "API v4" : "API Orbis");
@@ -689,6 +695,160 @@ void TrafficManager::UpdateTraffic(std::string const & apiKey, std::vector<tomto
     ChangeState(TrafficState::NetworkError);
   else
     ChangeState(m_tileCache.empty() ? TrafficState::NoData : TrafficState::Enabled);
+}
+
+void TrafficManager::SetPersistentIncidents(std::vector<m2::PointD> && points)
+{
+  std::lock_guard<std::mutex> lock(m_mutex);
+  m_persistentIncidents = std::move(points);
+}
+
+void TrafficManager::UpdatePersistentQueues()
+{
+  using traffic::SpeedGroup;
+  std::vector<m2::PointD> incidents;
+  {
+    std::lock_guard<std::mutex> lock(m_mutex);
+    incidents = m_persistentIncidents;
+  }
+
+  // Every TomTom line of the cached tiles, by (tile, index).
+  struct Ref
+  {
+    tomtom_traffic::TileId const * m_tile;
+    uint32_t m_index;
+    double m_lengthM;
+  };
+  std::vector<Ref> refs;
+  std::map<tomtom_traffic::TileId, std::vector<size_t>> refOf;  // tile -> ref index per line (or SIZE_MAX)
+  for (auto const & [tile, cached] : m_tileCache)
+  {
+    auto & idx = refOf[tile];
+    idx.assign(cached.m_lines.size(), std::numeric_limits<size_t>::max());
+    for (size_t l = 0; l < cached.m_lines.size(); ++l)
+    {
+      auto const & line = cached.m_lines[l];
+      if (line.m_points.size() < 2 || line.m_group == SpeedGroup::Unknown || line.m_group == SpeedGroup::TempBlock ||
+          line.m_group > SpeedGroup::G3)
+        continue;
+      double len = 0.0;
+      for (size_t i = 1; i < line.m_points.size(); ++i)
+        len += mercator::DistanceOnEarth(line.m_points[i - 1], line.m_points[i]);
+      idx[l] = refs.size();
+      refs.push_back({&tile, static_cast<uint32_t>(l), len});
+    }
+  }
+  auto const lineOf = [&](Ref const & r) -> tomtom_traffic::FlowLine const & {
+    return m_tileCache.at(*r.m_tile).m_lines[r.m_index];
+  };
+
+  // G0/G1 lines that touch end to end (also across tiles, which cut lines at their border) form one queue.
+  std::vector<size_t> parent(refs.size());
+  for (size_t i = 0; i < parent.size(); ++i)
+    parent[i] = i;
+  std::function<size_t(size_t)> const find = [&](size_t i) { return parent[i] == i ? i : parent[i] = find(parent[i]); };
+  double constexpr kCell = 2e-4;  // mercator units, about 15-20 m here
+  std::map<std::pair<int64_t, int64_t>, std::vector<size_t>> ends;
+  auto const cellOf = [](m2::PointD const & p)
+  { return std::make_pair(static_cast<int64_t>(std::floor(p.x / kCell)), static_cast<int64_t>(std::floor(p.y / kCell))); };
+  for (size_t i = 0; i < refs.size(); ++i)
+  {
+    auto const & line = lineOf(refs[i]);
+    if (line.m_group != SpeedGroup::G0 && line.m_group != SpeedGroup::G1)
+      continue;
+    for (auto const & p : {line.m_points.front(), line.m_points.back()})
+    {
+      auto const c = cellOf(p);
+      for (int64_t dx = -1; dx <= 1; ++dx)
+      {
+        for (int64_t dy = -1; dy <= 1; ++dy)
+        {
+          auto const it = ends.find({c.first + dx, c.second + dy});
+          if (it == ends.end())
+            continue;
+          for (size_t j : it->second)
+            parent[find(i)] = find(j);
+        }
+      }
+      ends[c].push_back(i);
+    }
+  }
+  std::map<size_t, double> chainM;
+  for (size_t i = 0; i < refs.size(); ++i)
+  {
+    auto const g = lineOf(refs[i]).m_group;
+    if (g == SpeedGroup::G0 || g == SpeedGroup::G1)
+      chainM[find(i)] += refs[i].m_lengthM;
+  }
+
+  std::vector<bool> persistent(refs.size(), false);
+  double persistentM = 0.0;
+  std::set<size_t> stretches;
+  for (size_t i = 0; i < refs.size(); ++i)
+  {
+    auto const g = lineOf(refs[i]).m_group;
+    if ((g == SpeedGroup::G0 || g == SpeedGroup::G1) && chainM[find(i)] >= routing::kPersistentQueueMinM)
+    {
+      persistent[i] = true;
+      persistentM += refs[i].m_lengthM;
+      stretches.insert(find(i));
+    }
+  }
+  // Slow lines (G0..G3) within 500 m of roadworks, an accident or a closure: that queue lasts too.
+  for (size_t i = 0; i < refs.size() && !incidents.empty(); ++i)
+  {
+    if (persistent[i])
+      continue;
+    auto const & pts = lineOf(refs[i]).m_points;
+    bool near = false;
+    for (auto const & inc : incidents)
+    {
+      for (size_t k = 1; k < pts.size() && !near; ++k)
+      {
+        m2::PointD const ab = pts[k] - pts[k - 1];
+        double const len2 = ab.SquaredLength();
+        double const t = len2 > 0.0 ? std::clamp(m2::DotProduct(inc - pts[k - 1], ab) / len2, 0.0, 1.0) : 0.0;
+        near = mercator::DistanceOnEarth(inc, pts[k - 1] + ab * t) <= routing::kPersistentIncidentM;
+      }
+      if (near)
+        break;
+    }
+    if (near)
+    {
+      persistent[i] = true;
+      persistentM += refs[i].m_lengthM;
+      stretches.insert(refs.size() + i);
+    }
+  }
+
+  // The road segments matched to those lines, by country file.
+  std::map<std::string, std::set<traffic::TrafficInfo::RoadSegmentId>> byCountry;
+  for (auto const & [tile, cached] : m_tileCache)
+  {
+    auto const & idx = refOf[tile];
+    for (auto const & [mwmId, segs] : cached.m_lineOf)
+    {
+      if (!mwmId.IsAlive())
+        continue;
+      std::set<traffic::TrafficInfo::RoadSegmentId> * dst = nullptr;
+      for (auto const & [rsid, line] : segs)
+      {
+        if (line >= idx.size() || idx[line] == std::numeric_limits<size_t>::max() || !persistent[idx[line]])
+          continue;
+        if (!dst)
+          dst = &byCountry[mwmId.GetInfo()->GetCountryName()];
+        dst->insert(rsid);
+      }
+    }
+  }
+
+  std::pair<int, size_t> const summary{static_cast<int>(std::round(persistentM / 100.0)), stretches.size()};
+  if (summary != m_lastPersistentLog)
+  {
+    m_lastPersistentLog = summary;
+    LOG(LINFO, ("PiMaps: persistent queues", summary.first / 10.0, "km on", summary.second, "stretches"));
+  }
+  routing::TrafficStash::SetPersistentMap(std::move(byCountry));
 }
 
 void TrafficManager::PushColorings(tomtom_traffic::ColoringByMwm && colorings)

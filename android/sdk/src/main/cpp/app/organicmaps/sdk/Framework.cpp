@@ -2067,6 +2067,13 @@ JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeSetIncidents(JNI
   for (jsize i = 0; i < n; ++i)
     incidents.push_back({mercator::FromLatLon(la[i], lo[i]), static_cast<pimaps::IncidentKind>(k[i])});
   pimaps::SetIncidents(frm()->GetBookmarkManager(), incidents);
+  // PiMaps (A6): queues next to roadworks, accidents and closures last: routing keeps their full weight.
+  std::vector<m2::PointD> lasting;
+  for (auto const & incident : incidents)
+    if (incident.m_kind == pimaps::IncidentKind::Roadworks || incident.m_kind == pimaps::IncidentKind::Accident ||
+        incident.m_kind == pimaps::IncidentKind::Closed)
+      lasting.push_back(incident.m_point);
+  frm()->GetTrafficManager().SetPersistentIncidents(std::move(lasting));
 }
 
 // PiMaps: police / speed-camera warnings are forbidden in the country at (lat, lon).

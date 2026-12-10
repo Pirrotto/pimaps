@@ -838,7 +838,8 @@ double CarEstimator::CalcSegmentWeight(Segment const & segment, RoadGeometry con
       // PiMaps (A3): a queue far ahead weighs less (closures always in full); the ETA counts it only within
       // kTrafficFullEtaMinutes. See TrafficAheadWeight().
       auto const minutes = m_trafficStash->MinutesFromRequestStart(road.GetPoint(segment.GetPointId(false)));
-      if (minutes)
+      // PiMaps (A6): a persistent queue (long, or at roadworks / an accident) keeps its full weight and time.
+      if (minutes && !m_trafficStash->IsPersistent(segment))
       {
         if (purpose == Purpose::Weight)
           trafficFactor = 1.0 + (trafficFactor - 1.0) * TrafficAheadWeight(*minutes);

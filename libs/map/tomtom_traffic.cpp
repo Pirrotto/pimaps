@@ -123,12 +123,13 @@ public:
     traffic::SpeedGroup m_group;
     bool m_bothDirections;
     int m_roadLevel;
+    uint32_t m_line;  // PiMaps (A6): index of the TomTom line.
   };
 
   explicit SegmentGrid(double cellSize) : m_cellSize(cellSize) {}
 
   void Add(m2::PointD const & a, m2::PointD const & b, traffic::SpeedGroup group, bool bothDirections, int roadLevel,
-           double margin)
+           double margin, uint32_t line)
   {
     m2::PointD d = b - a;
     double const len = d.Length();
@@ -136,7 +137,7 @@ public:
       return;
     d = d / len;
     size_t const idx = m_segs.size();
-    m_segs.push_back({a, b, d, group, bothDirections, roadLevel});
+    m_segs.push_back({a, b, d, group, bothDirections, roadLevel, line});
 
     int const x0 = Cell(std::min(a.x, b.x) - margin);
     int const x1 = Cell(std::max(a.x, b.x) + margin);
@@ -313,7 +314,7 @@ FetchResult FetchFlowTile(std::string const & apiKey, TileId const & tile, std::
 }
 
 size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, int tileZoom,
-                      std::vector<FlowLine> const & lines, ColoringByMwm & out)
+                      std::vector<FlowLine> const & lines, ColoringByMwm & out, LineOfSegment * lineOf)
 {
   size_t matched = 0;
   if (lines.empty())
@@ -335,12 +336,14 @@ size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, int
   double constexpr kMinClosureCoverage = 0.5;
 
   SegmentGrid grid(radius * 2.0);
-  for (auto const & line : lines)
+  for (size_t l = 0; l < lines.size(); ++l)
   {
+    auto const & line = lines[l];
     if (line.m_group == traffic::SpeedGroup::Unknown)
       continue;
     for (size_t i = 0; i + 1 < line.m_points.size(); ++i)
-      grid.Add(line.m_points[i], line.m_points[i + 1], line.m_group, line.m_bothDirections, line.m_roadLevel, radius);
+      grid.Add(line.m_points[i], line.m_points[i + 1], line.m_group, line.m_bothDirections, line.m_roadLevel, radius,
+               static_cast<uint32_t>(l));
   }
   if (grid.Empty())
     return matched;
@@ -390,6 +393,8 @@ size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, int
       double bestRev = std::numeric_limits<double>::max();
       auto groupFwd = traffic::SpeedGroup::Unknown;
       auto groupRev = traffic::SpeedGroup::Unknown;
+      uint32_t lineFwd = 0;
+      uint32_t lineRev = 0;
       double closureFwd = 0.0, closureRev = 0.0;  // covered length of the road segment
 
       grid.ForEachNear(mid, [&](SegmentGrid::Seg const & s)
@@ -421,11 +426,13 @@ size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, int
         {
           bestFwd = d2;
           groupFwd = s.m_group;
+          lineFwd = s.m_line;
         }
         if ((reverse || s.m_bothDirections) && d2 < bestRev)
         {
           bestRev = d2;
           groupRev = s.m_group;
+          lineRev = s.m_line;
         }
       });
 
@@ -447,11 +454,15 @@ size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, int
       if (groupFwd != traffic::SpeedGroup::Unknown)
       {
         coloring[Id(fid.m_index, idx, Id::kForwardDirection)] = groupFwd;
+        if (lineOf && groupFwd != traffic::SpeedGroup::TempBlock)
+          (*lineOf)[fid.m_mwmId][Id(fid.m_index, idx, Id::kForwardDirection)] = lineFwd;
         ++matched;
       }
       if (!oneWay && groupRev != traffic::SpeedGroup::Unknown)
       {
         coloring[Id(fid.m_index, idx, Id::kReverseDirection)] = groupRev;
+        if (lineOf && groupRev != traffic::SpeedGroup::TempBlock)
+          (*lineOf)[fid.m_mwmId][Id(fid.m_index, idx, Id::kReverseDirection)] = lineRev;
         ++matched;
       }
     }

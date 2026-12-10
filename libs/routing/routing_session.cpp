@@ -370,6 +370,11 @@ double SpeedRatio(traffic::SpeedGroup g)
   return 0.01 * traffic::kSpeedGroupThresholdPercentage[static_cast<size_t>(g)];
 }
 
+double SegmentLengthM(std::vector<RouteSegment> const & segs, size_t i)
+{
+  return segs[i].GetDistFromBeginningMeters() - (i > 0 ? segs[i - 1].GetDistFromBeginningMeters() : 0.0);
+}
+
 // PiMaps (A3): the router counts traffic in the time only within kTrafficFullEtaMinutes of the start of its request
 // (straight line at 60 km/h); the session uses the same rule, so delays and free-flow times match the route's times.
 bool WithinFullTraffic(m2::PointD const & from, m2::PointD const & point)
@@ -408,7 +413,7 @@ void RoutingSession::UpdateFreeFlowTimes()
     double const segTime = std::max(0.0, s.GetTimeFromBeginningSec() - prevTime);
     prevTime = s.GetTimeFromBeginningSec();
     // PiMaps (A3): beyond the full-traffic distance the router's time has no traffic in it.
-    bool const withTraffic = WithinFullTraffic(start, s.GetJunction().GetPoint());
+    bool const withTraffic = FullTraffic(start, s);
     m_freeFlowTimeSec.push_back(withTraffic ? segTime * SpeedRatio(s.GetTraffic()) : segTime);
   }
 }
@@ -692,7 +697,7 @@ double RoutingSession::TrafficDelayUntilSegment(size_t endSegmentIdx) const
       continue;
     // PiMaps (A3): only queues within the full-traffic distance from here; a queue beyond counts again as the car
     // gets closer.
-    if (!WithinFullTraffic(here, segs[i].GetJunction().GetPoint()))
+    if (!FullTraffic(here, segs[i]))
       continue;
     double const freeFlow = m_freeFlowTimeSec[i];
     double segDelay = freeFlow / SpeedRatio(group) - freeFlow;
@@ -1794,6 +1799,45 @@ void RoutingSession::PublishExternalGroups() const
   // The memory only holds Google's answers, so it is the main source as much as the current spans.
   bool const primary = m_externalPrimary || !m_learnedExternal.empty();
   TrafficStash::SetExternalGroups(groups, primary);
+
+  // PiMaps (A6): Google's long queues (3 km or more of G0/G1 in a row) along the routes the session knows (the
+  // route, the alternatives): Google only answers for those, so that is where its runs can be measured.
+  std::vector<Segment> persistent;
+  double persistentM = 0.0;
+  size_t stretches = 0;
+  auto const walk = [&](Route const & route)
+  {
+    auto const & segs = route.GetRouteSegments();
+    std::vector<std::pair<SpeedGroup, double>> pieces;
+    pieces.reserve(segs.size());
+    for (size_t i = 0; i < segs.size(); ++i)
+    {
+      auto const it = merged.find(segs[i].GetSegment());
+      pieces.emplace_back(it == merged.cend() ? SpeedGroup::Unknown : it->second, SegmentLengthM(segs, i));
+    }
+    auto const marks = PersistentRuns(pieces);
+    bool inRun = false;
+    for (size_t i = 0; i < marks.size(); ++i)
+    {
+      if (marks[i])
+      {
+        persistent.push_back(segs[i].GetSegment());
+        persistentM += pieces[i].second;
+        if (!inRun)
+          ++stretches;
+      }
+      inRun = marks[i];
+    }
+  };
+  if (m_route && m_route->IsValid())
+    walk(*m_route);
+  for (auto const & option : m_routeOptions)
+    if (option.m_route && option.m_route != m_route)
+      walk(*option.m_route);
+  if (!persistent.empty())
+    LOG(LINFO, ("PiMaps: persistent queues", std::round(persistentM / 100.0) / 10.0, "km on", stretches,
+                "stretches (Google)"));
+  TrafficStash::SetPersistentExternal(persistent);
 }
 
 void RoutingSession::LearnExternal(Route const & route, std::vector<SpeedGroup> const & groups)
@@ -2065,11 +2109,6 @@ double constexpr kMaxSlowerShare = 1.3;
 size_t constexpr kMaxRouteOptions = 3;
 double constexpr kLessTrafficMinGainSec = 3 * 60;
 double constexpr kShorterMinShare = 0.9;
-
-double SegmentLengthM(std::vector<RouteSegment> const & segs, size_t i)
-{
-  return segs[i].GetDistFromBeginningMeters() - (i > 0 ? segs[i - 1].GetDistFromBeginningMeters() : 0.0);
-}
 
 // Share of |route|'s length on segments that |other| uses too.
 double SharedShare(Route const & route, std::unordered_set<Segment> const & other)
@@ -2362,7 +2401,7 @@ void RoutingSession::UpdateRouteOption(RouteOption & option) const
       double const segTime = std::max(0.0, segs[i].GetTimeFromBeginningSec() - prev);
       prev = segs[i].GetTimeFromBeginningSec();
       // PiMaps (A3): traffic beyond the full-traffic distance is not in the time (see WithinFullTraffic).
-      if (WithinFullTraffic(start, segs[i].GetJunction().GetPoint()))
+      if (FullTraffic(start, segs[i]))
         time += segTime * SpeedRatio(option.m_builtGroups[i]) / SpeedRatio(option.m_baseGroups[i]);
       else
         time += segTime;
@@ -2384,13 +2423,20 @@ void RoutingSession::UpdateRouteOption(RouteOption & option) const
     // Only the selected route is the session's; the others are drawn with their merged groups.
     if (option.m_route != m_route)
       segs[i].SetTraffic(group);
-    if (IsDrawnSlowdown(group) && WithinFullTraffic(route.GetPoly().Front(), segs[i].GetJunction().GetPoint()))
+    if (IsDrawnSlowdown(group) && FullTraffic(route.GetPoly().Front(), segs[i]))
     {
       double const freeFlow = segTime * SpeedRatio(base);
       delay += freeFlow / SpeedRatio(group) - freeFlow;
     }
   }
   option.m_trafficDelaySec = delay;
+}
+
+bool RoutingSession::FullTraffic(m2::PointD const & from, RouteSegment const & seg) const
+{
+  // PiMaps (A3/A6): traffic counts in full within the full-traffic distance, and on persistent queues anywhere.
+  return WithinFullTraffic(from, seg.GetJunction().GetPoint()) ||
+         (m_numMwmIds && TrafficStash::IsPersistentNow(*m_numMwmIds, seg.GetSegment()));
 }
 
 void RoutingSession::ForgetFasterRoute()
@@ -2445,7 +2491,7 @@ void RoutingSession::OnFasterCandidate(uint64_t token, std::shared_ptr<Route> ro
   for (size_t i = first; i < segs.size(); ++i)
   {
     double t = m_freeFlowTimeSec[i];
-    if (WithinFullTraffic(here, segs[i].GetJunction().GetPoint()))
+    if (FullTraffic(here, segs[i]))
       t /= SpeedRatio(segs[i].GetTraffic());
     double const segEnd = segs[i].GetDistFromBeginningMeters();
     double const segStart = i > 0 ? segs[i - 1].GetDistFromBeginningMeters() : 0.0;
@@ -2499,7 +2545,7 @@ void RoutingSession::OnFasterCandidate(uint64_t token, std::shared_ptr<Route> ro
   for (size_t i = first; i < segs.size(); ++i)
   {
     bool const avoidedJam = IsDrawnSlowdown(segs[i].GetTraffic()) && candidateSet.count(segs[i].GetSegment()) == 0 &&
-                            WithinFullTraffic(here, segs[i].GetJunction().GetPoint());
+                            FullTraffic(here, segs[i]);
     if (!avoidedJam)
     {
       closeStretch();

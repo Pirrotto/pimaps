@@ -31,6 +31,19 @@ std::mutex g_externalMutex;
 std::vector<std::pair<Segment, traffic::SpeedGroup>> g_externalGroups;
 bool g_externalPrimary = false;
 
+// PiMaps (A6): persistent queues, from the traffic thread (TomTom) and the session (Google).
+std::mutex g_persistentMutex;
+std::map<std::string, std::set<traffic::TrafficInfo::RoadSegmentId>> g_persistentMap;
+std::unordered_set<Segment> g_persistentExternal;
+
+traffic::TrafficInfo::RoadSegmentId ToRoadSegmentId(Segment const & segment)
+{
+  return traffic::TrafficInfo::RoadSegmentId(segment.GetFeatureId(),
+                                             base::asserted_cast<uint16_t>(segment.GetSegmentIdx()),
+                                             segment.IsForward() ? traffic::TrafficInfo::RoadSegmentId::kForwardDirection
+                                                                 : traffic::TrafficInfo::RoadSegmentId::kReverseDirection);
+}
+
 // Higher is worse: closed, then G0 (stopped) up to G5 (free flow), then unknown.
 int StashSeverity(traffic::SpeedGroup g)
 {
@@ -71,6 +84,67 @@ void TrafficStash::SetIgnoredClosures(std::vector<Segment> const & segments)
 {
   std::lock_guard lock(g_ignoredClosuresMutex);
   g_ignoredClosures = segments;
+}
+
+std::vector<bool> PersistentRuns(std::vector<std::pair<traffic::SpeedGroup, double>> const & pieces)
+{
+  std::vector<bool> out(pieces.size(), false);
+  auto const slow = [](traffic::SpeedGroup g) { return g == traffic::SpeedGroup::G0 || g == traffic::SpeedGroup::G1; };
+  size_t i = 0;
+  while (i < pieces.size())
+  {
+    if (!slow(pieces[i].first))
+    {
+      ++i;
+      continue;
+    }
+    size_t j = i;
+    double length = 0.0;
+    while (j < pieces.size() && slow(pieces[j].first))
+      length += pieces[j++].second;
+    if (length >= kPersistentQueueMinM)
+      for (size_t k = i; k < j; ++k)
+        out[k] = true;
+    i = j;
+  }
+  return out;
+}
+
+// static
+void TrafficStash::SetPersistentMap(std::map<std::string, std::set<traffic::TrafficInfo::RoadSegmentId>> byCountry)
+{
+  std::lock_guard lock(g_persistentMutex);
+  g_persistentMap = std::move(byCountry);
+}
+
+// static
+void TrafficStash::SetPersistentExternal(std::vector<Segment> const & segments)
+{
+  std::lock_guard lock(g_persistentMutex);
+  g_persistentExternal = std::unordered_set<Segment>(segments.begin(), segments.end());
+}
+
+// static
+bool TrafficStash::IsPersistentNow(NumMwmIds const & numMwmIds, Segment const & segment)
+{
+  std::lock_guard lock(g_persistentMutex);
+  if (g_persistentExternal.count(segment) != 0)
+    return true;
+  if (g_persistentMap.empty() || !numMwmIds.ContainsFileForMwm(segment.GetMwmId()) ||
+      segment.GetSegmentIdx() > 0x7FFF)
+    return false;
+  auto const it = g_persistentMap.find(numMwmIds.GetFile(segment.GetMwmId()).GetName());
+  return it != g_persistentMap.cend() && it->second.count(ToRoadSegmentId(segment)) != 0;
+}
+
+bool TrafficStash::IsPersistent(Segment const & segment) const
+{
+  if (m_persistentExternal.count(segment) != 0)
+    return true;
+  if (m_persistentMap.empty() || segment.GetSegmentIdx() > 0x7FFF)
+    return false;
+  auto const it = m_persistentMap.find(segment.GetMwmId());
+  return it != m_persistentMap.cend() && it->second.count(ToRoadSegmentId(segment)) != 0;
 }
 
 double TrafficAheadWeight(double minutesAhead)
@@ -164,6 +238,16 @@ void TrafficStash::CopyTraffic()
   {
     std::lock_guard lock(g_ignoredClosuresMutex);
     m_ignoredClosures = std::unordered_set<Segment>(g_ignoredClosures.begin(), g_ignoredClosures.end());
+  }
+  {
+    std::lock_guard lock(g_persistentMutex);
+    m_persistentExternal = g_persistentExternal;
+    for (auto const & [country, ids] : g_persistentMap)
+    {
+      platform::CountryFile const file(country);
+      if (m_numMwmIds->ContainsFile(file))
+        m_persistentMap[m_numMwmIds->GetId(file)] = ids;
+    }
   }
   std::lock_guard lock(g_externalMutex);
   m_externalGroups.clear();

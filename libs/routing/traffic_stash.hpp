@@ -10,8 +10,11 @@
 #include "geometry/latlon.hpp"
 #include "geometry/point2d.hpp"
 
+#include <map>
 #include <memory>
 #include <optional>
+#include <set>
+#include <string>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -35,6 +38,15 @@ double TrafficAheadWeight(double minutesAhead);
 double constexpr kTrafficFullEtaMinutes = 45.0;
 /// Minutes per km at the 60 km/h used for the estimate above.
 double constexpr kTrafficMinutesPerKm = 1.0;
+
+/// PiMaps (A6): a queue that does not melt in 45 min keeps its full weight and its full time whatever the distance
+/// (no A3 fall): a run of G0/G1 at least this long, or a slow stretch within kPersistentIncidentM of roadworks, an
+/// accident or a closure (TomTom incidents). Gotthard on weekends, roadworks and bad accidents last for hours.
+double constexpr kPersistentQueueMinM = 3000.0;
+double constexpr kPersistentIncidentM = 500.0;
+/// Marks the pieces of the runs of G0/G1 at least kPersistentQueueMinM long, in (group, length m) pieces that follow
+/// each other on the road.
+std::vector<bool> PersistentRuns(std::vector<std::pair<traffic::SpeedGroup, double>> const & pieces);
 
 class TrafficStash final
 {
@@ -72,6 +84,8 @@ public:
   /// PiMaps: some traffic is known (TomTom tiles or Google), i.e. traffic is on. Without it, roads without data
   /// get no "normal for the hour" factor (EdgeEstimator), so traffic off costs nothing.
   bool HasTraffic() const { return !m_mwmToTraffic.empty() || !m_externalGroups.empty(); }
+  /// PiMaps (A6): a persistent queue segment (TomTom or Google): no fall with the distance.
+  bool IsPersistent(Segment const & segment) const;
   /// PiMaps (A3): start point (mercator) of the current routing request; set after the Guard, cleared with it.
   void SetRequestStart(m2::PointD const & mercator);
   /// Estimated minutes from the request start to |point|; nothing when no start is set.
@@ -86,6 +100,12 @@ public:
   /// the current route (and of the alternatives), not the whole road network; elsewhere the router sees TomTom
   /// only. An empty list switches the source off. Any thread.
   static void SetExternalGroups(std::vector<std::pair<Segment, traffic::SpeedGroup>> const & groups, bool primary);
+  /// PiMaps (A6): persistent TomTom segments by country file name (TrafficManager). Any thread.
+  static void SetPersistentMap(std::map<std::string, std::set<traffic::TrafficInfo::RoadSegmentId>> byCountry);
+  /// PiMaps (A6): persistent segments from Google (the session, along the routes it knows). Any thread.
+  static void SetPersistentExternal(std::vector<Segment> const & segments);
+  /// PiMaps (A6): the same check for the session (gui thread), without a stash.
+  static bool IsPersistentNow(NumMwmIds const & numMwmIds, Segment const & segment);
   /// PiMaps: what SetExternalGroups() got last, for tests.
   static std::vector<std::pair<Segment, traffic::SpeedGroup>> GetExternalGroupsForTests();
   static bool IsExternalPrimaryForTests();
@@ -100,6 +120,8 @@ private:
     m_externalGroups.clear();
     m_externalPrimary = false;
     m_requestStart.reset();
+    m_persistentMap.clear();
+    m_persistentExternal.clear();
   }
 
   traffic::TrafficCache const & m_source;
@@ -111,5 +133,8 @@ private:
   ankerl::unordered_dense::map<Segment, traffic::SpeedGroup, std::hash<Segment>> m_externalGroups;
   bool m_externalPrimary = false;
   std::optional<ms::LatLon> m_requestStart;
+  /// Copies of the persistent queues taken with the traffic (A6).
+  ankerl::unordered_dense::map<NumMwmId, std::set<traffic::TrafficInfo::RoadSegmentId>> m_persistentMap;
+  std::unordered_set<Segment> m_persistentExternal;
 };
 }  // namespace routing

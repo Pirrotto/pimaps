@@ -110,6 +110,10 @@ public:
   void SetSimplifiedColorScheme(bool simplified);
   bool HasSimplifiedColorScheme() const { return m_hasSimplifiedColorScheme; }
 
+  /** PiMaps (A6): where TomTom reports roadworks, accidents and closures (mercator): slow traffic within 500 m of
+   * them is a persistent queue for routing. Any thread. */
+  void SetPersistentIncidents(std::vector<m2::PointD> && points);
+
   /** PiMaps: polyline of the active car route; traffic is downloaded along it. Empty clears it. */
   void SetRoute(std::vector<m2::PointD> && polyline);
   /** PiMaps (A2): a new route in preview: fetch its corridor now (tiles touched by the route and their 8 neighbours,
@@ -137,7 +141,13 @@ private:
   {
     std::chrono::steady_clock::time_point m_fetchedAt;
     tomtom_traffic::ColoringByMwm m_coloring;
+    /** PiMaps (A6): the tile's TomTom lines and, per coloured segment, the line it came from. */
+    std::vector<tomtom_traffic::FlowLine> m_lines;
+    tomtom_traffic::LineOfSegment m_lineOf;
   };
+  /** PiMaps (A6): long queues (3 km of G0/G1 across tiles) and slow stretches near roadworks / accidents /
+   * closures, given to routing (TrafficStash::SetPersistentMap). Traffic thread. */
+  void UpdatePersistentQueues();
 
   void ThreadRoutine();
   /** Downloads/matches what is needed for the current viewport and position, then pushes colorings. */
@@ -182,6 +192,10 @@ private:
   int m_requestsDay = -1;
   void CountRequests(int n);
   std::vector<m2::PointD> m_route;
+  /** PiMaps (A6): incident points for persistent queues (guarded by m_mutex). */
+  std::vector<m2::PointD> m_persistentIncidents;
+  /** Last logged persistent summary (traffic thread). */
+  std::pair<int, size_t> m_lastPersistentLog{-1, 0};
   /** PiMaps (A2): waiting for the corridor of a new route (guarded by m_mutex). */
   std::function<void()> m_corridorReadyFn;
   bool m_wakeUp = false;

@@ -38,6 +38,8 @@ struct FetchInfo
 };
 
 using ColoringByMwm = std::map<MwmSet::MwmId, traffic::TrafficInfo::Coloring>;
+/** PiMaps (A6): for each coloured road segment, the index of the TomTom line (in the tile's list) it was matched to. */
+using LineOfSegment = std::map<MwmSet::MwmId, std::map<traffic::TrafficInfo::RoadSegmentId, uint32_t>>;
 
 enum class FetchResult
 {
@@ -62,5 +64,6 @@ FetchResult FetchFlowTile(std::string const & apiKey, TileId const & tile, std::
  * @return number of road segment directions that got a colour.
  */
 size_t MatchFlowLines(DataSource const & dataSource, m2::RectD const & rect, int tileZoom,
-                      std::vector<FlowLine> const & lines, ColoringByMwm & out);
+                      std::vector<FlowLine> const & lines, ColoringByMwm & out,
+                      LineOfSegment * lineOf = nullptr);
 }  // namespace tomtom_traffic
