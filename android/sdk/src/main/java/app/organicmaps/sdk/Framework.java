@@ -377,6 +377,16 @@ public class Framework
   public static native void nativeSetRouteOptionsListener(@Nullable Runnable listener);
   /** PiMaps: while driving, traffic never changes the route by itself; call this when the driver says yes. */
   public static native void nativeRebuildRouteForTraffic();
+  /** PiMaps (A4): looks once for a faster route from here; nothing changes until the driver answers. */
+  public static native void nativeCheckFasterRoute();
+  /** PiMaps (A4): {id, gain s, queue avoided m} of the pending faster-route question, or null. */
+  @Nullable
+  public static native double[] nativeGetFasterRouteOffer();
+  /** PiMaps (A4): road of the queue the faster route avoids, "" when unknown. */
+  @NonNull
+  public static native String nativeGetFasterRouteRoad();
+  /** PiMaps (A4): yes re-plans for traffic; no (or no answer) is remembered for 10 min. */
+  public static native void nativeAnswerFasterRoute(boolean accept);
   /** PiMaps (closures): the driver chose to avoid an uncertain closure; re-plan now (not throttled). */
   public static native void nativeRebuildRouteAvoidingClosure();
 

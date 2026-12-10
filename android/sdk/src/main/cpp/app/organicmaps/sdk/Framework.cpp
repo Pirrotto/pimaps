@@ -2125,6 +2125,37 @@ JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeRebuildRouteForT
   frm()->GetRoutingManager().RoutingSession().RebuildRouteForTraffic();
 }
 
+// PiMaps (A4): looks once for a faster route from here (nothing changes; the answer comes as an offer).
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeCheckFasterRoute(JNIEnv *, jclass)
+{
+  frm()->GetRoutingManager().RoutingSession().CheckFasterRoute();
+}
+
+// PiMaps (A4): {id, gain s, length of the queue avoided m} of the pending faster-route question, or null.
+JNIEXPORT jdoubleArray JNICALL Java_app_organicmaps_sdk_Framework_nativeGetFasterRouteOffer(JNIEnv * env, jclass)
+{
+  auto const & offer = frm()->GetRoutingManager().RoutingSession().GetFasterRouteOffer();
+  if (!offer)
+    return nullptr;
+  jdouble const values[] = {static_cast<jdouble>(offer->m_id), offer->m_gainSec, offer->m_jamLengthM};
+  jdoubleArray result = env->NewDoubleArray(3);
+  env->SetDoubleArrayRegion(result, 0, 3, values);
+  return result;
+}
+
+// PiMaps (A4): the road of the queue the faster route avoids (ref, else name), "" when unknown.
+JNIEXPORT jstring JNICALL Java_app_organicmaps_sdk_Framework_nativeGetFasterRouteRoad(JNIEnv * env, jclass)
+{
+  auto const & offer = frm()->GetRoutingManager().RoutingSession().GetFasterRouteOffer();
+  return jni::ToJavaString(env, offer ? offer->m_road : std::string());
+}
+
+// PiMaps (A4): the driver's answer to the faster-route question (no answer counts as no).
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeAnswerFasterRoute(JNIEnv *, jclass, jboolean accept)
+{
+  frm()->GetRoutingManager().RoutingSession().AnswerFasterRoute(accept == JNI_TRUE);
+}
+
 // PiMaps (closures): the driver chose to avoid an uncertain closure; re-plan now, whatever the last rebuild.
 JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeRebuildRouteAvoidingClosure(JNIEnv *, jclass)
 {

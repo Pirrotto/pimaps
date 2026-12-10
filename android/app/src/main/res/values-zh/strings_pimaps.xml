@@ -176,4 +176,9 @@
   <string name="pimaps_car_speed_granted">已允许：在隧道中，箭头跟随汽车的车轮速度（Android Auto）。</string>
   <string name="pimaps_car_speed_denied">未允许：点按即可在手机上允许。</string>
   <string name="pimaps_car_speed_pending">PiMaps 将在下次连接 Android Auto 时请求，导航期间绝不请求。</string>
+  <string name="pimaps_faster_title">提前 %1$d 分钟到达</string>
+  <string name="pimaps_faster_why_road">避开 %1$s 上的拥堵</string>
+  <string name="pimaps_faster_why_length">避开长 %1$s 的拥堵</string>
+  <string name="pimaps_faster_why_other">另一条车流更少的路线</string>
+  <string name="pimaps_faster_yes">更换路线</string>
 </resources>

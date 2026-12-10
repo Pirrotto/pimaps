@@ -179,4 +179,9 @@
   <string name="pimaps_car_speed_granted">Erlaubt: Im Tunnel folgt der Pfeil der Radgeschwindigkeit des Autos (Android Auto).</string>
   <string name="pimaps_car_speed_denied">Nicht erlaubt: Tippen, um es auf dem Handy zu erlauben.</string>
   <string name="pimaps_car_speed_pending">PiMaps fragt bei der nächsten Verbindung mit Android Auto, nie während der Navigation.</string>
+  <string name="pimaps_faster_title">%1$d Min. früher ankommen</string>
+  <string name="pimaps_faster_why_road">Stau auf der %1$s umfahren</string>
+  <string name="pimaps_faster_why_length">Einen Stau von %1$s umfahren</string>
+  <string name="pimaps_faster_why_other">Ein anderer Weg mit weniger Verkehr</string>
+  <string name="pimaps_faster_yes">Route wechseln</string>
 </resources>

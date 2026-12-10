@@ -181,4 +181,10 @@
   <string name="pimaps_car_speed_granted">Concesso: in galleria la freccia segue la velocità delle ruote (Android Auto).</string>
   <string name="pimaps_car_speed_denied">Non concesso: tocca per consentirlo sul telefono.</string>
   <string name="pimaps_car_speed_pending">PiMaps la chiederà al prossimo collegamento con Android Auto, mai in navigazione.</string>
+  <!-- PiMaps (A4): percorso più veloce in guida -->
+  <string name="pimaps_faster_title">Arrivi %1$d min prima</string>
+  <string name="pimaps_faster_why_road">Evitando la coda su %1$s</string>
+  <string name="pimaps_faster_why_length">Evitando una coda di %1$s</string>
+  <string name="pimaps_faster_why_other">Un altro percorso con meno traffico</string>
+  <string name="pimaps_faster_yes">Cambia percorso</string>
 </resources>

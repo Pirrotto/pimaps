@@ -115,6 +115,9 @@ void RoutingSession::BuildRoute(Checkpoints const & checkpoints, uint32_t timeou
   // PiMaps (alternative routes): a new trip looks for its own alternatives once its best route is there.
   ClearRouteOptions();
   m_wantRouteOptions = m_alternativesEnabled;
+  // PiMaps (A4): a new trip forgets the faster routes declined on the last one.
+  m_fasterDecider.Reset();
+  ForgetFasterRoute();
 
   m_isFollowing = false;
   m_routingRebuildCount = -1;  // -1 for the first rebuild.
@@ -1312,6 +1315,8 @@ bool RoutingSession::AutoReroute()
 
 void RoutingSession::AssignRoute(std::shared_ptr<Route> const & route, RouterResultCode e)
 {
+  // PiMaps (A4): a new route (re-plan, rebuild) makes a pending faster-route question pointless.
+  ForgetFasterRoute();
   CHECK_THREAD_CHECKER(m_threadChecker, ());
 
   if (e != RouterResultCode::NoError)
@@ -2386,6 +2391,155 @@ void RoutingSession::UpdateRouteOption(RouteOption & option) const
     }
   }
   option.m_trafficDelaySec = delay;
+}
+
+void RoutingSession::ForgetFasterRoute()
+{
+  ++m_fasterCheckToken;
+  m_fasterCheckRunning = false;
+  m_fasterOffer.reset();
+}
+
+void RoutingSession::CheckFasterRoute()
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (!m_isFollowing || m_state != SessionState::OnRoute || !m_route || !m_route->IsValid() || !m_router ||
+      m_checkpoints.IsFinished() || m_fasterOffer)
+    return;
+  if (m_route->GetCurrentDistanceToEndMeters() < 1500.0)
+    return;
+  auto const now = std::chrono::steady_clock::now();
+  // A check that never came back (dropped by a re-plan) does not block the next one for long.
+  if (m_fasterCheckRunning && now - m_fasterCheckStartedAt < std::chrono::minutes(1))
+    return;
+  m_fasterCheckRunning = true;
+  m_fasterCheckStartedAt = now;
+  uint64_t const token = ++m_fasterCheckToken;
+  Checkpoints checkpoints(m_checkpoints);
+  checkpoints.SetPointFrom(m_lastGoodPosition);
+  m_router->CalculateAlternative(checkpoints, m2::PointD::Zero(), std::make_shared<std::unordered_set<Segment>>(),
+                                 1.0 /* no penalty */,
+                                 [this, token](std::shared_ptr<Route> route, RouterResultCode code)
+                                 { OnFasterCandidate(token, std::move(route), code); });
+}
+
+void RoutingSession::OnFasterCandidate(uint64_t token, std::shared_ptr<Route> route, RouterResultCode code)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (token != m_fasterCheckToken)
+    return;
+  m_fasterCheckRunning = false;
+  if (code != RouterResultCode::NoError || !route || !route->IsValid() || !m_route || !m_route->IsValid() ||
+      !m_isFollowing)
+    return;
+  auto const & segs = m_route->GetRouteSegments();
+  if (m_freeFlowTimeSec.size() != segs.size())
+    return;
+
+  // The rest of the current route with the traffic known now (same rules as the delay shown).
+  double const passedM = m_route->GetCurrentDistanceFromBeginMeters();
+  m2::PointD const here = m_route->GetFollowedPolyline().GetCurrentIter().m_pt;
+  size_t const first = FirstSegmentAhead(passedM);
+  double remaining = 0.0;
+  std::unordered_set<Segment> ahead;
+  for (size_t i = first; i < segs.size(); ++i)
+  {
+    double t = m_freeFlowTimeSec[i];
+    if (WithinFullTraffic(here, segs[i].GetJunction().GetPoint()))
+      t /= SpeedRatio(segs[i].GetTraffic());
+    double const segEnd = segs[i].GetDistFromBeginningMeters();
+    double const segStart = i > 0 ? segs[i - 1].GetDistFromBeginningMeters() : 0.0;
+    if (segEnd - segStart > 0.0 && passedM > segStart)
+      t *= (segEnd - passedM) / (segEnd - segStart);
+    remaining += t;
+    if (segs[i].GetSegment().IsRealSegment())
+      ahead.insert(segs[i].GetSegment());
+  }
+
+  FasterRouteDecider::Candidate candidate;
+  candidate.m_remainingSec = remaining;
+  candidate.m_gainSec = remaining - route->GetTotalTimeSec();
+  auto const & cand = route->GetRouteSegments();
+  std::unordered_set<Segment> candidateSet;
+  for (size_t i = 0; i < cand.size(); ++i)
+  {
+    double const len = SegmentLengthM(cand, i);
+    candidate.m_segments.emplace_back(cand[i].GetSegment(), len);
+    candidateSet.insert(cand[i].GetSegment());
+    if (cand[i].GetSegment().IsRealSegment() && ahead.count(cand[i].GetSegment()) == 0)
+      candidate.m_differentM += len;
+  }
+
+  auto const now = std::chrono::steady_clock::now();
+  if (!m_fasterDecider.ShouldOffer(candidate, now))
+  {
+    LOG(LINFO, ("PiMaps: faster route not worth asking: gain", static_cast<int>(candidate.m_gainSec), "s of",
+                static_cast<int>(remaining), "s left,", static_cast<int>(candidate.m_differentM), "m different"));
+    return;
+  }
+
+  // The reason: the longest slow stretch ahead (within full traffic) that the faster route leaves out.
+  FasterRouteOffer offer;
+  offer.m_id = ++m_fasterOfferId;
+  offer.m_gainSec = candidate.m_gainSec;
+  double bestLen = 0.0;
+  double curLen = 0.0;
+  std::map<std::string, double> curNames;
+  std::map<std::string, double> bestNames;
+  auto const closeStretch = [&]()
+  {
+    if (curLen > bestLen)
+    {
+      bestLen = curLen;
+      bestNames = curNames;
+    }
+    curLen = 0.0;
+    curNames.clear();
+  };
+  for (size_t i = first; i < segs.size(); ++i)
+  {
+    bool const avoidedJam = IsDrawnSlowdown(segs[i].GetTraffic()) && candidateSet.count(segs[i].GetSegment()) == 0 &&
+                            WithinFullTraffic(here, segs[i].GetJunction().GetPoint());
+    if (!avoidedJam)
+    {
+      closeStretch();
+      continue;
+    }
+    double const len = SegmentLengthM(segs, i);
+    curLen += len;
+    auto const & name = segs[i].GetRoadNameInfo();
+    std::string const road = !name.m_ref.empty() ? name.m_ref : name.m_name;
+    if (!road.empty())
+      curNames[road] += len;
+  }
+  closeStretch();
+  offer.m_jamLengthM = bestLen;
+  double bestRoadLen = 0.0;
+  for (auto const & [road, len] : bestNames)
+  {
+    if (len > bestRoadLen)
+    {
+      bestRoadLen = len;
+      offer.m_road = road;
+    }
+  }
+  LOG(LINFO, ("PiMaps: faster route found:", static_cast<int>(offer.m_gainSec), "s earlier, queue avoided",
+              static_cast<int>(bestLen), "m", offer.m_road.empty() ? "" : "(road named)"));
+  m_fasterCandidate = std::move(candidate);
+  m_fasterOffer = std::move(offer);
+}
+
+void RoutingSession::AnswerFasterRoute(bool accept)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (!m_fasterOffer)
+    return;
+  LOG(LINFO, ("PiMaps: faster route", accept ? "accepted" : "declined or expired"));
+  if (!accept)
+    m_fasterDecider.Declined(m_fasterCandidate, std::chrono::steady_clock::now());
+  m_fasterOffer.reset();
+  if (accept)
+    RebuildRouteForTraffic(false /* throttled */);
 }
 
 void RoutingSession::LabelRouteOptions()

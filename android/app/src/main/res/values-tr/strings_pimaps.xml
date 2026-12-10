@@ -179,4 +179,9 @@
   <string name="pimaps_car_speed_granted">İzin verildi: tünellerde ok, aracın tekerlek hızını izler (Android Auto).</string>
   <string name="pimaps_car_speed_denied">İzin verilmedi: telefonda izin vermek için dokunun.</string>
   <string name="pimaps_car_speed_pending">PiMaps bir sonraki Android Auto bağlantısında sorar, navigasyon sırasında asla.</string>
+  <string name="pimaps_faster_title">%1$d dk daha erken varış</string>
+  <string name="pimaps_faster_why_road">%1$s üzerindeki trafiği atlayarak</string>
+  <string name="pimaps_faster_why_length">%1$s uzunluğundaki trafiği atlayarak</string>
+  <string name="pimaps_faster_why_other">Daha az trafikli başka bir yol</string>
+  <string name="pimaps_faster_yes">Rotayı değiştir</string>
 </resources>

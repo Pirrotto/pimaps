@@ -189,4 +189,10 @@
   <string name="pimaps_car_speed_granted">Allowed: in tunnels the arrow follows the car\'s wheel speed (Android Auto).</string>
   <string name="pimaps_car_speed_denied">Not allowed: tap to allow it on the phone.</string>
   <string name="pimaps_car_speed_pending">PiMaps will ask at the next Android Auto connection, never while navigating.</string>
+  <!-- PiMaps (A4): faster route while driving -->
+  <string name="pimaps_faster_title">Arrive %1$d min earlier</string>
+  <string name="pimaps_faster_why_road">Avoiding the queue on %1$s</string>
+  <string name="pimaps_faster_why_length">Avoiding a %1$s queue</string>
+  <string name="pimaps_faster_why_other">Another way with less traffic</string>
+  <string name="pimaps_faster_yes">Switch route</string>
 </resources>

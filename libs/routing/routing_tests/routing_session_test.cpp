@@ -8,6 +8,7 @@
 #include "routing/router.hpp"
 #include "routing/routing_callbacks.hpp"
 #include "routing/routing_helpers.hpp"
+#include "routing/pimaps_faster_route.hpp"
 #include "routing/routing_session.hpp"
 #include "routing/traffic_stash.hpp"
 
@@ -2065,6 +2066,50 @@ UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsUserChoiceKept)
     checkedSignal.Signal();
   });
   TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
+}
+
+// PiMaps (A4): when a faster route found while driving is worth a question.
+UNIT_TEST(PiMapsFasterRouteDecider)
+{
+  using Clock = FasterRouteDecider::Clock;
+  auto const way = [](uint32_t firstFeature, double gainSec)
+  {
+    FasterRouteDecider::Candidate c;
+    c.m_gainSec = gainSec;
+    c.m_remainingSec = 20 * 60;
+    c.m_differentM = 2000;
+    for (uint32_t f = firstFeature; f < firstFeature + 10; ++f)
+      c.m_segments.emplace_back(Segment(0, f, 0, true), 500.0);
+    return c;
+  };
+  FasterRouteDecider d;
+  Clock::time_point const t0 = Clock::now();
+
+  TEST(!d.ShouldOffer(way(1, 2 * 60), t0), ("2 min on 20: not worth it"));
+  TEST(d.ShouldOffer(way(1, 4 * 60), t0), ("4 min on 20: asked"));
+  // 8% of a long trip is more than 3 min: 4 min on 60 is not enough, 5 min is.
+  auto longTrip = way(1, 4 * 60);
+  longTrip.m_remainingSec = 60 * 60;
+  TEST(!d.ShouldOffer(longTrip, t0), ());
+  longTrip.m_gainSec = 5 * 60;
+  TEST(d.ShouldOffer(longTrip, t0), ());
+  // Less than 500 m of different road: the same way, not a choice.
+  auto same = way(1, 6 * 60);
+  same.m_differentM = 300;
+  TEST(!d.ShouldOffer(same, t0), ());
+
+  // Declined: the same way is not asked again for 10 min...
+  d.Declined(way(1, 4 * 60), t0);
+  TEST(!d.ShouldOffer(way(1, 4 * 60), t0 + std::chrono::minutes(5)), ());
+  TEST(!d.ShouldOffer(way(1, 6 * 60), t0 + std::chrono::minutes(5)), ("2 min more is not enough"));
+  // ...unless its gain grew by 3 min more...
+  TEST(d.ShouldOffer(way(1, 7 * 60), t0 + std::chrono::minutes(5)), ());
+  // ...and another way is asked about at once.
+  TEST(d.ShouldOffer(way(100, 4 * 60), t0 + std::chrono::minutes(5)), ());
+  // After 10 min the same way can be asked again.
+  TEST(d.ShouldOffer(way(1, 4 * 60), t0 + std::chrono::minutes(11)), ());
+  d.Reset();
+  TEST(d.ShouldOffer(way(1, 4 * 60), t0), ());
 }
 
 // The same route asked twice in a row (Android Auto did): the alternatives of the second still arrive.

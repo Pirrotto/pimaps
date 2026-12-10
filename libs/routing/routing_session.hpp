@@ -3,6 +3,7 @@
 #include "routing/absent_regions_finder.hpp"
 #include "routing/async_router.hpp"
 #include "routing/checkpoints.hpp"
+#include "routing/pimaps_faster_route.hpp"
 #include "routing/position_accumulator.hpp"
 #include "routing/route_step.hpp"
 #include "routing/router.hpp"
@@ -308,6 +309,22 @@ public:
   void SetRouteOptionsChangedListener(std::function<void()> const & fn) { m_routeOptionsChangedFn = fn; }
   /// Drops the alternatives, keeps the selected route (starting navigation).
   void DropRouteOptions();
+
+  /// PiMaps (A4): while following, looks once for a route from here with the traffic known now; nothing changes.
+  /// When it is worth a question (FasterRouteDecider), GetFasterRouteOffer() returns it until answered. The app
+  /// calls this every 2 min; nothing within 1.5 km of the destination. Gui thread.
+  void CheckFasterRoute();
+  struct FasterRouteOffer
+  {
+    uint64_t m_id = 0;
+    double m_gainSec = 0.0;
+    /// The longest queue of the current route that the faster one avoids: its length and road (ref, else name).
+    double m_jamLengthM = 0.0;
+    std::string m_road;
+  };
+  std::optional<FasterRouteOffer> const & GetFasterRouteOffer() const { return m_fasterOffer; }
+  /// The driver's answer: yes plans again for traffic; no (or no answer) is remembered for 10 min.
+  void AnswerFasterRoute(bool accept);
   /// PiMaps (A2): before the alternatives are looked for, the app may fetch traffic around A first (TomTom tiles of
   /// the corridor). It gets A's line and calls |start| (gui thread) when that is done, or after its own time limit.
   /// Unset: the alternatives start at once.
@@ -498,6 +515,15 @@ private:
   /// PiMaps: the fastest option becomes the selected one, unless the user picked one or holds the cards.
   void AutoSelectFastest();
   void StartRouteOptionsAfterGate();
+  void OnFasterCandidate(uint64_t token, std::shared_ptr<Route> route, RouterResultCode code);
+  void ForgetFasterRoute();
+  FasterRouteDecider m_fasterDecider;
+  std::optional<FasterRouteOffer> m_fasterOffer;
+  FasterRouteDecider::Candidate m_fasterCandidate;
+  uint64_t m_fasterOfferId = 0;
+  uint64_t m_fasterCheckToken = 0;
+  bool m_fasterCheckRunning = false;
+  std::chrono::steady_clock::time_point m_fasterCheckStartedAt;
   /// Traffic of |numId| changed while the options are shown: their map traffic, times and labels follow it.
   void RefreshRouteOptionsTraffic(NumMwmId numId, traffic::TrafficInfo::Coloring const & coloring);
   RouteOptionsGateFn m_routeOptionsGate;

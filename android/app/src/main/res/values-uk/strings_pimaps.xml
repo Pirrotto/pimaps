@@ -185,4 +185,9 @@
   <string name="pimaps_car_speed_granted">Дозволено: у тунелі стрілка стежить за швидкістю коліс авто (Android Auto).</string>
   <string name="pimaps_car_speed_denied">Не дозволено: торкніться, щоб дозволити на телефоні.</string>
   <string name="pimaps_car_speed_pending">PiMaps запитає під час наступного підключення Android Auto, ніколи під час навігації.</string>
+  <string name="pimaps_faster_title">Прибуття на %1$d хв раніше</string>
+  <string name="pimaps_faster_why_road">В обхід затору на %1$s</string>
+  <string name="pimaps_faster_why_length">В обхід затору довжиною %1$s</string>
+  <string name="pimaps_faster_why_other">Інший шлях, де менше заторів</string>
+  <string name="pimaps_faster_yes">Змінити маршрут</string>
 </resources>

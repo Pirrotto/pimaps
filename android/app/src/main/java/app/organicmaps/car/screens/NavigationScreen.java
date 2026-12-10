@@ -191,9 +191,9 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
   private final app.organicmaps.routing.PiMapsReroutePrompt.Listener mRerouteListener =
       new app.organicmaps.routing.PiMapsReroutePrompt.Listener() {
         @Override
-        public void onRerouteSuggested(int delaySec)
+        public void onRerouteSuggested(int gainSec, @NonNull String reason)
         {
-          showRerouteAlert(delaySec);
+          showRerouteAlert(gainSec, reason);
         }
 
         @Override
@@ -359,13 +359,13 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
   }
 
   /** PiMaps: traffic on the route; re-plan only on "Find faster route". No answer counts as no. */
-  private void showRerouteAlert(int delaySec)
+  private void showRerouteAlert(int gainSec, @NonNull String reason)
   {
     final CarContext ctx = getCarContext();
     if (ctx.getCarAppApiLevel() < androidx.car.app.versioning.CarAppApiLevels.LEVEL_5)
       return;
     final app.organicmaps.routing.PiMapsReroutePrompt prompt = app.organicmaps.routing.PiMapsReroutePrompt.get();
-    final int minutes = Math.max(1, Math.round(delaySec / 60f));
+    final int minutes = Math.max(1, Math.round(gainSec / 60f));
     final int alertId = 0x7069_6d61;  // "pima"
     try
     {
@@ -373,15 +373,15 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
       final boolean[] answered = {false};
       final androidx.car.app.model.Alert alert =
           new androidx.car.app.model.Alert
-              .Builder(alertId, androidx.car.app.model.CarText.create(ctx.getString(R.string.pimaps_reroute_title, minutes)),
+              .Builder(alertId, androidx.car.app.model.CarText.create(ctx.getString(R.string.pimaps_faster_title, minutes)),
                        15_000)
-              .setSubtitle(androidx.car.app.model.CarText.create(ctx.getString(R.string.pimaps_reroute_why)))
+              .setSubtitle(androidx.car.app.model.CarText.create(reason))
               .setIcon(new CarIcon.Builder(IconCompat.createWithResource(
                                                ctx, app.organicmaps.routing.PiMapsIncidents.iconRes(
                                                         app.organicmaps.routing.PiMapsIncidents.KIND_JAM)))
                            .build())
               .addAction(new Action.Builder()
-                             .setTitle(ctx.getString(R.string.pimaps_reroute_yes))
+                             .setTitle(ctx.getString(R.string.pimaps_faster_yes))
                              .setOnClickListener(() -> {
                                answered[0] = true;
                                prompt.accept();

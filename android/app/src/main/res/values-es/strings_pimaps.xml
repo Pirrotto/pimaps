@@ -179,4 +179,9 @@
   <string name="pimaps_car_speed_granted">Permitido: en los túneles la flecha sigue la velocidad de las ruedas del coche (Android Auto).</string>
   <string name="pimaps_car_speed_denied">No permitido: toca para permitirlo en el teléfono.</string>
   <string name="pimaps_car_speed_pending">PiMaps lo pedirá en la próxima conexión con Android Auto, nunca durante la navegación.</string>
+  <string name="pimaps_faster_title">Llegas %1$d min antes</string>
+  <string name="pimaps_faster_why_road">Evitando el atasco en la %1$s</string>
+  <string name="pimaps_faster_why_length">Evitando un atasco de %1$s</string>
+  <string name="pimaps_faster_why_other">Otra ruta con menos tráfico</string>
+  <string name="pimaps_faster_yes">Cambiar de ruta</string>
 </resources>

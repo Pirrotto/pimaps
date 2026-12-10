@@ -179,4 +179,9 @@
   <string name="pimaps_car_speed_granted">Toegestaan: in tunnels volgt de pijl de wielsnelheid van de auto (Android Auto).</string>
   <string name="pimaps_car_speed_denied">Niet toegestaan: tik om het op de telefoon toe te staan.</string>
   <string name="pimaps_car_speed_pending">PiMaps vraagt het bij de volgende Android Auto-verbinding, nooit tijdens navigatie.</string>
+  <string name="pimaps_faster_title">%1$d min eerder aankomen</string>
+  <string name="pimaps_faster_why_road">De file op de %1$s vermijden</string>
+  <string name="pimaps_faster_why_length">Een file van %1$s vermijden</string>
+  <string name="pimaps_faster_why_other">Een andere weg met minder verkeer</string>
+  <string name="pimaps_faster_yes">Route wijzigen</string>
 </resources>

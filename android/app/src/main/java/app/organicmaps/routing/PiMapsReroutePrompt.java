@@ -11,10 +11,10 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * PiMaps: while driving, traffic never changes the route by itself. When the traffic on the rest of the route costs
- * at least {@link #MIN_DELAY_SEC}, the phone and Android Auto show the same question ("+7 min of traffic: look for a
- * faster way?") with the reason; only a yes re-plans. A no is respected until the delay grows by
- * {@link #GROWTH_SEC} more.
+ * PiMaps: while driving, traffic never changes the route by itself. Every 2 min the core looks for a route from
+ * here with the traffic known now (RoutingSession::CheckFasterRoute); only a real gain on a really different way is
+ * asked about ("Arrive 6 min earlier / Avoiding the queue on A1"), on the phone and on Android Auto. Only a yes
+ * re-plans; a no is remembered by the core for 10 min (see FasterRouteDecider).
  * <p>
  * A closure reported by TomTom where Google sees traffic flowing is uncertain: it is asked about once ("Possible
  * closure (reported by TomTom)") and avoided only on a yes. If a kept closure later looks real (TomTom closed,
@@ -26,8 +26,11 @@ public final class PiMapsReroutePrompt
 
   public interface Listener
   {
-    /** Show the question; {@code delaySec} is the traffic delay on the rest of the route. */
-    void onRerouteSuggested(int delaySec);
+    /**
+     * Show the faster-route question: {@code gainSec} earlier, {@code reason} the short why ("Avoiding the queue on
+     * A1"). Answer with {@link #accept} or {@link #decline} (also when it expires).
+     */
+    void onRerouteSuggested(int gainSec, @NonNull String reason);
 
     /**
      * Show the uncertain-closure question; {@code distanceM} is how far ahead the closure starts. Answer with
@@ -57,18 +60,17 @@ public final class PiMapsReroutePrompt
   private long mAskedConfirmedId = -1;
   private long mAnsweredConfirmedId = -1;
 
-  private static final int MIN_DELAY_SEC = 300;
-  private static final int GROWTH_SEC = 300;
-  private static final long MIN_INTERVAL_MS = 10 * 60_000;
+  /** PiMaps (A4): how often the core looks for a faster route from here (it decides if it is worth asking). */
+  private static final long CHECK_INTERVAL_MS = 120_000;
+  private long mLastCheckMs = -CHECK_INTERVAL_MS;
+  private long mShownOfferId = -1;
 
   private static final PiMapsReroutePrompt sInstance = new PiMapsReroutePrompt();
 
   private final List<Listener> mListeners = new CopyOnWriteArrayList<>();
-  private long mLastAskedMs = -MIN_INTERVAL_MS;
   /** Not in the first minutes of a trip: the route was just planned with the traffic of that moment. */
   private static final long QUIET_AFTER_START_MS = 3 * 60_000;
   private long mStartedMs = -1;
-  private int mDeclinedAtDelay = -1;
 
   private PiMapsReroutePrompt() {}
 
@@ -123,26 +125,42 @@ public final class PiMapsReroutePrompt
     }
     if (nowMs - mStartedMs < QUIET_AFTER_START_MS)
       return;
-    final int delay = currentDelay();
-    if (delay < MIN_DELAY_SEC || mListeners.isEmpty())
+    if (nowMs - mLastCheckMs >= CHECK_INTERVAL_MS)
+    {
+      mLastCheckMs = nowMs;
+      Framework.nativeCheckFasterRoute();
+    }
+    final double[] offer = Framework.nativeGetFasterRouteOffer();
+    if (offer == null || offer.length < 3 || mListeners.isEmpty())
       return;
-    if (mDeclinedAtDelay >= 0 && delay < mDeclinedAtDelay + GROWTH_SEC)
+    final long id = (long) offer[0];
+    if (id == mShownOfferId)
       return;
-    final long now = SystemClock.elapsedRealtime();
-    if (now - mLastAskedMs < MIN_INTERVAL_MS)
-      return;
-    mLastAskedMs = now;
-    Logger.i(TAG, "Suggesting a traffic reroute, delay " + delay + " s");
+    mShownOfferId = id;
+    final int gain = (int) Math.round(offer[1]);
+    final String reason = reason(context, offer[2], Framework.nativeGetFasterRouteRoad());
+    Logger.i(TAG, "Suggesting a faster route, " + gain + " s earlier");
     for (Listener l : mListeners)
-      l.onRerouteSuggested(delay);
+      l.onRerouteSuggested(gain, reason);
+  }
+
+  /** The why of the faster-route question: the road of the queue, else its length, else a plain line. */
+  @NonNull
+  static String reason(@NonNull Context context, double jamLengthM, @NonNull String road)
+  {
+    if (!road.isEmpty())
+      return context.getString(R.string.pimaps_faster_why_road, road);
+    if (jamLengthM >= 100)
+      return context.getString(R.string.pimaps_faster_why_length, formatDistance((int) Math.round(jamLengthM)));
+    return context.getString(R.string.pimaps_faster_why_other);
   }
 
   /** The driver said yes. */
   @MainThread
   public void accept()
   {
-    mDeclinedAtDelay = -1;
-    Framework.nativeRebuildRouteForTraffic();
+    // A second answer (the other screen) finds no question left in the core and does nothing.
+    Framework.nativeAnswerFasterRoute(true);
   }
 
   /** "Avoid" on the uncertain closure {@code id}: plan again, the router keeps TomTom's closure. */
@@ -204,15 +222,7 @@ public final class PiMapsReroutePrompt
   @MainThread
   public void decline()
   {
-    mDeclinedAtDelay = Math.max(0, currentDelay());
-  }
-
-  /** Same delay the driver sees in the bottom panel (Google's when it applies). */
-  private static int currentDelay()
-  {
-    final app.organicmaps.sdk.routing.RoutingInfo info = Framework.nativeGetRouteFollowingInfo();
-    final boolean hasStops = info != null && info.indexOfNextStop > 0;
-    return PiMapsGoogleTraffic.get().effectiveDelaySec(Framework.nativeGetTrafficDelaySeconds(), hasStops);
+    Framework.nativeAnswerFasterRoute(false);
   }
 
   /** "350 m", "1,2 km": the distance in the closure question (rounded to 50 m below 1 km). */
@@ -229,8 +239,8 @@ public final class PiMapsReroutePrompt
   public void reset()
   {
     mStartedMs = -1;
-    mLastAskedMs = -MIN_INTERVAL_MS;
-    mDeclinedAtDelay = -1;
+    mLastCheckMs = -CHECK_INTERVAL_MS;
+    mShownOfferId = -1;
     mAskedClosureId = -1;
     mAnsweredClosureId = -1;
     mAskedConfirmedId = -1;

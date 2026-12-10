@@ -191,4 +191,9 @@
   <string name="pimaps_car_speed_granted">مسموح: في الأنفاق يتبع السهم سرعة عجلات السيارة (Android Auto).</string>
   <string name="pimaps_car_speed_denied">غير مسموح: انقر للسماح به على الهاتف.</string>
   <string name="pimaps_car_speed_pending">سيطلب PiMaps الإذن عند الاتصال التالي بـ Android Auto، وليس أثناء الملاحة أبدًا.</string>
+  <string name="pimaps_faster_title">الوصول قبل %1$d د</string>
+  <string name="pimaps_faster_why_road">بتجنب الازدحام على %1$s</string>
+  <string name="pimaps_faster_why_length">بتجنب ازدحام بطول %1$s</string>
+  <string name="pimaps_faster_why_other">طريق آخر بازدحام أقل</string>
+  <string name="pimaps_faster_yes">تغيير المسار</string>
 </resources>

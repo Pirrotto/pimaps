@@ -179,4 +179,9 @@
   <string name="pimaps_car_speed_granted">Autorisé : en tunnel, la flèche suit la vitesse des roues de la voiture (Android Auto).</string>
   <string name="pimaps_car_speed_denied">Non autorisé : touchez pour l\'autoriser sur le téléphone.</string>
   <string name="pimaps_car_speed_pending">PiMaps le demandera à la prochaine connexion Android Auto, jamais pendant la navigation.</string>
+  <string name="pimaps_faster_title">Arrivée %1$d min plus tôt</string>
+  <string name="pimaps_faster_why_road">En évitant le bouchon sur la %1$s</string>
+  <string name="pimaps_faster_why_length">En évitant un bouchon de %1$s</string>
+  <string name="pimaps_faster_why_other">Un autre itinéraire avec moins de trafic</string>
+  <string name="pimaps_faster_yes">Changer d\'itinéraire</string>
 </resources>

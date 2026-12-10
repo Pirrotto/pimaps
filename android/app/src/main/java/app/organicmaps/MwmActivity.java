@@ -546,9 +546,9 @@ public class MwmActivity extends BaseMwmFragmentActivity
   private final app.organicmaps.routing.PiMapsReroutePrompt.Listener mPimapsRerouteListener =
       new app.organicmaps.routing.PiMapsReroutePrompt.Listener() {
         @Override
-        public void onRerouteSuggested(int delaySec)
+        public void onRerouteSuggested(int gainSec, @NonNull String reason)
         {
-          pimapsShowRerouteCard(delaySec);
+          pimapsShowRerouteCard(gainSec, reason);
         }
 
         @Override
@@ -579,15 +579,14 @@ public class MwmActivity extends BaseMwmFragmentActivity
                            () -> app.organicmaps.routing.PiMapsArrivalWatch.endTrip(this), 20_000,
                            app.organicmaps.routing.PiMapsArrivalWatch::continueTrip);
 
-  /** Traffic on the route: ask before re-planning, with the reason. A timeout counts as no. */
-  private void pimapsShowRerouteCard(int delaySec)
+  /** A faster route: ask before switching, with the reason. A timeout counts as no. */
+  private void pimapsShowRerouteCard(int gainSec, @NonNull String reason)
   {
-    final int minutes = Math.max(1, Math.round(delaySec / 60f));
+    final int minutes = Math.max(1, Math.round(gainSec / 60f));
     final app.organicmaps.routing.PiMapsReroutePrompt prompt = app.organicmaps.routing.PiMapsReroutePrompt.get();
     pimapsShowCard(app.organicmaps.routing.PiMapsIncidents.iconRes(app.organicmaps.routing.PiMapsIncidents.KIND_JAM),
-                   getString(R.string.pimaps_reroute_title, minutes), getString(R.string.pimaps_reroute_why),
-                   getString(R.string.pimaps_reroute_no), prompt::decline, getString(R.string.pimaps_reroute_yes),
-                   prompt::accept, 15_000, prompt::decline);
+                   getString(R.string.pimaps_faster_title, minutes), reason, getString(R.string.pimaps_reroute_no),
+                   prompt::decline, getString(R.string.pimaps_faster_yes), prompt::accept, 15_000, prompt::decline);
   }
 
   /** PiMaps: creates the attribution pill (PiMapsAttribution follows the traffic layer switch). */
