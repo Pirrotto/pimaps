@@ -47,6 +47,7 @@ public final class PiMapsCarSpeed
   private CarSensors mCarSensors;
   private boolean mSpeedListening;
   private boolean mSpeedLogged;
+  private boolean mSpeedValueLogged;
   private boolean mProbed;
 
   private final OnCarDataAvailableListener<Speed> mSpeedListener = this::onSpeed;
@@ -159,14 +160,27 @@ public final class PiMapsCarSpeed
   private void onSpeed(@NonNull Speed speed)
   {
     final CarValue<Float> raw = speed.getRawSpeedMetersPerSecond();
+    final CarValue<Float> display = speed.getDisplaySpeedMetersPerSecond();
     if (!mSpeedLogged)
     {
       mSpeedLogged = true;
-      Logger.i(TAG, "Car speed: " + status(raw.getStatus()));
+      Logger.i(TAG, "Car speed: raw " + status(raw.getStatus()) + ", display " + status(display.getStatus()));
     }
-    final Float value = raw.getValue();
-    if (raw.getStatus() == CarValue.STATUS_SUCCESS && value != null && value >= 0f)
+    // PiMaps: the raw wheel speed is best. dev-35 on the Octavia: raw "not provided by this car", so the speed
+    // shown on the dashboard is the fallback (a few % above the real speed on most cars).
+    Float value = raw.getStatus() == CarValue.STATUS_SUCCESS ? raw.getValue() : null;
+    if (value == null && display.getStatus() == CarValue.STATUS_SUCCESS)
+      value = display.getValue();
+    if (value != null && value >= 0f)
+    {
+      if (!mSpeedValueLogged)
+      {
+        mSpeedValueLogged = true;
+        Logger.i(TAG, "Car speed: first value received ("
+                          + (raw.getStatus() == CarValue.STATUS_SUCCESS ? "raw" : "display") + ")");
+      }
       MwmApplication.from(mCarContext).getLocationHelper().setCarSpeed(value);
+    }
   }
 
   /** One reading of each sensor, logged with its status, then the listener is removed. */
