@@ -1940,7 +1940,14 @@ std::string DebugPrint(SessionState state)
 namespace
 {
 double constexpr kAlternativePenalty = 1.4;
+// PiMaps: each further try penalises harder (1.4, 2.1, 2.8, 3.5): on dev-35 both tries at 1.4 came back 82-97%
+// the same as A on a 22 km trip to work, and the driver saw no choice.
+double constexpr kAlternativePenaltyStep = 0.7;
+size_t constexpr kMaxAlternativeTries = 4;
 double constexpr kMaxSharedShare = 0.75;
+// A different stretch this long is a real choice even when the rest is shared (82% of 22 km is 4 km apart).
+double constexpr kMinDifferentM = 2000.0;
+double constexpr kMaxSharedShareLong = 0.9;
 double constexpr kMaxSlowerShare = 1.3;
 size_t constexpr kMaxRouteOptions = 3;
 double constexpr kLessTrafficMinGainSec = 3 * 60;
@@ -2002,7 +2009,10 @@ void RoutingSession::RequestAlternative()
   Checkpoints checkpoints(m_checkpoints);
   checkpoints.SetPointFrom(m_routeOptions.front().m_route->GetPoly().Front());
   uint64_t const generation = m_routeOptionsGeneration;
-  m_router->CalculateAlternative(checkpoints, m2::PointD::Zero(), std::move(penalised), kAlternativePenalty,
+  size_t const tries = m_penaltyRoutes.size();  // A, plus the alternatives tried so far.
+  double const penalty = kAlternativePenalty + kAlternativePenaltyStep * static_cast<double>(tries - 1);
+  LOG(LINFO, ("PiMaps: looking for alternative", tries, "with penalty", penalty));
+  m_router->CalculateAlternative(checkpoints, m2::PointD::Zero(), std::move(penalised), penalty,
                                  [this, generation](std::shared_ptr<Route> route, RouterResultCode code)
                                  { OnAlternativeReady(generation, std::move(route), code); });
 }
@@ -2051,8 +2061,8 @@ void RoutingSession::OnAlternativeReady(uint64_t generation, std::shared_ptr<Rou
     LabelRouteOptions();
     NotifyRouteOptions();
   }
-  // Two tries at most (B, then C), whether B was kept or not.
-  if (m_penaltyRoutes.size() < kMaxRouteOptions && m_routeOptions.size() < kMaxRouteOptions)
+  // Up to kMaxAlternativeTries tries, each one harder, until there are B and C.
+  if (m_penaltyRoutes.size() < 1 + kMaxAlternativeTries && m_routeOptions.size() < kMaxRouteOptions)
     RequestAlternative();
 }
 
@@ -2075,9 +2085,11 @@ bool RoutingSession::AcceptAlternative(Route const & route) const
   for (auto const & option : m_routeOptions)
   {
     double const shared = SharedShare(route, RealSegments(*option.m_route));
-    if (shared >= kMaxSharedShare)
+    double const differentM = (1.0 - shared) * route.GetTotalDistanceMeters();
+    bool const longDifference = shared < kMaxSharedShareLong && differentM >= kMinDifferentM;
+    if (shared >= kMaxSharedShare && !longDifference)
     {
-      LOG(LINFO, ("PiMaps: alternative too similar:", shared));
+      LOG(LINFO, ("PiMaps: alternative too similar:", shared, "shared,", static_cast<int>(differentM), "m apart"));
       return false;
     }
   }
