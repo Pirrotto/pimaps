@@ -356,7 +356,7 @@ public class LocationHelper implements BaseLocationProvider.Listener
       if (back >= 0)
         Logger.i(TAG, "Tunnel exit: moved back " + Math.round(back) + " m onto the route");
       else
-        Logger.i(TAG, "Tunnel exit: fix not on the route behind the estimate");
+        Logger.i(TAG, "Tunnel exit: fix not behind the estimate (at or ahead of it, or off the route)");
     }
     notifyLocationUpdated();
   }

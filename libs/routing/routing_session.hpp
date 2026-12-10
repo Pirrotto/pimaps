@@ -241,6 +241,8 @@ public:
   /// route instead of counting it as leaving the route. Call before OnLocationPositionChanged(). It may lie as far
   /// back as max(2500 m, |estimatedM| + 300 m), |estimatedM| being the distance the estimate went since the last
   /// real fix. Returns the metres moved back, or -1 if the fix is not on the route behind the position.
+  /// The next kTunnelExitGraceFixes fixes off the route do not count towards a rebuild: the first fixes after a
+  /// tunnel are often tens of metres off.
   double OnTunnelExit(location::GpsInfo const & info, double estimatedM = 0.0);
 
   /// PiMaps: fresh traffic is written onto the current route's segments without rebuilding it, so the
@@ -521,6 +523,8 @@ private:
   double m_lastDistance = 0.0;
   int m_moveAwayCounter = 0;
   int m_moveAwayCounterSinceLastAnnounce = 0;
+  // PiMaps (tunnels): fixes after a tunnel exit that may be off the route without counting as leaving it.
+  uint32_t m_tunnelExitGraceFixes = 0;
   m2::PointD m_lastGoodPosition;
   bool m_autoReroute = true;
 

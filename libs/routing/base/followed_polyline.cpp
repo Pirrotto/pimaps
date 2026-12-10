@@ -163,20 +163,53 @@ bool FollowedPolyline::UpdateMatchingProjection(m2::RectD const & posRect)
 
 bool FollowedPolyline::RewindMatchingProjection(m2::RectD const & posRect, double maxBackM)
 {
-  if (!m_current.IsValid() || m_segDistance.empty())
+  if (!m_current.IsValid() || m_segDistance.empty() || m_segProj.empty())
     return false;
-  size_t const curIdx = std::min(m_current.m_ind, m_segDistance.size() - 1);
-  double const curDist = m_segDistance[curIdx];
+  auto const distFromStart = [this](Iter const & it)
+  {
+    return (it.m_ind > 0 ? m_segDistance[it.m_ind - 1] : 0.0) +
+           mercator::DistanceOnEarth(m_poly.GetPoint(it.m_ind), it.m_pt);
+  };
+  size_t const curIdx = std::min(m_current.m_ind, m_segProj.size() - 1);
+  double const curDist = distFromStart(m_current);
+
+  // PiMaps: the nearest match behind wins, searched in steps of 250 m. The closest point in the whole window
+  // could be a part of the route that passes near itself further back (dev-35: moved back 1810 m after a
+  // 446 m estimate).
+  double constexpr kStepM = 250.0;
+  Iter back;
+  size_t hi = curIdx + 1;
   size_t fromIdx = curIdx;
-  while (fromIdx > 0 && curDist - m_segDistance[fromIdx - 1] <= maxBackM)
-    --fromIdx;
-  size_t const toIdx = std::min(curIdx + 1, m_segProj.size());
-  if (fromIdx >= toIdx)
+  for (double limit = kStepM;; limit += kStepM)
+  {
+    double const l = std::min(limit, maxBackM);
+    while (fromIdx > 0 && curDist - m_segDistance[fromIdx - 1] <= l)
+      --fromIdx;
+    if (fromIdx < hi)
+    {
+      back = GetClosestMatchingProjectionInInterval(posRect, fromIdx, hi);
+      if (back.IsValid())
+        break;
+      hi = fromIdx;
+    }
+    if (l >= maxBackM || fromIdx == 0)
+      break;
+  }
+  if (!back.IsValid())
     return false;
-  auto const iter = GetClosestMatchingProjectionInInterval(posRect, fromIdx, toIdx);
-  if (!iter.IsValid())
-    return false;
-  m_current = iter;
+
+  double const backM = curDist - distFromStart(back);
+  if (backM <= 0.0)
+    return false;  // At or ahead of the current position: the normal matching takes it.
+  // A match ahead that is nearer than the one behind: the car is ahead of the estimate, nothing to rewind.
+  Iter const ahead = GetBestMatchingProjection(posRect);
+  if (ahead.IsValid())
+  {
+    double const aheadM = distFromStart(ahead) - curDist;
+    if (aheadM >= 0.0 && aheadM <= backM)
+      return false;
+  }
+  m_current = back;
   return true;
 }
 

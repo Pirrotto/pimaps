@@ -41,6 +41,8 @@ uint64_t ClosureId(routing::Segment const & seg)
 }
 
 int constexpr kOnRouteMissedCount = 10;
+// PiMaps (tunnels): fixes after a tunnel exit that may be off the route (GPS still settling).
+uint32_t constexpr kTunnelExitGraceFixes = 5;
 int constexpr kAnnounceRouteMissedCount = 20;
 
 double constexpr kShowLanesMinDistInMeters = 500.0;
@@ -734,12 +736,14 @@ double RoutingSession::OnTunnelExit(location::GpsInfo const & info, double estim
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   if (!m_route || !m_route->IsValid())
     return -1.0;
+  m_tunnelExitGraceFixes = kTunnelExitGraceFixes;
   // An estimate stopped at its limit (exit + 200 m) can be well ahead of a slower car: look back that far too.
+  // The nearest match behind is taken, and none when a match ahead is nearer (the car outran the estimate).
   double const maxBackM = std::max(2500.0, estimatedM + 300.0);
   double const before = m_route->GetCurrentDistanceFromBeginMeters();
   if (!m_route->RewindIterator(info, maxBackM))
   {
-    LOG(LINFO, ("PiMaps: tunnel exit, fix not on the route behind the estimate (looked back", maxBackM, "m)"));
+    LOG(LINFO, ("PiMaps: tunnel exit, fix not behind the estimate (looked back", maxBackM, "m)"));
     return -1.0;
   }
   // The fix is on the route (behind the estimate): not a move away.
@@ -920,6 +924,7 @@ SessionState RoutingSession::OnLocationPositionChanged(GpsInfo const & info)
   auto const formerIter = m_route->GetCurrentIteratorTurn();
   if (m_route->MoveIterator(info))
   {
+    m_tunnelExitGraceFixes = 0;
     m_moveAwayCounter = 0;
     m_moveAwayCounterSinceLastAnnounce = 0;
     m_lastDistance = 0.0;
@@ -952,6 +957,14 @@ SessionState RoutingSession::OnLocationPositionChanged(GpsInfo const & info)
     return m_state;
   }
 
+  // PiMaps (tunnels): right after a tunnel exit, a fix off the route is more likely GPS still settling.
+  if (m_tunnelExitGraceFixes > 0)
+  {
+    --m_tunnelExitGraceFixes;
+    LOG(LINFO, ("PiMaps: tunnel exit, fix off the route ignored,", m_tunnelExitGraceFixes, "left"));
+    return m_state;
+  }
+
   if (m_state != SessionState::RouteNeedsRebuild && m_state != SessionState::RouteRebuilding)
   {
     // Distance from the last known projection on route
@@ -977,6 +990,9 @@ SessionState RoutingSession::OnLocationPositionChanged(GpsInfo const & info)
 
     if (m_moveAwayCounter > kOnRouteMissedCount)
     {
+      // PiMaps: why a rebuild starts, for the logs.
+      LOG(LINFO, ("PiMaps: off the route,", static_cast<int>(dist), "m from the last point on it, counter",
+                  m_moveAwayCounter));
       if (m_autoReroute)
       {
         m_passedDistanceOnRouteMeters += m_route->GetCurrentDistanceFromBeginMeters();

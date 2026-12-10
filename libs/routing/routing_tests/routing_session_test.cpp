@@ -1201,6 +1201,125 @@ UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsTunnelExitAfterLimit
   TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
 }
 
+namespace
+{
+// PiMaps (tunnels): a route along |routePoints| with no turns but the finish, built and in follow mode.
+void BuildPiMapsTestRoute(AsyncGuiThreadTestWithRoutingSession & t, vector<m2::PointD> const & routePoints)
+{
+  TimedSignal routeBuiltSignal;
+  size_t buildCounter = 0;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&]()
+  {
+    t.InitRoutingSession();
+    Route masterRoute("dummy", routePoints.begin(), routePoints.end(), 77 /* route id */);
+    vector<RouteSegment> routeSegments;
+    vector<turns::TurnItem> turns;
+    vector<double> times;
+    for (size_t i = 1; i < routePoints.size(); ++i)
+    {
+      turns.emplace_back(static_cast<uint32_t>(i), i + 1 == routePoints.size()
+                                                       ? turns::CarDirection::ReachedYourDestination
+                                                       : turns::CarDirection::None);
+      times.push_back(60.0 * i);
+    }
+    RouteSegmentsFrom({}, routePoints, turns, {}, routeSegments);
+    FillSegmentInfo(times, routeSegments);
+    masterRoute.SetRouteSegments(std::move(routeSegments));
+    masterRoute.SetSubroteAttrs(vector<Route::SubrouteAttrs>{Route::SubrouteAttrs(
+        geometry::PointWithAltitude(routePoints.front(), geometry::kDefaultAltitudeMeters),
+        geometry::PointWithAltitude(routePoints.back(), geometry::kDefaultAltitudeMeters), 0,
+        routePoints.size() - 1)});
+    auto & session = t.m_session;
+    session->SetRouter(make_unique<DummyRouter>(masterRoute, RouterResultCode::NoError, buildCounter), nullptr);
+    session->SetRoutingCallbacks(
+        [&routeBuiltSignal](Route const &, RouterResultCode) { routeBuiltSignal.Signal(); },
+        nullptr /* rebuildReadyCallback */, nullptr /* needMoreMapsCallback */, nullptr /* removeRouteCallback */);
+    session->BuildRoute(Checkpoints(routePoints.front(), routePoints.back()), RouterDelegate::kNoTimeout);
+  });
+  TEST(routeBuiltSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Route was not built."));
+}
+
+location::GpsInfo PiMapsFix(double lon, double lat)
+{
+  location::GpsInfo info;
+  info.m_horizontalAccuracy = 5.0;
+  info.m_verticalAccuracy = 5.0;
+  info.m_longitude = lon;
+  info.m_latitude = lat;
+  info.m_speed = measurement_utils::KmphToMps(50);
+  info.m_bearing = 0.0;
+  return info;
+}
+}  // namespace
+
+// The route goes north and comes back south 33 m beside itself. The first fix after the tunnel, a bit behind the
+// estimate on the way back, is geometrically closer to the way out (1.4 km further back): the nearest match
+// behind must win (dev-35 moved back 1810 m after a 446 m estimate).
+UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsTunnelExitNearestBehind)
+{
+  vector<m2::PointD> const routePoints = {{0.0, 0.0},    {0.0, 0.01},    {0.0, 0.02},
+                                          {0.0003, 0.02}, {0.0003, 0.01}, {0.0003, 0.0}};
+  BuildPiMapsTestRoute(*this, routePoints);
+
+  TimedSignal checkedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    m_session->EnableFollowMode();
+    for (double lat : {0.002, 0.006, 0.010, 0.014, 0.018, 0.0198})
+      TEST_EQUAL(m_session->OnLocationPositionChanged(PiMapsFix(0.0, lat)), SessionState::OnRoute, (lat));
+    for (double lat : {0.0198, 0.018, 0.017, 0.016})
+      TEST_EQUAL(m_session->OnLocationPositionChanged(PiMapsFix(0.0003, lat)), SessionState::OnRoute, (lat));
+    m_session->SetEstimatedPosition(true);
+    for (double lat : {0.015, 0.014, 0.013, 0.012})
+      m_session->OnLocationPositionChanged(PiMapsFix(0.0003, lat));
+    m_session->SetEstimatedPosition(false);
+
+    // About 280 m behind the estimate, 22 m from the way back and 11 m from the way out.
+    double const back = m_session->OnTunnelExit(PiMapsFix(0.0001, 0.0145), 450.0 /* estimatedM */);
+    TEST_GREATER(back, 150.0, ());
+    TEST_LESS(back, 450.0, ());
+    for (double lat : {0.0143, 0.0140, 0.0135})
+      TEST_EQUAL(m_session->OnLocationPositionChanged(PiMapsFix(0.0003, lat)), SessionState::OnRoute, (lat));
+    checkedSignal.Signal();
+  });
+  TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
+}
+
+// The car outran the estimate (dev-35: estimate at 17 km/h, car at 76 km/h): no rewind, the fix ahead is taken,
+// and the first fixes off the route right after the tunnel do not start a rebuild.
+UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsTunnelExitAheadAndGrace)
+{
+  vector<m2::PointD> const routePoints = {{0.0, 0.0}, {0.0, 0.01}, {0.0, 0.02}, {0.0, 0.03}, {0.0, 0.04}};
+  BuildPiMapsTestRoute(*this, routePoints);
+
+  TimedSignal checkedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    m_session->EnableFollowMode();
+    for (double lat : {0.002, 0.004, 0.006})
+      TEST_EQUAL(m_session->OnLocationPositionChanged(PiMapsFix(0.0, lat)), SessionState::OnRoute, (lat));
+    m_session->SetEstimatedPosition(true);
+    for (double lat : {0.007, 0.008, 0.009, 0.010})
+      m_session->OnLocationPositionChanged(PiMapsFix(0.0, lat));
+    m_session->SetEstimatedPosition(false);
+    double const estimated = m_session->GetRouteForTests()->GetCurrentDistanceFromBeginMeters();
+
+    // 1.3 km ahead of the estimate: nothing behind to move back to.
+    TEST_LESS(m_session->OnTunnelExit(PiMapsFix(0.0, 0.0217), 450.0 /* estimatedM */), 0.0, ());
+    TEST_ALMOST_EQUAL_ABS(m_session->GetRouteForTests()->GetCurrentDistanceFromBeginMeters(), estimated, 1.0, ());
+
+    // GPS still settling: 200 m beside the route, five times. No rebuild.
+    for (double lat : {0.0218, 0.0219, 0.0220, 0.0221, 0.0222})
+      TEST_NOT_EQUAL(m_session->OnLocationPositionChanged(PiMapsFix(0.0018, lat)), SessionState::RouteNeedsRebuild,
+                     (lat));
+    // Then on the route, ahead of the estimate.
+    TEST_EQUAL(m_session->OnLocationPositionChanged(PiMapsFix(0.0, 0.0223)), SessionState::OnRoute, ());
+    TEST_GREATER(m_session->GetRouteForTests()->GetCurrentDistanceFromBeginMeters(), estimated + 1000.0, ());
+    checkedSignal.Signal();
+  });
+  TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
+}
+
 UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsUncertainClosure)
 {
   vector<m2::PointD> const routePoints = {{0.0, 0.0}, {0.0, 0.01}, {0.0, 0.02}, {0.0, 0.03}, {0.0, 0.04}, {0.0, 0.05}};
