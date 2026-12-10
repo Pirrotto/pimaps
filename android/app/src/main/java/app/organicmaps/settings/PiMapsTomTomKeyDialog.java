@@ -220,6 +220,8 @@ public final class PiMapsTomTomKeyDialog
   @WorkerThread
   private static int request(@NonNull String url, @Nullable String headerKey) throws IOException
   {
+    // PiMaps: a key test is a TomTom request too.
+    TrafficManager.INSTANCE.countRequests(1);
     final HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
     try
     {

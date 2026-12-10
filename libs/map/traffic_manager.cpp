@@ -174,13 +174,25 @@ void TrafficManager::CountRequests(int n)
   auto const now = std::time(nullptr);
   std::tm tm{};
   localtime_r(&now, &tm);
-  std::lock_guard<std::mutex> lock(m_mutex);
-  if (tm.tm_yday != m_requestsDay)
+  std::function<void(int)> fn;
   {
-    m_requestsDay = tm.tm_yday;
-    m_requestsToday = 0;
+    std::lock_guard<std::mutex> lock(m_mutex);
+    if (tm.tm_yday != m_requestsDay)
+    {
+      m_requestsDay = tm.tm_yday;
+      m_requestsToday = 0;
+    }
+    m_requestsToday += n;
+    fn = m_requestsCountedFn;
   }
-  m_requestsToday += n;
+  if (fn && n > 0)
+    fn(n);
+}
+
+void TrafficManager::SetRequestsCountedFn(std::function<void(int)> && fn)
+{
+  std::lock_guard<std::mutex> lock(m_mutex);
+  m_requestsCountedFn = std::move(fn);
 }
 
 TrafficManager::~TrafficManager()
@@ -685,10 +697,7 @@ void TrafficManager::UpdateTraffic(std::string const & apiKey, std::vector<tomto
           std::to_string(linesTotal) + " TomTom lines | " + std::to_string(segments) + " road segments coloured";
   if (!error.empty())
     diag += " | error: " + error;
-  {
-    std::lock_guard<std::mutex> lock(m_mutex);
-    diag += " | requests today: " + std::to_string(m_requestsToday);
-  }
+  // PiMaps: the daily request count is kept by the app (it survives restarts) and shown with the key.
   SetDiagnostics(diag);
 
   if (networkError && m_tileCache.empty())

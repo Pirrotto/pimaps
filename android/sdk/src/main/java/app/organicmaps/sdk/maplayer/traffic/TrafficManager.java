@@ -42,6 +42,12 @@ public enum TrafficManager {
     TrafficState.nativeSetListener(mStateChangeListener);
     mInitialized = true;
     mKeyPrefs = context.getApplicationContext().getSharedPreferences(KEY_PREFS, Context.MODE_PRIVATE);
+    synchronized (this)
+    {
+      final int pending = mPendingRequests;
+      mPendingRequests = 0;
+      countRequests(pending);
+    }
     // Older versions kept the key in settings.ini (backed up): move it here once.
     final String legacy = TrafficState.nativeTakeLegacyApiKey();
     if (!legacy.isEmpty() && mKeyPrefs.getString(KEY_TOMTOM, "").isEmpty())
@@ -97,10 +103,53 @@ public enum TrafficManager {
     return TrafficState.nativeGetApiKey();
   }
 
-  /** PiMaps: TomTom tile requests made today, for the key screen. */
-  public int getRequestsToday()
+  // PiMaps: every TomTom request of the day (flow tiles of the core, corridor included; incidents; key tests),
+  // kept with its local date (yyyy-MM-dd) in the SharedPreferences, so it goes back to 0 only on a new day, not when
+  // the app restarts or is updated.
+  private static final String KEY_REQUESTS_DATE = "tomtom_requests_date";
+  private static final String KEY_REQUESTS_COUNT = "tomtom_requests_count";
+  private static final int REQUESTS_LOG_STEP = 50;
+  private int mPendingRequests;  // counted before initialize()
+
+  @NonNull
+  private static String today()
   {
-    return TrafficState.nativeGetRequestsToday();
+    return new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+  }
+
+  /** PiMaps: |n| TomTom requests were sent. Any thread. */
+  public synchronized void countRequests(int n)
+  {
+    if (n <= 0)
+      return;
+    if (mKeyPrefs == null)
+    {
+      mPendingRequests += n;
+      return;
+    }
+    final String date = today();
+    final int before = date.equals(mKeyPrefs.getString(KEY_REQUESTS_DATE, "")) ? mKeyPrefs.getInt(KEY_REQUESTS_COUNT, 0)
+                                                                                : 0;
+    final int after = before + n;
+    mKeyPrefs.edit().putString(KEY_REQUESTS_DATE, date).putInt(KEY_REQUESTS_COUNT, after).apply();
+    if (after / REQUESTS_LOG_STEP != before / REQUESTS_LOG_STEP)
+      Logger.i(TAG, "PiMaps: TomTom requests today " + after);
+  }
+
+  /** PiMaps: called by the core (traffic thread) for its flow tile requests. */
+  @androidx.annotation.Keep
+  @SuppressWarnings("unused")
+  static void onNativeRequests(int n)
+  {
+    INSTANCE.countRequests(n);
+  }
+
+  /** PiMaps: TomTom requests sent today (local day), also before the last restart. */
+  public synchronized int getRequestsToday()
+  {
+    if (mKeyPrefs == null)
+      return mPendingRequests;
+    return today().equals(mKeyPrefs.getString(KEY_REQUESTS_DATE, "")) ? mKeyPrefs.getInt(KEY_REQUESTS_COUNT, 0) : 0;
   }
 
   /** PiMaps: status of the last real-time traffic update, for display in settings. */

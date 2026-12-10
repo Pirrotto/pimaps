@@ -113,6 +113,8 @@ public:
   /** PiMaps (A6): where TomTom reports roadworks, accidents and closures (mercator): slow traffic within 500 m of
    * them is a persistent queue for routing. Any thread. */
   void SetPersistentIncidents(std::vector<m2::PointD> && points);
+  /** PiMaps: |fn| gets the number of every batch of TomTom requests (traffic thread). Set it before traffic starts. */
+  void SetRequestsCountedFn(std::function<void(int)> && fn);
 
   /** PiMaps: polyline of the active car route; traffic is downloaded along it. Empty clears it. */
   void SetRoute(std::vector<m2::PointD> && polyline);
@@ -191,6 +193,8 @@ private:
   int m_requestsToday = 0;
   int m_requestsDay = -1;
   void CountRequests(int n);
+  /** PiMaps: told about every TomTom request (the app keeps the daily count across restarts). */
+  std::function<void(int)> m_requestsCountedFn;
   std::vector<m2::PointD> m_route;
   /** PiMaps (A6): incident points for persistent queues (guarded by m_mutex). */
   std::vector<m2::PointD> m_persistentIncidents;

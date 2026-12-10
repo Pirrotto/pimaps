@@ -304,6 +304,8 @@ public final class PiMapsIncidents
   /** Counts a TomTom incident request; kept across app restarts so "today" really means today. */
   private synchronized void countRequest()
   {
+    // PiMaps: also in the daily total of TomTom requests (Settings, key row).
+    app.organicmaps.sdk.maplayer.traffic.TrafficManager.INSTANCE.countRequests(1);
     final long day = System.currentTimeMillis() / 86_400_000L;
     if (day != mRequestsDay)
     {

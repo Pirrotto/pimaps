@@ -20,6 +20,15 @@ JNIEXPORT void JNICALL Java_app_organicmaps_sdk_maplayer_traffic_TrafficState_na
   CHECK(g_framework, ("Framework isn't created yet!"));
   g_framework->SetTrafficStateListener(
       std::bind(&TrafficStateChanged, std::placeholders::_1, jni::make_global_ref(listener)));
+  // PiMaps: the core's TomTom requests go to the persistent daily counter (TrafficManager.countRequests).
+  static jclass const managerClass = jni::GetGlobalClassRef(env, "app/organicmaps/sdk/maplayer/traffic/TrafficManager");
+  static jmethodID const onRequests = jni::GetStaticMethodID(env, managerClass, "onNativeRequests", "(I)V");
+  g_framework->NativeFramework()->GetTrafficManager().SetRequestsCountedFn([](int n)
+  {
+    JNIEnv * e = jni::GetEnv();
+    e->CallStaticVoidMethod(managerClass, onRequests, static_cast<jint>(n));
+    jni::HandleJavaException(e);
+  });
 }
 
 JNIEXPORT void JNICALL Java_app_organicmaps_sdk_maplayer_traffic_TrafficState_nativeRemoveListener(JNIEnv * env,
