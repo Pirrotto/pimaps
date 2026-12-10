@@ -35,7 +35,10 @@ public class CrashHandlerUtils
     try
     {
       final String reportDir = getReportDir(context);
-      if (!(new File(reportDir)).mkdirs())
+      // PiMaps: mkdirs() is also false when the folder is already there (every start after the first one), which
+      // logged a failure although crash reports are saved; only a folder that is still missing is one.
+      final File dir = new File(reportDir);
+      if (!dir.mkdirs() && !dir.isDirectory())
       {
         Log.e(TAG, "failed to mkdirs " + reportDir);
       }
