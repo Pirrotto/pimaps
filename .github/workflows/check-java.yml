@@ -90,6 +90,14 @@ jobs:
             android/app/src/test/java/app/organicmaps/routing/PiMapsChimeRulesTest.java
           java -cp /tmp/chimerules app.organicmaps.routing.PiMapsChimeRulesTest
 
+      - name: Tunnel step time test (plain JVM)
+        run: |
+          mkdir -p /tmp/tunnelclock
+          javac -d /tmp/tunnelclock \
+            android/sdk/src/main/java/app/organicmaps/sdk/location/TunnelClock.java \
+            android/sdk/src/test/java/app/organicmaps/sdk/location/TunnelClockTest.java
+          java -cp /tmp/tunnelclock app.organicmaps.sdk.location.TunnelClockTest
+
       - name: Traffic jam announcements test (plain JVM)
         run: |
           mkdir -p /tmp/jamannouncer

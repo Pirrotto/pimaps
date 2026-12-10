@@ -439,9 +439,9 @@ public class LocationHelper implements BaseLocationProvider.Listener
     final float speed = carSpeed >= 0 ? carSpeed : (real.hasSpeed() ? real.getSpeed() : 0f);
     if (speed < TUNNEL_MIN_SPEED_MPS)
     {
-      // Stopped or crawling: the arrow waits. Restart the clock so moving again does not jump ahead.
-      if (mTunnelActive)
-        mLastNotifyElapsedMs = now;
+      // Stopped or crawling: the arrow waits. Restart the clock so moving again does not jump ahead, also before an
+      // estimate has started (dev-40: 51 s stopped, then the first step covered all of them).
+      mLastNotifyElapsedMs = now;
       return;
     }
 
@@ -469,7 +469,9 @@ public class LocationHelper implements BaseLocationProvider.Listener
       return;
     }
 
-    final double dtSec = (now - mLastNotifyElapsedMs) / 1000.0;
+    // PiMaps: at most two ticks per step, and the start gap for the first one (TunnelClock).
+    final double dtSec = TunnelClock.stepSeconds(now, mLastNotifyElapsedMs, !mTunnelActive, TUNNEL_TICK_MS,
+                                                 TUNNEL_START_GAP_MS);
     if (dtSec <= 0)
       return;
     // The traffic speed on the road ahead replaces the measured one only for a real queue: it is the router's
