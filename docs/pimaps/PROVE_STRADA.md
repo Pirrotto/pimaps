@@ -1,0 +1,82 @@
+# PiMaps — prove su strada per ogni build candidata
+
+Da compilare per ogni build candidata (dev-N). Accanto a ogni prova: cosa deve succedere e quali righe cercare nel log
+(Impostazioni → Invia log, poi `app.log` / `app.log.1` nello zip). Le righe del log sono in inglese.
+
+Build: `dev-___`  Data: `____`  Telefono: `____`  Auto: Skoda Octavia Combi 2022 con Android Auto
+
+## 1. Casa–lavoro all'ora di punta, con alternative
+
+- [ ] In anteprima compaiono 2–3 percorsi, sul telefono e su Android Auto.
+- [ ] Se arriva un'alternativa con l'etichetta "Più veloce", diventa lei la selezionata da sola (le card non cambiano
+      ordine); "Inizia" parte con quella.
+- [ ] Toccando un'altra card o un'altra riga su Android Auto, la scelta resta la tua.
+
+Nel log:
+- `PiMaps: corridor N tiles (M new) in X ms` (traffico del corridoio prima delle alternative)
+- `PiMaps: alternatives start after N ms for the corridor traffic`
+- `PiMaps: route option 1 selected as the fastest` (oppure `selected by the user` se hai scelto tu)
+
+## 2. Una galleria di almeno 1 km
+
+- [ ] Durante la galleria la freccia avanza a una velocità credibile (non scappa avanti, non si ferma).
+- [ ] All'uscita la freccia torna sulla posizione vera, senza ricalcolo del percorso.
+
+Nel log:
+- `Tunnel: estimate started, tunnel N m, speed N km/h, source: car|GPS|limit` (inizio stima)
+- `Tunnel: estimate ended, N m estimated, reason: GPS back` (fine stima)
+- `Tunnel exit: moved back N m onto the route` oppure `Tunnel exit: fix not behind the estimate`
+- NESSUNA riga `PiMaps: off the route, … counter …` nei 10 secondi dopo l'uscita
+
+## 3. Una sosta con l'auto spenta lontano dalla meta, poi ripresa
+
+- [ ] Auto spenta per più di 90 s lontano dalla destinazione: la navigazione sul telefono si ferma.
+- [ ] Riaccendendo entro 1 h 30, Android Auto mostra lo stesso viaggio in anteprima; un tocco su "Inizia" riparte.
+
+Nel log:
+- `Car gone while navigating: pause in 90 s unless it comes back`
+- `Trip paused: offered again at the next Android Auto connection within 90 min`
+- `Paused trip offered again after N min`
+
+## 4. Una proposta di cambio percorso in guida
+
+- [ ] La domanda "Arrivi N min prima" spiega il perché ("Evitando la coda su A1" o "… una coda di X km").
+- [ ] Compare solo se si guadagnano almeno 3 min; dopo un "No" non torna per 10 min con lo stesso percorso.
+- [ ] Con "Suono per i cambi di percorso" attivo: un solo suono breve, anche con la voce spenta.
+
+Nel log:
+- `PiMaps: faster route found: N s earlier, queue avoided N m (road named)`
+- `Suggesting a faster route, N s earlier`
+- `PiMaps: faster route accepted` / `declined or expired`
+- `Route-change sound (FASTER_ROUTE)` (solo con il suono attivo)
+
+## 5. Avviso di coda annunciato una sola volta
+
+- [ ] Una coda viene annunciata una volta sola: non si ripete mentre ci sei dentro né dopo un ricalcolo.
+- [ ] Viene annunciata di nuovo solo se il ritardo cresce di almeno 5 minuti.
+
+Nel log:
+- `Traffic jam alert: …` una volta per coda (contare le righe per la stessa coda)
+
+## 6. Riavvio a freddo con traffico attivo subito
+
+- [ ] Chiudere l'app dalle app recenti e riaprirla: il traffico compare sulla mappa entro un minuto, senza toccare
+      niente.
+- [ ] In Impostazioni → Navigazione → Traffico in tempo reale, "Richieste di oggi" non è tornato a 0.
+
+Nel log:
+- `PiMaps: TomTom requests today N` (ogni 50 richieste)
+- nessuna riga `TomTom traffic: API key rejected` o `quota exceeded`
+
+## 7. Nessun crash in tutto il giorno
+
+- [ ] L'app non si è mai chiusa da sola, né sul telefono né su Android Auto.
+- [ ] Nello zip del log non ci sono file `crash_*.txt`.
+
+---
+
+## Regola per la pubblicazione
+
+Una build diventa **"public-N"** solo se supera **tutta** questa lista e poi resta **senza crash per 7 giorni di uso
+normale**. Prima di ogni release, inoltre, la build deve aver passato il job automatico `smoke-test` (emulatore) del
+workflow "Build PiMaps APK".
