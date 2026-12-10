@@ -54,6 +54,27 @@ double GetSpeedMpS(EdgeEstimator::Purpose purpose, Segment const & segment, Road
   return speedMpS;
 }
 
+// PiMaps (A2): weight factor of a road without traffic data while traffic is on. Such a road is not free just because
+// nothing is known: at the same hour, small roads are usually a bit slower than their nominal speed, main roads
+// much less. Without it the router preferred detours on roads it simply had no data for.
+double UnknownTrafficWeightFactor(std::optional<HighwayType> type)
+{
+  if (!type)
+    return 1.2;
+  switch (*type)
+  {
+  case HighwayType::HighwayMotorway:
+  case HighwayType::HighwayMotorwayLink:
+  case HighwayType::HighwayTrunk:
+  case HighwayType::HighwayTrunkLink: return 1.0;
+  case HighwayType::HighwayPrimary:
+  case HighwayType::HighwayPrimaryLink:
+  case HighwayType::HighwaySecondary:
+  case HighwayType::HighwaySecondaryLink: return 1.1;
+  default: return 1.2;
+  }
+}
+
 bool IsTransit(std::optional<HighwayType> type)
 {
   return type && (type == HighwayType::RouteFerry || type == HighwayType::RouteShuttleTrain);
@@ -808,7 +829,10 @@ double CarEstimator::CalcSegmentWeight(Segment const & segment, RoadGeometry con
   {
     SpeedGroup const speedGroup = m_trafficStash->GetSpeedGroup(segment);
     ASSERT_LESS(speedGroup, SpeedGroup::Count, ());
-    double const trafficFactor = CalcTrafficFactor(speedGroup);
+    double trafficFactor = CalcTrafficFactor(speedGroup);
+    // PiMaps (A2): only the weight, never the ETA.
+    if (speedGroup == SpeedGroup::Unknown && purpose == Purpose::Weight && m_trafficStash->HasTraffic())
+      trafficFactor = UnknownTrafficWeightFactor(road.GetHighwayType());
     result *= trafficFactor;
     // PiMaps: no extra 1.8x penalty. It compensated for coarse MAPS.ME traffic data; TomTom flow is measured
     // speed, so the speed-group factor alone gives realistic times (and a delay that can be shown to the user).

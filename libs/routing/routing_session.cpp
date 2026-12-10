@@ -169,7 +169,7 @@ void RoutingSession::DoReadyCallback::operator()(std::shared_ptr<Route> const & 
     // Warnings (e.g. a road with a toll the driver did not avoid) do not block the route: alternatives too.
     bool const usable = e == RouterResultCode::NoError || e == RouterResultCode::HasWarnings;
     if (usable && m_rs.m_route->IsValid() && m_rs.IsRoutePreview())
-      m_rs.StartRouteOptions();
+      m_rs.StartRouteOptionsAfterGate();
     else
       LOG(LINFO, ("PiMaps: no alternatives for this route, code", e, "state", m_rs.m_state, "following",
                   m_rs.m_isFollowing));
@@ -1653,6 +1653,13 @@ void RoutingSession::OnTrafficInfoAdded(TrafficInfo && info)
     Set(mwmId, coloring);
     if (RecolorRoute(mwmId, *coloring) && m_routeTrafficChangedFn)
       m_routeTrafficChangedFn();
+    // PiMaps (A2): the route options in preview follow the new traffic too.
+    if (!m_routeOptions.empty() && m_numMwmIds && mwmId.IsAlive())
+    {
+      auto const & countryFile = mwmId.GetInfo()->GetLocalFile().GetCountryFile();
+      if (m_numMwmIds->ContainsFile(countryFile))
+        RefreshRouteOptionsTraffic(m_numMwmIds->GetId(countryFile), *coloring);
+    }
     RebuildRouteOnTrafficUpdate();
   });
 }
@@ -2070,6 +2077,60 @@ std::unordered_set<Segment> RealSegments(Route const & route)
 }
 }  // namespace
 
+void RoutingSession::StartRouteOptionsAfterGate()
+{
+  if (!m_routeOptionsGate)
+  {
+    StartRouteOptions();
+    return;
+  }
+  uint64_t const token = ++m_routeOptionsGateToken;
+  std::shared_ptr<Route> const route = m_route;
+  auto const askedAt = std::chrono::steady_clock::now();
+  m_routeOptionsGate(std::vector<m2::PointD>(route->GetPoly().GetPolyline().GetPoints()),
+                     [this, token, route, askedAt]()
+  {
+    CHECK_THREAD_CHECKER(m_threadChecker, ());
+    if (token != m_routeOptionsGateToken || m_route != route || !IsRoutePreview())
+    {
+      LOG(LINFO, ("PiMaps: alternatives not started, the route changed while its corridor was fetched"));
+      return;
+    }
+    auto const waited =
+        std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - askedAt).count();
+    LOG(LINFO, ("PiMaps: alternatives start after", waited, "ms for the corridor traffic"));
+    StartRouteOptions();
+  });
+}
+
+void RoutingSession::RefreshRouteOptionsTraffic(NumMwmId numId, TrafficInfo::Coloring const & coloring)
+{
+  if (m_routeOptions.empty() || !IsRoutePreview())
+    return;
+  for (auto & option : m_routeOptions)
+  {
+    auto const & segs = option.m_route->GetRouteSegments();
+    if (option.m_baseGroups.size() != segs.size())
+      continue;
+    for (size_t i = 0; i < segs.size(); ++i)
+    {
+      Segment const & seg = segs[i].GetSegment();
+      if (seg.GetMwmId() != numId || seg.GetSegmentIdx() > 0x7FFF)
+        continue;
+      auto const it = coloring.find(TrafficInfo::RoadSegmentId(
+          seg.GetFeatureId(), static_cast<uint16_t>(seg.GetSegmentIdx()),
+          seg.IsForward() ? TrafficInfo::RoadSegmentId::kForwardDirection
+                          : TrafficInfo::RoadSegmentId::kReverseDirection));
+      option.m_baseGroups[i] = it == coloring.cend() ? SpeedGroup::Unknown : it->second;
+    }
+    UpdateRouteOption(option);
+  }
+  // Late corridor traffic: the routes found stay, their times and labels follow the new data.
+  LabelRouteOptions();
+  AutoSelectFastest();
+  NotifyRouteOptions();
+}
+
 void RoutingSession::StartRouteOptions()
 {
   ClearRouteOptions();
@@ -2249,6 +2310,7 @@ RoutingSession::RouteOption RoutingSession::MakeRouteOption(std::shared_ptr<Rout
 {
   RouteOption option;
   option.m_route = std::move(route);
+  option.m_builtGroups = baseGroups;
   option.m_baseGroups = std::move(baseGroups);
   for (auto const & s : option.m_route->GetRouteSegments())
   {
@@ -2269,6 +2331,19 @@ void RoutingSession::UpdateRouteOption(RouteOption & option) const
   option.m_lengthM = route.GetTotalDistanceMeters();
   if (option.m_baseGroups.size() != segs.size())
     return;
+  // PiMaps (A2): map traffic that came after the route was built (the corridor) changes its time too.
+  if (option.m_builtGroups.size() == segs.size())
+  {
+    double time = 0.0;
+    double prev = 0.0;
+    for (size_t i = 0; i < segs.size(); ++i)
+    {
+      double const segTime = std::max(0.0, segs[i].GetTimeFromBeginningSec() - prev);
+      prev = segs[i].GetTimeFromBeginningSec();
+      time += segTime * SpeedRatio(option.m_builtGroups[i]) / SpeedRatio(option.m_baseGroups[i]);
+    }
+    option.m_timeSec = time;
+  }
   // Google's groups replace the map traffic where they cover the route (it is the main source), except closures.
   auto const external = MatchSpansToRoute(route, option.m_spans);
   double delay = 0.0;
@@ -2357,6 +2432,7 @@ void RoutingSession::NotifyRouteOptions() const
 void RoutingSession::ClearRouteOptions()
 {
   ++m_routeOptionsGeneration;
+  ++m_routeOptionsGateToken;
   if (m_router)
     m_router->CancelAlternative();
   bool const had = m_routeOptions.size() > 1;

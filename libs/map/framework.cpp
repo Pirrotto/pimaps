@@ -397,6 +397,27 @@ Framework::Framework(FrameworkParams const & params, bool loadMaps)
   // PiMaps: download real-time traffic along the active car route.
   m_routingManager.SetRoutePolylineListener([this](std::vector<m2::PointD> && polyline)
   { m_trafficManager.SetRoute(std::move(polyline)); });
+  // PiMaps (A2): the alternatives wait for the traffic of A's corridor, 3 s at most; with traffic off at once.
+  m_routingManager.RoutingSession().SetRouteOptionsGate(
+      [this](std::vector<m2::PointD> && polyline, std::function<void()> && start)
+  {
+    if (!m_trafficManager.IsEnabled())
+    {
+      start();
+      return;
+    }
+    auto pending = std::make_shared<std::function<void()>>(std::move(start));
+    auto fire = [pending]()
+    {
+      if (!*pending)
+        return;
+      auto f = std::move(*pending);
+      *pending = nullptr;
+      f();
+    };
+    m_trafficManager.RequestCorridor(std::move(polyline), fire);
+    GetPlatform().RunDelayedTask(Platform::Thread::Gui, std::chrono::seconds(3), fire);
+  });
 
   // Init storage with needed callback.
   m_storage.Init(bind(&Framework::OnCountryFileDownloaded, this, _1, _2),

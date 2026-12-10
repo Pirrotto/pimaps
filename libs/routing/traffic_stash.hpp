@@ -54,6 +54,9 @@ public:
   traffic::SpeedGroup GetMapSpeedGroup(Segment const & segment) const;
   void SetColoring(NumMwmId numMwmId, std::shared_ptr<traffic::TrafficInfo::Coloring const> coloring);
   bool Has(NumMwmId numMwmId) const;
+  /// PiMaps: some traffic is known (TomTom tiles or Google), i.e. traffic is on. Without it, roads without data
+  /// get no "normal for the hour" factor (EdgeEstimator), so traffic off costs nothing.
+  bool HasTraffic() const { return !m_mwmToTraffic.empty() || !m_externalGroups.empty(); }
 
   /// PiMaps (closures): segments the driver went through although they were marked closed. Every router then
   /// treats them as open until the list changes; an empty list (new trip) forgets them. Any thread.

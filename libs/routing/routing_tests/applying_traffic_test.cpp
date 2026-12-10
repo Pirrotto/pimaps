@@ -344,6 +344,44 @@ UNIT_TEST(PiMapsPenaltyWeightNotEta)
   TEST_ALMOST_EQUAL_ABS(estimator->CalcSegmentWeight(kSeg, road, EdgeEstimator::Purpose::Weight), weight, 1e-9, ());
 }
 
+// PiMaps (A2): two parallel roads, same length and speed. One has traffic data ("free"), the other none. With
+// traffic on, the router prefers the one with data (the other weighs 1.2 times, normal for the hour); the time
+// shown is the same. With traffic off both weigh the same.
+UNIT_TEST(PiMapsUnknownRoadNotFreeWithTrafficOn)
+{
+  Segment const withData(kTestNumMwmId, 3 /* featureId */, 0, true);
+  Segment const noData(kTestNumMwmId, 4 /* featureId */, 0, true);
+  RoadGeometry const road(true /* oneWay */, 60.0, 60.0, RoadGeometry::Points({{0.0, 0.0}, {0.0, 0.009}}));
+  TrafficCache const cache;
+  auto const stash = MakeStash(cache);
+  auto const estimator = EdgeEstimator::Create(VehicleType::Car, 90.0 /* maxWeighSpeedKMpH */,
+                                               SpeedKMpH(10.0 /* weight */, 10.0 /* eta */), stash,
+                                               nullptr /* dataSource */, nullptr /* numMwmIds */);
+  TrafficStash::SetExternalGroups({}, false /* primary */);
+  {
+    // Traffic off.
+    TrafficStash::Guard guard(stash);
+    TEST(!stash->HasTraffic(), ());
+    TEST_ALMOST_EQUAL_ABS(estimator->CalcSegmentWeight(withData, road, EdgeEstimator::Purpose::Weight),
+                          estimator->CalcSegmentWeight(noData, road, EdgeEstimator::Purpose::Weight), 1e-9, ());
+  }
+  {
+    // Traffic on: TomTom says the first road flows freely.
+    TrafficStash::Guard guard(stash);
+    TrafficInfo::Coloring const coloring = {
+        {{3 /* feature id */, 0 /* segment id */, TrafficInfo::RoadSegmentId::kForwardDirection}, SpeedGroup::G5}};
+    stash->SetColoring(kTestNumMwmId, make_shared<TrafficInfo::Coloring const>(coloring));
+    TEST(stash->HasTraffic(), ());
+    double const known = estimator->CalcSegmentWeight(withData, road, EdgeEstimator::Purpose::Weight);
+    double const unknown = estimator->CalcSegmentWeight(noData, road, EdgeEstimator::Purpose::Weight);
+    TEST_LESS(known, unknown, ("the road with data wins"));
+    TEST_ALMOST_EQUAL_ABS(unknown, 1.2 * known, 1e-6, ("no road class known: x1.2"));
+    TEST_ALMOST_EQUAL_ABS(estimator->CalcSegmentWeight(withData, road, EdgeEstimator::Purpose::ETA),
+                          estimator->CalcSegmentWeight(noData, road, EdgeEstimator::Purpose::ETA), 1e-9,
+                          ("the time shown is not changed"));
+  }
+}
+
 // PiMaps (alternative routes): with the best route's segments (F1, F3) 1.4 times heavier, the router takes the
 // parallel way (F7, F8, F4). No car model: the estimator is built from speeds only.
 UNIT_TEST(PiMapsPenaltyFindsParallelRoad)

@@ -290,6 +290,8 @@ public:
     /// The map traffic (TomTom) each segment was built with, and Google's spans for this route.
     std::vector<traffic::SpeedGroup> m_baseGroups;
     std::vector<ExternalTrafficSpan> m_spans;
+    /// The map traffic the router had when it built the route (its segment times include it).
+    std::vector<traffic::SpeedGroup> m_builtGroups;
   };
   void SetAlternativesEnabled(bool enabled) { m_alternativesEnabled = enabled; }
   std::vector<RouteOption> const & GetRouteOptions() const { return m_routeOptions; }
@@ -306,6 +308,11 @@ public:
   void SetRouteOptionsChangedListener(std::function<void()> const & fn) { m_routeOptionsChangedFn = fn; }
   /// Drops the alternatives, keeps the selected route (starting navigation).
   void DropRouteOptions();
+  /// PiMaps (A2): before the alternatives are looked for, the app may fetch traffic around A first (TomTom tiles of
+  /// the corridor). It gets A's line and calls |start| (gui thread) when that is done, or after its own time limit.
+  /// Unset: the alternatives start at once.
+  using RouteOptionsGateFn = std::function<void(std::vector<m2::PointD> && polyline, std::function<void()> && start)>;
+  void SetRouteOptionsGate(RouteOptionsGateFn const & fn) { m_routeOptionsGate = fn; }
 
   /// PiMaps: while driving on the route, a traffic update does not change the route by itself; the app asks the
   /// driver and calls RebuildRouteForTraffic() on a yes. Off-route and before departure it still re-plans freely.
@@ -490,6 +497,11 @@ private:
   void LabelRouteOptions();
   /// PiMaps: the fastest option becomes the selected one, unless the user picked one or holds the cards.
   void AutoSelectFastest();
+  void StartRouteOptionsAfterGate();
+  /// Traffic of |numId| changed while the options are shown: their map traffic, times and labels follow it.
+  void RefreshRouteOptionsTraffic(NumMwmId numId, traffic::TrafficInfo::Coloring const & coloring);
+  RouteOptionsGateFn m_routeOptionsGate;
+  uint64_t m_routeOptionsGateToken = 0;
   bool m_userPickedRouteOption = false;
   bool m_routeOptionsHeld = false;
   /// The route is shown but not driven yet. In preview the state can already be OnRoute (a position on the route

@@ -21,6 +21,7 @@
 #include <chrono>
 #include <condition_variable>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <mutex>
 #include <optional>
@@ -111,6 +112,10 @@ public:
 
   /** PiMaps: polyline of the active car route; traffic is downloaded along it. Empty clears it. */
   void SetRoute(std::vector<m2::PointD> && polyline);
+  /** PiMaps (A2): a new route in preview: fetch its corridor now (tiles touched by the route and their 8 neighbours,
+   * z12, at most 40; routes over 150 km: the first 80 km). |onReady| runs on the gui thread once the corridor
+   * is in (or was already fresh); not at all if traffic cannot be fetched (the caller has its own time limit). */
+  void RequestCorridor(std::vector<m2::PointD> && polyline, std::function<void()> && onReady);
 
   /** PiMaps: TomTom API key used for real-time traffic. Empty disables downloads. */
   void SetApiKey(std::string const & apiKey);
@@ -177,6 +182,8 @@ private:
   int m_requestsDay = -1;
   void CountRequests(int n);
   std::vector<m2::PointD> m_route;
+  /** PiMaps (A2): waiting for the corridor of a new route (guarded by m_mutex). */
+  std::function<void()> m_corridorReadyFn;
   bool m_wakeUp = false;
   std::chrono::steady_clock::time_point m_lastPositionUpdate;
   std::chrono::steady_clock::time_point m_backoffUntil;

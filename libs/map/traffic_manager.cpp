@@ -13,8 +13,10 @@
 
 #include "base/assert.hpp"
 #include "base/logging.hpp"
+#include "base/timer.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <ctime>
 #include <limits>
 #include <optional>
@@ -39,12 +41,16 @@ auto constexpr kPositionRelevance = minutes(3);
 double constexpr kPositionSquareSideM = 8000.0;
 size_t constexpr kMaxViewportTiles = 16;
 size_t constexpr kMaxPositionTiles = 9;
-size_t constexpr kMaxRouteTiles = 30;
+// PiMaps (A2): corridor of ±1 tile around the route, so a way round a queue is not taken for free just because no
+// traffic was downloaded for it.
+size_t constexpr kMaxRouteTiles = 40;
+double constexpr kLongRouteM = 150000.0;
+double constexpr kLongRouteCorridorM = 80000.0;
 size_t constexpr kMaxCachedTiles = 96;
 /** Route corridor tiles: ~6.5 km wide in central Europe, include all main roads. */
 int constexpr kRouteTileZoom = 12;
-/** Sampling step along the route when collecting corridor tiles. */
-double constexpr kRouteSampleStepM = 1500.0;
+/** Sampling step along the route when collecting corridor tiles (a z12 tile is 6 km or more wide). */
+double constexpr kRouteSampleStepM = 500.0;
 
 struct Area
 {
@@ -58,6 +64,68 @@ int TileZoomForViewport(int viewportZoom)
 {
   // One tile zoom above the map zoom: ~2x2 to 4x4 tiles fill the screen at any zoom (z8 tiles ~110 km).
   return std::clamp(viewportZoom + 1, 8, tomtom_traffic::kTileZoom);
+}
+
+/** PiMaps (A2): the tiles the route touches from |startIdx| on (in route order), then their 8 neighbours, at most
+ * kMaxRouteTiles; a route over kLongRouteM is covered for its first kLongRouteCorridorM only. */
+std::vector<tomtom_traffic::TileId> CorridorTiles(std::vector<m2::PointD> const & route, size_t startIdx)
+{
+  std::vector<tomtom_traffic::TileId> touched;
+  if (route.size() < 2 || startIdx >= route.size())
+    return touched;
+  double total = 0.0;
+  for (size_t i = startIdx + 1; i < route.size(); ++i)
+    total += mercator::DistanceOnEarth(route[i - 1], route[i]);
+  double const limitM = total > kLongRouteM ? kLongRouteCorridorM : total;
+
+  auto const addTouched = [&touched](m2::PointD const & p)
+  {
+    auto const r = mercator::RectByCenterXYAndSizeInMeters(p, 1.0);
+    for (auto const & t : tomtom_traffic::TilesForRect(r, kRouteTileZoom, 1))
+      if (std::find(touched.begin(), touched.end(), t) == touched.end())
+        touched.push_back(t);
+  };
+  double along = 0.0;
+  addTouched(route[startIdx]);
+  for (size_t i = startIdx + 1; i < route.size() && along <= limitM; ++i)
+  {
+    m2::PointD const a = route[i - 1];
+    m2::PointD const b = route[i];
+    double const len = mercator::DistanceOnEarth(a, b);
+    // Samples inside long route pieces too, so no tile the line crosses is skipped.
+    int const steps = std::max(1, static_cast<int>(std::ceil(len / kRouteSampleStepM)));
+    for (int k = 1; k <= steps; ++k)
+      addTouched(a + (b - a) * (static_cast<double>(k) / steps));
+    along += len;
+  }
+
+  std::vector<tomtom_traffic::TileId> tiles;
+  for (auto const & t : touched)
+  {
+    if (tiles.size() >= kMaxRouteTiles)
+      break;
+    tiles.push_back(t);
+  }
+  int const maxIdx = (1 << kRouteTileZoom) - 1;
+  for (auto const & t : touched)
+  {
+    for (int dy = -1; dy <= 1; ++dy)
+    {
+      for (int dx = -1; dx <= 1; ++dx)
+      {
+        if (tiles.size() >= kMaxRouteTiles)
+          return tiles;
+        tomtom_traffic::TileId n = t;
+        n.m_x += dx;
+        n.m_y += dy;
+        if (n.m_x < 0 || n.m_y < 0 || n.m_x > maxIdx || n.m_y > maxIdx)
+          continue;
+        if (std::find(tiles.begin(), tiles.end(), n) == tiles.end())
+          tiles.push_back(n);
+      }
+    }
+  }
+  return tiles;
 }
 
 std::string_view constexpr kApiKeySetting = "PiMapsTomTomApiKey";
@@ -176,6 +244,17 @@ void TrafficManager::SetRoute(std::vector<m2::PointD> && polyline)
   }
   // Fetch the corridor right away for a new route; rebuilds caused by traffic itself must not loop.
   if (newRoute && IsEnabled())
+    WakeUp();
+}
+
+void TrafficManager::RequestCorridor(std::vector<m2::PointD> && polyline, std::function<void()> && onReady)
+{
+  {
+    std::lock_guard<std::mutex> lock(m_mutex);
+    m_route = std::move(polyline);
+    m_corridorReadyFn = std::move(onReady);
+  }
+  if (IsEnabled())
     WakeUp();
 }
 
@@ -346,6 +425,7 @@ void TrafficManager::ThreadRoutine()
     std::vector<m2::PointD> route;
     std::optional<m2::PointD> position;
     bool onlyInNavigation = false;
+    std::function<void()> corridorReadyFn;
     {
       std::unique_lock<std::mutex> lock(m_mutex);
       m_condition.wait_for(lock, kUpdateInterval, [this]() { return !m_isRunning || m_wakeUp; });
@@ -384,6 +464,8 @@ void TrafficManager::ThreadRoutine()
       if (positionFresh && !(onlyInNavigation && m_route.empty()))
         position = m_currentPosition.first.m_position;
       route = m_route;
+      corridorReadyFn = std::move(m_corridorReadyFn);
+      m_corridorReadyFn = nullptr;
     }
 
     std::vector<Area> areas;
@@ -413,20 +495,7 @@ void TrafficManager::ThreadRoutine()
           }
         }
       }
-      double sinceLast = kRouteSampleStepM;
-      for (size_t i = startIdx; i < route.size() && routeTiles.size() < kMaxRouteTiles; ++i)
-      {
-        if (i > startIdx)
-          sinceLast += mercator::DistanceOnEarth(route[i - 1], route[i]);
-        if (sinceLast < kRouteSampleStepM && i + 1 != route.size())
-          continue;
-        sinceLast = 0.0;
-        auto const r = mercator::RectByCenterXYAndSizeInMeters(route[i], 200.0);
-        for (auto const & t : tomtom_traffic::TilesForRect(r, kRouteTileZoom, 4))
-          if (std::find(routeTiles.begin(), routeTiles.end(), t) == routeTiles.end() &&
-              routeTiles.size() < kMaxRouteTiles)
-            routeTiles.push_back(t);
-      }
+      routeTiles = CorridorTiles(route, startIdx);
     }
 
     if (apiKey.empty())
@@ -466,7 +535,25 @@ void TrafficManager::ThreadRoutine()
         addTile(t);
     }
 
+    size_t newRouteTiles = 0;
+    if (corridorReadyFn)
+    {
+      auto const now = steady_clock::now();
+      for (auto const & t : routeTiles)
+      {
+        auto const it = m_tileCache.find(t);
+        if (it == m_tileCache.end() || now - it->second.m_fetchedAt >= kTileRefreshInterval)
+          ++newRouteTiles;
+      }
+    }
+    base::Timer corridorTimer;
     UpdateTraffic(apiKey, tiles);
+    if (corridorReadyFn)
+    {
+      LOG(LINFO, ("PiMaps: corridor", routeTiles.size(), "tiles (", newRouteTiles, "new ) in",
+                  static_cast<int>(corridorTimer.ElapsedMilliseconds()), "ms"));
+      GetPlatform().RunTask(Platform::Thread::Gui, std::move(corridorReadyFn));
+    }
   }
 }
 
