@@ -1537,12 +1537,12 @@ UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsTunnelFixForgottenOn
   TimedSignal checkedSignal;
   GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
   {
-    // A position on B that is not a fix (extrapolated): about 3900 m from the start.
-    auto position = PiMapsFix(0.0, 0.035);
+    // A position on B that is not a fix (extrapolated): about 1700 m from the start.
+    auto position = PiMapsFix(0.0, 0.015);
     position.m_timestamp = 1001.5;
     TEST_EQUAL(m_session->OnLocationPositionChanged(position), SessionState::OnRoute, ());
     double const current = m_session->GetCurrentDistanceFromBeginMeters();
-    TEST_GREATER(current, 3800.0, ());
+    TEST_GREATER(current, 1600.0, ());
 
     m2::PointD point;
     double bearing = 0.0;
