@@ -94,7 +94,7 @@ jobs:
           path: |
             out/PiMaps-dev.apk
             out/notes.md
-          retention-days: 30
+          retention-days: 1
 
   # PiMaps: the APK started on an emulator before any release. The core and Java tests do not start the app (the
   # dev-37 crash on route building went through them). The release is published only if this passes.
@@ -152,7 +152,7 @@ jobs:
         with:
           name: PiMaps-smoke-apk
           path: out/PiMaps-smoke-x86_64.apk
-          retention-days: 7
+          retention-days: 1
 
   smoke-test:
     needs: build-x86
