@@ -30,11 +30,33 @@ public final class JamAnnouncer
     public final double share;
     public final double gapM;
 
-    Match(double share, double gapM)
+    /** Which announced jam it matched (stable for the trip). */
+    public final int jamId;
+
+    Match(double share, double gapM, int jamId)
     {
       this.share = share;
       this.gapM = gapM;
+      this.jamId = jamId;
     }
+  }
+
+  /** PiMaps: the share last logged for each announced jam (see matchWorthLogging). */
+  public static final double LOG_SHARE_STEP = 0.10;
+  private final Map<Integer, Double> mLoggedShare = new HashMap<>();
+  private int mNextJamId;
+
+  /**
+   * PiMaps (dev-41: 14 lines in 3 minutes, one per 1% change): a match is logged the first time a jam is recognised,
+   * then only when its share changes by at least LOG_SHARE_STEP or its delay grew.
+   */
+  public boolean matchWorthLogging(Match match, boolean delayGrew)
+  {
+    final Double last = mLoggedShare.get(match.jamId);
+    if (last != null && !delayGrew && Math.abs(match.share - last) < LOG_SHARE_STEP - 1e-9)
+      return false;
+    mLoggedShare.put(match.jamId, match.share);
+    return true;
   }
 
   private static final long[] NO_KEYS = new long[0];
@@ -45,6 +67,7 @@ public final class JamAnnouncer
   {
     final Map<Long, Double> mSegments = new HashMap<>();
     double mDelaySec;
+    int mId;
   }
 
   private final List<Announced> mAnnounced = new ArrayList<>();
@@ -93,6 +116,7 @@ public final class JamAnnouncer
     if (a == null)
     {
       a = new Announced();
+      a.mId = mNextJamId++;
       mAnnounced.add(a);
     }
     for (int i = 0; i < keys.length; ++i)
@@ -103,6 +127,7 @@ public final class JamAnnouncer
   public void reset()
   {
     mAnnounced.clear();
+    mLoggedShare.clear();
   }
 
   private Announced sameJam(long[] keys, double[] lengthsM, long[] afterKeys, double[] afterGapsM)
@@ -122,14 +147,14 @@ public final class JamAnnouncer
       final double share = shared / total;
       if (share > SAME_JAM_SHARE)
       {
-        mLastMatch = new Match(share, 0);
+        mLastMatch = new Match(share, 0, a.mId);
         return a;
       }
       // The jam ends just before this announced one: the same queue, grown towards the car.
       for (int i = 0; i < afterKeys.length && i < afterGapsM.length; ++i)
         if (afterGapsM[i] <= MERGE_GAP_M && a.mSegments.containsKey(afterKeys[i]))
         {
-          mLastMatch = new Match(share, afterGapsM[i]);
+          mLastMatch = new Match(share, afterGapsM[i], a.mId);
           return a;
         }
     }

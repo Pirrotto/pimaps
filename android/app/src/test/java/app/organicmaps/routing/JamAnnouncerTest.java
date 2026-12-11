@@ -102,6 +102,25 @@ public final class JamAnnouncerTest
       check(a.lastMatch() == null, "no match for another jam");
     }
 
+    // 6) The log line (dev-41: one per 1% change): first recognition, then 10 points or a grown delay.
+    {
+      final JamAnnouncer a = new JamAnnouncer();
+      check(tick(a, keys(0, 10), lengths(10, 250), 990, 600), "jam announced");
+      check(!a.shouldAnnounce(keys(0, 8), lengths(8, 250), 991, 600), "same jam");
+      final JamAnnouncer.Match first = a.lastMatch();
+      check(first != null && a.matchWorthLogging(first, false), "first recognition logged");
+      int logged = 0;
+      for (int step = 1; step <= 9; ++step)  // the share moves by 1 point at a time, 9 points in all
+        if (a.matchWorthLogging(new JamAnnouncer.Match(first.share - 0.01 * step, 0, first.jamId), false))
+          ++logged;
+      check(logged == 0, "small share changes not logged: " + logged);
+      check(a.matchWorthLogging(new JamAnnouncer.Match(first.share - 0.11, 0, first.jamId), false),
+            "11 points less: logged");
+      check(a.matchWorthLogging(new JamAnnouncer.Match(first.share - 0.11, 0, first.jamId), true), "delay grew: logged");
+      a.reset();
+      check(a.matchWorthLogging(first, false), "new trip: logged again");
+    }
+
     System.out.println(sChecks + " checks, " + sFailures + " failures");
     if (sFailures > 0)
       System.exit(1);

@@ -26,7 +26,6 @@ final class TrafficAlerts
 
   private static final JamAnnouncer sAnnouncer = new JamAnnouncer();
   private static long sLastAnnounceMs = -MIN_INTERVAL_MS;
-  private static String sLastMatchLog;
 
   private TrafficAlerts() {}
 
@@ -35,7 +34,6 @@ final class TrafficAlerts
   {
     sAnnouncer.reset();
     sLastAnnounceMs = -MIN_INTERVAL_MS;
-    sLastMatchLog = null;
   }
 
   static void onLocationUpdated(@NonNull Context context)
@@ -78,12 +76,10 @@ final class TrafficAlerts
     final JamAnnouncer.Match match = sAnnouncer.lastMatch();
     if (match != null)
     {
-      // Once per change, not at every position.
-      final String line = "Jam: same as an announced one, shared " + Math.round(match.share * 100) + "%, "
-                        + Math.round(match.gapM) + " m from it" + (announce ? ", delay grew" : "");
-      if (!line.equals(sLastMatchLog))
-        Logger.d(TAG, line);
-      sLastMatchLog = line;
+      // First recognition of each jam, then only a share change of 10 points or a grown delay.
+      if (sAnnouncer.matchWorthLogging(match, announce))
+        Logger.d(TAG, "Jam: same as an announced one, shared " + Math.round(match.share * 100) + "%, "
+                          + Math.round(match.gapM) + " m from it" + (announce ? ", delay grew" : ""));
     }
     if (!announce)
       return;
