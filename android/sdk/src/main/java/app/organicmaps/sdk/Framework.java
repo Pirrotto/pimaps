@@ -471,9 +471,15 @@ public class Framework
    */
   public static native String[] nativeGetUpcomingTurns(int maxCount);
 
-  /** PiMaps (tunnels): {lat, lon, bearing} |distance| metres ahead on the followed route, or null. */
+  /**
+   * PiMaps (tunnels): {lat, lon, bearing, metres from the route start to the point, to the fix it counts from}
+   * |distance| metres ahead of the last location fix on the followed route, or null.
+   */
   @Nullable
   public static native double[] nativePredictPositionOnRoute(double distance);
+
+  /** PiMaps (tunnels): metres from the route start to the current position on it, -1 without a route. */
+  public static native double nativeGetRoutePositionM();
 
   public static native void nativeRunFirstLaunchAnimation();
 

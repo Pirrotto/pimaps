@@ -16,6 +16,7 @@
 
 #include "platform/location.hpp"
 
+#include "geometry/distance_on_sphere.hpp"
 #include "geometry/mercator.hpp"
 #include "geometry/point2d.hpp"
 #include "geometry/point_with_altitude.hpp"
@@ -1285,6 +1286,195 @@ UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsTunnelExitNearestBeh
     TEST_LESS(back, 450.0, ());
     for (double lat : {0.0143, 0.0140, 0.0135})
       TEST_EQUAL(m_session->OnLocationPositionChanged(PiMapsFix(0.0003, lat)), SessionState::OnRoute, (lat));
+    checkedSignal.Signal();
+  });
+  TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
+}
+
+// dev-41: the map extrapolates positions between fixes (every 200 ms, up to 2 s, from the last two fixes) and they
+// move the route position too. Tunnel steps counted from that position added the extrapolation of the step before
+// at each tick: after a 600 m estimate the position was about 1200 m ahead and the exit fix moved it back 588 m.
+// Steps count from where the last fix was matched, so the position follows the estimate.
+namespace
+{
+double constexpr kMetresPerDegree = 111195.0;
+
+struct PiMapsTunnelSim
+{
+  RoutingSession & m_session;
+  location::GpsInfo m_prev;
+  bool m_hasPrev = false;
+
+  // A fix, then the positions the extrapolator makes from it until |nextAfterS| (same rules as upstream).
+  SessionState Feed(location::GpsInfo const & fix, double nextAfterS)
+  {
+    m_session.SetLocationFixTimestamp(fix.m_timestamp);
+    SessionState state = m_session.OnLocationPositionChanged(fix);
+    if (m_hasPrev)
+    {
+      double const dt = fix.m_timestamp - m_prev.m_timestamp;
+      double const distM =
+          ms::DistanceOnEarth(m_prev.m_latitude, m_prev.m_longitude, fix.m_latitude, fix.m_longitude);
+      if (dt > 0.0 && dt <= 2.1 && distM <= 100.0 && distM / dt <= 75.0)
+      {
+        for (double t = 0.2; t < std::min(nextAfterS, 2.0) - 1e-9; t += 0.2)
+        {
+          location::GpsInfo e = fix;
+          e.m_timestamp = fix.m_timestamp + t;
+          e.m_latitude = fix.m_latitude + (fix.m_latitude - m_prev.m_latitude) / dt * t;
+          e.m_longitude = fix.m_longitude + (fix.m_longitude - m_prev.m_longitude) / dt * t;
+          state = m_session.OnLocationPositionChanged(e);
+        }
+      }
+    }
+    m_prev = fix;
+    m_hasPrev = true;
+    return state;
+  }
+
+  location::GpsInfo FixAtM(double fromStartM, double timestamp, double speed, double accuracy) const
+  {
+    location::GpsInfo info;
+    info.m_horizontalAccuracy = accuracy;
+    info.m_verticalAccuracy = accuracy;
+    info.m_longitude = 0.0;
+    info.m_latitude = fromStartM / kMetresPerDegree;
+    info.m_speed = speed;
+    info.m_bearing = 0.0;
+    info.m_timestamp = timestamp;
+    return info;
+  }
+
+  // One tunnel tick: |stepM| ahead of the last fix, delivered as a fix.
+  SessionState Tick(double stepM, double timestamp, double speed)
+  {
+    m2::PointD point;
+    double bearing = 0.0;
+    TEST(m_session.GetPointAheadOnRoute(stepM, point, bearing), ());
+    auto const ll = mercator::ToLatLon(point);
+    location::GpsInfo info = FixAtM(0.0, timestamp, speed, 10.0);
+    info.m_latitude = ll.m_lat;
+    info.m_longitude = ll.m_lon;
+    info.m_bearing = bearing;
+    return Feed(info, 1.0);
+  }
+};
+}  // namespace
+
+UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsTunnelEstimateWithExtrapolation)
+{
+  vector<m2::PointD> const routePoints = {{0.0, 0.0}, {0.0, 0.01}, {0.0, 0.02}, {0.0, 0.03}, {0.0, 0.04}};
+  BuildPiMapsTestRoute(*this, routePoints);
+
+  TimedSignal checkedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    m_session->EnableFollowMode();
+    PiMapsTunnelSim sim{*m_session};
+    double const v = 26.0;
+    double t = 1000.0;
+    // Real fixes up to the tunnel entry, 1000 m from the start.
+    double const entryM = 1000.0;
+    for (double m = 480.0; m <= entryM + 1.0; m += v, t += 1.0)
+      TEST_EQUAL(sim.Feed(sim.FixAtM(m, t, v, 5.0), 1.0), SessionState::OnRoute, (m));
+    double const lastFixM = entryM - std::fmod(entryM - 480.0, v);
+    auto const position = [this]() { return m_session->GetCurrentDistanceFromBeginMeters(); };
+
+    // 23 ticks of 1 s at 26 m/s: 598 m estimated.
+    m_session->SetEstimatedPosition(true);
+    double estimatedM = 0.0;
+    for (int i = 0; i < 23; ++i, t += 1.0)
+    {
+      sim.Tick(v, t, v);
+      estimatedM += v;
+    }
+    double const aheadM = position() - lastFixM;
+    TEST_GREATER(aheadM, estimatedM - 30.0, (aheadM, estimatedM));
+    TEST_LESS(aheadM, estimatedM + 30.0, (aheadM, estimatedM));
+    m_session->SetEstimatedPosition(false);
+
+    // The real fix 590 m after the last one before the tunnel.
+    auto const exitFix = sim.FixAtM(lastFixM + 590.0, t, v, 7.0);
+    double const back = m_session->OnTunnelExit(exitFix, estimatedM);
+    TEST_GREATER_OR_EQUAL(back, 0.0, ());
+    TEST_LESS_OR_EQUAL(back, 30.0, ());
+    sim.m_hasPrev = false;
+    for (int i = 0; i < 5; ++i, t += 1.0)
+      TEST_EQUAL(sim.Feed(sim.FixAtM(lastFixM + 590.0 + v * i, t, v, 7.0), 1.0), SessionState::OnRoute, (i));
+    checkedSignal.Signal();
+  });
+  TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
+}
+
+// The same in a queue (dev-41, 07:09: 325 m estimated in 69 s, moved back 894 m): 13 s stopped, then 69 s at 16 to
+// 42 km/h.
+UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsTunnelEstimateInQueue)
+{
+  vector<m2::PointD> const routePoints = {{0.0, 0.0}, {0.0, 0.01}, {0.0, 0.02}, {0.0, 0.03}, {0.0, 0.04}};
+  BuildPiMapsTestRoute(*this, routePoints);
+
+  TimedSignal checkedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    m_session->EnableFollowMode();
+    PiMapsTunnelSim sim{*m_session};
+    double t = 1000.0;
+    double m = 800.0;
+    for (int i = 0; i < 20; ++i, t += 1.0, m += 8.0)
+      TEST_EQUAL(sim.Feed(sim.FixAtM(m, t, 8.0, 5.0), i == 19 ? 13.0 : 1.0), SessionState::OnRoute, (i));
+    double const lastFixM = m - 8.0;
+    t += 12.0;  // 13 s stopped: no fix, the extrapolation stops after 2 s.
+
+    m_session->SetEstimatedPosition(true);
+    double estimatedM = 0.0;
+    for (int i = 0; i < 69; ++i, t += 1.0)
+    {
+      double const speed = (16.0 + 26.0 * (0.5 + 0.5 * std::sin(i / 5.0))) / 3.6;
+      sim.Tick(speed, t, speed);
+      estimatedM += speed;
+    }
+    double const aheadM = m_session->GetCurrentDistanceFromBeginMeters() - lastFixM;
+    TEST_LESS(std::abs(aheadM - estimatedM), 30.0, (aheadM, estimatedM));
+    m_session->SetEstimatedPosition(false);
+
+    auto const exitFix = sim.FixAtM(lastFixM + estimatedM - 10.0, t, 8.0, 7.0);
+    double const back = m_session->OnTunnelExit(exitFix, estimatedM);
+    TEST_GREATER_OR_EQUAL(back, 0.0, ());
+    TEST_LESS_OR_EQUAL(back, 30.0, ());
+    sim.m_hasPrev = false;
+    for (int i = 0; i < 5; ++i, t += 1.0)
+      TEST_EQUAL(sim.Feed(sim.FixAtM(lastFixM + estimatedM - 10.0 + 8.0 * i, t, 8.0, 7.0), 1.0), SessionState::OnRoute,
+                 (i));
+    checkedSignal.Signal();
+  });
+  TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
+}
+
+// At the exit the rewind would go back far more than the estimate (or finds nothing): the nearest route point to the
+// fix near the estimate is taken instead of a re-plan.
+UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsTunnelExitRematch)
+{
+  vector<m2::PointD> const routePoints = {{0.0, 0.0}, {0.0, 0.01}, {0.0, 0.02}, {0.0, 0.03}, {0.0, 0.04}};
+  BuildPiMapsTestRoute(*this, routePoints);
+
+  TimedSignal checkedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    m_session->EnableFollowMode();
+    PiMapsTunnelSim sim{*m_session};
+    for (int i = 0; i < 5; ++i)
+      TEST_EQUAL(sim.Feed(sim.FixAtM(1000.0 + 25.0 * i, 1000.0 + i, 25.0, 5.0), 0.2), SessionState::OnRoute, (i));
+    m_session->SetEstimatedPosition(true);
+    // The position runs far ahead (as dev-41 did): 1500 m.
+    for (double m : {1500.0, 2000.0, 2600.0})
+      m_session->OnLocationPositionChanged(sim.FixAtM(m, 2000.0 + m, 25.0, 10.0));
+    m_session->SetEstimatedPosition(false);
+    // Exit fix 45 m beside the route (outside the matching rect), 600 m after the estimate began.
+    auto exitFix = sim.FixAtM(1700.0, 5000.0, 25.0, 7.0);
+    exitFix.m_longitude = 45.0 / kMetresPerDegree;
+    double const back = m_session->OnTunnelExit(exitFix, 300.0 /* estimatedM */);
+    TEST_ALMOST_EQUAL_ABS(back, 900.0, 15.0, ());
+    TEST_ALMOST_EQUAL_ABS(m_session->GetCurrentDistanceFromBeginMeters(), 1700.0, 15.0, ());
     checkedSignal.Signal();
   });
   TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));

@@ -166,11 +166,21 @@ public:
   bool IsOnRoute() const;
 
   /**
-   * PiMaps (tunnels): point |distanceM| metres ahead of the current matched route position, and the route
-   * bearing there (degrees clockwise from north). Used to keep moving along the route without GPS.
+   * PiMaps (tunnels): point |distanceM| metres ahead of where the last location fix was matched on the route (not of
+   * the current position, which positions extrapolated from the fixes push further on), and the route bearing
+   * there (degrees clockwise from north). Used to keep moving along the route without GPS.
+   * |pointFromStartM| and |fixFromStartM|, if given, get the metres from the start of the route of the point and
+   * of the fix it was counted from.
    * @return false if there is no route being followed.
    */
-  bool GetPointAheadOnRoute(double distanceM, m2::PointD & point, double & bearingDeg) const;
+  bool GetPointAheadOnRoute(double distanceM, m2::PointD & point, double & bearingDeg,
+                            double * pointFromStartM = nullptr, double * fixFromStartM = nullptr) const;
+  /// PiMaps (tunnels): a location fix with |timestamp| comes (not one extrapolated from it): where it is matched on
+  /// the route is remembered for GetPointAheadOnRoute. dev-41: counting from the current position, each tunnel
+  /// step added the extrapolation of the step before and the position ran up to twice the estimate ahead.
+  void SetLocationFixTimestamp(double timestamp) { m_fixTimestamp = timestamp; }
+  /// PiMaps: metres from the start of the route to the current position, -1 without a route.
+  double GetCurrentDistanceFromBeginMeters() const;
 
   /** PiMaps: seconds lost to traffic on the rest of the route (time with traffic minus free-flow time). */
   double GetRemainingTrafficDelaySec() const;
@@ -276,6 +286,13 @@ public:
   /// The next kTunnelExitGraceFixes fixes off the route do not count towards a rebuild: the first fixes after a
   /// tunnel are often tens of metres off.
   double OnTunnelExit(location::GpsInfo const & info, double estimatedM = 0.0);
+  /// PiMaps (tunnels): a rewind further back than the estimate plus this is checked with the nearest route point,
+  /// looked for from this much before the estimate began to this much past the current position, at most this far
+  /// from the fix (or its accuracy).
+  static double constexpr kTunnelExitMaxExtraBackM = 150.0;
+  static double constexpr kTunnelExitRematchBeforeM = 300.0;
+  static double constexpr kTunnelExitRematchAfterM = 500.0;
+  static double constexpr kTunnelExitRematchM = 50.0;
 
   /// PiMaps: fresh traffic is written onto the current route's segments without rebuilding it, so the
   /// route line colours follow the live flow. |fn| is called (gui thread) when the colours changed.
@@ -604,6 +621,12 @@ private:
   /// Kept stretches already asked about again; not asked a second time on the trip.
   std::set<uint64_t> m_reaskedClosures;
   bool m_estimatedPosition = false;
+  // PiMaps (tunnels): see SetLocationFixTimestamp; the route the fix was matched on, and where the estimate began.
+  double m_fixTimestamp = -1.0;
+  FollowedPolyline::Iter m_fixIter;
+  Route const * m_fixRoute = nullptr;
+  double m_estimateStartM = -1.0;
+  bool GetFixIter(FollowedPolyline::Iter & iter) const;
   /// After the estimate, the first real positions may still come from before the fix (extrapolation queue):
   /// closures are not marked until this time either.
   std::chrono::steady_clock::time_point m_closureMarkResumeTime;

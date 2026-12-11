@@ -213,6 +213,44 @@ bool FollowedPolyline::RewindMatchingProjection(m2::RectD const & posRect, doubl
   return true;
 }
 
+bool FollowedPolyline::MatchNearestInRange(m2::PointD const & pt, double fromM, double toM, double maxDistM)
+{
+  if (!m_current.IsValid() || m_segDistance.empty() || m_segProj.empty())
+    return false;
+  Iter best;
+  double bestDist = maxDistM;
+  for (size_t i = 0; i < m_segProj.size(); ++i)
+  {
+    double const segStart = i > 0 ? m_segDistance[i - 1] : 0.0;
+    if (m_segDistance[i] < fromM)
+      continue;
+    if (segStart > toM)
+      break;
+    m2::PointD const proj = m_segProj[i].ClosestPointTo(pt);
+    double const along = segStart + mercator::DistanceOnEarth(m_poly.GetPoint(i), proj);
+    if (along < fromM || along > toM)
+      continue;
+    double const d = mercator::DistanceOnEarth(proj, pt);
+    if (d <= bestDist)
+    {
+      best = Iter(proj, i);
+      bestDist = d;
+    }
+  }
+  if (!best.IsValid())
+    return false;
+  m_current = best;
+  return true;
+}
+
+double FollowedPolyline::GetDistanceFromStartMeters(Iter const & it) const
+{
+  if (!it.IsValid() || m_segDistance.empty() || it.m_ind >= m_poly.GetSize())
+    return 0.0;
+  return (it.m_ind > 0 ? m_segDistance[it.m_ind - 1] : 0.0) +
+         mercator::DistanceOnEarth(m_poly.GetPoint(it.m_ind), it.m_pt);
+}
+
 Iter FollowedPolyline::UpdateProjection(m2::RectD const & posRect)
 {
   ASSERT(m_current.IsValid(), ());

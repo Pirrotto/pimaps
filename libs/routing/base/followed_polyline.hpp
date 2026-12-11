@@ -89,6 +89,12 @@ public:
   /// estimated position, so it is not treated as leaving the route.
   bool RewindMatchingProjection(m2::RectD const & posRect, double maxBackM);
 
+  /// PiMaps (tunnels): moves the current position to the route point nearest to |pt| among those between |fromM|
+  /// and |toM| metres from the start, if one is within |maxDistM|; otherwise changes nothing and returns false.
+  bool MatchNearestInRange(m2::PointD const & pt, double fromM, double toM, double maxDistM);
+  /// PiMaps: metres from the start of the route to |it|.
+  double GetDistanceFromStartMeters(Iter const & it) const;
+
   Iter Begin() const;
   Iter End() const;
   Iter GetIterToIndex(size_t index) const;

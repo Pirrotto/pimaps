@@ -506,6 +506,8 @@ public:
 
   /// PiMaps (tunnels): see FollowedPolyline::RewindMatchingProjection().
   bool RewindIterator(location::GpsInfo const & info, double maxBackM);
+  /// PiMaps (tunnels): see FollowedPolyline::MatchNearestInRange().
+  bool MatchIteratorNearest(location::GpsInfo const & info, double fromM, double toM, double maxDistM);
 
   /// \brief Finds projection of |location| to the nearest route and sets |routeMatchingInfo|.
   /// fields accordingly.

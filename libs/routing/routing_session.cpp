@@ -316,7 +316,32 @@ bool RoutingSession::IsOnRoute() const
   return (m_state == SessionState::OnRoute);
 }
 
-bool RoutingSession::GetPointAheadOnRoute(double distanceM, m2::PointD & point, double & bearingDeg) const
+bool RoutingSession::GetFixIter(FollowedPolyline::Iter & iter) const
+{
+  if (!m_route || !m_route->IsValid())
+    return false;
+  auto const current = m_route->GetFollowedPolyline().GetCurrentIter();
+  // The fix on this route, not ahead of the current position (a rewind at a tunnel exit moves that back).
+  if (m_fixRoute == m_route.get() && m_fixIter.IsValid() && current.IsValid() && m_fixIter.m_ind <= current.m_ind &&
+      m_fixIter.m_ind + 1 < m_route->GetFollowedPolyline().GetPolyline().GetSize())
+  {
+    iter = m_fixIter;
+    return true;
+  }
+  iter = current;
+  return iter.IsValid();
+}
+
+double RoutingSession::GetCurrentDistanceFromBeginMeters() const
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (!m_route || !m_route->IsValid())
+    return -1.0;
+  return m_route->GetCurrentDistanceFromBeginMeters();
+}
+
+bool RoutingSession::GetPointAheadOnRoute(double distanceM, m2::PointD & point, double & bearingDeg,
+                                          double * pointFromStartM, double * fixFromStartM) const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   if (!m_route || !m_route->IsValid() || m_state != SessionState::OnRoute)
@@ -325,9 +350,14 @@ bool RoutingSession::GetPointAheadOnRoute(double distanceM, m2::PointD & point, 
   auto const & followed = m_route->GetFollowedPolyline();
   if (!followed.IsValid())
     return false;
-  auto const iter = followed.GetCurrentIter();
-  if (!iter.IsValid())
+  FollowedPolyline::Iter iter;
+  if (!GetFixIter(iter))
     return false;
+  double const fixM = followed.GetDistanceFromStartMeters(iter);
+  if (fixFromStartM)
+    *fixFromStartM = fixM;
+  if (pointFromStartM)
+    *pointFromStartM = std::min(fixM + std::max(0.0, distanceM), followed.GetTotalDistanceMeters());
 
   auto const & line = followed.GetPolyline();
   auto const bearingOf = [](m2::PointD const & from, m2::PointD const & to)
@@ -580,6 +610,12 @@ void RoutingSession::AnswerConfirmedKeptClosure(uint64_t id, bool avoid)
 void RoutingSession::SetEstimatedPosition(bool estimated)
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (!m_estimatedPosition && estimated)
+  {
+    // PiMaps (tunnels): the estimate counts from the last fix, for the re-match at the exit.
+    FollowedPolyline::Iter iter;
+    m_estimateStartM = GetFixIter(iter) ? m_route->GetFollowedPolyline().GetDistanceFromStartMeters(iter) : -1.0;
+  }
   if (m_estimatedPosition && !estimated)
     m_closureMarkResumeTime = std::chrono::steady_clock::now() + std::chrono::milliseconds(1500);
   m_estimatedPosition = estimated;
@@ -768,16 +804,33 @@ double RoutingSession::OnTunnelExit(location::GpsInfo const & info, double estim
   // The nearest match behind is taken, and none when a match ahead is nearer (the car outran the estimate).
   double const maxBackM = std::max(2500.0, estimatedM + 300.0);
   double const before = m_route->GetCurrentDistanceFromBeginMeters();
-  if (!m_route->RewindIterator(info, maxBackM))
+  bool const rewound = m_route->RewindIterator(info, maxBackM);
+  double back = std::max(0.0, before - m_route->GetCurrentDistanceFromBeginMeters());
+  // A failed rewind, or one much further back than the estimate went (dev-41: 894 m after 325 m estimated), is
+  // checked again: the route point nearest to the fix between a little before the estimate began and a little
+  // past the current position. The car is put there, without a re-plan, if it is close enough.
+  if (!rewound || back > estimatedM + kTunnelExitMaxExtraBackM)
   {
-    LOG(LINFO, ("PiMaps: tunnel exit, fix not behind the estimate (looked back", maxBackM, "m)"));
-    return -1.0;
+    double const startM = m_estimateStartM >= 0.0 ? m_estimateStartM : std::max(0.0, before - estimatedM);
+    double const maxDistM = std::max(kTunnelExitRematchM, info.m_horizontalAccuracy);
+    if (m_route->MatchIteratorNearest(info, std::max(0.0, startM - kTunnelExitRematchBeforeM),
+                                      before + kTunnelExitRematchAfterM, maxDistM))
+    {
+      double const at = m_route->GetCurrentDistanceFromBeginMeters();
+      LOG(LINFO, ("Tunnel exit: re-matched at", std::lround(at), "m (estimate start", std::lround(startM),
+                  "m, iterator", std::lround(before), "m)"));
+      back = std::max(0.0, before - at);
+    }
+    else if (!rewound)
+    {
+      LOG(LINFO, ("PiMaps: tunnel exit, fix not behind the estimate (looked back", maxBackM, "m)"));
+      return -1.0;
+    }
   }
-  // The fix is on the route (behind the estimate): not a move away.
+  // The fix is on the route: not a move away.
   m_moveAwayCounter = 0;
   m_moveAwayCounterSinceLastAnnounce = 0;
   m_lastDistance = 0.0;
-  double const back = std::max(0.0, before - m_route->GetCurrentDistanceFromBeginMeters());
   LOG(LINFO, ("PiMaps: tunnel exit, moved back", back, "m"));
   return back;
 }
@@ -999,6 +1052,12 @@ SessionState RoutingSession::OnLocationPositionChanged(GpsInfo const & info)
   auto const formerIter = m_route->GetCurrentIteratorTurn();
   if (m_route->MoveIterator(info))
   {
+    // PiMaps (tunnels): a fix itself, not a position extrapolated from it.
+    if (info.m_timestamp == m_fixTimestamp)
+    {
+      m_fixIter = m_route->GetFollowedPolyline().GetCurrentIter();
+      m_fixRoute = m_route.get();
+    }
     m_tunnelExitGraceFixes = 0;
     m_moveAwayCounter = 0;
     m_moveAwayCounterSinceLastAnnounce = 0;

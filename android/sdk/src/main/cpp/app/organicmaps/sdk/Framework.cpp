@@ -2339,19 +2339,28 @@ JNIEXPORT jint JNICALL Java_app_organicmaps_sdk_Framework_nativeGetTrafficDelayS
   return static_cast<jint>(frm()->GetRoutingManager().RoutingSession().GetRemainingTrafficDelaySec() + 0.5);
 }
 
-// PiMaps (tunnels): {lat, lon, bearing} |distance| metres ahead on the followed route, or null.
+// PiMaps (tunnels): {lat, lon, bearing, metres from the route start to the point, to the fix it counts from}
+// |distance| metres ahead of the last fix on the followed route, or null.
 JNIEXPORT jdoubleArray JNICALL Java_app_organicmaps_sdk_Framework_nativePredictPositionOnRoute(JNIEnv * env, jclass,
                                                                                               jdouble distance)
 {
   m2::PointD point;
   double bearing = 0.0;
-  if (!frm()->GetRoutingManager().RoutingSession().GetPointAheadOnRoute(distance, point, bearing))
+  double pointM = 0.0;
+  double fixM = 0.0;
+  if (!frm()->GetRoutingManager().RoutingSession().GetPointAheadOnRoute(distance, point, bearing, &pointM, &fixM))
     return nullptr;
   auto const ll = mercator::ToLatLon(point);
-  jdouble const values[] = {ll.m_lat, ll.m_lon, bearing};
-  jdoubleArray result = env->NewDoubleArray(3);
-  env->SetDoubleArrayRegion(result, 0, 3, values);
+  jdouble const values[] = {ll.m_lat, ll.m_lon, bearing, pointM, fixM};
+  jdoubleArray result = env->NewDoubleArray(5);
+  env->SetDoubleArrayRegion(result, 0, 5, values);
   return result;
+}
+
+// PiMaps (tunnels): metres from the route start to the current position on it, -1 without a route.
+JNIEXPORT jdouble JNICALL Java_app_organicmaps_sdk_Framework_nativeGetRoutePositionM(JNIEnv *, jclass)
+{
+  return frm()->GetRoutingManager().RoutingSession().GetCurrentDistanceFromBeginMeters();
 }
 
 JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeRunFirstLaunchAnimation(JNIEnv * env, jclass)

@@ -594,6 +594,8 @@ void RoutingManager::OnRoutePointPassed(RouteMarkType type, size_t intermediateI
 
 void RoutingManager::OnLocationUpdate(location::GpsInfo const & info)
 {
+  // PiMaps (tunnels): the session tells this fix from the positions extrapolated from it.
+  m_routingSession.SetLocationFixTimestamp(info.m_timestamp);
   m_extrapolator.OnLocationUpdate(info);
 }
 

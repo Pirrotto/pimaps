@@ -91,6 +91,14 @@ public class LocationHelper implements BaseLocationProvider.Listener
   // Never estimate more than this far from the last real fix: a queue in the tunnel would otherwise put the
   // position kilometres ahead of the car (early turn announcements, reroute when GPS comes back).
   private double mTunnelDistanceM;
+  // PiMaps (tunnels): check that the route position follows the estimate (dev-41: it ran up to twice as far).
+  private static final double TUNNEL_ITER_AHEAD_LOG_M = 50;
+  private double mTunnelStartRouteM = -1;
+  private int mTunnelTicks;
+  private double mTunnelLastStepM;
+  private double mTunnelLastPointM = -1;
+  private double mTunnelLastIterBeforeM = -1;
+  private boolean mTunnelIterLogged;
   private boolean mTunnelActive;
   // PiMaps (tunnels): an estimated position was sent since the last real fix (also once the estimate stopped at its
   // limit), and how far it went; the first real fix then goes to the core as a tunnel exit.
@@ -414,6 +422,27 @@ public class LocationHelper implements BaseLocationProvider.Listener
     mTunnelActive = false;
   }
 
+  /**
+   * PiMaps (tunnels): once per tunnel, a line if the route position runs more than TUNNEL_ITER_AHEAD_LOG_M ahead of
+   * the estimate, with how far the last predicted point was from it before and after it was matched.
+   */
+  private void checkTunnelIterator()
+  {
+    if (mTunnelIterLogged || mTunnelStartRouteM < 0)
+      return;
+    final double iter = Framework.nativeGetRoutePositionM();
+    if (iter < 0)
+      return;
+    final double ahead = (iter - mTunnelStartRouteM) - mTunnelDistanceM;
+    if (ahead <= TUNNEL_ITER_AHEAD_LOG_M)
+      return;
+    mTunnelIterLogged = true;
+    Logger.w(TAG, "Tunnel: route iterator " + Math.round(ahead) + " m ahead of the estimate, tick " + mTunnelTicks
+                      + ", step " + Math.round(mTunnelLastStepM) + " m, predicted point "
+                      + Math.round(mTunnelLastPointM - mTunnelLastIterBeforeM) + " m from the iterator before matching, "
+                      + Math.round(mTunnelLastPointM - iter) + " m after");
+  }
+
   /** PiMaps (tunnels): the car's speed from its own sensors (Android Auto), metres per second. */
   public void setCarSpeed(float metersPerSecond)
   {
@@ -463,6 +492,8 @@ public class LocationHelper implements BaseLocationProvider.Listener
       return;
     if (mTunnelGapDone)
       return;
+    if (mTunnelActive)
+      checkTunnelIterator();
     // The car's wheel speed when Android Auto sends it (it follows every change in the tunnel), otherwise the
     // last speed measured by GPS.
     final float carSpeed = freshCarSpeed(now);
@@ -524,9 +555,23 @@ public class LocationHelper implements BaseLocationProvider.Listener
     if (trafficSpeed > 0 && trafficSpeed < TUNNEL_QUEUE_RATIO * useSpeed)
       useSpeed = (float) trafficSpeed;
     final double step = Math.min(useSpeed * dtSec, mTunnelLimitM - mTunnelDistanceM);
+    final double iterBefore = Framework.nativeGetRoutePositionM();
     final double[] predicted = Framework.nativePredictPositionOnRoute(step);
     if (predicted == null || predicted.length < 3)
       return;
+    if (predicted.length >= 5)
+    {
+      if (!mTunnelActive)
+      {
+        mTunnelStartRouteM = predicted[4];
+        mTunnelTicks = 0;
+        mTunnelIterLogged = false;
+      }
+      mTunnelLastPointM = predicted[3];
+      mTunnelLastIterBeforeM = iterBefore;
+    }
+    ++mTunnelTicks;
+    mTunnelLastStepM = step;
 
     final Location loc = new Location(TUNNEL_PROVIDER);
     loc.setLatitude(predicted[0]);

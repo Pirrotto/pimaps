@@ -421,6 +421,11 @@ bool Route::RewindIterator(location::GpsInfo const & info, double maxBackM)
   return m_poly.RewindMatchingProjection(rect, maxBackM);
 }
 
+bool Route::MatchIteratorNearest(location::GpsInfo const & info, double fromM, double toM, double maxDistM)
+{
+  return m_poly.MatchNearestInRange(mercator::FromLatLon(info.m_latitude, info.m_longitude), fromM, toM, maxDistM);
+}
+
 double Route::GetPolySegAngle(size_t ind) const
 {
   size_t const polySz = m_poly.GetPolyline().GetSize();
