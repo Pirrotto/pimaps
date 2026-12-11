@@ -31,10 +31,6 @@ servono e poi la mappa, la ricerca e il calcolo del percorso funzionano offline.
 - **Modalità Eco** per telefoni e schermi auto meno potenti.
 - **Privacy**: nessun account, nessuna pubblicità, nessuna statistica; i log esportati sono ripuliti.
 
-## Screenshot
-
-Le immagini stanno in [`docs/pimaps/screenshots`](docs/pimaps/screenshots/) (vedi il README della cartella).
-
 ## Installazione
 
 1. Apri la pagina [Release](https://github.com/Pirrotto/pimaps/releases) dal telefono.
@@ -81,6 +77,24 @@ CoMaps sono indicati da commenti `PiMaps:`. Il README originale di CoMaps è in
 
 PiMaps esiste grazie al lavoro di CoMaps, OpenStreetMap e Organic Maps: se vuoi sostenere qualcuno, sostieni loro.
 
+## Ringraziamenti
+
+- A [CoMaps](https://codeberg.org/comaps/comaps), per il motore, le mappe e i server di download.
+- A [Organic Maps](https://organicmaps.app/) e MAPS.ME, da cui il codice proviene.
+- Ai volontari di [OpenStreetMap](https://www.openstreetmap.org/), che disegnano le mappe.
+- A [Vela Maps](https://github.com/PimpinPumpkin/Vela), il cui approccio al traffico Google è stato studiato per
+  PiMaps (il codice di PiMaps è scritto in proprio).
+
+## Avvertenze
+
+- **Guida**: valgono sempre i cartelli, il codice della strada e le condizioni reali. Non usare il telefono mentre
+  guidi. Percorsi, limiti, traffico, chiusure e posizione in galleria sono indicazioni e possono essere sbagliati.
+- **Controlli e autovelox**: in alcuni Paesi gli avvisi sono vietati (per esempio Svizzera e Germania). In PiMaps
+  sono spenti di default e bloccati dove l'app sa che sono vietati; verificare la legge locale resta compito tuo.
+- **Nessuna affiliazione**: PiMaps non è collegato né approvato da CoMaps, Organic Maps, Google, TomTom o Skoda.
+  Android, Android Auto e Google Maps sono marchi di Google LLC; gli altri marchi sono dei rispettivi proprietari.
+- **Nessuna garanzia**: le build sono di sviluppo, fornite "così come sono" (vedi [LICENSE](LICENSE)).
+
 ## Segnalare problemi
 
 Usa [GitHub Issues](https://github.com/Pirrotto/pimaps/issues/new/choose) con il modello "Segnalazione problema".
@@ -107,6 +121,13 @@ an independent project built on the CoMaps code (Apache 2.0); please report PiMa
 - **Credits**: map data © OpenStreetMap contributors (ODbL); code from CoMaps, Organic Maps and MAPS.ME
   (Apache 2.0); traffic by TomTom; SRTM, Wikipedia, Panoramax, Roboto Flex, Material Symbols. Licence:
   [Apache 2.0](LICENSE), see [NOTICE](NOTICE).
+- **Thanks**: CoMaps, Organic Maps, MAPS.ME, the OpenStreetMap volunteers, and Vela Maps, whose approach to Google
+  traffic was studied (PiMaps' code is its own).
+- **Safety**: road signs, traffic laws and real conditions always come first; routes, limits, traffic and tunnel
+  positions can be wrong. Speed camera and police alerts are illegal in some countries: off by default, and you are
+  responsible for checking your local law.
+- **No affiliation** with CoMaps, Organic Maps, Google, TomTom or Skoda; trademarks belong to their owners. Builds
+  are provided "as is", without warranty.
 - **Issues**: [GitHub Issues](https://github.com/Pirrotto/pimaps/issues/new/choose). Do not paste logs with personal
   data; logs exported by the app are already cleaned.
 

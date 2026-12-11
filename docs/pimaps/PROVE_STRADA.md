@@ -3,7 +3,7 @@
 Da compilare per ogni build candidata (dev-N). Accanto a ogni prova: cosa deve succedere e quali righe cercare nel log
 (Impostazioni → Invia log, poi `app.log` / `app.log.1` nello zip). Le righe del log sono in inglese.
 
-Build: `dev-___`  Data: `____`  Telefono: `____`  Auto: Skoda Octavia Combi 2022 con Android Auto
+Build: `dev-___`  Data: `____`  Telefono: `____`  Auto: `____` con Android Auto
 
 ## 1. Casa–lavoro all'ora di punta, con alternative
 
