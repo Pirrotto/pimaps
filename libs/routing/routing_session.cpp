@@ -1407,6 +1407,7 @@ void RoutingSession::GenerateNotifications(std::vector<std::string> & notificati
   {
     m_routingRebuildAnnounceCount = m_routingRebuildCount;
     notifications.emplace_back(m_turnNotificationsMgr.GenerateRecalculatingText());
+    m_turnNotificationsMgr.LogSpoken(notifications, nullptr, {});
     return;
   }
 
@@ -1420,6 +1421,7 @@ void RoutingSession::GenerateNotifications(std::vector<std::string> & notificati
   {
     m_moveAwayCounterSinceLastAnnounce = 0;
     notifications.emplace_back(m_turnNotificationsMgr.GenerateOffRouteText(m_lastDistance));
+    m_turnNotificationsMgr.LogSpoken(notifications, nullptr, {});
     return;
   }
 
@@ -1432,18 +1434,25 @@ void RoutingSession::GenerateNotifications(std::vector<std::string> & notificati
 
   // Generate turns notifications.
   std::vector<turns::TurnItemDist> turns;
+  RouteSegment::RoadNameInfo nextStreetInfo;
   if (m_route->GetNextTurns(turns))
   {
-    RouteSegment::RoadNameInfo nextStreetInfo;
-
     // only populate nextStreetInfo if TtsStreetNames is enabled
     if (announceStreets)
       m_route->GetNextTurnStreetName(nextStreetInfo);
 
     m_turnNotificationsMgr.GenerateTurnNotifications(turns, notifications, nextStreetInfo);
   }
+  size_t const turnPhrases = notifications.size();
 
   m_speedCameraManager.GenerateNotifications(notifications);
+
+  // PiMaps: what the voice says, without street names (see NotificationManager::LogSpoken).
+  if (turnPhrases > 0)
+    m_turnNotificationsMgr.LogSpoken({notifications.begin(), notifications.begin() + turnPhrases},
+                                     turns.empty() ? nullptr : &turns.front(), nextStreetInfo);
+  if (notifications.size() > turnPhrases)
+    m_turnNotificationsMgr.LogSpoken({notifications.begin() + turnPhrases, notifications.end()}, nullptr, {});
 }
 
 void RoutingSession::SetAutoReroute(bool autoReroute)

@@ -84,6 +84,13 @@ public:
   /// \note The client implies turnNotifications does not contain empty strings.
   void GenerateTurnNotifications(std::vector<TurnItemDist> const & turns, std::vector<std::string> & turnNotifications);
 
+  /// PiMaps: one I line per phrase said, "Voice: <text> | turn <type> idx <n> at <m> m, <km/h> km/h", with street
+  /// names, refs and destinations replaced by "<via>" (|turn| may be null for phrases that are not about a turn).
+  void LogSpoken(std::vector<std::string> const & notifications, TurnItemDist const * turn,
+                 RouteSegment::RoadNameInfo const & streetInfo) const;
+  /// PiMaps: |text| with the names in |streetInfo| replaced by "<via>".
+  static std::string VoiceLogText(std::string text, RouteSegment::RoadNameInfo const & streetInfo);
+
   /// Reset states which reflects current route position.
   /// The method shall be called after creating a new route or after rerouting.
   void Reset();

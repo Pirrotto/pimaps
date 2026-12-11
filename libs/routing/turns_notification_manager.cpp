@@ -6,6 +6,7 @@
 #include "base/logging.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <vector>
 
 namespace routing
@@ -33,6 +34,46 @@ bool IsClassicEntranceToRoundabout(routing::turns::TurnItemDist const & firstTur
          secondTurn.m_turnItem.m_turn == routing::turns::CarDirection::LeaveRoundAbout;
 }
 }  // namespace
+
+// Defined in turns_tts_text.cpp: the street name as it is said ("ref; name" or the exit's "junction; ref; dest").
+void FormatFullRoadName(RouteSegment::RoadNameInfo & road, std::string & name);
+
+// static
+std::string NotificationManager::VoiceLogText(std::string text, RouteSegment::RoadNameInfo const & streetInfo)
+{
+  std::vector<std::string> names = {streetInfo.m_name, streetInfo.m_ref, streetInfo.m_destination,
+                                    streetInfo.m_destination_ref, streetInfo.m_junction_ref};
+  RouteSegment::RoadNameInfo copy = streetInfo;
+  std::string full;
+  FormatFullRoadName(copy, full);
+  names.push_back(full);
+  names.push_back(copy.m_ref);
+  names.push_back(copy.m_destination_ref);
+  // Longest first, so a name is not left half replaced by a shorter one inside it.
+  std::sort(names.begin(), names.end(), [](auto const & a, auto const & b) { return a.size() > b.size(); });
+  for (auto const & name : names)
+  {
+    if (name.empty())
+      continue;
+    for (size_t pos = text.find(name); pos != std::string::npos; pos = text.find(name, pos + 5))
+      text.replace(pos, name.size(), "<via>");
+  }
+  return text;
+}
+
+void NotificationManager::LogSpoken(std::vector<std::string> const & notifications, TurnItemDist const * turn,
+                                    RouteSegment::RoadNameInfo const & streetInfo) const
+{
+  long const kmh = std::lround(m_speedMetersPerSecond * 3.6);
+  for (auto const & n : notifications)
+  {
+    if (turn)
+      LOG(LINFO, ("Voice:", VoiceLogText(n, streetInfo), "| turn", DebugPrint(turn->m_turnItem.m_turn), "idx",
+                  turn->m_turnItem.m_index, "at", std::lround(turn->m_distMeters), "m,", kmh, "km/h"));
+    else
+      LOG(LINFO, ("Voice:", VoiceLogText(n, streetInfo), "| turn none,", kmh, "km/h"));
+  }
+}
 
 NotificationManager::NotificationManager()
   : m_enabled(false)
@@ -350,10 +391,6 @@ void NotificationManager::GenerateTurnNotifications(std::vector<TurnItemDist> co
 
   // Concatenate to avoid a TTS pause between the two instructions.
   turnNotifications.back() += " " + secondNotification;
-
-  // Log turn notifications TTS
-  for (auto const & notification : turnNotifications)
-    LOG(LINFO, ("TTS:", notification));
 
   // Turn notification with word "Then" (about the second turn) will be pronounced.
   // When this second turn become the first one the first notification about the turn

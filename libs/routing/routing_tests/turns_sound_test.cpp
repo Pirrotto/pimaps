@@ -940,4 +940,20 @@ UNIT_TEST(GetJsonBufferTest)
   TEST(GetJsonBuffer(platform::TextSource::TtsSound, localeNameRu, jsonBuffer), ());
   TEST(!jsonBuffer.empty(), ());
 }
+
+// PiMaps: the voice log line has no street names, refs or destinations.
+UNIT_TEST(PiMapsVoiceLogWithoutNames)
+{
+  RouteSegment::RoadNameInfo street("Bahnhofstrasse");
+  TEST_EQUAL(NotificationManager::VoiceLogText("In 200 meters turn right onto Bahnhofstrasse.", street),
+             "In 200 meters turn right onto <via>.", ());
+
+  RouteSegment::RoadNameInfo exit;
+  exit.m_junction_ref = "55";
+  exit.m_destination_ref = "A1";
+  exit.m_destination = "Zürich-Nord";
+  TEST_EQUAL(NotificationManager::VoiceLogText("In 2 kilometers take exit 55; A1; Zürich-Nord.", exit),
+             "In 2 kilometers take exit <via>.", ());
+  TEST_EQUAL(NotificationManager::VoiceLogText("Keep right.", {}), "Keep right.", ());
+}
 }  // namespace turns_sound_test
