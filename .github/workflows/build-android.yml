@@ -248,15 +248,18 @@ jobs:
           name: PiMaps-dev-apk
           path: out
 
-      - name: Publish pre-release (downloadable from phone)
+      # PiMaps: test builds (dev-N) are draft releases, visible only to who can write to the repository. Only a
+      # "public" run makes a release that everyone can download.
+      - name: Publish release (draft unless public)
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          if [[ "${{ inputs.public && 'true' || 'false' }}" == "true" ]]; then TAG="public-${GITHUB_RUN_NUMBER}";
+          FLAGS=(--draft --prerelease)
+          if [[ "${{ inputs.public && 'true' || 'false' }}" == "true" ]]; then TAG="public-${GITHUB_RUN_NUMBER}"; FLAGS=(--latest);
           elif [[ "$GITHUB_REF" == refs/tags/dev-* ]]; then TAG="$GITHUB_REF_NAME"; else TAG="dev-${GITHUB_RUN_NUMBER}"; fi
           printf 'Build %s\n\n' "${GITHUB_SHA::8}" | cat - out/notes.md > out/release-notes.md
-          gh release create "$TAG" out/PiMaps-dev.apk --prerelease --target "$GITHUB_SHA" \
+          gh release create "$TAG" out/PiMaps-dev.apk "${FLAGS[@]}" --target "$GITHUB_SHA" \
             --title "PiMaps $TAG" --notes-file out/release-notes.md || \
           gh release upload "$TAG" out/PiMaps-dev.apk --clobber
 
