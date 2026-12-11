@@ -55,6 +55,8 @@ jobs:
         run: |
           source ./tools/unix/activate_venv.sh
           [ -f libs/platform/localized_types_map.cpp ] || python3 ./tools/python/generate_desktop_ui_strings.py
+          # PiMaps: the voice strings (data/sound-strings) as the build makes them, for the voice tests.
+          ./tools/unix/generate_json_strings.sh >/dev/null
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER_LAUNCHER=ccache \
             -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
