@@ -15,6 +15,8 @@ Build: `dev-___`  Data: `____`  Telefono: `____`  Auto: `____` con Android Auto
 Nel log:
 - `PiMaps: corridor N tiles (M new) in X ms` (traffico del corridoio prima delle alternative)
 - `PiMaps: alternatives start after N ms for the corridor traffic`
+- se compare `alternatives not started, the route changed…`, subito dopo deve esserci
+  `PiMaps: alternatives retried after the route changed` e poi le alternative (anche al primo percorso del giorno)
 - `PiMaps: route option 1 selected as the fastest` (oppure `selected by the user` se hai scelto tu)
 
 ## 2. Una galleria di almeno 1 km
@@ -106,6 +108,26 @@ Nel log:
 - `Navigation intent search: PUSH`, poi `REFRESH_TOP` o `REPLACE` per le richieste ripetute
 - `AA: host stop ignored, N ms after a route change` (solo se Android Auto prova a fermare subito dopo)
 - `AA cancel from <punto>` prima di ogni chiusura della navigazione: deve corrispondere a un tocco del guidatore
+
+## 9. Voce
+
+La voce parla poco e solo quando serve; la freccia e le informazioni sullo schermo non cambiano.
+
+- [ ] Rettilineo (autostrada o strada principale) con rampe e incroci: nessun "Prosegui dritto" e nessun "Tieni la
+      destra" ripetuto.
+- [ ] Biforcazione vera (per esempio A1 → A3): una sola frase per la manovra ("Tieni la destra"), con i suoi avvisi.
+- [ ] Uscita dall'autostrada: 3 frasi, circa 2 km prima, circa 500 m prima e all'uscita, con il lato ("Prendi
+      l'uscita a destra").
+- [ ] In città: 2 frasi per svolta, circa 200 m prima e alla svolta.
+- [ ] Dopo una manovra, se la prossima è lontana: una sola frase "Continua per X chilometri", poi silenzio.
+- [ ] Prima della meta: "Tra duecento metri arriverai a destinazione".
+
+Nel log (nessun nome di via: al loro posto `<via>`):
+- `Voice: <frase> | turn <tipo> idx <n> at <m> m, <km/h> km/h` per ogni frase detta
+- `Voice: silent GoStraight idx <n>, reason same road` (o `main carriageway past a ramp`, `same phrase on the same
+  road`) per le manovre rese mute
+- in autostrada, per un'uscita: 3 righe `Voice:` con la stessa `idx` (circa 2000, 500 e meno di 150 m); in città 2
+- `Voice: Continua per X chilometri. | turn …` una volta dopo una manovra, se la successiva è a più di 2 km
 
 ---
 
