@@ -211,6 +211,7 @@ void RoutingSession::RemoveRoute()
   m_turnNotificationsMgr.Reset();
 
   m_route = std::make_shared<Route>(std::string{} /* router */, 0 /* route id */);
+  ForgetFixOnRoute();
   m_freeFlowTimeSec.clear();
   m_baseGroups.clear();
   m_externalGroups.clear();
@@ -352,6 +353,13 @@ bool RoutingSession::GetFixIter(FollowedPolyline::Iter & iter) const
   }
   iter = current;
   return iter.IsValid();
+}
+
+void RoutingSession::ForgetFixOnRoute()
+{
+  m_fixIter = {};
+  m_fixRoute = nullptr;
+  m_estimateStartM = -1.0;
 }
 
 double RoutingSession::GetCurrentDistanceFromBeginMeters() const
@@ -1024,6 +1032,7 @@ void RoutingSession::Reset()
   ASSERT(m_router != nullptr, ());
 
   RemoveRoute();
+  ForgetFixOnRoute();
   SetState(SessionState::NoValidRoute);
   m_router->ClearState();
   ClearRouteOptions();
@@ -1495,6 +1504,7 @@ void RoutingSession::AssignRoute(std::shared_ptr<Route> const & route, RouterRes
 
   route->SetRoutingSettings(m_routingSettings);
   m_route = route;
+  ForgetFixOnRoute();
   UpdateFreeFlowTimes();
   // PiMaps: keep the groups the route was built with as the map traffic, then add the outside source.
   m_baseGroups.clear();

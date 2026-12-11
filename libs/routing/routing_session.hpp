@@ -632,6 +632,9 @@ private:
   Route const * m_fixRoute = nullptr;
   double m_estimateStartM = -1.0;
   bool GetFixIter(FollowedPolyline::Iter & iter) const;
+  /// PiMaps (tunnels): the last fix belongs to the route it was matched on; a new or removed route forgets it (a
+  /// new Route can get the address of the old one, and the old polyline index would be used on the new route).
+  void ForgetFixOnRoute();
   /// After the estimate, the first real positions may still come from before the fix (extrapolation queue):
   /// closures are not marked until this time either.
   std::chrono::steady_clock::time_point m_closureMarkResumeTime;

@@ -1480,6 +1480,82 @@ UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsTunnelExitRematch)
   TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
 }
 
+// A re-plan gives a new route: the last fix (matched on the old one) must not be used on it, even if the new Route
+// gets the old one's address. Before any fix on the new route, tunnel steps count from its current position.
+UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsTunnelFixForgottenOnNewRoute)
+{
+  vector<m2::PointD> const routePoints = {{0.0, 0.0}, {0.0, 0.01}, {0.0, 0.02}, {0.0, 0.03}, {0.0, 0.04}};
+  size_t buildCounter = 0;
+  TimedSignal routeBuiltSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    InitRoutingSession();
+    Route masterRoute("dummy", routePoints.begin(), routePoints.end(), 78 /* route id */);
+    vector<RouteSegment> routeSegments;
+    vector<turns::TurnItem> const turns = {{1, turns::CarDirection::None},
+                                           {2, turns::CarDirection::None},
+                                           {3, turns::CarDirection::None},
+                                           {4, turns::CarDirection::ReachedYourDestination}};
+    RouteSegmentsFrom({}, routePoints, turns, {}, routeSegments);
+    FillSegmentInfo({60.0, 120.0, 180.0, 240.0}, routeSegments);
+    masterRoute.SetRouteSegments(std::move(routeSegments));
+    masterRoute.SetSubroteAttrs(vector<Route::SubrouteAttrs>{Route::SubrouteAttrs(
+        geometry::PointWithAltitude(routePoints.front(), geometry::kDefaultAltitudeMeters),
+        geometry::PointWithAltitude(routePoints.back(), geometry::kDefaultAltitudeMeters), 0,
+        routePoints.size() - 1)});
+    m_session->SetRouter(make_unique<DummyRouter>(masterRoute, RouterResultCode::NoError, buildCounter), nullptr);
+    m_session->SetRoutingCallbacks(
+        [&routeBuiltSignal](Route const &, RouterResultCode) { routeBuiltSignal.Signal(); },
+        nullptr /* rebuildReadyCallback */, nullptr /* needMoreMapsCallback */, nullptr /* removeRouteCallback */);
+    m_session->BuildRoute(Checkpoints(routePoints.front(), routePoints.back()), RouterDelegate::kNoTimeout);
+  });
+  TEST(routeBuiltSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Route was not built."));
+
+  // Route A: a fix early on it (about 560 m from the start).
+  TimedSignal fixSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    m_session->EnableFollowMode();
+    auto fix = PiMapsFix(0.0, 0.005);
+    fix.m_timestamp = 1000.0;
+    m_session->SetLocationFixTimestamp(fix.m_timestamp);
+    TEST_EQUAL(m_session->OnLocationPositionChanged(fix), SessionState::OnRoute, ());
+    fixSignal.Signal();
+  });
+  TEST(fixSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Fix was not given."));
+
+  // Re-plan: route B.
+  TimedSignal rebuiltSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    m_session->RebuildRoute(routePoints.front(), [&rebuiltSignal](Route const &, RouterResultCode)
+    { rebuiltSignal.Signal(); }, nullptr /* needMoreMapsCallback */, nullptr /* removeRouteCallback */,
+                            RouterDelegate::kNoTimeout, SessionState::RouteRebuilding, false /* adjustToPrevRoute */);
+  });
+  TEST(rebuiltSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Route was not rebuilt."));
+
+  TimedSignal checkedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+  {
+    // A position on B that is not a fix (extrapolated): about 3900 m from the start.
+    auto position = PiMapsFix(0.0, 0.035);
+    position.m_timestamp = 1001.5;
+    TEST_EQUAL(m_session->OnLocationPositionChanged(position), SessionState::OnRoute, ());
+    double const current = m_session->GetCurrentDistanceFromBeginMeters();
+    TEST_GREATER(current, 3800.0, ());
+
+    m2::PointD point;
+    double bearing = 0.0;
+    double pointM = 0.0;
+    double fixM = 0.0;
+    TEST(m_session->GetPointAheadOnRoute(100.0, point, bearing, &pointM, &fixM), ());
+    TEST_ALMOST_EQUAL_ABS(fixM, current, 1.0, ("counted from B's current position, not from the fix on A"));
+    TEST_ALMOST_EQUAL_ABS(pointM, current + 100.0, 1.0, ());
+    checkedSignal.Signal();
+  });
+  TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Checks were not run."));
+}
+
 // The car outran the estimate (dev-35: estimate at 17 km/h, car at 76 km/h): no rewind, the fix ahead is taken,
 // and the first fixes off the route right after the tunnel do not start a rebuild.
 UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, PiMapsTunnelExitAheadAndGrace)
