@@ -235,7 +235,8 @@ std::string NotificationManager::GenerateFollowingTurnSound(std::vector<TurnItem
   TurnItemDist const & followingTurn = turns[followingIdx];
   double distBetweenTurnsMeters = followingTurn.m_distMeters - turns[followingIdx - 1].m_distMeters;
   ASSERT_GREATER_OR_EQUAL(distBetweenTurnsMeters, 0, ());
-  if (distBetweenTurnsMeters > kSecondTurnThresholdDistM)
+  // PiMaps: one phrase with "then" only for maneuvers closer than kThenMaxGapM.
+  if (distBetweenTurnsMeters > (m_piMapsVoice ? kThenMaxGapM : kSecondTurnThresholdDistM))
     return {};
 
   if (distBetweenTurnsMeters < kDistanceNotifyThresholdM)
@@ -305,6 +306,7 @@ void NotificationManager::GenerateTurnNotifications(std::vector<TurnItemDist> co
   {
     m_nextTurnIndex = turns.front().m_turnItem.m_index;
     m_nextTurnNotificationProgress = PronouncedNotification::Nothing;
+    m_noticesSaid = 0;
     std::string text = m_getTtsText.GetContinueForNotification(RoundContinueForKm(turns.front().m_distMeters));
     if (!text.empty())
     {
@@ -447,9 +449,12 @@ std::string NotificationManager::GenerateFirstTurnSound(TurnItem const & turn, d
   {
     m_nextTurnNotificationProgress = PronouncedNotification::Nothing;
     m_nextTurnIndex = turn.m_index;
+    m_noticesSaid = 0;
   }
 
   bool const pedestrian = turn.m_pedestrianTurn != PedestrianDirection::None;
+  if (m_piMapsVoice && !pedestrian)
+    return GenerateScheduledTurnSound(turn, distanceToTurnMeters, nextStreetInfo);
 
   uint32_t const distanceToPronounceNotificationM =
       m_settings.ComputeDistToPronounceDistM(m_speedMetersPerSecond, pedestrian);
@@ -513,6 +518,59 @@ std::string NotificationManager::GenerateFirstTurnSound(TurnItem const & turn, d
   return {};
 }
 
+std::string NotificationManager::GenerateScheduledTurnSound(TurnItem const & turn, double distanceToTurnMeters,
+                                                            RouteSegment::RoadNameInfo const & nextStreetInfo)
+{
+  // GenerateFirstTurnSound has already moved m_nextTurnIndex to this turn; a new turn starts with no notices.
+  if (m_nextTurnNotificationProgress == PronouncedNotification::Nothing && m_noticesSaid == 0)
+    m_turnRoadType = GetVoiceRoadType(turn.m_fromMainRoad, m_speedMetersPerSecond);
+  if (m_nextTurnNotificationProgress == PronouncedNotification::Second)
+    return {};
+
+  uint32_t const atTurnM = m_settings.ComputeDistToPronounceDistM(m_speedMetersPerSecond, false /* pedestrian */);
+  if (distanceToTurnMeters < atTurnM)
+  {
+    // The phrase at the turn.
+    m_nextTurnNotificationProgress = PronouncedNotification::Second;
+    FastForwardFirstTurnNotification();
+    return GenerateTurnText(0 /* distanceUnits */, turn.m_exitNum, false /* useThenInsteadOfDistance */, turn,
+                            nextStreetInfo);
+  }
+
+  auto const & notices = GetVoiceNoticesM(m_turnRoadType);
+  if (m_turnNotificationWithThen)
+  {
+    // Already said with "then" after the turn before: only the phrase at the turn is left.
+    FastForwardFirstTurnNotification();
+    m_noticesSaid = notices.size();
+    return {};
+  }
+
+  // The nearest notice already reached (a route starting 300 m before a motorway exit gets only the 500 m one).
+  double const leadM = m_speedMetersPerSecond * kVoiceLeadSeconds;
+  size_t reached = notices.size();
+  for (size_t i = m_noticesSaid; i < notices.size(); ++i)
+  {
+    if (distanceToTurnMeters <= notices[i] + leadM)
+      reached = i;
+  }
+  if (reached == notices.size())
+    return {};
+  m_noticesSaid = reached + 1;
+  if (m_nextTurnNotificationProgress == PronouncedNotification::Nothing)
+    m_nextTurnNotificationProgress = PronouncedNotification::First;
+  // Right before the phrase at the turn a notice would only repeat it.
+  if (distanceToTurnMeters < atTurnM + 2.0 * leadM + 50.0)
+    return {};
+
+  double sayM = std::max(0.0, distanceToTurnMeters - leadM);
+  if (m_settings.GetLengthUnits() == measurement_utils::Units::Imperial)
+    sayM = std::min(sayM, 1500.0);  // the longest sounded distance in feet is 5000
+  uint32_t const units = m_settings.RoundByPresetSoundedDistancesUnits(
+      static_cast<uint32_t>(m_settings.ConvertMetersToUnits(sayM)));
+  return GenerateTurnText(units, turn.m_exitNum, false /* useThenInsteadOfDistance */, turn, nextStreetInfo);
+}
+
 void NotificationManager::Enable(bool enable)
 {
   if (enable && !m_enabled)
@@ -549,6 +607,7 @@ void NotificationManager::SetSpeedMetersPerSecond(double speed)
 void NotificationManager::Reset()
 {
   m_lastSilentLoggedIndex = 0;
+  m_noticesSaid = 0;
   m_nextTurnNotificationProgress = PronouncedNotification::Nothing;
   m_nextTurnIndex = 0;
   m_turnNotificationWithThen = false;

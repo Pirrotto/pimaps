@@ -34,6 +34,32 @@ struct VoiceRoad
 /// drops, or the route leaves the road for another one.
 VoiceSilence StraightVoiceSilence(VoiceRoad const & in, VoiceRoad const & out, bool otherWaysAllLinks);
 
+/// PiMaps: when the voice speaks, like Google Maps: by road type, not only by seconds.
+enum class VoiceRoadType
+{
+  Highway,     /**< motorway/trunk, or at least kHighwaySpeedKmh: notice at ~2 km, reminder at ~500 m, at the turn */
+  ExtraUrban,  /**< kCitySpeedKmh to kHighwaySpeedKmh: notice at ~500 m, at the turn */
+  City,        /**< below kCitySpeedKmh: notice at ~200 m, at the turn */
+};
+double constexpr kHighwaySpeedKmh = 80.0;
+double constexpr kCitySpeedKmh = 50.0;
+double constexpr kHighwayNoticeM = 2000.0;
+double constexpr kHighwayReminderM = 500.0;
+double constexpr kExtraUrbanNoticeM = 500.0;
+double constexpr kCityNoticeM = 200.0;
+/// At most this many phrases per maneuver (the notices plus the one at the turn).
+uint32_t constexpr kHighwayMaxPhrases = 3;
+uint32_t constexpr kOtherMaxPhrases = 2;
+/// Two maneuvers closer than this are said in one phrase with "then".
+double constexpr kThenMaxGapM = 150.0;
+/// A notice starts this many seconds before its distance (the time to say it).
+double constexpr kVoiceLeadSeconds = 3.0;
+
+VoiceRoadType GetVoiceRoadType(bool fromMainRoad, double speedMetersPerSecond);
+/// The advance notices of a road type, farthest first (the phrase at the turn comes on top).
+std::vector<double> const & GetVoiceNoticesM(VoiceRoadType type);
+std::string DebugPrint(VoiceRoadType type);
+
 /// PiMaps: after a maneuver said, "Continue for X km" if the next one said is further than this.
 double constexpr kContinueForMinDistM = 2000.0;
 /// PiMaps: the X of "Continue for X km": 2, 3, 5, 10, then by 10 km up to 100.

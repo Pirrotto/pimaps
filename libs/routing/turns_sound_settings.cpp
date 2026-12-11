@@ -37,6 +37,41 @@ VoiceSilence StraightVoiceSilence(VoiceRoad const & in, VoiceRoad const & out, b
   return VoiceSilence::None;
 }
 
+VoiceRoadType GetVoiceRoadType(bool fromMainRoad, double speedMetersPerSecond)
+{
+  double const kmh = speedMetersPerSecond * 3.6;
+  if (fromMainRoad || kmh >= kHighwaySpeedKmh)
+    return VoiceRoadType::Highway;
+  if (kmh >= kCitySpeedKmh)
+    return VoiceRoadType::ExtraUrban;
+  return VoiceRoadType::City;
+}
+
+std::vector<double> const & GetVoiceNoticesM(VoiceRoadType type)
+{
+  static std::vector<double> const highway = {kHighwayNoticeM, kHighwayReminderM};
+  static std::vector<double> const extraUrban = {kExtraUrbanNoticeM};
+  static std::vector<double> const city = {kCityNoticeM};
+  switch (type)
+  {
+  case VoiceRoadType::Highway: return highway;
+  case VoiceRoadType::ExtraUrban: return extraUrban;
+  case VoiceRoadType::City: return city;
+  }
+  return city;
+}
+
+std::string DebugPrint(VoiceRoadType type)
+{
+  switch (type)
+  {
+  case VoiceRoadType::Highway: return "highway";
+  case VoiceRoadType::ExtraUrban: return "extra-urban";
+  case VoiceRoadType::City: return "city";
+  }
+  return "unknown";
+}
+
 uint32_t RoundContinueForKm(double distanceM)
 {
   double const km = distanceM / 1000.0;

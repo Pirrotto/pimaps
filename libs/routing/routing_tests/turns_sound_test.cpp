@@ -1065,9 +1065,7 @@ UNIT_TEST(PiMapsContinueFor)
   vector<string> turnNotifications;
   vector<TurnItemDist> turns = {{{5 /* idx */, CarDirection::TurnRight}, 99.},
                                 {{9 /* idx */, CarDirection::TurnLeft}, 5300.}};
-  // Too close for the advance notice (it was skipped), then the notice at the turn.
-  notificationManager.GenerateTurnNotifications(turns, turnNotifications);
-  turns.front().m_distMeters = 98.;
+  // Already at the turn: only the phrase at the turn.
   notificationManager.GenerateTurnNotifications(turns, turnNotifications);
   TEST_EQUAL(turnNotifications, vector<string>{"Make a right turn."}, ());
 
@@ -1078,5 +1076,63 @@ UNIT_TEST(PiMapsContinueFor)
   turns.front().m_distMeters = 5100.;
   notificationManager.GenerateTurnNotifications(turns, turnNotifications);
   TEST(turnNotifications.empty(), ("said once"));
+}
+
+// PiMaps: notices by road type, like Google Maps. Motorway: ~2 km, ~500 m and at the turn (3 phrases);
+// extra-urban: ~500 m and at the turn; city: ~200 m and at the turn (2 phrases).
+namespace
+{
+vector<string> DriveTo(routing::turns::TurnItem const & turn, double speedMps, double fromM)
+{
+  string const json =
+      "\
+      {\
+      \"in_200_meters\":\"In 200 meters.\",\
+      \"in_300_meters\":\"In 300 meters.\",\
+      \"in_500_meters\":\"In 500 meters.\",\
+      \"in_600_meters\":\"In 600 meters.\",\
+      \"in_2_kilometers\":\"In 2 kilometers.\",\
+      \"exit\":\"Exit.\",\
+      \"make_a_right_turn\":\"Make a right turn.\"\
+      }";
+  // The app's settings (see NotificationManager::NotificationManager and SetLengthUnits).
+  auto manager = NotificationManager::CreateNotificationManagerForTesting(
+      8 /* startBeforeSeconds */, 35 /* minStartBeforeMeters */, 150 /* maxStartBeforeMeters */,
+      170 /* minDistToSayNotificationMeters */, measurement_utils::Units::Metric, json,
+      30 /* notificationTimeSecond */, speedMps);
+  manager.EnablePiMapsVoiceForTesting();
+  vector<string> said;
+  vector<TurnItemDist> turns = {{turn, fromM}};
+  for (double d = fromM; d > 0.0; d -= speedMps)
+  {
+    turns.front().m_distMeters = d;
+    vector<string> out;
+    manager.GenerateTurnNotifications(turns, out);
+    said.insert(said.end(), out.begin(), out.end());
+  }
+  return said;
+}
+}  // namespace
+
+UNIT_TEST(PiMapsVoiceNoticesByRoadType)
+{
+  using routing::turns::sound::GetVoiceRoadType;
+  using routing::turns::sound::VoiceRoadType;
+  TEST_EQUAL(GetVoiceRoadType(true, 10.0), VoiceRoadType::Highway, ());
+  TEST_EQUAL(GetVoiceRoadType(false, 85.0 / 3.6), VoiceRoadType::Highway, ());
+  TEST_EQUAL(GetVoiceRoadType(false, 65.0 / 3.6), VoiceRoadType::ExtraUrban, ());
+  TEST_EQUAL(GetVoiceRoadType(false, 40.0 / 3.6), VoiceRoadType::City, ());
+
+  routing::turns::TurnItem exit(7 /* idx */, CarDirection::ExitHighwayToRight);
+  exit.m_fromMainRoad = true;
+  auto const motorway = DriveTo(exit, 120.0 / 3.6, 4000.0);
+  TEST_EQUAL(motorway, (vector<string>{"In 2 kilometers. Exit.", "In 500 meters. Exit.", "Exit."}), ());
+
+  routing::turns::TurnItem const right(7 /* idx */, CarDirection::TurnRight);
+  auto const extraUrban = DriveTo(right, 70.0 / 3.6, 3000.0);
+  TEST_EQUAL(extraUrban, (vector<string>{"In 500 meters. Make a right turn.", "Make a right turn."}), ());
+
+  auto const city = DriveTo(right, 40.0 / 3.6, 1000.0);
+  TEST_EQUAL(city, (vector<string>{"In 200 meters. Make a right turn.", "Make a right turn."}), ());
 }
 }  // namespace turns_sound_test

@@ -232,6 +232,9 @@ size_t CarDirectionsEngine::GetTurnDirection(IRoutingResult const & result, size
     auto const & loadedSegments = result.GetSegments();
     auto const & ingoingSegment = loadedSegments[outgoingSegmentIndex - 1];
     turnItem.m_lanes = ingoingSegment.m_lanes;
+    // PiMaps: on a motorway or trunk the voice gives its notices earlier.
+    turnItem.m_fromMainRoad = ingoingSegment.m_highwayClass == ftypes::HighwayClass::Motorway ||
+                              ingoingSegment.m_highwayClass == ftypes::HighwayClass::Trunk;
   }
 
   return skipTurnSegments;

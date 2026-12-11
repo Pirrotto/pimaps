@@ -126,6 +126,11 @@ private:
                                TurnItem const & turn, RouteSegment::RoadNameInfo const & nextStreetInfo,
                                bool useAtRoundaboutPrefix = false) const;
 
+  /// PiMaps: the notices of the nearest turn by road type (see VoiceRoadType): ~2 km, ~500 m and at the turn on a
+  /// motorway, ~500 m or ~200 m and at the turn elsewhere.
+  std::string GenerateScheduledTurnSound(TurnItem const & turn, double distanceToTurnMeters,
+                                         RouteSegment::RoadNameInfo const & nextStreetInfo);
+
   /// Generates turn sound notification for the nearest to the current position turn.
   std::string GenerateFirstTurnSound(TurnItem const & turn, double distanceToTurnMeters,
                                      RouteSegment::RoadNameInfo const & nextStreetInfo);
@@ -194,6 +199,9 @@ private:
   uint32_t m_lastSilentLoggedIndex = 0;
   /// PiMaps: see EnablePiMapsVoiceForTesting (true in the app, false in upstream tests).
   bool m_piMapsVoice = false;
+  /// PiMaps: the road type of the nearest turn (decided when it becomes the nearest) and its notices said.
+  VoiceRoadType m_turnRoadType = VoiceRoadType::City;
+  size_t m_noticesSaid = 0;
 
   uint32_t m_nextTurnIndex;
 
