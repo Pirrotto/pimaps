@@ -2320,7 +2320,7 @@ std::unordered_set<Segment> RealSegments(Route const & route)
 }
 }  // namespace
 
-void RoutingSession::StartRouteOptionsAfterGate()
+void RoutingSession::StartRouteOptionsAfterGate(bool retried)
 {
   if (!m_routeOptionsGate)
   {
@@ -2331,9 +2331,18 @@ void RoutingSession::StartRouteOptionsAfterGate()
   std::shared_ptr<Route> const route = m_route;
   auto const askedAt = std::chrono::steady_clock::now();
   m_routeOptionsGate(std::vector<m2::PointD>(route->GetPoly().GetPoints()),
-                     [this, token, route, askedAt]()
+                     [this, token, route, askedAt, retried]()
   {
     CHECK_THREAD_CHECKER(m_threadChecker, ());
+    // dev-40/dev-42, the first route of the day: the route was replaced while its corridor was fetched and no
+    // alternatives came. If nothing newer asked for them, ask once more for the route now shown.
+    if (token == m_routeOptionsGateToken && m_route != route && IsRoutePreview() && !retried && m_route &&
+        m_route->IsValid())
+    {
+      LOG(LINFO, ("PiMaps: alternatives retried after the route changed"));
+      StartRouteOptionsAfterGate(true /* retried */);
+      return;
+    }
     if (token != m_routeOptionsGateToken || m_route != route || !IsRoutePreview())
     {
       LOG(LINFO, ("PiMaps: alternatives not started, the route changed while its corridor was fetched"));

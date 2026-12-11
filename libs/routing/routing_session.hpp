@@ -566,7 +566,8 @@ private:
   void LabelRouteOptions();
   /// PiMaps: the fastest option becomes the selected one, unless the user picked one or holds the cards.
   void AutoSelectFastest();
-  void StartRouteOptionsAfterGate();
+  /// |retried|: already started again once because the route changed while the corridor was fetched.
+  void StartRouteOptionsAfterGate(bool retried = false);
   void OnFasterCandidate(uint64_t token, std::shared_ptr<Route> route, RouterResultCode code);
   void ForgetFasterRoute();
   bool FullTraffic(m2::PointD const & from, RouteSegment const & seg) const;
