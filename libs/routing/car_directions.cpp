@@ -622,7 +622,13 @@ void GetTurnDirectionBasic(IRoutingResult const & result, size_t const outgoingS
   // Checking for exits from highways.
   turn.m_turn = TryToGetExitDirection(nodes, turnInfo, firstOutgoingSeg, intermediateDirection);
   if (turn.m_turn != CarDirection::None)
+  {
+    // PiMaps: a slight exit from a road that is not a motorway or trunk is said "keep right/left".
+    turn.m_voiceKeepSide = turnInfo.m_ingoing->m_highwayClass != HighwayClass::Motorway &&
+                           turnInfo.m_ingoing->m_highwayClass != HighwayClass::Trunk &&
+                           IsGoStraightOrSlightTurn(intermediateDirection);
     return;
+  }
 
   if (turnCandidates.size() == 1)
   {

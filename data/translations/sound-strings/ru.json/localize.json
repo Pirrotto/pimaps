@@ -358,5 +358,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "100 километров"
+    },
+    "exit_right": {
+        "defaultMessage": "Сверните на съезд справа."
+    },
+    "exit_left": {
+        "defaultMessage": "Сверните на съезд слева."
     }
 }

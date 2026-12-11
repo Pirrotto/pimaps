@@ -1135,4 +1135,39 @@ UNIT_TEST(PiMapsVoiceNoticesByRoadType)
   auto const city = DriveTo(right, 40.0 / 3.6, 1000.0);
   TEST_EQUAL(city, (vector<string>{"In 200 meters. Make a right turn.", "Make a right turn."}), ());
 }
+
+// PiMaps: an exit is said with its side; a locale without it says the plain exit; a slight exit from a road that is
+// not a motorway or trunk is "keep right".
+UNIT_TEST(PiMapsExitWithSide)
+{
+  string itJson;
+  TEST(GetJsonBuffer(platform::TextSource::TtsSound, "it", itJson), ());
+  auto manager = NotificationManager::CreateNotificationManagerForTesting(
+      8 /* startBeforeSeconds */, 35 /* minStartBeforeMeters */, 150 /* maxStartBeforeMeters */,
+      170 /* minDistToSayNotificationMeters */, measurement_utils::Units::Metric, itJson,
+      30 /* notificationTimeSecond */, 25.0 /* speedMeterPerSecond */);
+  manager.SetLocaleWithJsonForTesting(itJson, "it");
+  manager.EnablePiMapsVoiceForTesting();
+
+  routing::turns::TurnItem exit(7 /* idx */, CarDirection::ExitHighwayToRight);
+  exit.m_fromMainRoad = true;
+  vector<TurnItemDist> turns = {{exit, 100.}};
+  vector<string> said;
+  manager.GenerateTurnNotifications(turns, said);
+  TEST_EQUAL(said, vector<string>{"Prendi l'uscita a destra."}, ());
+
+  routing::turns::TurnItem keep(9 /* idx */, CarDirection::ExitHighwayToRight);
+  keep.m_voiceKeepSide = true;
+  turns = {{keep, 100.}};
+  manager.GenerateTurnNotifications(turns, said);
+  TEST_EQUAL(said, vector<string>{"Tieni la destra."}, ());
+
+  // A locale without exit_right / exit_left.
+  string const oldJson = "{\"exit\":\"Exit.\"}";
+  manager.SetLocaleWithJsonForTesting(oldJson, "xx");
+  routing::turns::TurnItem exit2(11 /* idx */, CarDirection::ExitHighwayToRight);
+  turns = {{exit2, 100.}};
+  manager.GenerateTurnNotifications(turns, said);
+  TEST_EQUAL(said, vector<string>{"Exit."}, ());
+}
 }  // namespace turns_sound_test

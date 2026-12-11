@@ -358,5 +358,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "100キロメートル"
+    },
+    "exit_right": {
+        "defaultMessage": "右側の出口です。"
+    },
+    "exit_left": {
+        "defaultMessage": "左側の出口です。"
     }
 }

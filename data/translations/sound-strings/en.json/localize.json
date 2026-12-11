@@ -575,5 +575,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "100 kilometers"
+    },
+    "exit_right": {
+        "defaultMessage": "Take the exit on the right."
+    },
+    "exit_left": {
+        "defaultMessage": "Take the exit on the left."
     }
 }

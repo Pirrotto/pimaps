@@ -180,6 +180,8 @@ struct TurnItem
   VoiceSilence m_voiceSilence = VoiceSilence::None;
   /// PiMaps: the road before the turn is a motorway or trunk (when the voice gives its notices).
   bool m_fromMainRoad = false;
+  /// PiMaps: a slight exit from a road that is not a motorway or trunk: the voice says "keep right/left".
+  bool m_voiceKeepSide = false;
 };
 
 std::string DebugPrint(TurnItem const & turnItem);

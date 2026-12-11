@@ -120,7 +120,13 @@ std::string NotificationManager::GenerateTurnText(uint32_t distanceUnits, uint8_
 {
   auto const lengthUnits = m_settings.GetLengthUnits();
 
-  Notification notif{distanceUnits, exitNum, useThenInsteadOfDistance, turn.m_turn, lengthUnits};
+  // PiMaps: a slight exit from a road that is not a motorway or trunk is said "keep right/left".
+  CarDirection sayAs = turn.m_turn;
+  if (turn.m_voiceKeepSide && turn.m_turn == CarDirection::ExitHighwayToRight)
+    sayAs = CarDirection::TurnSlightRight;
+  else if (turn.m_voiceKeepSide && turn.m_turn == CarDirection::ExitHighwayToLeft)
+    sayAs = CarDirection::TurnSlightLeft;
+  Notification notif{distanceUnits, exitNum, useThenInsteadOfDistance, sayAs, lengthUnits};
   notif.m_useAtRoundaboutPrefix = useAtRoundaboutPrefix;
   if (turn.m_turn == CarDirection::None)
     notif.m_turnDirPedestrian = turn.m_pedestrianTurn;

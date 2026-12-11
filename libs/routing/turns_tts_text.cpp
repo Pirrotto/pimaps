@@ -108,8 +108,14 @@ void FormatFullRoadName(RouteSegment::RoadNameInfo & road, std::string & name)
 std::string GetTtsText::GetTurnNotification(Notification const & notification) const
 {
   std::string const localeKey = GetLocale();
-  std::string const dirKey = GetDirectionTextId(notification);
+  std::string dirKey = GetDirectionTextId(notification);
   std::string dirStr = GetTextByIdTrimmed(dirKey);
+  // PiMaps: a locale without the exit side says the plain exit.
+  if (dirStr.empty() && (dirKey == "exit_right" || dirKey == "exit_left"))
+  {
+    dirKey = "exit";
+    dirStr = GetTextByIdTrimmed(dirKey);
+  }
 
   if (notification.m_distanceUnits == 0 && !notification.m_useThenInsteadOfDistance &&
       !notification.m_useAtRoundaboutPrefix && notification.m_nextStreetInfo.empty())
@@ -463,8 +469,9 @@ std::string GetDirectionTextId(Notification const & notification)
   case CarDirection::EnterRoundAbout: return "enter_the_roundabout";
   case CarDirection::LeaveRoundAbout: return GetRoundaboutTextId(notification);
   case CarDirection::ReachedYourDestination: return GetYouArriveTextId(notification);
-  case CarDirection::ExitHighwayToLeft:
-  case CarDirection::ExitHighwayToRight: return "exit";
+  // PiMaps: the exit with its side ("Take the exit on the right"), "exit" if the locale lacks it.
+  case CarDirection::ExitHighwayToLeft: return "exit_left";
+  case CarDirection::ExitHighwayToRight: return "exit_right";
   case CarDirection::StayOnRoundAbout:
   case CarDirection::StartAtEndOfStreet:
   case CarDirection::None:

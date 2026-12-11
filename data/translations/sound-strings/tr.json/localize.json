@@ -493,5 +493,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "100 kilometre"
+    },
+    "exit_right": {
+        "defaultMessage": "Sağdaki çıkışı kullanın."
+    },
+    "exit_left": {
+        "defaultMessage": "Soldaki çıkışı kullanın."
     }
 }

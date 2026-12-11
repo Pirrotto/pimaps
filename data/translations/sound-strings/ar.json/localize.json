@@ -358,5 +358,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "100 كيلومتر"
+    },
+    "exit_right": {
+        "defaultMessage": "اسلك المخرج على اليمين."
+    },
+    "exit_left": {
+        "defaultMessage": "اسلك المخرج على اليسار."
     }
 }

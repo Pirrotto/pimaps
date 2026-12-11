@@ -493,5 +493,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "100 kilometer"
+    },
+    "exit_right": {
+        "defaultMessage": "Neem de afrit rechts."
+    },
+    "exit_left": {
+        "defaultMessage": "Neem de afrit links."
     }
 }

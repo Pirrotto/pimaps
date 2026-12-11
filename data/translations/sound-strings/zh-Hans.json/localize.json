@@ -493,5 +493,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "100公里"
+    },
+    "exit_right": {
+        "defaultMessage": "从右侧出口驶出。"
+    },
+    "exit_left": {
+        "defaultMessage": "从左侧出口驶出。"
     }
 }

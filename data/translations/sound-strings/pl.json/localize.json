@@ -493,5 +493,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "100 kilometrów"
+    },
+    "exit_right": {
+        "defaultMessage": "Zjedź zjazdem po prawej."
+    },
+    "exit_left": {
+        "defaultMessage": "Zjedź zjazdem po lewej."
     }
 }

@@ -358,5 +358,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "100 кілометрів"
+    },
+    "exit_right": {
+        "defaultMessage": "Скористайтеся з'їздом праворуч."
+    },
+    "exit_left": {
+        "defaultMessage": "Скористайтеся з'їздом ліворуч."
     }
 }
