@@ -15,7 +15,7 @@
         "defaultMessage": "NULL"
     },
     "make_a_sharp_right_turn": {
-        "defaultMessage": "Svolta a destra."
+        "defaultMessage": "Svolta stretta a destra."
     },
     "make_a_sharp_right_turn_street": {
         "defaultMessage": "NULL"
@@ -39,7 +39,7 @@
         "defaultMessage": "NULL"
     },
     "make_a_slight_left_turn": {
-        "defaultMessage": "Mantieni la sinistra."
+        "defaultMessage": "Tieni la sinistra."
     },
     "make_a_slight_left_turn_street": {
         "defaultMessage": "NULL"
@@ -54,13 +54,13 @@
         "defaultMessage": "NULL"
     },
     "make_a_sharp_left_turn": {
-        "defaultMessage": "Svolta a sinistra."
+        "defaultMessage": "Svolta stretta a sinistra."
     },
     "make_a_sharp_left_turn_street": {
         "defaultMessage": "NULL"
     },
     "make_a_u_turn": {
-        "defaultMessage": "Effettua un'inversione a U."
+        "defaultMessage": "Fai inversione a U."
     },
     "make_a_u_turn_street": {
         "defaultMessage": "NULL"
@@ -78,7 +78,7 @@
         "defaultMessage": "in"
     },
     "take_exit_number": {
-        "defaultMessage": "Esci su"
+        "defaultMessage": "Prendi l'uscita"
     },
     "take_exit_number_street_verb": {
         "defaultMessage": "NULL"
@@ -87,7 +87,7 @@
         "defaultMessage": "Ricalcolo del percorso"
     },
     "destination": {
-        "defaultMessage": "Sarai arrivato."
+        "defaultMessage": "arriverai a destinazione."
     },
     "you_have_reached_the_destination": {
         "defaultMessage": "Sei arrivato."

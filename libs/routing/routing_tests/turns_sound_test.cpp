@@ -1170,4 +1170,40 @@ UNIT_TEST(PiMapsExitWithSide)
   manager.GenerateTurnNotifications(turns, said);
   TEST_EQUAL(said, vector<string>{"Exit."}, ());
 }
+
+// PiMaps: clearer Italian phrases, as the voice says them.
+UNIT_TEST(PiMapsItalianPhrases)
+{
+  string itJson;
+  TEST(GetJsonBuffer(platform::TextSource::TtsSound, "it", itJson), ());
+  auto manager = NotificationManager::CreateNotificationManagerForTesting(
+      8 /* startBeforeSeconds */, 35 /* minStartBeforeMeters */, 150 /* maxStartBeforeMeters */,
+      170 /* minDistToSayNotificationMeters */, measurement_utils::Units::Metric, itJson,
+      30 /* notificationTimeSecond */, 11.0 /* speedMeterPerSecond, city */);
+  manager.SetLocaleWithJsonForTesting(itJson, "it");
+  manager.EnablePiMapsVoiceForTesting();
+
+  auto const sayAt = [&manager](uint32_t idx, CarDirection dir, double distM)
+  {
+    vector<TurnItemDist> turns = {{{idx, dir}, distM}};
+    vector<string> said;
+    manager.GenerateTurnNotifications(turns, said);
+    return said.empty() ? string() : said.front();
+  };
+  TEST_EQUAL(sayAt(3, CarDirection::TurnSharpRight, 20.), "Svolta stretta a destra.", ());
+  TEST_EQUAL(sayAt(5, CarDirection::TurnSharpLeft, 20.), "Svolta stretta a sinistra.", ());
+  TEST_EQUAL(sayAt(7, CarDirection::TurnSlightLeft, 20.), "Tieni la sinistra.", ());
+  TEST_EQUAL(sayAt(9, CarDirection::UTurnLeft, 20.), "Fai inversione a U.", ());
+  // "Tra duecento metri arriverai a destinazione."
+  TEST_EQUAL(sayAt(11, CarDirection::ReachedYourDestination, 230.), "Tra duecento metri arriverai a destinazione.", ());
+
+  // Exit number with the street names on.
+  RouteSegment::RoadNameInfo exit;
+  exit.m_junction_ref = "55";
+  exit.m_destination = "Zurigo";
+  vector<TurnItemDist> turns = {{{13 /* idx */, CarDirection::ExitHighwayToRight}, 20.}};
+  vector<string> said;
+  manager.GenerateTurnNotifications(turns, said, exit);
+  TEST(!said.empty() && said.front().rfind("Prendi l'uscita 55", 0) == 0, (said));
+}
 }  // namespace turns_sound_test
