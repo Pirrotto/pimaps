@@ -23,6 +23,7 @@ Nel log:
 - [ ] All'uscita la freccia torna sulla posizione vera, senza ricalcolo del percorso.
 - [ ] Fermo in coda poco prima della galleria, poi ripartendo: la freccia non fa un salto in avanti.
 - [ ] In coda dentro o vicino alla galleria: nessun ricalcolo e nessuna proposta di percorso più veloce.
+- [ ] All'uscita la freccia non torna indietro di centinaia di metri (al massimo poche decine).
 
 Nel log:
 - `Tunnel: estimate started, tunnel N m, speed N km/h, source: car|GPS|limit` (inizio stima)
@@ -32,6 +33,10 @@ Nel log:
 - `Tunnel: ignored fused fix, accuracy N m` (fix imprecisi o con velocità incoerente scartati vicino alla galleria)
 - `Tunnel: ignored implausible fused fix` (durante la stima, fix senza direzione valida: la stima continua)
 - `PiMaps: coarse fixes not counted as leaving the route: N` (al massimo una al minuto, fix peggiori di 40 m)
+- `PiMaps: tunnel exit, moved back N m`: N piccolo (≤ 30–50 m), non più della stima
+- NESSUNA riga `Tunnel: route iterator X m ahead of the estimate` (se compare, la posizione è scappata avanti:
+  allegare il log)
+- `Tunnel exit: re-matched at X m (estimate start Y m, iterator Z m)` solo se il riallineamento normale non basta
 
 ## 3. Una sosta con l'auto spenta lontano dalla meta, poi ripresa
 
@@ -64,7 +69,8 @@ Nel log:
 
 Nel log:
 - `Traffic jam alert: …` una volta per coda (contare le righe per la stessa coda)
-- `Jam: same as an announced one, shared N%, M m from it` (coda riconosciuta come già annunciata)
+- `Jam: same as an announced one, shared N%, M m from it` (coda riconosciuta come già annunciata; una riga al
+  primo riconoscimento, poi solo se la quota cambia di 10 punti o il ritardo cresce)
 - `Incident discarded: kind K, N m away, X of Y line points on the route` (incidente vicino ma non sul percorso)
 - `PiMaps: persistent queues: chains X km, near incidents Y km, on route Z km` (code persistenti: con i lavori
   minori "near incidents" deve restare basso)
@@ -83,6 +89,23 @@ Nel log:
 
 - [ ] L'app non si è mai chiusa da sola, né sul telefono né su Android Auto.
 - [ ] Nello zip del log non ci sono file `crash_*.txt`.
+
+## 8. Android Auto: aggiungi una tappa con l'Assistente durante la navigazione
+
+- [ ] In navigazione, chiedere all'Assistente Google una tappa (per esempio un distributore): si apre una sola
+      schermata di ricerca, anche se l'Assistente manda la richiesta più volte.
+- [ ] Toccando "Aggiungi tappa", la navigazione continua nella stessa schermata con il percorso che passa dalla
+      tappa; si sente "Tappa aggiunta". Non torna il percorso scelto prima e la navigazione non si chiude.
+- [ ] Senza rete o con una tappa irraggiungibile: compare "Tappa non aggiunta" e la navigazione verso la meta di
+      prima continua.
+- [ ] Il pulsante di stop e l'avvio di un'altra app di navigazione fermano ancora la navigazione.
+
+Nel log:
+- `addStopWhileNavigating: re-planning`, poi `PiMaps: stop added while navigating, re-plan done`
+- NESSUNA riga `State: NAVIGATION -> PREPARE` né `start` dopo l'aggiunta della tappa
+- `Navigation intent search: PUSH`, poi `REFRESH_TOP` o `REPLACE` per le richieste ripetute
+- `AA: host stop ignored, N ms after a route change` (solo se Android Auto prova a fermare subito dopo)
+- `AA cancel from <punto>` prima di ogni chiusura della navigazione: deve corrispondere a un tocco del guidatore
 
 ---
 
