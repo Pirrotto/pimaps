@@ -5,6 +5,7 @@
 #include "base/math.hpp"
 
 #include <algorithm>
+#include <cmath>
 
 namespace routing
 {
@@ -34,6 +35,20 @@ VoiceSilence StraightVoiceSilence(VoiceRoad const & in, VoiceRoad const & out, b
   if (mainRoad && !in.m_isLink && !out.m_isLink && out.m_class == in.m_class && otherWaysAllLinks && !refChanges)
     return VoiceSilence::MainCarriageway;
   return VoiceSilence::None;
+}
+
+uint32_t RoundContinueForKm(double distanceM)
+{
+  double const km = distanceM / 1000.0;
+  if (km < 2.5)
+    return 2;
+  if (km < 4.0)
+    return 3;
+  if (km < 7.5)
+    return 5;
+  if (km < 15.0)
+    return 10;
+  return static_cast<uint32_t>(std::min(100.0, std::round(km / 10.0) * 10.0));
 }
 
 bool IsRepeatedStraightPhrase(CarDirection lastDir, std::string const & lastRoadKey, double distSinceLastM,

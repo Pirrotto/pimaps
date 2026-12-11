@@ -34,6 +34,11 @@ struct VoiceRoad
 /// drops, or the route leaves the road for another one.
 VoiceSilence StraightVoiceSilence(VoiceRoad const & in, VoiceRoad const & out, bool otherWaysAllLinks);
 
+/// PiMaps: after a maneuver said, "Continue for X km" if the next one said is further than this.
+double constexpr kContinueForMinDistM = 2000.0;
+/// PiMaps: the X of "Continue for X km": 2, 3, 5, 10, then by 10 km up to 100.
+uint32_t RoundContinueForKm(double distanceM);
+
 /// PiMaps: the same straight/slight phrase on the same road is not said again within this distance.
 double constexpr kSamePhraseMinDistM = 2000.0;
 /// PiMaps: whether a straight/slight turn repeats the last one said: same direction, same road (|roadKey|, ref or

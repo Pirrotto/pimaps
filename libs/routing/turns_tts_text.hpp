@@ -30,6 +30,8 @@ public:
   std::string GetOffRouteNotification(uint32_t distanceUnits, measurement_utils::Units lengthUnits) const;
 
   std::string GetSpeedCameraNotification() const;
+  /// PiMaps: "Continue for <X> km" (metric only; empty if the locale lacks the phrase).
+  std::string GetContinueForNotification(uint32_t kilometers) const;
 
   /// \brief Sets a locale.
   /// @param locale is a string representation of locale. For example "en", "ru", "zh-Hant" and so on.

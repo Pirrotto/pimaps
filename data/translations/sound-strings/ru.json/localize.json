@@ -316,5 +316,47 @@
     },
     "unknown_camera": {
         "defaultMessage": "Впереди камера"
+    },
+    "continue_for": {
+        "defaultMessage": "Продолжайте движение %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "2 километра"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "3 километра"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "5 километров"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "10 километров"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "20 километров"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "30 километров"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "40 километров"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "50 километров"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "60 километров"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "70 километров"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "80 километров"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "90 километров"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "100 километров"
     }
 }

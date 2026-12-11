@@ -451,5 +451,47 @@
     },
     "from_over_2_miles": {
         "defaultMessage": "超过两英里"
+    },
+    "continue_for": {
+        "defaultMessage": "继续行驶%1$s。"
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "2公里"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "3公里"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "5公里"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "10公里"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "20公里"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "30公里"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "40公里"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "50公里"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "60公里"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "70公里"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "80公里"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "90公里"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "100公里"
     }
 }

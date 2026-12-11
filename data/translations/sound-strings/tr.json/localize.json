@@ -451,5 +451,47 @@
     },
     "route_not_recalculating": {
         "defaultMessage": "Rota'dan %1$s"
+    },
+    "continue_for": {
+        "defaultMessage": "%1$s boyunca devam edin."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "2 kilometre"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "3 kilometre"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "5 kilometre"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "10 kilometre"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "20 kilometre"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "30 kilometre"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "40 kilometre"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "50 kilometre"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "60 kilometre"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "70 kilometre"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "80 kilometre"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "90 kilometre"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "100 kilometre"
     }
 }

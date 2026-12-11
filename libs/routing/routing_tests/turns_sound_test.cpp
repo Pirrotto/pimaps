@@ -1034,4 +1034,49 @@ UNIT_TEST(PiMapsSilentTurnsNotSaid)
   vector<string> const expected2 = {{"Make a right turn."}};
   TEST_EQUAL(turnNotifications, expected2, ());
 }
+
+// PiMaps: after a maneuver said at the turn, if the next one is more than 2 km away, once "Continue for X km".
+UNIT_TEST(PiMapsContinueFor)
+{
+  using routing::turns::sound::RoundContinueForKm;
+  TEST_EQUAL(RoundContinueForKm(2100.0), 2, ());
+  TEST_EQUAL(RoundContinueForKm(3400.0), 3, ());
+  TEST_EQUAL(RoundContinueForKm(6000.0), 5, ());
+  TEST_EQUAL(RoundContinueForKm(8000.0), 10, ());
+  TEST_EQUAL(RoundContinueForKm(14000.0), 10, ());
+  TEST_EQUAL(RoundContinueForKm(26000.0), 30, ());
+  TEST_EQUAL(RoundContinueForKm(400000.0), 100, ());
+
+  string const engShortJson =
+      "\
+      {\
+      \"in_600_meters\":\"In 600 meters.\",\
+      \"make_a_right_turn\":\"Make a right turn.\",\
+      \"make_a_left_turn\":\"Make a left turn.\",\
+      \"continue_for\":\"Continue for %1$s.\",\
+      \"dist_5_kilometers\":\"5 kilometers\"\
+      }";
+  auto notificationManager = NotificationManager::CreateNotificationManagerForTesting(
+      5 /* startBeforeSeconds */, 10 /* minStartBeforeMeters */, 100 /* maxStartBeforeMeters */,
+      100 /* minDistToSayNotificationMeters */, measurement_utils::Units::Metric, engShortJson,
+      20 /* notificationTimeSecond */, 30.0 /* speedMeterPerSecond */);
+  notificationManager.EnablePiMapsVoiceForTesting();
+
+  vector<string> turnNotifications;
+  vector<TurnItemDist> turns = {{{5 /* idx */, CarDirection::TurnRight}, 99.},
+                                {{9 /* idx */, CarDirection::TurnLeft}, 5300.}};
+  // Too close for the advance notice (it was skipped), then the notice at the turn.
+  notificationManager.GenerateTurnNotifications(turns, turnNotifications);
+  turns.front().m_distMeters = 98.;
+  notificationManager.GenerateTurnNotifications(turns, turnNotifications);
+  TEST_EQUAL(turnNotifications, vector<string>{"Make a right turn."}, ());
+
+  // The right turn is passed: the left one is 5.2 km away.
+  turns = {{{9 /* idx */, CarDirection::TurnLeft}, 5200.}};
+  notificationManager.GenerateTurnNotifications(turns, turnNotifications);
+  TEST_EQUAL(turnNotifications, vector<string>{"Continue for 5 kilometers."}, ());
+  turns.front().m_distMeters = 5100.;
+  notificationManager.GenerateTurnNotifications(turns, turnNotifications);
+  TEST(turnNotifications.empty(), ("said once"));
+}
 }  // namespace turns_sound_test

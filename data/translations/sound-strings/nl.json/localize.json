@@ -451,5 +451,47 @@
     },
     "from_over_2_miles": {
         "defaultMessage": "meer dan twee mijl"
+    },
+    "continue_for": {
+        "defaultMessage": "Blijf %1$s rijden."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "2 kilometer"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "3 kilometer"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "5 kilometer"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "10 kilometer"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "20 kilometer"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "30 kilometer"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "40 kilometer"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "50 kilometer"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "60 kilometer"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "70 kilometer"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "80 kilometer"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "90 kilometer"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "100 kilometer"
     }
 }

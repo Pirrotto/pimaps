@@ -322,6 +322,17 @@ std::string GetTtsText::GetSpeedCameraNotification() const
   return GetTextById("unknown_camera");
 }
 
+std::string GetTtsText::GetContinueForNotification(uint32_t kilometers) const
+{
+  std::string const pattern = GetTextByIdTrimmed("continue_for");
+  std::string const dist = GetTextByIdTrimmed("dist_" + strings::to_string(kilometers) + "_kilometers");
+  if (pattern.empty() || dist.empty())
+    return {};
+  char ttsOut[200];
+  std::snprintf(ttsOut, std::size(ttsOut), pattern.c_str(), dist.c_str());
+  return ttsOut;
+}
+
 std::string GetTtsText::GetLocale() const
 {
   if (m_getCurLang == nullptr)

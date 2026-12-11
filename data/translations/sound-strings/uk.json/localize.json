@@ -316,5 +316,47 @@
     },
     "unknown_camera": {
         "defaultMessage": "Попереду камера"
+    },
+    "continue_for": {
+        "defaultMessage": "Продовжуйте рух %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "2 кілометри"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "3 кілометри"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "5 кілометрів"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "10 кілометрів"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "20 кілометрів"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "30 кілометрів"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "40 кілометрів"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "50 кілометрів"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "60 кілометрів"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "70 кілометрів"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "80 кілометрів"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "90 кілометрів"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "100 кілометрів"
     }
 }

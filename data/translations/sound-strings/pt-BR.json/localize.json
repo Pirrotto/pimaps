@@ -451,5 +451,47 @@
     },
     "from_over_2_miles": {
         "defaultMessage": "mais de duas milhas"
+    },
+    "continue_for": {
+        "defaultMessage": "Continue por %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "2 quilômetros"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "3 quilômetros"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "5 quilômetros"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "10 quilômetros"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "20 quilômetros"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "30 quilômetros"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "40 quilômetros"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "50 quilômetros"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "60 quilômetros"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "70 quilômetros"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "80 quilômetros"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "90 quilômetros"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "100 quilômetros"
     }
 }

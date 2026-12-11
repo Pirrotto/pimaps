@@ -533,5 +533,47 @@
     },
     "unknown_camera": {
         "defaultMessage": "Speed camera ahead"
+    },
+    "continue_for": {
+        "defaultMessage": "Continue for %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "2 kilometers"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "3 kilometers"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "5 kilometers"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "10 kilometers"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "20 kilometers"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "30 kilometers"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "40 kilometers"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "50 kilometers"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "60 kilometers"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "70 kilometers"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "80 kilometers"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "90 kilometers"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "100 kilometers"
     }
 }

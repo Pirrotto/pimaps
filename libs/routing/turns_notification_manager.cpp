@@ -87,7 +87,9 @@ NotificationManager::NotificationManager()
   , m_nextTurnIndex(0)
   , m_secondTurnNotification(CarDirection::None)
   , m_secondTurnNotificationIndex(0)
-{}
+{
+  m_piMapsVoice = true;
+}
 
 // static
 NotificationManager NotificationManager::CreateNotificationManagerForTesting(
@@ -96,6 +98,8 @@ NotificationManager NotificationManager::CreateNotificationManagerForTesting(
     uint32_t notificationTimeSecond, double speedMeterPerSecond)
 {
   NotificationManager notificationManager;
+  // Upstream tests check the upstream voice; PiMaps tests turn PiMaps' on.
+  notificationManager.m_piMapsVoice = false;
   notificationManager.m_settings =
       Settings(startBeforeSeconds, minStartBeforeMeters, maxStartBeforeMeters, minDistToSayNotificationMeters,
                startBeforeSeconds, minStartBeforeMeters, maxStartBeforeMeters);
@@ -291,6 +295,23 @@ void NotificationManager::GenerateTurnNotifications(std::vector<TurnItemDist> co
   }
   if (turns.empty())
     return;
+
+  // PiMaps: right after a maneuver said at the turn, if the next one is far, once "Continue for X km"; then nothing
+  // until the next maneuver's notice.
+  if (m_piMapsVoice && m_nextTurnIndex != 0 && turns.front().m_turnItem.m_index != m_nextTurnIndex &&
+      m_nextTurnNotificationProgress == PronouncedNotification::Second && !m_turnNotificationWithThen &&
+      turns.front().m_distMeters > kContinueForMinDistM &&
+      m_settings.GetLengthUnits() == measurement_utils::Units::Metric)
+  {
+    m_nextTurnIndex = turns.front().m_turnItem.m_index;
+    m_nextTurnNotificationProgress = PronouncedNotification::Nothing;
+    std::string text = m_getTtsText.GetContinueForNotification(RoundContinueForKm(turns.front().m_distMeters));
+    if (!text.empty())
+    {
+      turnNotifications.emplace_back(std::move(text));
+      return;
+    }
+  }
 
   TurnItemDist const & firstTurn = turns.front();
 

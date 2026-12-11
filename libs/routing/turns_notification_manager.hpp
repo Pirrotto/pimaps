@@ -88,6 +88,9 @@ public:
   /// names, refs and destinations replaced by "<via>" (|turn| may be null for phrases that are not about a turn).
   void LogSpoken(std::vector<std::string> const & notifications, TurnItemDist const * turn,
                  RouteSegment::RoadNameInfo const & streetInfo) const;
+  /// PiMaps: the voice of PiMaps (Continue for X km, distances by road type). On in the app; tests turn it on.
+  void EnablePiMapsVoiceForTesting() { m_piMapsVoice = true; }
+
   /// PiMaps: |text| with the names in |streetInfo| replaced by "<via>".
   static std::string VoiceLogText(std::string text, RouteSegment::RoadNameInfo const & streetInfo);
 
@@ -189,6 +192,8 @@ private:
 
   /// PiMaps: the last silent turn logged as "Voice: silent".
   uint32_t m_lastSilentLoggedIndex = 0;
+  /// PiMaps: see EnablePiMapsVoiceForTesting (true in the app, false in upstream tests).
+  bool m_piMapsVoice = false;
 
   uint32_t m_nextTurnIndex;
 
