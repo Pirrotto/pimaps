@@ -10,6 +10,7 @@
 #include "routing/turns.hpp"
 #include "routing/turns_generator.hpp"
 #include "routing/turns_generator_utils.hpp"
+#include "routing/turns_sound_settings.hpp"
 
 #include "indexer/ftypes_matcher.hpp"
 
@@ -42,6 +43,40 @@ bool IsContinuousFeature(LoadedPathSegment const & ingoing, LoadedPathSegment co
          ingoingSegment.GetFeatureId() == outgoingSegment.GetFeatureId() &&
          ingoingSegment.IsForward() == outgoingSegment.IsForward() &&
          ingoingSegment.GetPointId(true /* front */) == outgoingSegment.GetPointId(false /* front */);
+}
+}  // namespace
+
+namespace
+{
+turns::sound::VoiceRoad VoiceRoadOf(LoadedPathSegment const & seg)
+{
+  return {seg.m_roadNameInfo.m_name, seg.m_roadNameInfo.m_ref, seg.m_highwayClass, seg.m_isLink};
+}
+
+// PiMaps: whether a straight or slight turn is said (see turns::sound::StraightVoiceSilence).
+turns::VoiceSilence StraightVoiceSilenceAt(IRoutingResult const & result, size_t outgoingSegmentIndex,
+                                          NumMwmIds const & numMwmIds, RoutingSettings const & vehicleSettings)
+{
+  TurnInfo turnInfo;
+  if (!GetTurnInfo(result, outgoingSegmentIndex, vehicleSettings, turnInfo))
+    return turns::VoiceSilence::None;
+  Segment firstOutgoingSeg;
+  bool const hasOutgoing = turnInfo.m_outgoing->m_segmentRange.GetFirstSegment(numMwmIds, firstOutgoingSeg);
+  TurnCandidates nodes;
+  size_t ingoingCount = 0;
+  result.GetPossibleTurns(turnInfo.m_ingoing->m_segmentRange, turnInfo.m_ingoing->m_path.back().GetPoint(),
+                          ingoingCount, nodes);
+  bool otherWays = false;
+  bool otherWaysAllLinks = true;
+  for (auto const & candidate : nodes.candidates)
+  {
+    if (hasOutgoing && candidate.m_segment == firstOutgoingSeg)
+      continue;
+    otherWays = true;
+    otherWaysAllLinks = otherWaysAllLinks && candidate.m_isLink;
+  }
+  return turns::sound::StraightVoiceSilence(VoiceRoadOf(*turnInfo.m_ingoing), VoiceRoadOf(*turnInfo.m_outgoing),
+                                            otherWays && otherWaysAllLinks);
 }
 }  // namespace
 
@@ -118,6 +153,39 @@ void FixupCarTurns(vector<RouteSegment> & routeSegments)
     }
   }
   turns::lanes::SelectRecommendedLanes(routeSegments);
+  SilenceRepeatedStraightPhrases(routeSegments);
+}
+
+void SilenceRepeatedStraightPhrases(vector<RouteSegment> & routeSegments)
+{
+  // PiMaps: never the same straight/slight phrase twice in a row on the same road within 2 km.
+  CarDirection lastDir = CarDirection::None;
+  string lastRoadKey;
+  double sinceLastM = 0.0;
+  for (size_t idx = 0; idx < routeSegments.size(); ++idx)
+  {
+    if (idx > 0)
+      sinceLastM += mercator::DistanceOnEarth(routeSegments[idx - 1].GetJunction().GetPoint(),
+                                              routeSegments[idx].GetJunction().GetPoint());
+    auto const & t = routeSegments[idx].GetTurn();
+    if (t.IsTurnNone() || t.m_voiceSilence != turns::VoiceSilence::None)
+      continue;
+    // The road after the turn: its name is on the first segment after it.
+    string roadKey;
+    if (idx + 1 < routeSegments.size())
+    {
+      auto const & road = routeSegments[idx + 1].GetRoadNameInfo();
+      roadKey = !road.m_ref.empty() ? road.m_ref : road.m_name;
+    }
+    if (turns::sound::IsRepeatedStraightPhrase(lastDir, lastRoadKey, sinceLastM, t.m_turn, roadKey))
+    {
+      routeSegments[idx].SetVoiceSilence(turns::VoiceSilence::Repeat);
+      continue;
+    }
+    lastDir = t.m_turn;
+    lastRoadKey = roadKey;
+    sinceLastM = 0.0;
+  }
 }
 
 void GetTurnDirectionBasic(IRoutingResult const & result, size_t const outgoingSegmentIndex,
@@ -153,6 +221,10 @@ size_t CarDirectionsEngine::GetTurnDirection(IRoutingResult const & result, size
 
   if (turnItem.m_turn == CarDirection::None)
     GetTurnDirectionBasic(result, outgoingSegmentIndex, numMwmIds, vehicleSettings, turnItem, this->previousDirection);
+
+  // PiMaps: a straight or slight turn on the same road is shown but not said.
+  if (turns::IsGoStraightOrSlightTurn(turnItem.m_turn))
+    turnItem.m_voiceSilence = StraightVoiceSilenceAt(result, outgoingSegmentIndex, numMwmIds, vehicleSettings);
 
   // Lane information.
   if (turnItem.m_turn != CarDirection::None)

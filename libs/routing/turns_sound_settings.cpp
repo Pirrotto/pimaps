@@ -12,6 +12,37 @@ namespace turns
 {
 namespace sound
 {
+VoiceSilence StraightVoiceSilence(VoiceRoad const & in, VoiceRoad const & out, bool otherWaysAllLinks)
+{
+  using ftypes::HighwayClass;
+  // On or off a ramp: a real change of road.
+  if (in.m_isLink != out.m_isLink)
+    return VoiceSilence::None;
+  // To a smaller road: said.
+  bool const classKnown = in.m_class != HighwayClass::Undefined && out.m_class != HighwayClass::Undefined;
+  if (classKnown && out.m_class > in.m_class)
+    return VoiceSilence::None;
+
+  bool const sameName = !in.m_name.empty() && in.m_name == out.m_name;
+  bool const sameRef = !in.m_ref.empty() && in.m_ref == out.m_ref;
+  bool const nameChanges = !in.m_name.empty() && !out.m_name.empty() && in.m_name != out.m_name;
+  bool const refChanges = !in.m_ref.empty() && !out.m_ref.empty() && in.m_ref != out.m_ref;
+  if ((sameName || sameRef) && !refChanges && !(nameChanges && !sameRef))
+    return VoiceSilence::SameRoad;
+
+  bool const mainRoad = in.m_class == HighwayClass::Motorway || in.m_class == HighwayClass::Trunk;
+  if (mainRoad && !in.m_isLink && !out.m_isLink && out.m_class == in.m_class && otherWaysAllLinks && !refChanges)
+    return VoiceSilence::MainCarriageway;
+  return VoiceSilence::None;
+}
+
+bool IsRepeatedStraightPhrase(CarDirection lastDir, std::string const & lastRoadKey, double distSinceLastM,
+                              CarDirection dir, std::string const & roadKey)
+{
+  return IsGoStraightOrSlightTurn(dir) && dir == lastDir && !roadKey.empty() && roadKey == lastRoadKey &&
+         distSinceLastM < kSamePhraseMinDistM;
+}
+
 using namespace std;
 using namespace measurement_utils;
 

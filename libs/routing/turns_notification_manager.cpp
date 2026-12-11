@@ -261,14 +261,35 @@ void NotificationManager::GenerateTurnNotifications(std::vector<TurnItemDist> co
   GenerateTurnNotifications(turns, turnNotifications, RouteSegment::RoadNameInfo{});
 }
 
-void NotificationManager::GenerateTurnNotifications(std::vector<TurnItemDist> const & turns,
+void NotificationManager::GenerateTurnNotifications(std::vector<TurnItemDist> const & allTurns,
                                                     std::vector<std::string> & turnNotifications,
                                                     RouteSegment::RoadNameInfo const & nextStreetInfo)
 {
-  m_secondTurnNotification = GenerateSecondTurnNotification(turns);
+  // The screen shows every turn.
+  m_secondTurnNotification = GenerateSecondTurnNotification(allTurns);
 
   turnNotifications.clear();
-  if (!m_enabled || turns.empty())
+  if (!m_enabled || allTurns.empty())
+    return;
+
+  // PiMaps: the voice skips the turns marked silent (straight or slight on the same road, past a ramp, repeated).
+  std::vector<TurnItemDist> turns;
+  turns.reserve(allTurns.size());
+  for (auto const & t : allTurns)
+  {
+    if (t.m_turnItem.m_voiceSilence == VoiceSilence::None)
+    {
+      turns.push_back(t);
+      continue;
+    }
+    if (&t == &allTurns.front() && m_lastSilentLoggedIndex != t.m_turnItem.m_index)
+    {
+      m_lastSilentLoggedIndex = t.m_turnItem.m_index;
+      LOG(LDEBUG, ("Voice: silent", DebugPrint(t.m_turnItem.m_turn), "idx", t.m_turnItem.m_index, ", reason",
+                   DebugPrint(t.m_turnItem.m_voiceSilence)));
+    }
+  }
+  if (turns.empty())
     return;
 
   TurnItemDist const & firstTurn = turns.front();
@@ -506,6 +527,7 @@ void NotificationManager::SetSpeedMetersPerSecond(double speed)
 
 void NotificationManager::Reset()
 {
+  m_lastSilentLoggedIndex = 0;
   m_nextTurnNotificationProgress = PronouncedNotification::Nothing;
   m_nextTurnIndex = 0;
   m_turnNotificationWithThen = false;

@@ -25,6 +25,8 @@ protected:
 };
 
 void FixupCarTurns(std::vector<RouteSegment> & routeSegments);
+/// PiMaps: the same straight/slight phrase on the same road within 2 km of the last one is not said.
+void SilenceRepeatedStraightPhrases(std::vector<RouteSegment> & routeSegments);
 
 /*!
  * \brief Finds an U-turn that starts from master segment and returns how many segments it lasts.

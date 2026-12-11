@@ -187,6 +187,9 @@ private:
   /// between two calls of GenerateTurnNotifications() method.
   bool m_turnNotificationWithThen;
 
+  /// PiMaps: the last silent turn logged as "Voice: silent".
+  uint32_t m_lastSilentLoggedIndex = 0;
+
   uint32_t m_nextTurnIndex;
 
   /// getTtsText is a convector form turn notification information and locale to

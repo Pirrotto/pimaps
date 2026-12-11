@@ -956,4 +956,82 @@ UNIT_TEST(PiMapsVoiceLogWithoutNames)
              "In 2 kilometers take exit <via>.", ());
   TEST_EQUAL(NotificationManager::VoiceLogText("Keep right.", {}), "Keep right.", ());
 }
+
+// PiMaps (dev-42: "Go straight" many times on a straight road, "Keep right" many times before it): straight and
+// slight turns on the same road are not said; real choices are.
+UNIT_TEST(PiMapsStraightVoiceSilence)
+{
+  using routing::turns::VoiceSilence;
+  using routing::turns::sound::StraightVoiceSilence;
+  using routing::turns::sound::VoiceRoad;
+  using ftypes::HighwayClass;
+
+  // A straight motorway with 5 ramps: nothing said (with or without a ref).
+  VoiceRoad const a1{"", "A1", HighwayClass::Motorway, false};
+  VoiceRoad const unnamed{"", "", HighwayClass::Motorway, false};
+  int said = 0;
+  for (int ramp = 0; ramp < 5; ++ramp)
+  {
+    said += StraightVoiceSilence(a1, a1, true /* otherWaysAllLinks */) == VoiceSilence::None ? 1 : 0;
+    said += StraightVoiceSilence(unnamed, unnamed, true) == VoiceSilence::None ? 1 : 0;
+  }
+  TEST_EQUAL(said, 0, ());
+  TEST_EQUAL(StraightVoiceSilence(unnamed, unnamed, true), VoiceSilence::MainCarriageway, ());
+
+  // The A1 / A3 fork: the ref changes, said.
+  VoiceRoad const a3{"", "A3", HighwayClass::Motorway, false};
+  TEST_EQUAL(StraightVoiceSilence(a1, a3, false), VoiceSilence::None, ());
+  // Same street name, the class does not drop: silent; to a smaller road: said; another street: said.
+  VoiceRoad const mainPrimary{"Hauptstrasse", "", HighwayClass::Primary, false};
+  TEST_EQUAL(StraightVoiceSilence(mainPrimary, mainPrimary, false), VoiceSilence::SameRoad, ());
+  TEST_EQUAL(StraightVoiceSilence(mainPrimary, {"Hauptstrasse", "", HighwayClass::Tertiary, false}, false),
+             VoiceSilence::None, ());
+  TEST_EQUAL(StraightVoiceSilence(mainPrimary, {"Seestrasse", "", HighwayClass::Primary, false}, false),
+             VoiceSilence::None, ());
+  // Same ref, the street name of the stretch changes: the same road.
+  TEST_EQUAL(StraightVoiceSilence({"Nordring", "A1", HighwayClass::Motorway, false},
+                                  {"Südring", "A1", HighwayClass::Motorway, false}, false),
+             VoiceSilence::SameRoad, ());
+  // Onto a ramp: said.
+  TEST_EQUAL(StraightVoiceSilence(a1, {"", "", HighwayClass::Motorway, true}, false), VoiceSilence::None, ());
+
+  // Never twice the same phrase on the same road within 2 km.
+  using routing::turns::sound::IsRepeatedStraightPhrase;
+  TEST(IsRepeatedStraightPhrase(CarDirection::TurnSlightRight, "A1", 800.0, CarDirection::TurnSlightRight, "A1"), ());
+  TEST(!IsRepeatedStraightPhrase(CarDirection::TurnSlightRight, "A1", 2500.0, CarDirection::TurnSlightRight, "A1"),
+       ());
+  TEST(!IsRepeatedStraightPhrase(CarDirection::TurnSlightRight, "A1", 800.0, CarDirection::TurnSlightRight, "A3"),
+       ());
+  TEST(!IsRepeatedStraightPhrase(CarDirection::TurnRight, "A1", 100.0, CarDirection::TurnRight, "A1"),
+       ("real turns are never muted"));
+}
+
+// The voice skips silent turns; the next real turn is said as before, and the screen still gets every turn.
+UNIT_TEST(PiMapsSilentTurnsNotSaid)
+{
+  string const engShortJson =
+      "\
+      {\
+      \"in_600_meters\":\"In 600 meters.\",\
+      \"go_straight\":\"Go straight.\",\
+      \"make_a_right_turn\":\"Make a right turn.\"\
+      }";
+  auto notificationManager = NotificationManager::CreateNotificationManagerForTesting(
+      5 /* startBeforeSeconds */, 10 /* minStartBeforeMeters */, 100 /* maxStartBeforeMeters */,
+      100 /* minDistToSayNotificationMeters */, measurement_utils::Units::Metric, engShortJson,
+      20 /* notificationTimeSecond */, 30.0 /* speedMeterPerSecond */);
+
+  routing::turns::TurnItem straight(3 /* idx */, CarDirection::GoStraight);
+  straight.m_voiceSilence = routing::turns::VoiceSilence::SameRoad;
+  vector<TurnItemDist> turns = {{straight, 50.}, {{5 /* idx */, CarDirection::TurnRight}, 699.}};
+  vector<string> turnNotifications;
+  notificationManager.GenerateTurnNotifications(turns, turnNotifications);
+  vector<string> const expected = {{"In 600 meters. Make a right turn."}};
+  TEST_EQUAL(turnNotifications, expected, ("the silent GoStraight is skipped"));
+  turns.front().m_distMeters = 5.;
+  turns.back().m_distMeters = 99.;
+  notificationManager.GenerateTurnNotifications(turns, turnNotifications);
+  vector<string> const expected2 = {{"Make a right turn."}};
+  TEST_EQUAL(turnNotifications, expected2, ());
+}
 }  // namespace turns_sound_test

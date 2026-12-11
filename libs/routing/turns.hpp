@@ -118,6 +118,17 @@ enum class PedestrianDirection
 
 std::string DebugPrint(PedestrianDirection const l);
 
+/// PiMaps: why a turn is shown but not said (the arrow and the screen do not change).
+enum class VoiceSilence : uint8_t
+{
+  None = 0,
+  SameRoad,         /**< Straight or slight on the same road (same name or ref), not to a smaller road. */
+  MainCarriageway,  /**< On the main carriageway of a motorway/trunk past a ramp. */
+  Repeat,           /**< The same phrase on the same road less than 2 km after the last one. */
+};
+
+std::string DebugPrint(VoiceSilence s);
+
 struct TurnItem
 {
   TurnItem()
@@ -165,6 +176,8 @@ struct TurnItem
    */
   PedestrianDirection m_pedestrianTurn = PedestrianDirection::None;
   bool m_isEndOfRoad = false; /*!< True if no candidate continues straight (T-junction). */
+  /// PiMaps: the turn is not said (see VoiceSilence); it is still shown.
+  VoiceSilence m_voiceSilence = VoiceSilence::None;
 };
 
 std::string DebugPrint(TurnItem const & turnItem);

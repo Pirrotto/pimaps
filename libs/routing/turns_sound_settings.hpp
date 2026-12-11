@@ -3,6 +3,8 @@
 #include "routing/route.hpp"
 #include "routing/turns.hpp"
 
+#include "indexer/ftypes_matcher.hpp"
+
 #include "platform/measurement_utils.hpp"
 
 #include "base/assert.hpp"
@@ -17,6 +19,27 @@ namespace turns
 {
 namespace sound
 {
+/// PiMaps: a road at a junction, for what the voice says about straight and slight turns.
+struct VoiceRoad
+{
+  std::string m_name;
+  std::string m_ref;
+  ftypes::HighwayClass m_class = ftypes::HighwayClass::Undefined;
+  bool m_isLink = false;
+};
+
+/// PiMaps: whether GoStraight / TurnSlightRight / TurnSlightLeft from |in| to |out| is said. Muted on the same road
+/// (same name or ref, the class does not drop) and on the main carriageway of a motorway or trunk when the other
+/// ways are only ramps (|otherWaysAllLinks|). Said when it is a real choice: the name or ref changes, the class
+/// drops, or the route leaves the road for another one.
+VoiceSilence StraightVoiceSilence(VoiceRoad const & in, VoiceRoad const & out, bool otherWaysAllLinks);
+
+/// PiMaps: the same straight/slight phrase on the same road is not said again within this distance.
+double constexpr kSamePhraseMinDistM = 2000.0;
+/// PiMaps: whether a straight/slight turn repeats the last one said: same direction, same road (|roadKey|, ref or
+/// name, not empty) and less than kSamePhraseMinDistM after it.
+bool IsRepeatedStraightPhrase(CarDirection lastDir, std::string const & lastRoadKey, double distSinceLastM,
+                              CarDirection dir, std::string const & roadKey);
 /// \brief The Settings struct is a structure for gathering information about turn sound
 /// notifications settings.
 /// Part distance parameters shall be set in m_lengthUnits. (Meters of feet for the time being.)

@@ -208,6 +208,18 @@ bool IsGoStraightOrSlightTurn(CarDirection t)
   return (t == CarDirection::GoStraight || t == CarDirection::TurnSlightLeft || t == CarDirection::TurnSlightRight);
 }
 
+string DebugPrint(VoiceSilence s)
+{
+  switch (s)
+  {
+  case VoiceSilence::None: return "none";
+  case VoiceSilence::SameRoad: return "same road";
+  case VoiceSilence::MainCarriageway: return "main carriageway past a ramp";
+  case VoiceSilence::Repeat: return "same phrase on the same road";
+  }
+  return "unknown";
+}
+
 string DebugPrint(CarDirection const turn)
 {
   return GetTurnString(turn);

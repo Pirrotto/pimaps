@@ -190,6 +190,8 @@ public:
   }
 
   void SetTurnExits(uint32_t exitNum) { m_turn.m_exitNum = exitNum; }
+  /// PiMaps: see turns::VoiceSilence.
+  void SetVoiceSilence(turns::VoiceSilence silence) { m_turn.m_voiceSilence = silence; }
 
   turns::lanes::LanesInfo & GetTurnLanes() { return m_turn.m_lanes; }
 
