@@ -76,7 +76,20 @@ runs:
     - name: Android NDK
       shell: bash
       run: |
-        yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${{ inputs.ndk-version }}" >/dev/null
+        # PiMaps: skip when the runner image has it; otherwise show why sdkmanager failed and retry once (it failed
+        # silently twice on 2026-12-11).
+        if [ -d "$ANDROID_HOME/ndk/${{ inputs.ndk-version }}" ]; then
+          echo "NDK ${{ inputs.ndk-version }} already installed"
+        else
+          for attempt in 1 2; do
+            if (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${{ inputs.ndk-version }}" > /tmp/sdkmanager.log 2>&1; then
+              break
+            fi
+            echo "sdkmanager failed (attempt $attempt):"; tail -n 30 /tmp/sdkmanager.log
+            [ "$attempt" = 2 ] && exit 1
+            sleep 20
+          done
+        fi
         echo "sdk.dir=$ANDROID_HOME" > android/local.properties
 
     - name: Gradle cache
