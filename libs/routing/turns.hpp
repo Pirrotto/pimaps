@@ -178,6 +178,8 @@ struct TurnItem
   bool m_isEndOfRoad = false; /*!< True if no candidate continues straight (T-junction). */
   /// PiMaps: the turn is not said (see VoiceSilence); it is still shown.
   VoiceSilence m_voiceSilence = VoiceSilence::None;
+  /// PiMaps: another important way goes almost straight at the junction (a real fork): the phrase is always said.
+  bool m_competingWay = false;
   /// PiMaps: the road before the turn is a motorway or trunk (when the voice gives its notices).
   bool m_fromMainRoad = false;
   /// PiMaps: a slight exit from a road that is not a motorway or trunk: the voice says "keep right/left".

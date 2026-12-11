@@ -55,8 +55,10 @@ turns::sound::VoiceRoad VoiceRoadOf(LoadedPathSegment const & seg)
 
 // PiMaps: whether a straight or slight turn is said (see turns::sound::StraightVoiceSilence).
 turns::VoiceSilence StraightVoiceSilenceAt(IRoutingResult const & result, size_t outgoingSegmentIndex,
-                                          NumMwmIds const & numMwmIds, RoutingSettings const & vehicleSettings)
+                                          NumMwmIds const & numMwmIds, RoutingSettings const & vehicleSettings,
+                                          bool & competingWay)
 {
+  competingWay = false;
   TurnInfo turnInfo;
   if (!GetTurnInfo(result, outgoingSegmentIndex, vehicleSettings, turnInfo))
     return turns::VoiceSilence::None;
@@ -66,6 +68,13 @@ turns::VoiceSilence StraightVoiceSilenceAt(IRoutingResult const & result, size_t
   size_t ingoingCount = 0;
   result.GetPossibleTurns(turnInfo.m_ingoing->m_segmentRange, turnInfo.m_ingoing->m_path.back().GetPoint(),
                           ingoingCount, nodes);
+  // The route's direction at the junction: its own candidate's, or the turn angle if it is not among them.
+  double routeAngle = CalcTurnAngle(result, outgoingSegmentIndex, numMwmIds, vehicleSettings);
+  for (auto const & candidate : nodes.candidates)
+  {
+    if (hasOutgoing && candidate.m_segment == firstOutgoingSeg)
+      routeAngle = candidate.m_angle;
+  }
   bool otherWays = false;
   bool otherWaysAllLinks = true;
   for (auto const & candidate : nodes.candidates)
@@ -74,9 +83,12 @@ turns::VoiceSilence StraightVoiceSilenceAt(IRoutingResult const & result, size_t
       continue;
     otherWays = true;
     otherWaysAllLinks = otherWaysAllLinks && candidate.m_isLink;
+    competingWay = competingWay ||
+                   turns::sound::IsCompetingWay(turnInfo.m_outgoing->m_highwayClass, routeAngle,
+                                                candidate.m_highwayClass, candidate.m_isLink, candidate.m_angle);
   }
   return turns::sound::StraightVoiceSilence(VoiceRoadOf(*turnInfo.m_ingoing), VoiceRoadOf(*turnInfo.m_outgoing),
-                                            otherWays && otherWaysAllLinks);
+                                            otherWays && otherWaysAllLinks, competingWay);
 }
 }  // namespace
 
@@ -170,6 +182,9 @@ void SilenceRepeatedStraightPhrases(vector<RouteSegment> & routeSegments)
     auto const & t = routeSegments[idx].GetTurn();
     if (t.IsTurnNone() || t.m_voiceSilence != turns::VoiceSilence::None)
       continue;
+    // A real fork is always said; it does not count as the phrase to repeat either.
+    if (t.m_competingWay)
+      continue;
     // The road after the turn: its name is on the first segment after it.
     string roadKey;
     if (idx + 1 < routeSegments.size())
@@ -224,7 +239,8 @@ size_t CarDirectionsEngine::GetTurnDirection(IRoutingResult const & result, size
 
   // PiMaps: a straight or slight turn on the same road is shown but not said.
   if (turns::IsGoStraightOrSlightTurn(turnItem.m_turn))
-    turnItem.m_voiceSilence = StraightVoiceSilenceAt(result, outgoingSegmentIndex, numMwmIds, vehicleSettings);
+    turnItem.m_voiceSilence = StraightVoiceSilenceAt(result, outgoingSegmentIndex, numMwmIds, vehicleSettings,
+                                                     turnItem.m_competingWay);
 
   // Lane information.
   if (turnItem.m_turn != CarDirection::None)

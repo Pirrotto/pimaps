@@ -13,9 +13,28 @@ namespace turns
 {
 namespace sound
 {
-VoiceSilence StraightVoiceSilence(VoiceRoad const & in, VoiceRoad const & out, bool otherWaysAllLinks)
+bool IsCompetingWay(ftypes::HighwayClass routeClass, double routeAngleDeg, ftypes::HighwayClass wayClass,
+                    bool wayIsLink, double wayAngleDeg)
 {
   using ftypes::HighwayClass;
+  if (wayIsLink || wayClass == HighwayClass::Undefined)
+    return false;
+  // Lower values are more important roads.
+  if (routeClass != HighwayClass::Undefined && wayClass > routeClass)
+    return false;
+  double diff = std::fabs(routeAngleDeg - wayAngleDeg);
+  if (diff > 180.0)
+    diff = 360.0 - diff;
+  return diff < kCompetingWayMaxAngleDeg;
+}
+
+VoiceSilence StraightVoiceSilence(VoiceRoad const & in, VoiceRoad const & out, bool otherWaysAllLinks,
+                                  bool competingWay)
+{
+  using ftypes::HighwayClass;
+  // A real fork: always said.
+  if (competingWay)
+    return VoiceSilence::None;
   // On or off a ramp: a real change of road.
   if (in.m_isLink != out.m_isLink)
     return VoiceSilence::None;

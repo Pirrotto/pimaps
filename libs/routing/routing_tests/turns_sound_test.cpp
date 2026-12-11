@@ -1206,4 +1206,40 @@ UNIT_TEST(PiMapsItalianPhrases)
   manager.GenerateTurnNotifications(turns, said, exit);
   TEST(!said.empty() && said.front().rfind("Prendi l'uscita 55", 0) == 0, (said));
 }
+
+// PiMaps: a real fork is always said, even when the route stays on the same road.
+UNIT_TEST(PiMapsForkIsSaid)
+{
+  using routing::turns::VoiceSilence;
+  using routing::turns::sound::IsCompetingWay;
+  using routing::turns::sound::StraightVoiceSilence;
+  using routing::turns::sound::VoiceRoad;
+  using ftypes::HighwayClass;
+
+  // The A1 splits: the route keeps right on the A1 (5 degrees right), the A3 goes left 5 degrees: said.
+  VoiceRoad const a1{"", "A1", HighwayClass::Motorway, false};
+  bool const a3Fork = IsCompetingWay(HighwayClass::Motorway, 5.0, HighwayClass::Motorway, false, -5.0);
+  TEST(a3Fork, ());
+  TEST_EQUAL(StraightVoiceSilence(a1, a1, false, a3Fork), VoiceSilence::None, ());
+
+  // A1 -> A1 with only a ramp 10 degrees away: silent, as before.
+  bool const ramp = IsCompetingWay(HighwayClass::Motorway, 0.0, HighwayClass::Motorway, true /* link */, 10.0);
+  TEST(!ramp, ());
+  TEST_NOT_EQUAL(StraightVoiceSilence(a1, a1, true, ramp), VoiceSilence::None, ());
+
+  // Hauptstrasse -> Hauptstrasse with another primary 15 degrees away: said.
+  VoiceRoad const haupt{"Hauptstrasse", "", HighwayClass::Primary, false};
+  bool const primary = IsCompetingWay(HighwayClass::Primary, 0.0, HighwayClass::Primary, false, 15.0);
+  TEST(primary, ());
+  TEST_EQUAL(StraightVoiceSilence(haupt, haupt, false, primary), VoiceSilence::None, ());
+
+  // ... with a residential street 15 degrees away: silent.
+  bool const residential = IsCompetingWay(HighwayClass::Primary, 0.0, HighwayClass::LivingStreet, false, 15.0);
+  TEST(!residential, ());
+  TEST_EQUAL(StraightVoiceSilence(haupt, haupt, false, residential), VoiceSilence::SameRoad, ());
+
+  // A way at 60 degrees is a turn-off, not a fork; angles wrap around 180.
+  TEST(!IsCompetingWay(HighwayClass::Primary, 0.0, HighwayClass::Primary, false, 60.0), ());
+  TEST(IsCompetingWay(HighwayClass::Primary, 175.0, HighwayClass::Primary, false, -170.0), ());
+}
 }  // namespace turns_sound_test

@@ -32,7 +32,17 @@ struct VoiceRoad
 /// (same name or ref, the class does not drop) and on the main carriageway of a motorway or trunk when the other
 /// ways are only ramps (|otherWaysAllLinks|). Said when it is a real choice: the name or ref changes, the class
 /// drops, or the route leaves the road for another one.
-VoiceSilence StraightVoiceSilence(VoiceRoad const & in, VoiceRoad const & out, bool otherWaysAllLinks);
+/// |competingWay|: another way at the junction competes with the route (see IsCompetingWay): then it is a real fork
+/// and the phrase is always said.
+VoiceSilence StraightVoiceSilence(VoiceRoad const & in, VoiceRoad const & out, bool otherWaysAllLinks,
+                                  bool competingWay = false);
+
+/// PiMaps: a way at a junction (not the route's) that makes it a real fork: not a ramp, of the class of the road the
+/// route takes or more important, less than kCompetingWayMaxAngleDeg from the route's direction. dev-42: the A1
+/// splitting, the route keeping right on the A1 and the A3 to the left a few degrees away was not said.
+double constexpr kCompetingWayMaxAngleDeg = 45.0;
+bool IsCompetingWay(ftypes::HighwayClass routeClass, double routeAngleDeg, ftypes::HighwayClass wayClass,
+                    bool wayIsLink, double wayAngleDeg);
 
 /// PiMaps: when the voice speaks, like Google Maps: by road type, not only by seconds.
 enum class VoiceRoadType
