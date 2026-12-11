@@ -187,4 +187,6 @@
   <string name="pimaps_chime_title">Som para mudanças de rota</string>
   <string name="pimaps_chime_summary">Um som curto quando o PiMaps sugere uma rota mais rápida ou pergunta se deve evitar um possível bloqueio, também com as instruções de voz desligadas</string>
   <string name="pimaps_chime_listen">Ouvir</string>
+  <string name="pimaps_stop_added">Parada adicionada</string>
+  <string name="pimaps_stop_not_added">Parada não adicionada</string>
 </resources>

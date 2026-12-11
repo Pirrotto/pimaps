@@ -199,4 +199,7 @@
   <string name="pimaps_chime_title">Sound for route changes</string>
   <string name="pimaps_chime_summary">A short sound when PiMaps suggests a faster route or asks whether to avoid a possible closure, also with voice instructions off</string>
   <string name="pimaps_chime_listen">Listen</string>
+  <!-- PiMaps (Android Auto): a stop added while navigating -->
+  <string name="pimaps_stop_added">Stop added</string>
+  <string name="pimaps_stop_not_added">Stop not added</string>
 </resources>

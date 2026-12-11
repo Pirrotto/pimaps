@@ -1,5 +1,6 @@
 package app.organicmaps.sdk.routing;
 
+import android.os.SystemClock;
 import android.text.TextUtils;
 import androidx.annotation.IntRange;
 import androidx.annotation.MainThread;
@@ -466,9 +467,51 @@ public class RoutingController
     startPlanning(startPoint, endPoint);
   }
 
+  // PiMaps (Android Auto): when navigation last started or was re-planned for a stop (elapsed realtime, ms); the
+  // host's "stop navigation" that follows such a change at once is not the driver's (see HostStopGuard).
+  private long mRouteChangeAtMs = -1;
+
+  /** PiMaps: when navigation last started or was re-planned for a stop (elapsed realtime, ms), -1 if never. */
+  public long getRouteChangeAtMs()
+  {
+    return mRouteChangeAtMs;
+  }
+
+  /** PiMaps (Android Auto): result of {@link #addStopWhileNavigating}. */
+  public interface StopAddedListener
+  {
+    void onStopAdded(boolean ok);
+  }
+
+  /**
+   * PiMaps (Android Auto): a stop added while navigating (the tap on "Add stop" is the confirmation). The route is
+   * re-planned through it from the current position and navigation goes on: no planning state, no new start(), no
+   * alternatives, and the route option picked before is forgotten. If the re-plan fails the stop is removed and the
+   * route to the old destination stays.
+   * @return false when not navigating (nothing done).
+   */
+  public boolean addStopWhileNavigating(@NonNull MapObject stop, @NonNull StopAddedListener listener)
+  {
+    if (!isNavigating())
+      return false;
+    final Pair<String, String> description = getDescriptionForPoint(stop);
+    mRouteChangeAtMs = SystemClock.elapsedRealtime();
+    final boolean started = Framework.nativeAddStopWhileNavigating(
+        description.first, description.second, stop.getLat(), stop.getLon(), ok -> {
+          mRouteChangeAtMs = SystemClock.elapsedRealtime();
+          Logger.i(TAG, "addStopWhileNavigating: " + (ok ? "route re-planned" : "re-plan failed, stop removed"));
+          if (ok)
+            Framework.nativeSaveRoutePoints();
+          listener.onStopAdded(ok);
+        });
+    Logger.i(TAG, "addStopWhileNavigating: " + (started ? "re-planning" : "not navigating"));
+    return started;
+  }
+
   public void start()
   {
     Logger.d(TAG, "start");
+    mRouteChangeAtMs = SystemClock.elapsedRealtime();
 
     // This saving is needed just for situation when the user starts navigation
     // and then app crashes. So, the previous route will be restored on the next app launch.

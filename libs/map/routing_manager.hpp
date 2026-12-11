@@ -267,6 +267,10 @@ public:
   std::vector<RouteMarkData> GetRoutePoints() const;
   size_t GetRoutePointsCount() const;
   void RemoveRoutePoint(RouteMarkType type, size_t intermediateIndex = 0);
+  /// PiMaps (Android Auto): a stop added while navigating. The route is re-planned through it from the current
+  /// position and navigation goes on; |done| gets whether that worked (if not, the stop is removed and the route to
+  /// the old points stays). Returns false (and does nothing) when not following a route.
+  bool AddStopWhileNavigating(RouteMarkData && stop, std::function<void(bool)> const & done);
   void RemoveRoutePoints();
   void RemoveIntermediateRoutePoints();
   void MoveRoutePoint(size_t currentIndex, size_t targetIndex);

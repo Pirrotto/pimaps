@@ -1271,6 +1271,57 @@ void RoutingManager::RemoveRoutePoint(RouteMarkType type, size_t intermediateInd
   routePoints.RemoveRoutePoint(type, intermediateIndex);
 }
 
+bool RoutingManager::AddStopWhileNavigating(RouteMarkData && stop, std::function<void(bool)> const & done)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ("AddStopWhileNavigating"));
+  if (!IsRoutingActive() || !IsRoutingFollowing())
+    return false;
+  m2::PointD const stopPt = stop.m_position;
+  stop.m_pointType = RouteMarkType::Intermediate;
+  AddRoutePoint(std::move(stop), true /* reorderIntermediatePoints */);
+
+  auto const removeStop = [this, stopPt]()
+  {
+    for (auto const & p : GetRoutePoints())
+    {
+      if (p.m_pointType == RouteMarkType::Intermediate && p.m_position.EqualDxDy(stopPt, mercator::kPointEqualityEps))
+      {
+        RemoveRoutePoint(RouteMarkType::Intermediate, p.m_intermediateIndex);
+        return;
+      }
+    }
+  };
+
+  auto const routePoints = GetRoutePoints();
+  std::vector<m2::PointD> points;
+  points.reserve(routePoints.size());
+  for (auto const & p : routePoints)
+  {
+    if (p.m_isMyPosition && m_bmManager->MyPositionMark().HasPosition())
+      points.push_back(m_bmManager->MyPositionMark().GetPivot());
+    else
+      points.push_back(p.m_position);
+  }
+  if (points.size() < 2)
+  {
+    removeStop();
+    return false;
+  }
+  m_routingSession.RebuildWithCheckpoints(Checkpoints(std::move(points)),
+                                          [this, removeStop, done](Route const & route, RouterResultCode code)
+  {
+    bool const ok = code == RouterResultCode::NoError;
+    LOG(LINFO, ("PiMaps: stop added while navigating, re-plan", ok ? "done" : "failed", code));
+    if (ok)
+      OnRebuildRouteReady(route, code);
+    else
+      removeStop();
+    if (done)
+      done(ok);
+  });
+  return true;
+}
+
 void RoutingManager::RemoveRoutePoints()
 {
   ASSERT(m_bmManager != nullptr, ());

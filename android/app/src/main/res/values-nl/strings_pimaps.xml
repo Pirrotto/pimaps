@@ -187,4 +187,6 @@
   <string name="pimaps_chime_title">Geluid bij routewijzigingen</string>
   <string name="pimaps_chime_summary">Een kort geluid wanneer PiMaps een snellere route voorstelt of vraagt of een mogelijke afsluiting vermeden moet worden, ook met gesproken instructies uit</string>
   <string name="pimaps_chime_listen">Beluisteren</string>
+  <string name="pimaps_stop_added">Tussenstop toegevoegd</string>
+  <string name="pimaps_stop_not_added">Tussenstop niet toegevoegd</string>
 </resources>

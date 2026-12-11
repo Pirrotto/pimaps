@@ -187,4 +187,6 @@
   <string name="pimaps_chime_title">Sonido para los cambios de ruta</string>
   <string name="pimaps_chime_summary">Un sonido breve cuando PiMaps propone una ruta más rápida o pregunta si evitar un posible cierre, también con las instrucciones de voz desactivadas</string>
   <string name="pimaps_chime_listen">Escuchar</string>
+  <string name="pimaps_stop_added">Parada añadida</string>
+  <string name="pimaps_stop_not_added">Parada no añadida</string>
 </resources>

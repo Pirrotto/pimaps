@@ -199,4 +199,6 @@
   <string name="pimaps_chime_title">صوت لتغييرات المسار</string>
   <string name="pimaps_chime_summary">صوت قصير عندما يقترح PiMaps مسارًا أسرع أو يسأل هل يتجنب إغلاقًا محتملًا، حتى مع إيقاف التعليمات الصوتية</string>
   <string name="pimaps_chime_listen">استمع</string>
+  <string name="pimaps_stop_added">تمت إضافة المحطة</string>
+  <string name="pimaps_stop_not_added">لم تتم إضافة المحطة</string>
 </resources>

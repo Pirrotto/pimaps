@@ -148,6 +148,28 @@ void RoutingSession::RebuildRoute(m2::PointD const & startPoint, ReadyCallback c
                            needMoreMapsCallback, removeRouteCallback, m_progressCallback, timeoutSec);
 }
 
+void RoutingSession::RebuildWithCheckpoints(Checkpoints const & checkpoints, ReadyCallback const & readyCallback)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  CHECK(m_router, ());
+  Checkpoints const previous = m_checkpoints;
+  m_checkpoints = checkpoints;
+  // The route picked among the options before must not come back: the trip is a new one through the stop.
+  ClearRouteOptions();
+  m_wantRouteOptions = false;
+  m_fasterDecider.Reset();
+  ForgetFasterRoute();
+  m_router->ClearState();
+  RebuildRoute(m_lastGoodPosition, [this, previous, readyCallback](Route const & route, RouterResultCode e)
+  {
+    if (e != RouterResultCode::NoError)
+      m_checkpoints = previous;
+    if (readyCallback)
+      readyCallback(route, e);
+  }, nullptr /* needMoreMapsCallback */, nullptr /* removeRouteCallback */, RouterDelegate::kNoTimeout,
+               SessionState::RouteRebuilding, false /* adjustToPrevRoute */);
+}
+
 m2::PointD RoutingSession::GetStartPoint() const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());

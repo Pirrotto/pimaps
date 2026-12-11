@@ -73,6 +73,11 @@ public:
                     NeedMoreMapsCallback const & needMoreMapsCallback, RemoveRouteCallback const & removeRouteCallback,
                     uint32_t timeoutSec, SessionState routeRebuildingState, bool adjustToPrevRoute);
 
+  /// PiMaps (Android Auto): while following the route, re-plans from the current position through |checkpoints|
+  /// (a stop added), without alternatives and forgetting the route option picked before. On failure the old
+  /// checkpoints come back and the old route stays (AssignRoute keeps a valid route on errors).
+  void RebuildWithCheckpoints(Checkpoints const & checkpoints, ReadyCallback const & readyCallback);
+
   m2::PointD GetStartPoint() const;
   m2::PointD GetEndPoint() const;
 

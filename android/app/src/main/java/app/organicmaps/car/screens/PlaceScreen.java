@@ -36,7 +36,9 @@ import app.organicmaps.car.util.Colors;
 import app.organicmaps.car.util.OnBackPressedCallback;
 import app.organicmaps.car.util.RoutingHelpers;
 import app.organicmaps.car.util.UiHelpers;
+import app.organicmaps.routing.PiMapsAlertGate;
 import app.organicmaps.routing.PiMapsRouteOptions;
+import app.organicmaps.routing.PiMapsVoiceText;
 import app.organicmaps.routing.ResultCodesHelper;
 import app.organicmaps.sdk.Framework;
 import app.organicmaps.sdk.Router;
@@ -45,11 +47,14 @@ import app.organicmaps.sdk.bookmarks.data.Metadata;
 import app.organicmaps.sdk.routing.RoutingController;
 import app.organicmaps.sdk.routing.RoutingInfo;
 import app.organicmaps.sdk.util.Config;
+import app.organicmaps.sdk.util.log.Logger;
 import java.util.List;
 import java.util.Objects;
 
 public class PlaceScreen extends BaseMapScreen implements OnBackPressedCallback.Callback, RoutingController.Container
 {
+  private static final String TAG = PlaceScreen.class.getSimpleName();
+
   public static final Router ROUTER = Router.Vehicle;
 
   @Nullable
@@ -373,6 +378,24 @@ public class PlaceScreen extends BaseMapScreen implements OnBackPressedCallback.
 
   private void addAsStop()
   {
+    final MapObject stop = Objects.requireNonNull(mMapObject);
+    if (mRoutingController.isNavigating())
+    {
+      // PiMaps (dev-41): while navigating, the route is re-planned through the stop and the same navigation screen
+      // goes on (no planning state, no new start: the host then stopped navigation and the route was lost). The tap
+      // on "Add stop" is the confirmation.
+      final CarContext ctx = getCarContext();
+      final boolean started = mRoutingController.addStopWhileNavigating(stop, ok -> {
+        if (ok)
+          PiMapsAlertGate.speak(PiMapsVoiceText.get(ctx, R.string.pimaps_stop_added), PiMapsAlertGate.PRIORITY_OTHER);
+        else
+          CarToast.makeText(ctx, R.string.pimaps_stop_not_added, CarToast.LENGTH_LONG).show();
+      });
+      if (!started)
+        CarToast.makeText(ctx, R.string.pimaps_stop_not_added, CarToast.LENGTH_LONG).show();
+      getScreenManager().popTo(NavigationScreen.MARKER);
+      return;
+    }
     // The route goes back to planning with the new stop; this screen then shows it with the Start button.
     mAddStopMode = false;
     mRoutingController.attach(this);
@@ -389,6 +412,7 @@ public class PlaceScreen extends BaseMapScreen implements OnBackPressedCallback.
       getScreenManager().pop();
       return;
     }
+    Logger.i(TAG, "AA cancel from PlaceScreen.onBackPressed");
     mRoutingController.cancel();
   }
 

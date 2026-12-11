@@ -187,4 +187,6 @@
   <string name="pimaps_chime_title">Son pour les changements d\'itinéraire</string>
   <string name="pimaps_chime_summary">Un son bref quand PiMaps propose un itinéraire plus rapide ou demande s\'il faut éviter une fermeture possible, même avec les instructions vocales désactivées</string>
   <string name="pimaps_chime_listen">Écouter</string>
+  <string name="pimaps_stop_added">Étape ajoutée</string>
+  <string name="pimaps_stop_not_added">Étape non ajoutée</string>
 </resources>

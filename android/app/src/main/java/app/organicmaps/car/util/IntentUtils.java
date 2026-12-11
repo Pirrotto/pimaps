@@ -84,8 +84,35 @@ public final class IntentUtils
         if (!request.mIsSearchOnMap)
           Framework.nativeSetSearchViewport(latlon[0], latlon[1], SEARCH_IN_VIEWPORT_ZOOM);
       }
+      // PiMaps (dev-41: 4 intents in 9 s, 4 search screens): the same query refreshes the search on top, and at most
+      // one search screen opened from an intent stays open.
+      final Screen top = screenManager.getTop();
+      final String topQuery =
+          top instanceof SearchScreen && ((SearchScreen) top).isFromIntent() ? ((SearchScreen) top).getQuery() : null;
+      SearchScreen openFromIntent = null;
+      for (final Screen screen : screenManager.getScreenStack())
+        if (screen instanceof SearchScreen && ((SearchScreen) screen).isFromIntent())
+          openFromIntent = (SearchScreen) screen;
+      final IntentSearchDedup.Action action =
+          IntentSearchDedup.decide(topQuery, openFromIntent != null, request.mQuery);
+      Logger.i(TAG, "Navigation intent search: " + action);
+      if (action == IntentSearchDedup.Action.REFRESH_TOP)
+      {
+        ((SearchScreen) top).refreshFromIntent();
+        return;
+      }
+      if (action == IntentSearchDedup.Action.REPLACE && openFromIntent != null)
+      {
+        // Everything opened from the old search (a place screen, say) goes with it.
+        final String marker = "PiMapsIntentSearch";
+        openFromIntent.setMarker(marker);
+        screenManager.popTo(marker);
+        screenManager.pop();
+      }
+
       final SearchScreen.Builder builder = new SearchScreen.Builder(carContext, surfaceRenderer);
       builder.setQuery(request.mQuery);
+      builder.setFromIntent(true);
       if (request.mLocale != null)
         builder.setLocale(request.mLocale);
 

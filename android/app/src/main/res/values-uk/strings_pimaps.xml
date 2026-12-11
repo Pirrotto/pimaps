@@ -193,4 +193,6 @@
   <string name="pimaps_chime_title">Звук під час зміни маршруту</string>
   <string name="pimaps_chime_summary">Короткий звук, коли PiMaps пропонує швидший маршрут або питає, чи об’їхати можливе перекриття, навіть із вимкненими голосовими підказками</string>
   <string name="pimaps_chime_listen">Прослухати</string>
+  <string name="pimaps_stop_added">Зупинку додано</string>
+  <string name="pimaps_stop_not_added">Зупинку не додано</string>
 </resources>

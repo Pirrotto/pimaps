@@ -269,6 +269,23 @@ public class Framework
 
   public static native void nativeRemoveRoutePoints();
 
+  /**
+   * PiMaps (Android Auto): a stop added while navigating; the route is re-planned through it and navigation goes on.
+   * The listener gets the result on the UI thread. False when not navigating (nothing done).
+   */
+  public static native boolean nativeAddStopWhileNavigating(String title, String subtitle, double lat, double lon,
+                                                            @NonNull StopRouteListener listener);
+
+  /** PiMaps (Android Auto): result of nativeAddStopWhileNavigating. */
+  @Keep
+  public interface StopRouteListener
+  {
+    // Called from native code.
+    @Keep
+    @SuppressWarnings("unused")
+    void onStopRoute(boolean ok);
+  }
+
   public static native void nativeRemoveRoutePoint(@NonNull RouteMarkType markType, int intermediateIndex);
 
   public static native void nativeRemoveIntermediateRoutePoints();

@@ -41,6 +41,8 @@ public class SearchScreen extends BaseMapScreen implements SearchTemplate.Search
   private static SearchScreen sSearchOwner;
   @NonNull
   private String mLocale;
+  // PiMaps: opened from a NAVIGATE intent (see IntentSearchDedup).
+  private final boolean mFromIntent;
 
   @Nullable
   private ItemList mResults = null;
@@ -48,6 +50,7 @@ public class SearchScreen extends BaseMapScreen implements SearchTemplate.Search
   private SearchScreen(@NonNull Builder builder)
   {
     super(builder.mCarContext, builder.mSurfaceRenderer);
+    mFromIntent = builder.mFromIntent;
     final ConstraintManager constraintManager = getCarContext().getCarService(ConstraintManager.class);
     MAX_RESULTS_SIZE = constraintManager.getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST);
 
@@ -94,6 +97,27 @@ public class SearchScreen extends BaseMapScreen implements SearchTemplate.Search
   public void onSearchSubmitted(@NonNull String searchText)
   {
     runSearch(searchText.trim());
+  }
+
+  /** PiMaps: opened from a NAVIGATE intent. */
+  public boolean isFromIntent()
+  {
+    return mFromIntent;
+  }
+
+  @NonNull
+  public String getQuery()
+  {
+    return mQuery;
+  }
+
+  /** PiMaps: the same voice destination asked again: search again here instead of opening another screen. */
+  public void refreshFromIntent()
+  {
+    final String query = mQuery;
+    mResults = null;
+    mQuery = "";
+    runSearch(query);
   }
 
   private void runSearch(@NonNull String query)
@@ -254,6 +278,7 @@ public class SearchScreen extends BaseMapScreen implements SearchTemplate.Search
     private String mQuery = "";
     @NonNull
     private String mLocale;
+    private boolean mFromIntent;
 
     public Builder(@NonNull CarContext carContext, @NonNull Renderer surfaceRenderer)
     {
@@ -273,6 +298,14 @@ public class SearchScreen extends BaseMapScreen implements SearchTemplate.Search
     public Builder setLocale(@NonNull String locale)
     {
       mLocale = locale;
+      return this;
+    }
+
+    /** PiMaps: the screen is opened from a NAVIGATE intent. */
+    @NonNull
+    public Builder setFromIntent(boolean fromIntent)
+    {
+      mFromIntent = fromIntent;
       return this;
     }
 

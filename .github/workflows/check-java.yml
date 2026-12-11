@@ -98,6 +98,15 @@ jobs:
             android/sdk/src/test/java/app/organicmaps/sdk/location/TunnelClockTest.java
           java -cp /tmp/tunnelclock app.organicmaps.sdk.location.TunnelClockTest
 
+      - name: Android Auto host stop and intent search test (plain JVM)
+        run: |
+          mkdir -p /tmp/hoststop
+          javac -d /tmp/hoststop \
+            android/app/src/main/java/app/organicmaps/car/util/HostStopGuard.java \
+            android/app/src/main/java/app/organicmaps/car/util/IntentSearchDedup.java \
+            android/app/src/test/java/app/organicmaps/car/util/HostStopGuardTest.java
+          java -cp /tmp/hoststop app.organicmaps.car.util.HostStopGuardTest
+
       - name: Tunnel fix rules test (plain JVM)
         run: |
           mkdir -p /tmp/tunnelfix

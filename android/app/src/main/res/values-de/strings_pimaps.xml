@@ -187,4 +187,6 @@
   <string name="pimaps_chime_title">Ton bei Routenwechseln</string>
   <string name="pimaps_chime_summary">Ein kurzer Ton, wenn PiMaps eine schnellere Route vorschlägt oder fragt, ob eine mögliche Sperrung umfahren werden soll, auch bei ausgeschalteten Sprachanweisungen</string>
   <string name="pimaps_chime_listen">Anhören</string>
+  <string name="pimaps_stop_added">Zwischenziel hinzugefügt</string>
+  <string name="pimaps_stop_not_added">Zwischenziel nicht hinzugefügt</string>
 </resources>

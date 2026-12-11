@@ -89,8 +89,19 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
   @Override
   public void onStopNavigation()
   {
+    // PiMaps (dev-41): right after a start or a re-plan for a stop, the host's stop is a side effect of the change,
+    // not the driver's: navigation goes on (and the host is told so again).
+    final long now = android.os.SystemClock.elapsedRealtime();
+    final long changeAt = mRoutingController.getRouteChangeAtMs();
+    if (app.organicmaps.car.util.HostStopGuard.ignore(now, changeAt))
+    {
+      Logger.w(TAG, "AA: host stop ignored, " + (now - changeAt) + " ms after a route change");
+      mNavigationManager.navigationStarted();
+      return;
+    }
     MwmApplication.from(getCarContext()).getLocationHelper().removeListener(mLocationListener);
     mNavigationCancelled = true;
+    Logger.i(TAG, "AA cancel from NavigationScreen.onStopNavigation");
     mRoutingController.cancel();
   }
 
@@ -470,6 +481,7 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
         new CarIcon.Builder(IconCompat.createWithResource(getCarContext(), R.drawable.ic_close)).build());
     stopActionBuilder.setOnClickListener(() -> {
       mNavigationCancelled = true;
+      Logger.i(TAG, "AA cancel from NavigationScreen stop button");
       mRoutingController.cancel();
     });
 

@@ -187,4 +187,6 @@
   <string name="pimaps_chime_title">Rota değişiklikleri için ses</string>
   <string name="pimaps_chime_summary">PiMaps daha hızlı bir rota önerdiğinde veya olası bir kapanmadan kaçınılıp kaçınılmayacağını sorduğunda kısa bir ses, sesli yönlendirme kapalıyken de</string>
   <string name="pimaps_chime_listen">Dinle</string>
+  <string name="pimaps_stop_added">Ara durak eklendi</string>
+  <string name="pimaps_stop_not_added">Ara durak eklenmedi</string>
 </resources>

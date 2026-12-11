@@ -303,6 +303,7 @@ public final class CarAppSession extends Session implements DefaultLifecycleObse
     if (!(mScreenManager.getTop() instanceof PlaceScreen))
       return;
 
+    Logger.i(TAG, "AA cancel from CarAppSession.onPlacePageDeactivated");
     RoutingController.get().cancel();
     mScreenManager.popToRoot();
   }

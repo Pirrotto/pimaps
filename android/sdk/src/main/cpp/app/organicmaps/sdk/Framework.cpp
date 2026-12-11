@@ -1584,6 +1584,26 @@ JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeAddRoutePoint(
   frm()->GetRoutingManager().AddRoutePoint(std::move(data), reorderIntermediatePoints);
 }
 
+// PiMaps (Android Auto): a stop added while navigating; listener.onStopRoute(boolean) gets the result on the UI
+// thread. False when not navigating (nothing done).
+JNIEXPORT jboolean JNICALL Java_app_organicmaps_sdk_Framework_nativeAddStopWhileNavigating(
+    JNIEnv * env, jclass, jstring title, jstring subtitle, jdouble lat, jdouble lon, jobject listener)
+{
+  RouteMarkData data;
+  data.m_title = jni::ToNativeString(env, title);
+  data.m_subTitle = jni::ToNativeString(env, subtitle);
+  data.m_pointType = RouteMarkType::Intermediate;
+  data.m_position = m2::PointD(mercator::FromLatLon(lat, lon));
+  auto const globalListener = jni::make_global_ref(listener);
+  return static_cast<jboolean>(frm()->GetRoutingManager().AddStopWhileNavigating(std::move(data),
+                                                                                [globalListener](bool ok)
+  {
+    JNIEnv * env = jni::GetEnv();
+    jmethodID const method = jni::GetMethodID(env, *globalListener, "onStopRoute", "(Z)V");
+    env->CallVoidMethod(*globalListener, method, static_cast<jboolean>(ok));
+  }));
+}
+
 JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeRemoveRoutePoints(JNIEnv * env, jclass)
 {
   frm()->GetRoutingManager().RemoveRoutePoints();
