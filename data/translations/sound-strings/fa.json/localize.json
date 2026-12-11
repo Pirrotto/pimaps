@@ -316,5 +316,53 @@
     },
     "unknown_camera": {
         "defaultMessage": "دوربین در پیشِ‌رو"
+    },
+    "exit_right": {
+        "defaultMessage": "از خروجی سمت راست خارج شوید."
+    },
+    "exit_left": {
+        "defaultMessage": "از خروجی سمت چپ خارج شوید."
+    },
+    "continue_for": {
+        "defaultMessage": "%1$s ادامه دهید."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "دو کیلومتر"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "سه کیلومتر"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "پنج کیلومتر"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "ده کیلومتر"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "بیست کیلومتر"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "سی کیلومتر"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "چهل کیلومتر"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "پنجاه کیلومتر"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "شصت کیلومتر"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "هفتاد کیلومتر"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "هشتاد کیلومتر"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "نود کیلومتر"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "صد کیلومتر"
     }
 }

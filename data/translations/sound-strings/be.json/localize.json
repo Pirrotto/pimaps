@@ -316,5 +316,53 @@
     },
     "unknown_camera": {
         "defaultMessage": "Наперадзе камера"
+    },
+    "exit_right": {
+        "defaultMessage": "З'язджайце направа."
+    },
+    "exit_left": {
+        "defaultMessage": "З'язджайце налева."
+    },
+    "continue_for": {
+        "defaultMessage": "Працягвайце рух %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "два кіламетры"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "тры кіламетры"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "пяць кіламетраў"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "дзесяць кіламетраў"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "дваццаць кіламетраў"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "трыццаць кіламетраў"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "сорак кіламетраў"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "пяцьдзясят кіламетраў"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "шэсцьдзясят кіламетраў"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "семдзесят кіламетраў"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "восемдзесят кіламетраў"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "дзевяноста кіламетраў"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "сто кіламетраў"
     }
 }

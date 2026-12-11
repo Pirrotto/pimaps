@@ -451,5 +451,53 @@
     },
     "unknown_camera": {
         "defaultMessage": "ມີກ້ອງກວດຈັບຄວາມໄວທາງໜ້າ"
+    },
+    "exit_right": {
+        "defaultMessage": "ອອກທາງອອກດ້ານຂວາ."
+    },
+    "exit_left": {
+        "defaultMessage": "ອອກທາງອອກດ້ານຊ້າຍ."
+    },
+    "continue_for": {
+        "defaultMessage": "ໄປຕໍ່ອີກ %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "ສອງ ກິໂລແມັດ"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "ສາມ ກິໂລແມັດ"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "ຫ້າ ກິໂລແມັດ"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "ສິບ ກິໂລແມັດ"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "ຊາວ ກິໂລແມັດ"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "ສາມສິບ ກິໂລແມັດ"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "ສີ່ສິບ ກິໂລແມັດ"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "ຫ້າສິບ ກິໂລແມັດ"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "ຫົກສິບ ກິໂລແມັດ"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "ເຈັດສິບ ກິໂລແມັດ"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "ແປດສິບ ກິໂລແມັດ"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "ເກົ້າສິບ ກິໂລແມັດ"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "ໜຶ່ງຮ້ອຍ ກິໂລແມັດ"
     }
 }

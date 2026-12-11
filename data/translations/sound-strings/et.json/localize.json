@@ -451,5 +451,53 @@
     },
     "in_over_2_miles": {
         "defaultMessage": "Enam kui kahe miili pärast"
+    },
+    "exit_right": {
+        "defaultMessage": "Võta parempoolne mahasõit."
+    },
+    "exit_left": {
+        "defaultMessage": "Võta vasakpoolne mahasõit."
+    },
+    "continue_for": {
+        "defaultMessage": "Jätka %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "kaks kilomeetrit"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "kolm kilomeetrit"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "viis kilomeetrit"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "kümme kilomeetrit"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "kakskümmend kilomeetrit"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "kolmkümmend kilomeetrit"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "nelikümmend kilomeetrit"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "viiskümmend kilomeetrit"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "kuuskümmend kilomeetrit"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "seitsekümmend kilomeetrit"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "kaheksakümmend kilomeetrit"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "üheksakümmend kilomeetrit"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "sada kilomeetrit"
     }
 }

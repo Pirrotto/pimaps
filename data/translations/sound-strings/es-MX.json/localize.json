@@ -316,5 +316,53 @@
     },
     "unknown_camera": {
         "defaultMessage": "Cámara próxima"
+    },
+    "exit_right": {
+        "defaultMessage": "Tome la salida a la derecha."
+    },
+    "exit_left": {
+        "defaultMessage": "Tome la salida a la izquierda."
+    },
+    "continue_for": {
+        "defaultMessage": "Continúe por %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "dos kilómetros"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "tres kilómetros"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "cinco kilómetros"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "diez kilómetros"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "veinte kilómetros"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "treinta kilómetros"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "cuarenta kilómetros"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "cincuenta kilómetros"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "sesenta kilómetros"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "setenta kilómetros"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "ochenta kilómetros"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "noventa kilómetros"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "cien kilómetros"
     }
 }

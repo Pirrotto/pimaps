@@ -316,5 +316,53 @@
     },
     "unknown_camera": {
         "defaultMessage": "Kamera Mbele"
+    },
+    "exit_right": {
+        "defaultMessage": "Chukua njia ya kutoka upande wa kulia."
+    },
+    "exit_left": {
+        "defaultMessage": "Chukua njia ya kutoka upande wa kushoto."
+    },
+    "continue_for": {
+        "defaultMessage": "Endelea kwa %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "kilomita mbili"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "kilomita tatu"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "kilomita tano"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "kilomita kumi"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "kilomita ishirini"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "kilomita thelathini"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "kilomita arobaini"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "kilomita hamsini"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "kilomita sitini"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "kilomita sabini"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "kilomita themanini"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "kilomita tisini"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "kilomita mia moja"
     }
 }

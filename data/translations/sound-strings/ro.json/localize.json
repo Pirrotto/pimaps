@@ -370,5 +370,53 @@
     },
     "from_over_3_kilometers": {
         "defaultMessage": "mai mult de trei kilometri"
+    },
+    "exit_right": {
+        "defaultMessage": "Luați ieșirea din dreapta."
+    },
+    "exit_left": {
+        "defaultMessage": "Luați ieșirea din stânga."
+    },
+    "continue_for": {
+        "defaultMessage": "Continuați %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "doi kilometri"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "trei kilometri"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "cinci kilometri"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "zece kilometri"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "douăzeci de kilometri"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "treizeci de kilometri"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "patruzeci de kilometri"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "cincizeci de kilometri"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "șaizeci de kilometri"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "șaptezeci de kilometri"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "optzeci de kilometri"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "nouăzeci de kilometri"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "o sută de kilometri"
     }
 }

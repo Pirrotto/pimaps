@@ -316,5 +316,53 @@
     },
     "unknown_camera": {
         "defaultMessage": "Edessä on kamera"
+    },
+    "exit_right": {
+        "defaultMessage": "Poistu oikealle."
+    },
+    "exit_left": {
+        "defaultMessage": "Poistu vasemmalle."
+    },
+    "continue_for": {
+        "defaultMessage": "Jatka %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "kaksi kilometriä"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "kolme kilometriä"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "viisi kilometriä"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "kymmenen kilometriä"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "kaksikymmentä kilometriä"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "kolmekymmentä kilometriä"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "neljäkymmentä kilometriä"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "viisikymmentä kilometriä"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "kuusikymmentä kilometriä"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "seitsemänkymmentä kilometriä"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "kahdeksankymmentä kilometriä"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "yhdeksänkymmentä kilometriä"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "sata kilometriä"
     }
 }

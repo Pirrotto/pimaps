@@ -319,5 +319,53 @@
     },
     "at_the_end_of_the_road": {
         "defaultMessage": "Na konci cesty,"
+    },
+    "exit_right": {
+        "defaultMessage": "Použite výjazd vpravo."
+    },
+    "exit_left": {
+        "defaultMessage": "Použite výjazd vľavo."
+    },
+    "continue_for": {
+        "defaultMessage": "Pokračujte %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "dva kilometre"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "tri kilometre"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "päť kilometrov"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "desať kilometrov"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "dvadsať kilometrov"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "tridsať kilometrov"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "štyridsať kilometrov"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "päťdesiat kilometrov"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "šesťdesiat kilometrov"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "sedemdesiat kilometrov"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "osemdesiat kilometrov"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "deväťdesiat kilometrov"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "sto kilometrov"
     }
 }

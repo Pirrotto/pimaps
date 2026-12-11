@@ -316,5 +316,53 @@
     },
     "unknown_camera": {
         "defaultMessage": "มีกล้องอยู่ข้างหน้า"
+    },
+    "exit_right": {
+        "defaultMessage": "ใช้ทางออกด้านขวา"
+    },
+    "exit_left": {
+        "defaultMessage": "ใช้ทางออกด้านซ้าย"
+    },
+    "continue_for": {
+        "defaultMessage": "ตรงไปอีก %1$s"
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "สองกิโลเมตร"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "สามกิโลเมตร"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "ห้ากิโลเมตร"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "สิบกิโลเมตร"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "ยี่สิบกิโลเมตร"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "สามสิบกิโลเมตร"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "สี่สิบกิโลเมตร"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "ห้าสิบกิโลเมตร"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "หกสิบกิโลเมตร"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "เจ็ดสิบกิโลเมตร"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "แปดสิบกิโลเมตร"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "เก้าสิบกิโลเมตร"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "หนึ่งร้อยกิโลเมตร"
     }
 }

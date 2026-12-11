@@ -316,5 +316,53 @@
     },
     "unknown_camera": {
         "defaultMessage": "स्पीड कैमरा आगे"
+    },
+    "exit_right": {
+        "defaultMessage": "दायीं ओर के निकास से बाहर जाएं।"
+    },
+    "exit_left": {
+        "defaultMessage": "बायीं ओर के निकास से बाहर जाएं।"
+    },
+    "continue_for": {
+        "defaultMessage": "%1$s तक सीधे चलते रहें।"
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "दो किलोमीटर"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "तीन किलोमीटर"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "पाँच किलोमीटर"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "दस किलोमीटर"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "बीस किलोमीटर"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "तीस किलोमीटर"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "चालीस किलोमीटर"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "पचास किलोमीटर"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "साठ किलोमीटर"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "सत्तर किलोमीटर"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "अस्सी किलोमीटर"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "नब्बे किलोमीटर"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "सौ किलोमीटर"
     }
 }

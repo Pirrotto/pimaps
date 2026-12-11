@@ -451,5 +451,53 @@
     },
     "from_over_2_miles": {
         "defaultMessage": "πάνω από δύο μίλια"
+    },
+    "exit_right": {
+        "defaultMessage": "Πάρτε την έξοδο στα δεξιά."
+    },
+    "exit_left": {
+        "defaultMessage": "Πάρτε την έξοδο στα αριστερά."
+    },
+    "continue_for": {
+        "defaultMessage": "Συνεχίστε για %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "δύο χιλιόμετρα"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "τρία χιλιόμετρα"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "πέντε χιλιόμετρα"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "δέκα χιλιόμετρα"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "είκοσι χιλιόμετρα"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "τριάντα χιλιόμετρα"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "σαράντα χιλιόμετρα"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "πενήντα χιλιόμετρα"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "εξήντα χιλιόμετρα"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "εβδομήντα χιλιόμετρα"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "ογδόντα χιλιόμετρα"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "ενενήντα χιλιόμετρα"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "εκατό χιλιόμετρα"
     }
 }

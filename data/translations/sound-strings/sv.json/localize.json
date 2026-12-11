@@ -316,5 +316,53 @@
     },
     "unknown_camera": {
         "defaultMessage": "Fartkamera längre fram"
+    },
+    "exit_right": {
+        "defaultMessage": "Ta avfarten till höger."
+    },
+    "exit_left": {
+        "defaultMessage": "Ta avfarten till vänster."
+    },
+    "continue_for": {
+        "defaultMessage": "Fortsätt i %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "två kilometer"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "tre kilometer"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "fem kilometer"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "tio kilometer"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "tjugo kilometer"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "trettio kilometer"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "fyrtio kilometer"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "femtio kilometer"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "sextio kilometer"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "sjuttio kilometer"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "åttio kilometer"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "nittio kilometer"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "hundra kilometer"
     }
 }

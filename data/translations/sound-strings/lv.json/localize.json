@@ -334,5 +334,53 @@
     },
     "in_over_2_miles": {
         "defaultMessage": "Pēc vairāk nekā divām jūdzēm"
+    },
+    "exit_right": {
+        "defaultMessage": "Nobrauciet pa labi."
+    },
+    "exit_left": {
+        "defaultMessage": "Nobrauciet pa kreisi."
+    },
+    "continue_for": {
+        "defaultMessage": "Turpiniet %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "divus kilometrus"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "trīs kilometrus"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "piecus kilometrus"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "desmit kilometrus"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "divdesmit kilometrus"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "trīsdesmit kilometrus"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "četrdesmit kilometrus"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "piecdesmit kilometrus"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "sešdesmit kilometrus"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "septiņdesmit kilometrus"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "astoņdesmit kilometrus"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "deviņdesmit kilometrus"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "simt kilometrus"
     }
 }

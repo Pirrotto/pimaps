@@ -316,5 +316,53 @@
     },
     "unknown_camera": {
         "defaultMessage": "Fotoboks foran"
+    },
+    "exit_right": {
+        "defaultMessage": "Ta avkjøringen til høyre."
+    },
+    "exit_left": {
+        "defaultMessage": "Ta avkjøringen til venstre."
+    },
+    "continue_for": {
+        "defaultMessage": "Fortsett i %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "to kilometer"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "tre kilometer"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "fem kilometer"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "ti kilometer"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "tjue kilometer"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "tretti kilometer"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "førti kilometer"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "femti kilometer"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "seksti kilometer"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "sytti kilometer"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "åtti kilometer"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "nitti kilometer"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "hundre kilometer"
     }
 }

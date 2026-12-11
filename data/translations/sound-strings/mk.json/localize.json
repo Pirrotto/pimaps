@@ -451,5 +451,53 @@
     },
     "take_the_11_exit_street_verb": {
         "defaultMessage": "NULL"
+    },
+    "exit_right": {
+        "defaultMessage": "Излезете на излезот десно."
+    },
+    "exit_left": {
+        "defaultMessage": "Излезете на излезот лево."
+    },
+    "continue_for": {
+        "defaultMessage": "Продолжете %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "два километри"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "три километри"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "пет километри"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "десет километри"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "дваесет километри"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "триесет километри"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "четириесет километри"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "педесет километри"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "шеесет километри"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "седумдесет километри"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "осумдесет километри"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "деведесет километри"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "сто километри"
     }
 }

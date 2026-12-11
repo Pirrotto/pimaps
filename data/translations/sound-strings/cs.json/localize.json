@@ -451,5 +451,53 @@
     },
     "from_over_2_miles": {
         "defaultMessage": "více než dvě míle"
+    },
+    "exit_right": {
+        "defaultMessage": "Použijte výjezd vpravo."
+    },
+    "exit_left": {
+        "defaultMessage": "Použijte výjezd vlevo."
+    },
+    "continue_for": {
+        "defaultMessage": "Pokračujte %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "dva kilometry"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "tři kilometry"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "pět kilometrů"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "deset kilometrů"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "dvacet kilometrů"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "třicet kilometrů"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "čtyřicet kilometrů"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "padesát kilometrů"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "šedesát kilometrů"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "sedmdesát kilometrů"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "osmdesát kilometrů"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "devadesát kilometrů"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "sto kilometrů"
     }
 }

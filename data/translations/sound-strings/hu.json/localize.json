@@ -451,5 +451,53 @@
     },
     "from_over_2_miles": {
         "defaultMessage": "Több, mint két mérföldre"
+    },
+    "exit_right": {
+        "defaultMessage": "Hajtson ki jobbra."
+    },
+    "exit_left": {
+        "defaultMessage": "Hajtson ki balra."
+    },
+    "continue_for": {
+        "defaultMessage": "Haladjon tovább %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "két kilométert"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "három kilométert"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "öt kilométert"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "tíz kilométert"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "húsz kilométert"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "harminc kilométert"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "negyven kilométert"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "ötven kilométert"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "hatvan kilométert"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "hetven kilométert"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "nyolcvan kilométert"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "kilencven kilométert"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "száz kilométert"
     }
 }

@@ -316,5 +316,53 @@
     },
     "unknown_camera": {
         "defaultMessage": "Diawasi kamera"
+    },
+    "exit_right": {
+        "defaultMessage": "Ambil jalan keluar di kanan."
+    },
+    "exit_left": {
+        "defaultMessage": "Ambil jalan keluar di kiri."
+    },
+    "continue_for": {
+        "defaultMessage": "Lanjutkan sejauh %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "dua kilometer"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "tiga kilometer"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "lima kilometer"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "sepuluh kilometer"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "dua puluh kilometer"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "tiga puluh kilometer"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "empat puluh kilometer"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "lima puluh kilometer"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "enam puluh kilometer"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "tujuh puluh kilometer"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "delapan puluh kilometer"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "sembilan puluh kilometer"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "seratus kilometer"
     }
 }

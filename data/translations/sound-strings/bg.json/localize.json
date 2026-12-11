@@ -316,5 +316,53 @@
     },
     "unknown_camera": {
         "defaultMessage": "Камера отпред"
+    },
+    "exit_right": {
+        "defaultMessage": "Поемете изхода вдясно."
+    },
+    "exit_left": {
+        "defaultMessage": "Поемете изхода вляво."
+    },
+    "continue_for": {
+        "defaultMessage": "Продължете %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "два километра"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "три километра"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "пет километра"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "десет километра"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "двадесет километра"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "тридесет километра"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "четиридесет километра"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "петдесет километра"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "шестдесет километра"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "седемдесет километра"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "осемдесет километра"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "деветдесет километра"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "сто километра"
     }
 }

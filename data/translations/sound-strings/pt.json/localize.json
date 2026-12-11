@@ -451,5 +451,53 @@
     },
     "from_over_2_miles": {
         "defaultMessage": "mais de duas milhas"
+    },
+    "exit_right": {
+        "defaultMessage": "Tome a saída à direita."
+    },
+    "exit_left": {
+        "defaultMessage": "Tome a saída à esquerda."
+    },
+    "continue_for": {
+        "defaultMessage": "Continue durante %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "dois quilómetros"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "três quilómetros"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "cinco quilómetros"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "dez quilómetros"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "vinte quilómetros"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "trinta quilómetros"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "quarenta quilómetros"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "cinquenta quilómetros"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "sessenta quilómetros"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "setenta quilómetros"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "oitenta quilómetros"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "noventa quilómetros"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "cem quilómetros"
     }
 }

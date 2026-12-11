@@ -316,5 +316,53 @@
     },
     "unknown_camera": {
         "defaultMessage": "전방에 카메라"
+    },
+    "exit_right": {
+        "defaultMessage": "오른쪽 출구로 나가십시오."
+    },
+    "exit_left": {
+        "defaultMessage": "왼쪽 출구로 나가십시오."
+    },
+    "continue_for": {
+        "defaultMessage": "%1$s 동안 계속 주행하십시오."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "이 킬로미터"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "삼 킬로미터"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "오 킬로미터"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "십 킬로미터"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "이십 킬로미터"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "삼십 킬로미터"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "사십 킬로미터"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "오십 킬로미터"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "육십 킬로미터"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "칠십 킬로미터"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "팔십 킬로미터"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "구십 킬로미터"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "백 킬로미터"
     }
 }

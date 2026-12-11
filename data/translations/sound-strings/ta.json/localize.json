@@ -319,5 +319,53 @@
     },
     "at_the_end_of_the_road": {
         "defaultMessage": "சாலையின் இறுதியில்,"
+    },
+    "exit_right": {
+        "defaultMessage": "வலதுபுற வெளியேறும் வழியில் செல்லுங்கள்."
+    },
+    "exit_left": {
+        "defaultMessage": "இடதுபுற வெளியேறும் வழியில் செல்லுங்கள்."
+    },
+    "continue_for": {
+        "defaultMessage": "%1$s தொடர்ந்து செல்லுங்கள்."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "இரண்டு கிலோமீட்டர்"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "மூன்று கிலோமீட்டர்"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "ஐந்து கிலோமீட்டர்"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "பத்து கிலோமீட்டர்"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "இருபது கிலோமீட்டர்"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "முப்பது கிலோமீட்டர்"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "நாற்பது கிலோமீட்டர்"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "ஐம்பது கிலோமீட்டர்"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "அறுபது கிலோமீட்டர்"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "எழுபது கிலோமீட்டர்"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "எண்பது கிலோமீட்டர்"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "தொண்ணூறு கிலோமீட்டர்"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "நூறு கிலோமீட்டர்"
     }
 }

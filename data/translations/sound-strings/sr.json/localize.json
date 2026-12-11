@@ -451,5 +451,53 @@
     },
     "from_over_2_miles": {
         "defaultMessage": "више од две миље"
+    },
+    "exit_right": {
+        "defaultMessage": "Искључите се на излазу десно."
+    },
+    "exit_left": {
+        "defaultMessage": "Искључите се на излазу лево."
+    },
+    "continue_for": {
+        "defaultMessage": "Наставите %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "два километра"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "три километра"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "пет километара"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "десет километара"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "двадесет километара"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "тридесет километара"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "четрдесет километара"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "педесет километара"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "шездесет километара"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "седамдесет километара"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "осамдесет километара"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "деведесет километара"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "сто километара"
     }
 }

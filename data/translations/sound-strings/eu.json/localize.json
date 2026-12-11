@@ -451,5 +451,53 @@
     },
     "from_over_2_miles": {
         "defaultMessage": "bi milia baino gehiago"
+    },
+    "exit_right": {
+        "defaultMessage": "Hartu eskuineko irteera."
+    },
+    "exit_left": {
+        "defaultMessage": "Hartu ezkerreko irteera."
+    },
+    "continue_for": {
+        "defaultMessage": "Jarraitu %1$sz."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "bi kilometro"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "hiru kilometro"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "bost kilometro"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "hamar kilometro"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "hogei kilometro"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "hogeita hamar kilometro"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "berrogei kilometro"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "berrogeita hamar kilometro"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "hirurogei kilometro"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "hirurogeita hamar kilometro"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "laurogei kilometro"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "laurogeita hamar kilometro"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "ehun kilometro"
     }
 }

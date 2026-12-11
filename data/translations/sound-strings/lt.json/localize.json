@@ -316,5 +316,53 @@
     },
     "unknown_camera": {
         "defaultMessage": "Greičio matuoklis priekyje"
+    },
+    "exit_right": {
+        "defaultMessage": "Išsukite į nuovažą dešinėje."
+    },
+    "exit_left": {
+        "defaultMessage": "Išsukite į nuovažą kairėje."
+    },
+    "continue_for": {
+        "defaultMessage": "Važiuokite %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "du kilometrus"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "tris kilometrus"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "penkis kilometrus"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "dešimt kilometrų"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "dvidešimt kilometrų"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "trisdešimt kilometrų"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "keturiasdešimt kilometrų"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "penkiasdešimt kilometrų"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "šešiasdešimt kilometrų"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "septyniasdešimt kilometrų"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "aštuoniasdešimt kilometrų"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "devyniasdešimt kilometrų"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "šimtą kilometrų"
     }
 }

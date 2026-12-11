@@ -439,5 +439,53 @@
     },
     "from_over_2_miles": {
         "defaultMessage": "més de dos milles"
+    },
+    "exit_right": {
+        "defaultMessage": "Agafeu la sortida de la dreta."
+    },
+    "exit_left": {
+        "defaultMessage": "Agafeu la sortida de l'esquerra."
+    },
+    "continue_for": {
+        "defaultMessage": "Continueu durant %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "dos quilòmetres"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "tres quilòmetres"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "cinc quilòmetres"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "deu quilòmetres"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "vint quilòmetres"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "trenta quilòmetres"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "quaranta quilòmetres"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "cinquanta quilòmetres"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "seixanta quilòmetres"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "setanta quilòmetres"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "vuitanta quilòmetres"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "noranta quilòmetres"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "cent quilòmetres"
     }
 }

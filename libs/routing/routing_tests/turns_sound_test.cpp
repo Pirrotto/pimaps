@@ -3,6 +3,12 @@
 #include "routing/turns_notification_manager.hpp"
 #include "routing/turns_sound_settings.hpp"
 
+#include "platform/platform.hpp"
+
+#include "base/string_utils.hpp"
+
+#include <algorithm>
+#include <filesystem>
 #include <vector>
 
 namespace turns_sound_test
@@ -1241,5 +1247,42 @@ UNIT_TEST(PiMapsForkIsSaid)
   // A way at 60 degrees is a turn-off, not a fork; angles wrap around 180.
   TEST(!IsCompetingWay(HighwayClass::Primary, 0.0, HighwayClass::Primary, false, 60.0), ());
   TEST(IsCompetingWay(HighwayClass::Primary, 175.0, HighwayClass::Primary, false, -170.0), ());
+}
+
+// PiMaps: every voice language has the new phrases (exit side, "Continue for X km" and its distances).
+UNIT_TEST(PiMapsNewPhrasesInEveryLanguage)
+{
+  std::vector<std::string> const distances = {"2", "3", "5", "10", "20", "30", "40", "50", "60", "70", "80", "90",
+                                               "100"};
+  // The distances "Continue for X km" can say.
+  for (double m : {2100.0, 3400.0, 6000.0, 8000.0, 26000.0, 54000.0, 400000.0})
+  {
+    auto const km = strings::to_string(routing::turns::sound::RoundContinueForKm(m));
+    TEST(std::find(distances.begin(), distances.end(), km) != distances.end(), (km));
+  }
+
+  size_t languages = 0;
+  std::string const dir = GetPlatform().ResourcesDir() + "sound-strings";
+  for (auto const & entry : std::filesystem::directory_iterator(dir))
+  {
+    std::string name = entry.path().filename().string();
+    if (name.size() < 6 || name.substr(name.size() - 5) != ".json")
+      continue;
+    std::string const locale = name.substr(0, name.size() - 5);
+    std::string json;
+    TEST(GetJsonBuffer(platform::TextSource::TtsSound, locale, json), (locale));
+    auto const text = platform::ForTestingGetTextByIdFactory(json, locale);
+    TEST(text, (locale));
+    // Partial locales (a few regional overrides) are not voice languages of their own.
+    if ((*text)("make_a_right_turn").empty())
+      continue;
+    ++languages;
+    TEST(!(*text)("exit_right").empty(), (locale));
+    TEST(!(*text)("exit_left").empty(), (locale));
+    TEST_NOT_EQUAL((*text)("continue_for").find("%1$s"), std::string::npos, (locale));
+    for (auto const & km : distances)
+      TEST(!(*text)("dist_" + km + "_kilometers").empty(), (locale, km));
+  }
+  TEST_GREATER(languages, 40, ());
 }
 }  // namespace turns_sound_test

@@ -376,5 +376,53 @@
     },
     "at_the_end_of_the_road": {
         "defaultMessage": "ở cuối đường,"
+    },
+    "exit_right": {
+        "defaultMessage": "Đi theo lối ra bên phải."
+    },
+    "exit_left": {
+        "defaultMessage": "Đi theo lối ra bên trái."
+    },
+    "continue_for": {
+        "defaultMessage": "Tiếp tục đi %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "hai kilômét"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "ba kilômét"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "năm kilômét"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "mười kilômét"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "hai mươi kilômét"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "ba mươi kilômét"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "bốn mươi kilômét"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "năm mươi kilômét"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "sáu mươi kilômét"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "bảy mươi kilômét"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "tám mươi kilômét"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "chín mươi kilômét"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "một trăm kilômét"
     }
 }

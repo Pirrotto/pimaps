@@ -319,5 +319,53 @@
     },
     "at_the_end_of_the_road": {
         "defaultMessage": "Na kraju ceste,"
+    },
+    "exit_right": {
+        "defaultMessage": "Izađite na izlazu desno."
+    },
+    "exit_left": {
+        "defaultMessage": "Izađite na izlazu lijevo."
+    },
+    "continue_for": {
+        "defaultMessage": "Nastavite %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "dva kilometra"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "tri kilometra"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "pet kilometara"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "deset kilometara"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "dvadeset kilometara"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "trideset kilometara"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "četrdeset kilometara"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "pedeset kilometara"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "šezdeset kilometara"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "sedamdeset kilometara"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "osamdeset kilometara"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "devedeset kilometara"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "sto kilometara"
     }
 }

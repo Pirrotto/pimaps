@@ -451,5 +451,53 @@
     },
     "from_over_2_miles": {
         "defaultMessage": "mere end to mil"
+    },
+    "exit_right": {
+        "defaultMessage": "Tag afkørslen til højre."
+    },
+    "exit_left": {
+        "defaultMessage": "Tag afkørslen til venstre."
+    },
+    "continue_for": {
+        "defaultMessage": "Fortsæt i %1$s."
+    },
+    "dist_2_kilometers": {
+        "defaultMessage": "to kilometer"
+    },
+    "dist_3_kilometers": {
+        "defaultMessage": "tre kilometer"
+    },
+    "dist_5_kilometers": {
+        "defaultMessage": "fem kilometer"
+    },
+    "dist_10_kilometers": {
+        "defaultMessage": "ti kilometer"
+    },
+    "dist_20_kilometers": {
+        "defaultMessage": "tyve kilometer"
+    },
+    "dist_30_kilometers": {
+        "defaultMessage": "tredive kilometer"
+    },
+    "dist_40_kilometers": {
+        "defaultMessage": "fyrre kilometer"
+    },
+    "dist_50_kilometers": {
+        "defaultMessage": "halvtreds kilometer"
+    },
+    "dist_60_kilometers": {
+        "defaultMessage": "tres kilometer"
+    },
+    "dist_70_kilometers": {
+        "defaultMessage": "halvfjerds kilometer"
+    },
+    "dist_80_kilometers": {
+        "defaultMessage": "firs kilometer"
+    },
+    "dist_90_kilometers": {
+        "defaultMessage": "halvfems kilometer"
+    },
+    "dist_100_kilometers": {
+        "defaultMessage": "hundrede kilometer"
     }
 }
