@@ -245,6 +245,9 @@ std::string NotificationManager::GenerateFollowingTurnSound(std::vector<TurnItem
   // PiMaps: one phrase with "then" only for maneuvers closer than kThenMaxGapM.
   if (distBetweenTurnsMeters > (m_piMapsVoice ? kThenMaxGapM : kSecondTurnThresholdDistM))
     return {};
+  // PiMaps (dev-44: "Keep right. Then keep right."): "then" only before a real maneuver.
+  if (m_piMapsVoice && !IsRealManeuver(followingTurn.m_turnItem))
+    return {};
 
   if (distBetweenTurnsMeters < kDistanceNotifyThresholdM)
   {
@@ -304,6 +307,16 @@ void NotificationManager::GenerateTurnNotifications(std::vector<TurnItemDist> co
   }
   if (turns.empty())
     return;
+  if (m_piMapsVoice)
+  {
+    size_t const dropped = DropFillersBeforeDueManeuver(turns);
+    if (dropped > 0 && m_lastDropLoggedIndex != turns.front().m_turnItem.m_index)
+    {
+      m_lastDropLoggedIndex = turns.front().m_turnItem.m_index;
+      LOG(LDEBUG, ("Voice:", dropped, "filler turns before", DebugPrint(turns.front().m_turnItem.m_turn), "idx",
+                   turns.front().m_turnItem.m_index, "not said, it is due"));
+    }
+  }
   // The phrases below are about this turn (the "Voice:" log line).
   m_voicedTurn = turns.front();
   m_hasVoicedTurn = true;
@@ -318,7 +331,8 @@ void NotificationManager::GenerateTurnNotifications(std::vector<TurnItemDist> co
                            turns.front().m_turnItem.m_turn)
               .front(),
           m_speedMetersPerSecond) &&
-      m_settings.GetLengthUnits() == measurement_utils::Units::Metric)
+      m_settings.GetLengthUnits() == measurement_utils::Units::Metric &&
+      (m_lastPhraseAtSec < 0.0 || NowSec() - m_lastPhraseAtSec >= kPhraseMinGapSec))
   {
     m_nextTurnIndex = turns.front().m_turnItem.m_index;
     m_nextTurnNotificationProgress = PronouncedNotification::Nothing;
@@ -327,6 +341,7 @@ void NotificationManager::GenerateTurnNotifications(std::vector<TurnItemDist> co
     if (!text.empty())
     {
       turnNotifications.emplace_back(std::move(text));
+      m_lastPhraseAtSec = NowSec();
       return;
     }
   }
@@ -373,6 +388,8 @@ void NotificationManager::GenerateTurnNotifications(std::vector<TurnItemDist> co
         m_turnNotificationWithThen = true;
       }
     }
+    if (m_piMapsVoice && !turnNotifications.empty())
+      m_lastPhraseAtSec = NowSec();
     return;
   }
 
@@ -409,6 +426,8 @@ void NotificationManager::GenerateTurnNotifications(std::vector<TurnItemDist> co
 
       turnNotifications.emplace_back(std::move(followingNotification));
       m_turnNotificationWithThen = true;
+      if (m_piMapsVoice)
+        m_lastPhraseAtSec = NowSec();
       return;
     }
 
@@ -443,11 +462,28 @@ void NotificationManager::GenerateTurnNotifications(std::vector<TurnItemDist> co
     return;
   turnNotifications.emplace_back(std::move(firstNotification));
 
+  // PiMaps: at an exit, the real maneuver less than 1 km after it ("then in 600 m turn left"). Its own notice and
+  // its phrase at the turn still come.
+  if (m_piMapsVoice && m_nextTurnNotificationProgress == PronouncedNotification::Second)
+  {
+    std::string afterExit = GenerateAfterExitSound(turns);
+    if (!afterExit.empty())
+    {
+      turnNotifications.back() += " " + afterExit;
+      ApplyPhraseGap(firstTurn, turnNotifications);
+      return;
+    }
+  }
+
   // Generating notifications like "Then turn left" if necessary.
   std::string secondNotification =
       GenerateFollowingTurnSound(turns, 1 /* followingIdx */, RouteSegment::RoadNameInfo{}, true /* useThenPrefix */);
   if (secondNotification.empty())
+  {
+    if (m_piMapsVoice)
+      ApplyPhraseGap(firstTurn, turnNotifications);
     return;
+  }
 
   // Concatenate to avoid a TTS pause between the two instructions.
   turnNotifications.back() += " " + secondNotification;
@@ -455,7 +491,79 @@ void NotificationManager::GenerateTurnNotifications(std::vector<TurnItemDist> co
   // Turn notification with word "Then" (about the second turn) will be pronounced.
   // When this second turn become the first one the first notification about the turn
   // shall be skipped.
-  m_turnNotificationWithThen = true;
+  // PiMaps: not after a filler phrase, which may itself be skipped: the real maneuver keeps its notice.
+  if (!m_piMapsVoice || IsRealManeuver(firstTurn.m_turnItem))
+    m_turnNotificationWithThen = true;
+  if (m_piMapsVoice)
+    ApplyPhraseGap(firstTurn, turnNotifications);
+}
+
+size_t NotificationManager::DropFillersBeforeDueManeuver(std::vector<TurnItemDist> & turns) const
+{
+  if (turns.empty() || IsRealManeuver(turns.front().m_turnItem))
+    return 0;
+  size_t real = 0;
+  while (real < turns.size() && !IsRealManeuver(turns[real].m_turnItem))
+  {
+    // A real fork ahead is said; it is not dropped for a maneuver further on.
+    if (turns[real].m_turnItem.m_competingWay)
+      return 0;
+    ++real;
+  }
+  if (real == turns.size())
+    return 0;
+  auto const & due = turns[real];
+  double const firstNoticeM =
+      GetVoiceNoticesM(GetVoiceRoadType(due.m_turnItem.m_fromMainRoad, m_speedMetersPerSecond), due.m_turnItem.m_turn)
+          .front();
+  double const atTurnM = m_settings.ComputeDistToPronounceDistM(m_speedMetersPerSecond, false /* pedestrian */);
+  if (due.m_distMeters > std::max(firstNoticeM + m_speedMetersPerSecond * kVoiceLeadSeconds, double(atTurnM)))
+    return 0;
+  turns.erase(turns.begin(), turns.begin() + real);
+  return real;
+}
+
+std::string NotificationManager::GenerateAfterExitSound(std::vector<TurnItemDist> const & turns) const
+{
+  auto const & exit = turns.front();
+  if (exit.m_turnItem.m_turn != CarDirection::ExitHighwayToRight &&
+      exit.m_turnItem.m_turn != CarDirection::ExitHighwayToLeft)
+    return {};
+  for (size_t i = 1; i < turns.size(); ++i)
+  {
+    double const gapM = turns[i].m_distMeters - exit.m_distMeters;
+    if (gapM > kAfterExitMaxGapM)
+      return {};
+    if (!IsRealManeuver(turns[i].m_turnItem))
+      continue;
+    // A roundabout is said by its exit, like the "then" after other turns.
+    if (turns[i].m_turnItem.m_turn == CarDirection::EnterRoundAbout && i + 1 < turns.size() &&
+        IsClassicEntranceToRoundabout(turns[i], turns[i + 1]))
+      return {};
+    uint32_t units = 0;
+    if (gapM >= kDistanceNotifyThresholdM)
+      units = m_settings.RoundByPresetSoundedDistancesUnits(
+          static_cast<uint32_t>(m_settings.ConvertMetersToUnits(gapM)));
+    return GenerateTurnText(units, turns[i].m_turnItem.m_exitNum, true /* useThenInsteadOfDistance */,
+                            turns[i].m_turnItem, RouteSegment::RoadNameInfo{});
+  }
+  return {};
+}
+
+void NotificationManager::ApplyPhraseGap(TurnItemDist const & turn, std::vector<std::string> & turnNotifications)
+{
+  if (turnNotifications.empty())
+    return;
+  double const now = NowSec();
+  bool const priority = IsRealManeuver(turn.m_turnItem) || turn.m_turnItem.m_competingWay;
+  if (!priority && m_lastPhraseAtSec >= 0.0 && now - m_lastPhraseAtSec < kPhraseMinGapSec)
+  {
+    LOG(LDEBUG, ("Voice: skipped,", std::lround(now - m_lastPhraseAtSec), "s after the last phrase |",
+                 DebugPrint(turn.m_turnItem.m_turn), "idx", turn.m_turnItem.m_index));
+    turnNotifications.clear();
+    return;
+  }
+  m_lastPhraseAtSec = now;
 }
 
 std::string NotificationManager::GenerateFirstTurnSound(TurnItem const & turn, double distanceToTurnMeters,
@@ -554,6 +662,14 @@ std::string NotificationManager::GenerateScheduledTurnSound(TurnItem const & tur
   }
 
   auto const & notices = GetVoiceNoticesM(m_turnRoadType, turn.m_turn);
+  // PiMaps (dev-44): a slight turn between ramps gets only the phrase at the turn.
+  if (turn.m_betweenRamps && !turn.m_competingWay && IsGoStraightOrSlightTurn(turn.m_turn))
+  {
+    m_noticesSaid = notices.size();
+    if (m_nextTurnNotificationProgress == PronouncedNotification::Nothing)
+      m_nextTurnNotificationProgress = PronouncedNotification::First;
+    return {};
+  }
   if (m_turnNotificationWithThen)
   {
     // Already said with "then" after the turn before: only the phrase at the turn is left.
@@ -575,8 +691,9 @@ std::string NotificationManager::GenerateScheduledTurnSound(TurnItem const & tur
   m_noticesSaid = reached + 1;
   if (m_nextTurnNotificationProgress == PronouncedNotification::Nothing)
     m_nextTurnNotificationProgress = PronouncedNotification::First;
-  // Right before the phrase at the turn a notice would only repeat it.
-  if (distanceToTurnMeters < atTurnM + 2.0 * leadM + 50.0)
+  // Right before the phrase at the turn a notice would only repeat it. dev-44: with "atTurnM + 2 leads + 50 m" a city
+  // notice (200 m) could never be said at 49 km/h; one lead and 30 m leaves it room.
+  if (distanceToTurnMeters < atTurnM + leadM + 30.0)
     return {};
 
   // Not right after another notice of the same maneuver: the next one only 20 s and 300 m later.
@@ -646,6 +763,7 @@ void NotificationManager::Reset()
   m_lastSilentLoggedIndex = 0;
   m_noticesSaid = 0;
   m_lastNoticeAtSec = -1.0;
+  m_lastPhraseAtSec = -1.0;
   m_nextTurnNotificationProgress = PronouncedNotification::Nothing;
   m_nextTurnIndex = 0;
   m_turnNotificationWithThen = false;

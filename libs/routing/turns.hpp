@@ -125,6 +125,8 @@ enum class VoiceSilence : uint8_t
   SameRoad,         /**< Straight or slight on the same road (same name or ref), not to a smaller road. */
   MainCarriageway,  /**< On the main carriageway of a motorway/trunk past a ramp. */
   Repeat,           /**< The same phrase on the same road less than 2 km after the last one. */
+  Junction,         /**< Straight onto a ramp or a road with no name and no ref, no other road competing. */
+  KeepSideRepeat,   /**< Slight between ramps, the same "keep" side said less than 300 m before. */
 };
 
 std::string DebugPrint(VoiceSilence s);
@@ -184,6 +186,8 @@ struct TurnItem
   bool m_fromMainRoad = false;
   /// PiMaps: a slight exit from a road that is not a motorway or trunk: the voice says "keep right/left".
   bool m_voiceKeepSide = false;
+  /// PiMaps: a slight turn from a ramp (or a road with no name and no ref) to another: only the phrase at the turn.
+  bool m_betweenRamps = false;
 };
 
 std::string DebugPrint(TurnItem const & turnItem);

@@ -37,6 +37,36 @@ struct VoiceRoad
 VoiceSilence StraightVoiceSilence(VoiceRoad const & in, VoiceRoad const & out, bool otherWaysAllLinks,
                                   bool competingWay = false);
 
+/// PiMaps (dev-44, 12.12: 11 phrases in 53 s on the ramps of a motorway exit): going straight onto a ramp or onto a
+/// road with neither name nor ref is not said, unless another road competes at the junction.
+bool IsJunctionStraightSilent(CarDirection dir, VoiceRoad const & out, bool competingWay);
+/// PiMaps: a ramp, or a road with neither name nor ref (as the ramps of a junction often are).
+bool IsRampLike(VoiceRoad const & road);
+
+/// PiMaps: a maneuver that is never muted or skipped and may follow "then": turns, sharp turns, U-turns,
+/// roundabouts, exits (not said as "keep right/left") and the destination. Straight and slight turns are fillers.
+bool IsRealManeuver(TurnItem const & turn);
+
+/// PiMaps: a slight turn between ramps is not said when a "keep" phrase of the same side came less than this before.
+double constexpr kKeepSideMinGapM = 300.0;
+/// PiMaps: a turn on the route for KeepSidePhrasesToMute: |m_side| +1 "keep right", -1 "keep left", 0 other.
+struct KeepSideTurn
+{
+  int m_side = 0;
+  bool m_betweenRamps = false;
+  bool m_silent = false;
+  double m_fromStartM = 0.0;
+};
+/// PiMaps: the indices of the slight turns between ramps whose "keep" phrase repeats the same side said less than
+/// kKeepSideMinGapM before (only phrases that are said count).
+std::vector<size_t> KeepSidePhrasesToMute(std::vector<KeepSideTurn> const & turns);
+
+/// PiMaps: at least this long between two phrases; a filler phrase (straight, slight, "continue for") that would come
+/// sooner is skipped. Real maneuvers (IsRealManeuver) are never skipped.
+double constexpr kPhraseMinGapSec = 8.0;
+/// PiMaps: after an exit, the next real maneuver closer than this is said with the exit ("then in 600 m turn left").
+double constexpr kAfterExitMaxGapM = 1000.0;
+
 /// PiMaps: a way at a junction (not the route's) that makes it a real fork: not a ramp, of the class of the road the
 /// route takes or more important, less than kCompetingWayMaxAngleDeg from the route's direction. dev-42: the A1
 /// splitting, the route keeping right on the A1 and the A3 to the left a few degrees away was not said.

@@ -54,11 +54,13 @@ turns::sound::VoiceRoad VoiceRoadOf(LoadedPathSegment const & seg)
 }
 
 // PiMaps: whether a straight or slight turn is said (see turns::sound::StraightVoiceSilence).
+// |betweenRamps|: a slight turn from a ramp-like road to another (only the phrase at the turn is said).
 turns::VoiceSilence StraightVoiceSilenceAt(IRoutingResult const & result, size_t outgoingSegmentIndex,
                                           NumMwmIds const & numMwmIds, RoutingSettings const & vehicleSettings,
-                                          bool & competingWay)
+                                          turns::CarDirection dir, bool & competingWay, bool & betweenRamps)
 {
   competingWay = false;
+  betweenRamps = false;
   TurnInfo turnInfo;
   if (!GetTurnInfo(result, outgoingSegmentIndex, vehicleSettings, turnInfo))
     return turns::VoiceSilence::None;
@@ -87,8 +89,15 @@ turns::VoiceSilence StraightVoiceSilenceAt(IRoutingResult const & result, size_t
                    turns::sound::IsCompetingWay(turnInfo.m_outgoing->m_highwayClass, routeAngle,
                                                 candidate.m_highwayClass, candidate.m_isLink, candidate.m_angle);
   }
-  return turns::sound::StraightVoiceSilence(VoiceRoadOf(*turnInfo.m_ingoing), VoiceRoadOf(*turnInfo.m_outgoing),
-                                            otherWays && otherWaysAllLinks, competingWay);
+  auto const in = VoiceRoadOf(*turnInfo.m_ingoing);
+  auto const out = VoiceRoadOf(*turnInfo.m_outgoing);
+  betweenRamps =
+      dir != turns::CarDirection::GoStraight && turns::sound::IsRampLike(in) && turns::sound::IsRampLike(out);
+  auto const silence = turns::sound::StraightVoiceSilence(in, out, otherWays && otherWaysAllLinks, competingWay);
+  // PiMaps (dev-44): straight onto a ramp or an unnamed road at a junction is not said.
+  if (silence == turns::VoiceSilence::None && turns::sound::IsJunctionStraightSilent(dir, out, competingWay))
+    return turns::VoiceSilence::Junction;
+  return silence;
 }
 }  // namespace
 
@@ -166,6 +175,37 @@ void FixupCarTurns(vector<RouteSegment> & routeSegments)
   }
   turns::lanes::SelectRecommendedLanes(routeSegments);
   SilenceRepeatedStraightPhrases(routeSegments);
+  SilenceCloseKeepSidePhrases(routeSegments);
+}
+
+void SilenceCloseKeepSidePhrases(vector<RouteSegment> & routeSegments)
+{
+  // PiMaps (dev-44): between ramps, "keep right" is not said again less than 300 m after "keep right".
+  vector<turns::sound::KeepSideTurn> keep;
+  vector<size_t> segmentOf;
+  double fromStartM = 0.0;
+  for (size_t idx = 0; idx < routeSegments.size(); ++idx)
+  {
+    if (idx > 0)
+      fromStartM += mercator::DistanceOnEarth(routeSegments[idx - 1].GetJunction().GetPoint(),
+                                              routeSegments[idx].GetJunction().GetPoint());
+    auto const & t = routeSegments[idx].GetTurn();
+    if (t.IsTurnNone())
+      continue;
+    turns::sound::KeepSideTurn k;
+    if (t.m_turn == CarDirection::TurnSlightRight || (t.m_voiceKeepSide && t.m_turn == CarDirection::ExitHighwayToRight))
+      k.m_side = 1;
+    else if (t.m_turn == CarDirection::TurnSlightLeft ||
+             (t.m_voiceKeepSide && t.m_turn == CarDirection::ExitHighwayToLeft))
+      k.m_side = -1;
+    k.m_betweenRamps = t.m_betweenRamps && !t.m_competingWay;
+    k.m_silent = t.m_voiceSilence != turns::VoiceSilence::None;
+    k.m_fromStartM = fromStartM;
+    keep.push_back(k);
+    segmentOf.push_back(idx);
+  }
+  for (size_t i : turns::sound::KeepSidePhrasesToMute(keep))
+    routeSegments[segmentOf[i]].SetVoiceSilence(turns::VoiceSilence::KeepSideRepeat);
 }
 
 void SilenceRepeatedStraightPhrases(vector<RouteSegment> & routeSegments)
@@ -240,7 +280,8 @@ size_t CarDirectionsEngine::GetTurnDirection(IRoutingResult const & result, size
   // PiMaps: a straight or slight turn on the same road is shown but not said.
   if (turns::IsGoStraightOrSlightTurn(turnItem.m_turn))
     turnItem.m_voiceSilence = StraightVoiceSilenceAt(result, outgoingSegmentIndex, numMwmIds, vehicleSettings,
-                                                     turnItem.m_competingWay);
+                                                     turnItem.m_turn, turnItem.m_competingWay,
+                                                     turnItem.m_betweenRamps);
 
   // Lane information.
   if (turnItem.m_turn != CarDirection::None)
@@ -249,8 +290,11 @@ size_t CarDirectionsEngine::GetTurnDirection(IRoutingResult const & result, size
     auto const & ingoingSegment = loadedSegments[outgoingSegmentIndex - 1];
     turnItem.m_lanes = ingoingSegment.m_lanes;
     // PiMaps: on a motorway or trunk the voice gives its notices earlier.
-    turnItem.m_fromMainRoad = ingoingSegment.m_highwayClass == ftypes::HighwayClass::Motorway ||
-                              ingoingSegment.m_highwayClass == ftypes::HighwayClass::Trunk;
+    // Not on a ramp (motorway_link has the motorway class): a turn at the end of a ramp gets the notices of its
+    // speed (dev-44: the left turn after the exit was due at ~200 m).
+    turnItem.m_fromMainRoad = !ingoingSegment.m_isLink &&
+                              (ingoingSegment.m_highwayClass == ftypes::HighwayClass::Motorway ||
+                               ingoingSegment.m_highwayClass == ftypes::HighwayClass::Trunk);
   }
 
   return skipTurnSegments;

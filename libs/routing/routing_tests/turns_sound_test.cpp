@@ -1072,10 +1072,12 @@ UNIT_TEST(PiMapsContinueFor)
   vector<TurnItemDist> turns = {{{5 /* idx */, CarDirection::TurnRight}, 99.},
                                 {{9 /* idx */, CarDirection::TurnLeft}, 5300.}};
   // Already at the turn: only the phrase at the turn.
+  notificationManager.SetNowForTesting(1000.0);
   notificationManager.GenerateTurnNotifications(turns, turnNotifications);
   TEST_EQUAL(turnNotifications, vector<string>{"Make a right turn."}, ());
 
-  // The right turn is passed: the left one is 5.2 km away.
+  // The right turn is passed (10 s later): the left one is 5.2 km away.
+  notificationManager.SetNowForTesting(1010.0);
   turns = {{{9 /* idx */, CarDirection::TurnLeft}, 5200.}};
   notificationManager.GenerateTurnNotifications(turns, turnNotifications);
   TEST_EQUAL(turnNotifications, vector<string>{"Continue for 5 kilometers."}, ());
@@ -1163,11 +1165,13 @@ UNIT_TEST(PiMapsExitWithSide)
   exit.m_fromMainRoad = true;
   vector<TurnItemDist> turns = {{exit, 100.}};
   vector<string> said;
+  manager.SetNowForTesting(1000.0);
   manager.GenerateTurnNotifications(turns, said);
   TEST_EQUAL(said, vector<string>{"Prendi l'uscita a destra."}, ());
 
   routing::turns::TurnItem keep(9 /* idx */, CarDirection::ExitHighwayToRight);
   keep.m_voiceKeepSide = true;
+  manager.SetNowForTesting(1030.0);
   turns = {{keep, 100.}};
   manager.GenerateTurnNotifications(turns, said);
   TEST_EQUAL(said, vector<string>{"Tieni la destra."}, ());
@@ -1193,8 +1197,11 @@ UNIT_TEST(PiMapsItalianPhrases)
   manager.SetLocaleWithJsonForTesting(itJson, "it");
   manager.EnablePiMapsVoiceForTesting();
 
-  auto const sayAt = [&manager](uint32_t idx, CarDirection dir, double distM)
+  double now = 1000.0;
+  auto const sayAt = [&manager, &now](uint32_t idx, CarDirection dir, double distM)
   {
+    now += 20.0;  // the phrases are far apart (kPhraseMinGapSec)
+    manager.SetNowForTesting(now);
     vector<TurnItemDist> turns = {{{idx, dir}, distM}};
     vector<string> said;
     manager.GenerateTurnNotifications(turns, said);
@@ -1358,5 +1365,246 @@ UNIT_TEST(PiMapsVoicedTurnIsTheSaidOne)
   TEST_EQUAL(voiced->m_turnItem.m_turn, CarDirection::TurnRight, ());
   TEST_EQUAL(voiced->m_turnItem.m_index, 98, ());
   TEST_ALMOST_EQUAL_ABS(voiced->m_distMeters, 699., 1e-6, ());
+}
+
+// PiMaps (dev-44, 12.12): the voice on the ramps of a motorway exit. A route of turns at fixed positions, driven at
+// |speedAt(position)| m/s, one call per second; what is said, with the position and the time.
+namespace
+{
+struct RouteTurn
+{
+  routing::turns::TurnItem m_turn;
+  double m_atM;
+};
+struct SaidPhrase
+{
+  string m_text;
+  double m_posM;
+  double m_timeSec;
+};
+template <typename SpeedAt>
+vector<SaidPhrase> DriveRoute(NotificationManager & manager, vector<RouteTurn> const & route, double toM,
+                              SpeedAt const & speedAt)
+{
+  vector<SaidPhrase> said;
+  double t = 1000.0;
+  for (double pos = 0.0; pos < toM; t += 1.0)
+  {
+    double const speed = speedAt(pos);
+    manager.SetSpeedMetersPerSecond(speed);
+    manager.SetNowForTesting(t);
+    vector<TurnItemDist> turns;
+    for (auto const & r : route)
+      if (r.m_atM > pos)
+        turns.emplace_back(r.m_turn, r.m_atM - pos);
+    if (turns.empty())
+      break;
+    vector<string> out;
+    manager.GenerateTurnNotifications(turns, out);
+    for (auto const & o : out)
+      said.push_back({o, pos, t});
+    pos += speed;
+  }
+  return said;
+}
+
+NotificationManager ItalianPiMapsVoice()
+{
+  string itJson;
+  TEST(GetJsonBuffer(platform::TextSource::TtsSound, "it", itJson), ());
+  // The app's settings (see NotificationManager::NotificationManager).
+  auto manager = NotificationManager::CreateNotificationManagerForTesting(
+      8 /* startBeforeSeconds */, 35 /* minStartBeforeMeters */, 150 /* maxStartBeforeMeters */,
+      170 /* minDistToSayNotificationMeters */, measurement_utils::Units::Metric, itJson,
+      30 /* notificationTimeSecond */, 13.6 /* speedMeterPerSecond */);
+  manager.SetLocaleWithJsonForTesting(itJson, "it");
+  manager.EnablePiMapsVoiceForTesting();
+  return manager;
+}
+
+bool IsFiller(string const & text)
+{
+  return text.rfind("Prosegui", 0) == 0 || text.rfind("Tieni la", 0) == 0;
+}
+
+// The ramps of idx 412-451: 6 straights and 4 slight turns without names, then the left turn, at 49 km/h.
+vector<RouteTurn> ExitRamps(bool withRouteSilences)
+{
+  using routing::turns::TurnItem;
+  using routing::turns::VoiceSilence;
+  auto straight = [](uint32_t idx) { return TurnItem(idx, CarDirection::GoStraight); };
+  auto slight = [](uint32_t idx, CarDirection dir)
+  {
+    TurnItem t(idx, dir);
+    t.m_betweenRamps = true;
+    return t;
+  };
+  vector<RouteTurn> route = {{straight(412), 100.},
+                             {slight(415, CarDirection::TurnSlightRight), 180.},
+                             {straight(420), 260.},
+                             {slight(425, CarDirection::TurnSlightRight), 330.},
+                             {straight(430), 420.},
+                             {slight(433, CarDirection::TurnSlightLeft), 500.},
+                             {straight(438), 560.},
+                             {slight(441, CarDirection::TurnSlightLeft), 640.},
+                             {straight(445), 700.},
+                             {straight(448), 760.},
+                             {TurnItem(451, CarDirection::TurnLeft), 860.}};
+  if (!withRouteSilences)
+    return route;
+  // What the route builder does: the straights onto unnamed ramps are not said, nor a "keep" side said again
+  // less than 300 m later.
+  routing::turns::sound::VoiceRoad const ramp{"", "", ftypes::HighwayClass::Motorway, true};
+  vector<routing::turns::sound::KeepSideTurn> keep;
+  for (auto & r : route)
+  {
+    if (routing::turns::sound::IsJunctionStraightSilent(r.m_turn.m_turn, ramp, false /* competingWay */))
+      r.m_turn.m_voiceSilence = VoiceSilence::Junction;
+    routing::turns::sound::KeepSideTurn k;
+    k.m_side = r.m_turn.m_turn == CarDirection::TurnSlightRight  ? 1
+               : r.m_turn.m_turn == CarDirection::TurnSlightLeft ? -1
+                                                                 : 0;
+    k.m_betweenRamps = r.m_turn.m_betweenRamps;
+    k.m_silent = r.m_turn.m_voiceSilence != VoiceSilence::None;
+    k.m_fromStartM = r.m_atM;
+    keep.push_back(k);
+  }
+  for (size_t i : routing::turns::sound::KeepSidePhrasesToMute(keep))
+    route[i].m_turn.m_voiceSilence = VoiceSilence::KeepSideRepeat;
+  return route;
+}
+
+// The left turn at 860 m: its notice (~200 m) and its phrase at the turn, said in time.
+void CheckLeftTurnInTime(vector<SaidPhrase> const & said)
+{
+  int notices = 0;
+  int atTurn = 0;
+  for (auto const & p : said)
+  {
+    double const toTurnM = 860.0 - p.m_posM;
+    if (p.m_text.rfind("Tra ", 0) == 0 && p.m_text.find("gira a sinistra") != string::npos)
+    {
+      ++notices;
+      TEST(toTurnM >= 150.0 && toTurnM <= 260.0, (p.m_text, toTurnM));
+    }
+    if (p.m_text == "Gira a sinistra.")
+    {
+      ++atTurn;
+      TEST(toTurnM >= 60.0 && toTurnM <= 115.0, (p.m_text, toTurnM));
+    }
+    TEST(p.m_text.find("Poi prosegui") == string::npos && p.m_text.find("Poi tieni") == string::npos, (p.m_text));
+  }
+  TEST_EQUAL(notices, 1, ());
+  TEST_EQUAL(atTurn, 1, ());
+}
+}  // namespace
+
+UNIT_TEST(PiMapsJunctionRules)
+{
+  using routing::turns::TurnItem;
+  using routing::turns::sound::IsJunctionStraightSilent;
+  using routing::turns::sound::IsRealManeuver;
+  using routing::turns::sound::KeepSideTurn;
+  using routing::turns::sound::KeepSidePhrasesToMute;
+  using routing::turns::sound::VoiceRoad;
+  using ftypes::HighwayClass;
+
+  // Straight onto a ramp or an unnamed road: not said; onto a named street or at a real fork: said.
+  TEST(IsJunctionStraightSilent(CarDirection::GoStraight, {"", "", HighwayClass::Motorway, true}, false), ());
+  TEST(IsJunctionStraightSilent(CarDirection::GoStraight, {"", "", HighwayClass::Secondary, false}, false), ());
+  TEST(!IsJunctionStraightSilent(CarDirection::GoStraight, {"Seestrasse", "", HighwayClass::Secondary, false}, false),
+       ());
+  TEST(!IsJunctionStraightSilent(CarDirection::GoStraight, {"", "", HighwayClass::Motorway, true}, true), ());
+  TEST(!IsJunctionStraightSilent(CarDirection::TurnSlightRight, {"", "", HighwayClass::Motorway, true}, false), ());
+
+  // Real maneuvers and fillers.
+  TEST(IsRealManeuver(TurnItem(1, CarDirection::TurnLeft)), ());
+  TEST(IsRealManeuver(TurnItem(1, CarDirection::EnterRoundAbout)), ());
+  TEST(IsRealManeuver(TurnItem(1, CarDirection::ExitHighwayToRight)), ());
+  TEST(IsRealManeuver(TurnItem(1, CarDirection::ReachedYourDestination)), ());
+  TurnItem keepExit(1, CarDirection::ExitHighwayToRight);
+  keepExit.m_voiceKeepSide = true;
+  TEST(!IsRealManeuver(keepExit), ());
+  TEST(!IsRealManeuver(TurnItem(1, CarDirection::GoStraight)), ());
+  TEST(!IsRealManeuver(TurnItem(1, CarDirection::TurnSlightLeft)), ());
+
+  // "Keep right" between ramps 150 m after "keep right": muted; after "keep left", or 350 m later: said.
+  auto keep = [](int side, double atM, bool betweenRamps = true)
+  {
+    KeepSideTurn k;
+    k.m_side = side;
+    k.m_betweenRamps = betweenRamps;
+    k.m_fromStartM = atM;
+    return k;
+  };
+  TEST_EQUAL(KeepSidePhrasesToMute({keep(1, 100.), keep(1, 250.)}), (vector<size_t>{1}), ());
+  TEST_EQUAL(KeepSidePhrasesToMute({keep(1, 100.), keep(-1, 250.)}), (vector<size_t>{}), ());
+  TEST_EQUAL(KeepSidePhrasesToMute({keep(1, 100.), keep(1, 450.)}), (vector<size_t>{}), ());
+  // A muted one does not count; a fork that is not between ramps is not muted.
+  TEST_EQUAL(KeepSidePhrasesToMute({keep(1, 100.), keep(1, 250.), keep(1, 380.)}), (vector<size_t>{1}), ());
+  TEST_EQUAL(KeepSidePhrasesToMute({keep(1, 100.), keep(1, 250., false)}), (vector<size_t>{}), ());
+}
+
+// PiMaps (dev-44, 13:32: 11 phrases in 53 s, the left turn said only 15 m before it, the driver went straight): at
+// most 2 filler phrases, the left turn with its notice at ~200 m and its phrase at the turn.
+UNIT_TEST(PiMapsExitRampsNoBurst)
+{
+  auto manager = ItalianPiMapsVoice();
+  auto const said = DriveRoute(manager, ExitRamps(true /* withRouteSilences */), 900.0, [](double) { return 13.6; });
+  size_t fillers = 0;
+  for (auto const & p : said)
+    fillers += IsFiller(p.m_text) ? 1 : 0;
+  TEST_LESS_OR_EQUAL(fillers, 2, (said.size()));
+  CheckLeftTurnInTime(said);
+
+  // Without the route builder's silences (every straight and slight said): the left turn still comes in time.
+  auto manager2 = ItalianPiMapsVoice();
+  auto const said2 = DriveRoute(manager2, ExitRamps(false), 900.0, [](double) { return 13.6; });
+  CheckLeftTurnInTime(said2);
+  // Fillers at least 8 s apart.
+  double lastFillerSec = -100.0;
+  for (auto const & p : said2)
+  {
+    if (!IsFiller(p.m_text))
+      continue;
+    TEST_GREATER_OR_EQUAL(p.m_timeSec - lastFillerSec, routing::turns::sound::kPhraseMinGapSec, (p.m_text));
+    lastFillerSec = p.m_timeSec;
+  }
+}
+
+// PiMaps: the 8 s pause never skips a real maneuver: "keep right", then 6 s later the notice of the left turn.
+UNIT_TEST(PiMapsRealTurnNotSkippedByPause)
+{
+  auto manager = ItalianPiMapsVoice();
+  vector<RouteTurn> const route = {{{5 /* idx */, CarDirection::TurnSlightRight}, 120.},
+                                   {{9 /* idx */, CarDirection::TurnLeft}, 330.}};
+  auto const said = DriveRoute(manager, route, 340.0, [](double) { return 13.6; });
+  TEST_GREATER_OR_EQUAL(said.size(), 3, ());
+  TEST_EQUAL(said[0].m_text, "Tieni la destra.", ());
+  TEST(said[1].m_text.rfind("Tra ", 0) == 0 && said[1].m_text.find("gira a sinistra") != string::npos,
+       (said[1].m_text));
+  TEST_LESS(said[1].m_timeSec - said[0].m_timeSec, routing::turns::sound::kPhraseMinGapSec, ());
+  TEST_EQUAL(said.back().m_text, "Gira a sinistra.", ());
+}
+
+// PiMaps: after an exit, a left turn 600 m later is said with the exit, then again at ~200 m and at the turn.
+UNIT_TEST(PiMapsTurnAfterExit)
+{
+  auto manager = ItalianPiMapsVoice();
+  routing::turns::TurnItem exit(7 /* idx */, CarDirection::ExitHighwayToRight);
+  exit.m_fromMainRoad = true;
+  vector<RouteTurn> const route = {{exit, 2500.}, {{12 /* idx */, CarDirection::TurnLeft}, 3100.}};
+  auto const said = DriveRoute(manager, route, 3110.0, [](double pos) { return pos < 2500.0 ? 25.0 : 13.6; });
+  vector<string> texts;
+  for (auto const & p : said)
+    texts.push_back(p.m_text);
+  TEST(std::find(texts.begin(), texts.end(), "Prendi l'uscita a destra. Poi tra seicento metri gira a sinistra.") !=
+           texts.end(),
+       (texts));
+  size_t left = 0;
+  for (auto const & t : texts)
+    left += t.find("gira a sinistra") != string::npos || t == "Gira a sinistra." ? 1 : 0;
+  TEST_EQUAL(left, 3, (texts));
+  TEST_EQUAL(texts.back(), "Gira a sinistra.", (texts));
 }
 }  // namespace turns_sound_test

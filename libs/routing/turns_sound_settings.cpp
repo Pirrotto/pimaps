@@ -28,6 +28,56 @@ bool IsCompetingWay(ftypes::HighwayClass routeClass, double routeAngleDeg, ftype
   return diff < kCompetingWayMaxAngleDeg;
 }
 
+bool IsRampLike(VoiceRoad const & road)
+{
+  return road.m_isLink || (road.m_name.empty() && road.m_ref.empty());
+}
+
+bool IsJunctionStraightSilent(CarDirection dir, VoiceRoad const & out, bool competingWay)
+{
+  return dir == CarDirection::GoStraight && !competingWay && IsRampLike(out);
+}
+
+bool IsRealManeuver(TurnItem const & turn)
+{
+  switch (turn.m_turn)
+  {
+  case CarDirection::TurnRight:
+  case CarDirection::TurnLeft:
+  case CarDirection::TurnSharpRight:
+  case CarDirection::TurnSharpLeft:
+  case CarDirection::UTurnLeft:
+  case CarDirection::UTurnRight:
+  case CarDirection::EnterRoundAbout:
+  case CarDirection::LeaveRoundAbout:
+  case CarDirection::ReachedYourDestination: return true;
+  case CarDirection::ExitHighwayToRight:
+  case CarDirection::ExitHighwayToLeft: return !turn.m_voiceKeepSide;
+  default: return false;
+  }
+}
+
+std::vector<size_t> KeepSidePhrasesToMute(std::vector<KeepSideTurn> const & turns)
+{
+  std::vector<size_t> mute;
+  int lastSide = 0;
+  double lastAtM = 0.0;
+  for (size_t i = 0; i < turns.size(); ++i)
+  {
+    auto const & t = turns[i];
+    if (t.m_silent || t.m_side == 0)
+      continue;
+    if (t.m_betweenRamps && t.m_side == lastSide && t.m_fromStartM - lastAtM < kKeepSideMinGapM)
+    {
+      mute.push_back(i);
+      continue;
+    }
+    lastSide = t.m_side;
+    lastAtM = t.m_fromStartM;
+  }
+  return mute;
+}
+
 VoiceSilence StraightVoiceSilence(VoiceRoad const & in, VoiceRoad const & out, bool otherWaysAllLinks,
                                   bool competingWay)
 {

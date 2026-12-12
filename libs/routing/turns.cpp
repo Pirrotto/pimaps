@@ -216,6 +216,8 @@ string DebugPrint(VoiceSilence s)
   case VoiceSilence::SameRoad: return "same road";
   case VoiceSilence::MainCarriageway: return "main carriageway past a ramp";
   case VoiceSilence::Repeat: return "same phrase on the same road";
+  case VoiceSilence::Junction: return "junction";
+  case VoiceSilence::KeepSideRepeat: return "same keep side just said";
   }
   return "unknown";
 }

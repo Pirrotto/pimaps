@@ -202,6 +202,8 @@ private:
 
   /// PiMaps: the last silent turn logged as "Voice: silent".
   uint32_t m_lastSilentLoggedIndex = 0;
+  /// PiMaps: the last real maneuver logged with its filler turns dropped (DropFillersBeforeDueManeuver).
+  uint32_t m_lastDropLoggedIndex = 0;
   /// PiMaps: see EnablePiMapsVoiceForTesting (true in the app, false in upstream tests).
   bool m_piMapsVoice = false;
   /// PiMaps: the road type of the nearest turn (decided when it becomes the nearest) and its notices said.
@@ -212,6 +214,15 @@ private:
   double m_lastNoticeAtSec = -1.0;
   double m_lastNoticeDistM = 0.0;
   double m_nowForTestingSec = -1.0;
+  /// PiMaps: when the last phrase was said (see kPhraseMinGapSec), negative if none yet.
+  double m_lastPhraseAtSec = -1.0;
+  /// PiMaps: the filler turns ahead of the next real maneuver once that one is due (its first notice reached): they
+  /// are not said, so they never delay the real maneuver. Returns how many were dropped from the front of |turns|.
+  size_t DropFillersBeforeDueManeuver(std::vector<TurnItemDist> & turns) const;
+  /// PiMaps: "then in 600 m turn left" after an exit, when the next real maneuver is less than 1 km after it.
+  std::string GenerateAfterExitSound(std::vector<TurnItemDist> const & turns) const;
+  /// PiMaps: applies kPhraseMinGapSec to |turnNotifications| (said about |turn|) and remembers when a phrase was said.
+  void ApplyPhraseGap(TurnItemDist const & turn, std::vector<std::string> & turnNotifications);
   /// PiMaps: see GetVoicedTurn.
   TurnItemDist m_voicedTurn;
   bool m_hasVoicedTurn = false;
