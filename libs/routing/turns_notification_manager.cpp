@@ -310,7 +310,9 @@ void NotificationManager::GenerateTurnNotifications(std::vector<TurnItemDist> co
       m_nextTurnNotificationProgress == PronouncedNotification::Second && !m_turnNotificationWithThen &&
       IsContinueForWorthSaying(
           turns.front().m_distMeters,
-          GetVoiceNoticesM(GetVoiceRoadType(turns.front().m_turnItem.m_fromMainRoad, m_speedMetersPerSecond)).front(),
+          GetVoiceNoticesM(GetVoiceRoadType(turns.front().m_turnItem.m_fromMainRoad, m_speedMetersPerSecond),
+                           turns.front().m_turnItem.m_turn)
+              .front(),
           m_speedMetersPerSecond) &&
       m_settings.GetLengthUnits() == measurement_utils::Units::Metric)
   {
@@ -547,7 +549,7 @@ std::string NotificationManager::GenerateScheduledTurnSound(TurnItem const & tur
                             nextStreetInfo);
   }
 
-  auto const & notices = GetVoiceNoticesM(m_turnRoadType);
+  auto const & notices = GetVoiceNoticesM(m_turnRoadType, turn.m_turn);
   if (m_turnNotificationWithThen)
   {
     // Already said with "then" after the turn before: only the phrase at the turn is left.

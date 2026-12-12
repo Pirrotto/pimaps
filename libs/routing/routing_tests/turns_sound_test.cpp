@@ -1100,6 +1100,7 @@ vector<string> DriveTo(routing::turns::TurnItem const & turn, double speedMps, d
       \"in_700_meters\":\"In 700 meters.\",\
       \"in_2_kilometers\":\"In 2 kilometers.\",\
       \"exit\":\"Exit.\",\
+      \"go_straight\":\"Go straight.\",\
       \"make_a_right_turn\":\"Make a right turn.\"\
       }";
   // The app's settings (see NotificationManager::NotificationManager and SetLengthUnits).
@@ -1314,5 +1315,20 @@ UNIT_TEST(PiMapsContinueForOnlyIfUseful)
   TEST(IsContinueForWorthSaying(2500.0, 200.0, 13.9), ());
   // Under 2 km: never.
   TEST(!IsContinueForWorthSaying(1900.0, 200.0, 13.9), ());
+}
+
+// PiMaps (dev-43: "go straight" 3 times at a motorway fork): going straight gets ~500 m and the phrase at the turn,
+// also at a real fork; turns and exits keep 3 phrases on a motorway.
+UNIT_TEST(PiMapsGoStraightTwoPhrases)
+{
+  routing::turns::TurnItem straight(7 /* idx */, CarDirection::GoStraight);
+  straight.m_fromMainRoad = true;
+  straight.m_competingWay = true;
+  auto const said = DriveTo(straight, 120.0 / 3.6, 4000.0);
+  TEST_EQUAL(said, (vector<string>{"In 500 meters. Go straight.", "Go straight."}), ());
+
+  routing::turns::TurnItem exit(9 /* idx */, CarDirection::ExitHighwayToRight);
+  exit.m_fromMainRoad = true;
+  TEST_EQUAL(DriveTo(exit, 120.0 / 3.6, 4000.0).size(), 3, ());
 }
 }  // namespace turns_sound_test

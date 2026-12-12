@@ -70,8 +70,9 @@ double constexpr kNoticeMinGapM = 300.0;
 double constexpr kVoiceLeadSeconds = 3.0;
 
 VoiceRoadType GetVoiceRoadType(bool fromMainRoad, double speedMetersPerSecond);
-/// The advance notices of a road type, farthest first (the phrase at the turn comes on top).
-std::vector<double> const & GetVoiceNoticesM(VoiceRoadType type);
+/// The advance notices of a road type, farthest first (the phrase at the turn comes on top). Going straight has no
+/// 2 km notice on a motorway (dev-43: "go straight" said 3 times at a motorway fork): only ~500 m and at the turn.
+std::vector<double> const & GetVoiceNoticesM(VoiceRoadType type, CarDirection dir);
 std::string DebugPrint(VoiceRoadType type);
 
 /// PiMaps: after a maneuver said, "Continue for X km" if the next one said is further than this.

@@ -66,9 +66,12 @@ VoiceRoadType GetVoiceRoadType(bool fromMainRoad, double speedMetersPerSecond)
   return VoiceRoadType::City;
 }
 
-std::vector<double> const & GetVoiceNoticesM(VoiceRoadType type)
+std::vector<double> const & GetVoiceNoticesM(VoiceRoadType type, CarDirection dir)
 {
   static std::vector<double> const highway = {kHighwayNoticeM, kHighwayReminderM};
+  static std::vector<double> const highwayStraight = {kHighwayReminderM};
+  if (type == VoiceRoadType::Highway && dir == CarDirection::GoStraight)
+    return highwayStraight;
   static std::vector<double> const extraUrban = {kExtraUrbanNoticeM};
   static std::vector<double> const city = {kCityNoticeM};
   switch (type)
