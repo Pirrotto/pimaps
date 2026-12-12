@@ -499,5 +499,11 @@
     },
     "exit_left": {
         "defaultMessage": "从左侧出口驶出。"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "在环岛处%1$s。"
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "在下一个环岛处%1$s。"
     }
 }

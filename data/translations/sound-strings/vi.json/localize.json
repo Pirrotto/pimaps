@@ -424,5 +424,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "một trăm kilômét"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "Tại vòng xuyến, %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "Tại vòng xuyến tiếp theo, %1$s."
     }
 }

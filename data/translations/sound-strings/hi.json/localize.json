@@ -364,5 +364,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "सौ किलोमीटर"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "गोल चक्कर पर %1$s।"
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "अगले गोल चक्कर पर %1$s।"
     }
 }

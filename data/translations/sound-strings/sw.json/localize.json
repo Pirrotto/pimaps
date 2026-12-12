@@ -364,5 +364,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "kilomita mia moja"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "Kwenye mzunguko, %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "Kwenye mzunguko unaofuata, %1$s."
     }
 }

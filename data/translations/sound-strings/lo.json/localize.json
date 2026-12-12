@@ -499,5 +499,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "ໜຶ່ງຮ້ອຍ ກິໂລແມັດ"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "ຢູ່ທີ່ວົງວຽນ, %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "ຢູ່ທີ່ວົງວຽນຕໍ່ໄປ, %1$s."
     }
 }

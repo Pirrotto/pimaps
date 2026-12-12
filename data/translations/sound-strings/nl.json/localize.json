@@ -499,5 +499,11 @@
     },
     "exit_left": {
         "defaultMessage": "Neem de afrit links."
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "Op de rotonde, %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "Op de volgende rotonde, %1$s."
     }
 }

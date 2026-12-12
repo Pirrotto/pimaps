@@ -499,5 +499,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "száz kilométert"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "A körforgalomban %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "A következő körforgalomban %1$s."
     }
 }

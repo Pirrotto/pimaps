@@ -499,5 +499,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "εκατό χιλιόμετρα"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "Στον κυκλικό κόμβο, %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "Στον επόμενο κυκλικό κόμβο, %1$s."
     }
 }

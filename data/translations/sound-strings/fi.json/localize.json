@@ -364,5 +364,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "sata kilometriä"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "Liikenneympyrässä %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "Seuraavassa liikenneympyrässä %1$s."
     }
 }

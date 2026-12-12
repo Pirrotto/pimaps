@@ -364,5 +364,11 @@
     },
     "exit_left": {
         "defaultMessage": "اسلك المخرج على اليسار."
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "عند الدوار، %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "عند الدوار التالي، %1$s."
     }
 }

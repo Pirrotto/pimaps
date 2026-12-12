@@ -581,5 +581,11 @@
     },
     "exit_left": {
         "defaultMessage": "Take the exit on the left."
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "At the roundabout, %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "At the next roundabout, %1$s."
     }
 }

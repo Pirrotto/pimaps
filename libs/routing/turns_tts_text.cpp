@@ -205,6 +205,26 @@ std::string GetTtsText::GetTurnNotification(Notification const & notification) c
 
   // "At the roundabout, take the Nth exit" — distance moves into the prefix so it reads
   // naturally as "In 500 meters, at the roundabout, take the Nth exit".
+  // PiMaps (dev-44: "Tra trecento metri entra nella rotonda. Prendi la terza uscita."): one phrase, "alla rotonda prendi
+  // la terza uscita" ("Poi alla rotonda successiva ..." after "then"); the phrase of today if the locale lacks it.
+  bool atRoundaboutOnePhrase = false;
+  if (notification.m_useAtRoundaboutPrefix && dirKey.rfind("take_the_", 0) == 0)
+  {
+    std::string const pattern =
+        GetTextByIdTrimmed(notification.m_useThenInsteadOfDistance ? "at_next_roundabout_take_exit"
+                                                                   : "at_roundabout_take_exit");
+    if (pattern.find("%1$s") != std::string::npos)
+    {
+      std::string exitStr = dirStr;
+      RemoveLastDot(exitStr);
+      LowerFirstLetter(exitStr);
+      char ttsOut[512];
+      std::snprintf(ttsOut, std::size(ttsOut), pattern.c_str(), exitStr.c_str());
+      dirStr = ttsOut;
+      atRoundaboutOnePhrase = true;
+    }
+  }
+
   if (notification.m_useAtRoundaboutPrefix)
   {
     if (!distStr.empty())
@@ -214,7 +234,7 @@ std::string GetTtsText::GetTurnNotification(Notification const & notification) c
         prefixStr.push_back(' ');
       distStr.clear();
     }
-    std::string atRoundaboutStr = GetTextByIdTrimmed("enter_the_roundabout");
+    std::string atRoundaboutStr = atRoundaboutOnePhrase ? std::string() : GetTextByIdTrimmed("enter_the_roundabout");
     if (!atRoundaboutStr.empty())
     {
       if (!prefixStr.empty() && !EndsSentence(prefixStr) && LowercaseAfterPrefix(localeKey))
@@ -241,7 +261,7 @@ std::string GetTtsText::GetTurnNotification(Notification const & notification) c
 
     // If the turn direction with the key +_street exists for this locale, and isn't "NULL",
     // use it (like make_a_right_turn_street)
-    std::string dirStreetStr = GetTextByIdTrimmed(dirKey + "_street");
+    std::string dirStreetStr = atRoundaboutOnePhrase ? std::string() : GetTextByIdTrimmed(dirKey + "_street");
     if (!dirStreetStr.empty() && dirStreetStr != "NULL")
       dirStr = std::move(dirStreetStr);
 

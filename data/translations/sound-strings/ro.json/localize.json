@@ -418,5 +418,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "o sută de kilometri"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "La sensul giratoriu, %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "La următorul sens giratoriu, %1$s."
     }
 }

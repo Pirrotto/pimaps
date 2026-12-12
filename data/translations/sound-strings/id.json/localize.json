@@ -364,5 +364,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "seratus kilometer"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "Di bundaran, %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "Di bundaran berikutnya, %1$s."
     }
 }

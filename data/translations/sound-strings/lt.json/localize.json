@@ -364,5 +364,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "šimtą kilometrų"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "Žiede %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "Kitame žiede %1$s."
     }
 }

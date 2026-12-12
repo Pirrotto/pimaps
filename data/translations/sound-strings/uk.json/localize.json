@@ -364,5 +364,11 @@
     },
     "exit_left": {
         "defaultMessage": "Скористайтеся з'їздом ліворуч."
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "На кільці %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "На наступному кільці %1$s."
     }
 }

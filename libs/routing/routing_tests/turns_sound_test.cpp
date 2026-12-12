@@ -1291,6 +1291,8 @@ UNIT_TEST(PiMapsNewPhrasesInEveryLanguage)
     TEST(!(*text)("exit_right").empty(), (locale));
     TEST(!(*text)("exit_left").empty(), (locale));
     TEST_NOT_EQUAL((*text)("continue_for").find("%1$s"), std::string::npos, (locale));
+    TEST_NOT_EQUAL((*text)("at_roundabout_take_exit").find("%1$s"), std::string::npos, (locale));
+    TEST_NOT_EQUAL((*text)("at_next_roundabout_take_exit").find("%1$s"), std::string::npos, (locale));
     for (auto const & km : distances)
       TEST(!(*text)("dist_" + km + "_kilometers").empty(), (locale, km));
   }

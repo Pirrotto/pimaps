@@ -367,5 +367,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "sto kilometara"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "Na kružnom toku %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "Na sljedećem kružnom toku %1$s."
     }
 }

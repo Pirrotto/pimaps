@@ -367,5 +367,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "நூறு கிலோமீட்டர்"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "ரவுண்டபௌட்டில் %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "அடுத்த ரவுண்டபௌட்டில் %1$s."
     }
 }

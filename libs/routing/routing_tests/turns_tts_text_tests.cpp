@@ -536,4 +536,38 @@ UNIT_TEST(PiMapsNoCapitalInMidPhrase)
   auto const deSaid = getTtsText.GetTurnNotification(deRight);
   TEST_NOT_EQUAL(deSaid.find(deDir), string::npos, (deSaid, deDir));
 }
+
+// PiMaps (dev-44, 13:36: "Tra trecento metri entra nella rotonda. Prendi la terza uscita. Poi entra nella rotonda.
+// Prendi la terza uscita."): the roundabout and its exit in one phrase; the phrase of today without the new key.
+UNIT_TEST(PiMapsRoundaboutOnePhrase)
+{
+  GetTtsText getTtsText;
+  string json;
+  TEST(GetJsonBuffer(platform::TextSource::TtsSound, "it", json), ());
+  getTtsText.ForTestingSetLocaleWithJson(json, "it");
+  Notification const advance(300, 3, false /* useThen */, CarDirection::LeaveRoundAbout, Units::Metric, {},
+                             true /* useAtRoundaboutPrefix */);
+  Notification const then(0, 3, true /* useThen */, CarDirection::LeaveRoundAbout, Units::Metric, {},
+                          true /* useAtRoundaboutPrefix */);
+  TEST_EQUAL(getTtsText.GetTurnNotification(advance) + " " + getTtsText.GetTurnNotification(then),
+             "Tra trecento metri alla rotonda prendi la terza uscita. Poi alla rotonda successiva prendi la terza "
+             "uscita.",
+             ());
+
+  TEST(GetJsonBuffer(platform::TextSource::TtsSound, "en", json), ());
+  getTtsText.ForTestingSetLocaleWithJson(json, "en");
+  TEST_EQUAL(getTtsText.GetTurnNotification(advance), "In three hundred meters at the roundabout, take the third exit.",
+             ());
+  TEST(GetJsonBuffer(platform::TextSource::TtsSound, "fr", json), ());
+  getTtsText.ForTestingSetLocaleWithJson(json, "fr");
+  TEST_NOT_EQUAL(getTtsText.GetTurnNotification(then).find("rond-point suivant, prenez la troisième sortie"),
+                 string::npos, (getTtsText.GetTurnNotification(then)));
+
+  // A locale without the new keys: the phrase of today.
+  getTtsText.ForTestingSetLocaleWithJson(
+      "{\"in_300_meters\":\"In 300 meters.\",\"enter_the_roundabout\":\"At the roundabout.\","
+      "\"take_the_3_exit\":\"Take the third exit.\"}",
+      "xx");
+  TEST_EQUAL(getTtsText.GetTurnNotification(advance), "In 300 meters. At the roundabout. Take the third exit.", ());
+}
 }  // namespace turns_tts_text_tests

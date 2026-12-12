@@ -499,5 +499,11 @@
     },
     "exit_left": {
         "defaultMessage": "Zjedź zjazdem po lewej."
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "Na rondzie %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "Na następnym rondzie %1$s."
     }
 }

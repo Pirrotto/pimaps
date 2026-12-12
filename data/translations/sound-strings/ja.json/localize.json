@@ -364,5 +364,11 @@
     },
     "exit_left": {
         "defaultMessage": "左側の出口です。"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "ロータリーで、%1$s。"
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "次のロータリーで、%1$s。"
     }
 }

@@ -487,5 +487,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "cent quilòmetres"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "A la rotonda, %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "A la rotonda següent, %1$s."
     }
 }

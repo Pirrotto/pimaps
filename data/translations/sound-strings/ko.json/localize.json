@@ -364,5 +364,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "백 킬로미터"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "로터리에서 %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "다음 로터리에서 %1$s."
     }
 }

@@ -364,5 +364,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "หนึ่งร้อยกิโลเมตร"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "ที่วงเวียน %1$s"
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "ที่วงเวียนถัดไป %1$s"
     }
 }

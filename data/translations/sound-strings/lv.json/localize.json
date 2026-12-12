@@ -382,5 +382,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "simt kilometrus"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "Apļveida krustojumā %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "Nākamajā apļveida krustojumā %1$s."
     }
 }

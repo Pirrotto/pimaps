@@ -364,5 +364,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "hundra kilometer"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "I rondellen, %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "I nästa rondell, %1$s."
     }
 }

@@ -499,5 +499,11 @@
     },
     "exit_left": {
         "defaultMessage": "Nimm die Ausfahrt links."
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "Im Kreisverkehr %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "Im nächsten Kreisverkehr %1$s."
     }
 }

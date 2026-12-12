@@ -364,5 +364,11 @@
     },
     "exit_left": {
         "defaultMessage": "Сверните на съезд слева."
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "На кольце %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "На следующем кольце %1$s."
     }
 }

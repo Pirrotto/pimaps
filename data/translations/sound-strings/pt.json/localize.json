@@ -499,5 +499,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "cem quilómetros"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "Na rotunda, %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "Na próxima rotunda, %1$s."
     }
 }

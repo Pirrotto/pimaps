@@ -367,5 +367,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "sto kilometrov"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "Na kruhovom objazde %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "Na ďalšom kruhovom objazde %1$s."
     }
 }

@@ -499,5 +499,11 @@
     },
     "exit_left": {
         "defaultMessage": "Pegue a saída à esquerda."
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "Na rotatória, %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "Na próxima rotatória, %1$s."
     }
 }

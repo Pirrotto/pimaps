@@ -499,5 +499,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "sto kilometrů"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "Na kruhovém objezdu %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "Na dalším kruhovém objezdu %1$s."
     }
 }

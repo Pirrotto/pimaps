@@ -499,5 +499,11 @@
     },
     "exit_left": {
         "defaultMessage": "從左側出口駛出。"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "在環狀交叉路口%1$s。"
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "在下一個環狀交叉路口%1$s。"
     }
 }

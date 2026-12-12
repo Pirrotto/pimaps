@@ -364,5 +364,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "hundre kilometer"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "I rundkjøringen, %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "I neste rundkjøring, %1$s."
     }
 }

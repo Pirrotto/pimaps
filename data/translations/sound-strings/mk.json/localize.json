@@ -499,5 +499,11 @@
     },
     "dist_100_kilometers": {
         "defaultMessage": "сто километри"
+    },
+    "at_roundabout_take_exit": {
+        "defaultMessage": "На кружниот тек %1$s."
+    },
+    "at_next_roundabout_take_exit": {
+        "defaultMessage": "На следниот кружен тек %1$s."
     }
 }
