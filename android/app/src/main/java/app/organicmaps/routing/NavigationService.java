@@ -171,6 +171,8 @@ public class NavigationService extends Service implements LocationListener
     Logger.i(TAG);
 
     mPlayer = new MediaPlayerWrapper(getApplicationContext());
+    // PiMaps: the voice's volume and output, once per navigation.
+    TtsPlayer.INSTANCE.logAudioSetup(getApplicationContext());
   }
 
   @Override

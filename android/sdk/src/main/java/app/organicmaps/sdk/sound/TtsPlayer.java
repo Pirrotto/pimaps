@@ -1,9 +1,12 @@
 package app.organicmaps.sdk.sound;
 
+import android.app.UiModeManager;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.database.ContentObserver;
+import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -321,6 +324,41 @@ public enum TtsPlayer
   public boolean isSpeaking()
   {
     return mTts != null && mTts.isSpeaking();
+  }
+
+  /**
+   * PiMaps: one I line at the start of navigation, to tell a quiet voice from a quiet phone or car: "Voice: volume
+   * <TTS volume>%, stream navigation guidance (media <media volume>%), output <car|phone|bluetooth>, music ducked
+   * <yes|no>". The audio behaviour does not change: USAGE_ASSISTANCE_NAVIGATION_GUIDANCE with
+   * AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK is right.
+   */
+  public void logAudioSetup(@NonNull Context context)
+  {
+    final AudioManager am = ContextCompat.getSystemService(context, AudioManager.class);
+    if (am == null)
+      return;
+    final int ttsPercent = Math.round(Config.TTS.getVolume() * 100);
+    final int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+    final int mediaPercent = max > 0 ? Math.round(100f * am.getStreamVolume(AudioManager.STREAM_MUSIC) / max) : -1;
+    String output = "phone";
+    final UiModeManager uiMode = ContextCompat.getSystemService(context, UiModeManager.class);
+    if (uiMode != null && uiMode.getCurrentModeType() == Configuration.UI_MODE_TYPE_CAR)
+      output = "car";
+    else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
+    {
+      for (final AudioDeviceInfo device : am.getDevices(AudioManager.GET_DEVICES_OUTPUTS))
+      {
+        if (device.getType() == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP)
+        {
+          output = "bluetooth";
+          break;
+        }
+      }
+    }
+    // Music that plays when the voice speaks is ducked (AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).
+    final boolean musicDucked = am.isMusicActive();
+    Logger.i(TAG, "Voice: volume " + ttsPercent + "%, stream navigation guidance (media " + mediaPercent
+                      + "%), output " + output + ", music ducked " + (musicDucked ? "yes" : "no"));
   }
 
   public void stop()
