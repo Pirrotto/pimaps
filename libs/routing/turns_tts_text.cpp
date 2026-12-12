@@ -12,6 +12,7 @@
 #include "base/assert.hpp"
 #include "base/string_utils.hpp"
 
+#include <set>
 #include <string>
 
 #include <boost/regex.hpp>
@@ -21,6 +22,40 @@ namespace routing::turns::sound
 
 namespace
 {
+// PiMaps: languages where a phrase that follows the distance or "then" starts with a small letter ("Tra cinquecento
+// metri tieni la destra"). Not German (nouns are capitalised) nor languages without capitals.
+bool LowercaseAfterPrefix(std::string const & locale)
+{
+  static std::set<std::string> const kLocales = {"it", "es", "es-MX", "fr", "pt", "pt-BR", "ca", "ro", "en",
+                                                 "nl",  "sv", "da",    "nb", "pl", "cs",    "sk", "hr", "sl"};
+  return kLocales.count(locale) > 0;
+}
+
+/// PiMaps: |s| ends a sentence (then the next part keeps its capital).
+bool EndsSentence(std::string s)
+{
+  strings::Trim(s);
+  return !s.empty() && (s.back() == '.' || s.back() == '!' || s.back() == '?');
+}
+
+/// PiMaps: the first letter of |s| in lower case (UTF-8).
+void LowerFirstLetter(std::string & s)
+{
+  if (s.empty())
+    return;
+  size_t len = 1;
+  auto const lead = static_cast<unsigned char>(s[0]);
+  if (lead >= 0xF0)
+    len = 4;
+  else if (lead >= 0xE0)
+    len = 3;
+  else if (lead >= 0xC0)
+    len = 2;
+  len = std::min(len, s.size());
+  std::string first = s.substr(0, len);
+  strings::MakeLowerCaseInplace(first);
+  s.replace(0, len, first);
+}
 
 template <class TIter>
 std::string DistToTextId(TIter begin, TIter end, uint32_t dist, std::string overflowTextId)
@@ -182,6 +217,8 @@ std::string GetTtsText::GetTurnNotification(Notification const & notification) c
     std::string atRoundaboutStr = GetTextByIdTrimmed("enter_the_roundabout");
     if (!atRoundaboutStr.empty())
     {
+      if (!prefixStr.empty() && !EndsSentence(prefixStr) && LowercaseAfterPrefix(localeKey))
+        LowerFirstLetter(atRoundaboutStr);
       if (localeKey != "ja")
         atRoundaboutStr.push_back(' ');
       prefixStr += atRoundaboutStr;
@@ -227,6 +264,15 @@ std::string GetTtsText::GetTurnNotification(Notification const & notification) c
 
     // Same as above but for dirStr instead of distStr
     RemoveLastDot(dirStr);
+
+    // PiMaps: no capital in the middle of the phrase.
+    if (LowercaseAfterPrefix(localeKey))
+    {
+      if (!prefixStr.empty() && !EndsSentence(prefixStr))
+        LowerFirstLetter(distStr);
+      if (distStr.empty() ? (!prefixStr.empty() && !EndsSentence(prefixStr)) : !EndsSentence(distStr))
+        LowerFirstLetter(dirStr);
+    }
 
     std::string distDirOntoStreetStr = GetTextByIdTrimmed("dist_direction_onto_street");
     // only load populate _street_verb if _street exists and isn't "NULL"
@@ -287,6 +333,15 @@ std::string GetTtsText::GetTurnNotification(Notification const & notification) c
     strings::Trim(cleanOut);
 
     return prefixStr + cleanOut;
+  }
+
+  // PiMaps: no capital in the middle of the phrase ("Poi tra cento metri gira a destra").
+  if (LowercaseAfterPrefix(localeKey))
+  {
+    if (!prefixStr.empty() && !EndsSentence(prefixStr))
+      LowerFirstLetter(distStr);
+    if (distStr.empty() ? (!prefixStr.empty() && !EndsSentence(prefixStr)) : !EndsSentence(distStr))
+      LowerFirstLetter(dirStr);
   }
 
   std::string out;

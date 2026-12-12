@@ -929,7 +929,7 @@ UNIT_TEST(TurnsSound_SlightTurnWithCloseSecondTurnTest)
   vector<TurnItemDist> const turns2 = {
       {{15 /* idx */, CarDirection::TurnSlightRight}, 620. /* m_distMeters */},
       {{20 /* idx */, CarDirection::TurnRight}, 1100. /* m_distMeters */}};
-  vector<string> const expectedNotification2 = {{"In 600 meters Slight right onto High Street"}};
+  vector<string> const expectedNotification2 = {{"In 600 meters slight right onto High Street"}};
   notificationManager.GenerateTurnNotifications(turns2, turnNotifications, streetInfo);
   TEST_EQUAL(turnNotifications, expectedNotification2, ());
 }

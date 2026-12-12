@@ -5,6 +5,8 @@
 #include "routing/turns_tts_text.hpp"
 #include "routing/turns_tts_text_i18n.hpp"
 
+#include "i18n/get_text_by_id.hpp"
+
 #include "base/string_utils.hpp"
 
 #include <cstring>
@@ -274,8 +276,8 @@ UNIT_TEST(GetTtsStreetTextTest)
                                    routing::RouteSegment::RoadNameInfo("Woodhaven Boulevard", "NY 25", "1950"));
 
   getTtsText.ForTestingSetLocaleWithJson(engShortJson, "en");
-  TEST_EQUAL(getTtsText.GetTurnNotification(notification1), "In 500 meters Make a right turn onto Main Street", ());
-  TEST_EQUAL(getTtsText.GetTurnNotification(notification2), "In 300 meters Make a left turn onto Main Street", ());
+  TEST_EQUAL(getTtsText.GetTurnNotification(notification1), "In 500 meters make a right turn onto Main Street", ());
+  TEST_EQUAL(getTtsText.GetTurnNotification(notification2), "In 300 meters make a left turn onto Main Street", ());
   TEST_EQUAL(getTtsText.GetTurnNotification(notification3), "In 300 meters. Make a left turn.", ());
   TEST_EQUAL(getTtsText.GetTurnNotification(notification4), "Then. Make a left turn.", ());
   TEST_EQUAL(getTtsText.GetTurnNotification(notification6), "Take exit 195; NY 25; Woodhaven Boulevard", ());
@@ -507,5 +509,31 @@ UNIT_TEST(GetSoundedDistFeet)
   TEST_EQUAL(soundedDistFeet[0], 500, ());
   TEST_EQUAL(soundedDistFeet[7], 2000, ());
   TEST_EQUAL(soundedDistFeet[10], 5000, ());
+}
+
+// PiMaps (dev-43: "Tra cinquecento metri Tieni la destra.", "Poi Tra cento metri Gira a destra."): no capital in the
+// middle of the phrase where the language writes so; German keeps it (nouns).
+UNIT_TEST(PiMapsNoCapitalInMidPhrase)
+{
+  GetTtsText getTtsText;
+  string json;
+  TEST(GetJsonBuffer(platform::TextSource::TtsSound, "it", json), ());
+  getTtsText.ForTestingSetLocaleWithJson(json, "it");
+  Notification const keepRight(500, 0, false /* useThen */, CarDirection::TurnSlightRight, Units::Metric, {});
+  TEST_EQUAL(getTtsText.GetTurnNotification(keepRight), "Tra cinquecento metri tieni la destra.", ());
+  Notification const thenRight(100, 0, true /* useThen */, CarDirection::TurnRight, Units::Metric, {});
+  TEST_EQUAL(getTtsText.GetTurnNotification(thenRight), "Poi tra cento metri gira a destra.", ());
+  Notification const atTurn(0, 0, false /* useThen */, CarDirection::TurnRight, Units::Metric, {});
+  TEST_EQUAL(getTtsText.GetTurnNotification(atTurn), "Gira a destra.", ("a phrase alone keeps its capital"));
+
+  TEST(GetJsonBuffer(platform::TextSource::TtsSound, "de", json), ());
+  getTtsText.ForTestingSetLocaleWithJson(json, "de");
+  auto const de = getTtsText.GetTurnNotification(keepRight);
+  auto const deDir = getTtsText.GetTurnNotification(atTurn);
+  TEST(!de.empty() && !deDir.empty(), ());
+  Notification const deRight(500, 0, false /* useThen */, CarDirection::TurnRight, Units::Metric, {});
+  // "In fünfhundert Metern Rechts abbiegen." keeps the German capital of the direction phrase.
+  auto const deSaid = getTtsText.GetTurnNotification(deRight);
+  TEST_NOT_EQUAL(deSaid.find(deDir), string::npos, (deSaid, deDir));
 }
 }  // namespace turns_tts_text_tests
