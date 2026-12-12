@@ -119,15 +119,27 @@ La voce parla poco e solo quando serve; la freccia e le informazioni sullo scher
 - [ ] Uscita dall'autostrada: 3 frasi, circa 2 km prima, circa 500 m prima e all'uscita, con il lato ("Prendi
       l'uscita a destra").
 - [ ] In città: 2 frasi per svolta, circa 200 m prima e alla svolta.
-- [ ] Dopo una manovra, se la prossima è lontana: una sola frase "Continua per X chilometri", poi silenzio.
+- [ ] Dopo una manovra, se la prossima è lontana: una sola frase "Continua per X chilometri", poi silenzio. Non
+      viene detta se il primo avviso della manovra successiva arriva entro circa un minuto.
 - [ ] Prima della meta: "Tra duecento metri arriverai a destinazione".
+- [ ] Due avvisi della stessa manovra mai a pochi secondi l'uno dall'altro (per esempio dopo un ricalcolo).
+- [ ] "Prosegui dritto" in autostrada (anche a una biforcazione): solo a circa 500 m e alla manovra, mai a 2 km.
+- [ ] Niente maiuscola in mezzo alla frase: "Tra cinquecento metri tieni la destra", "Poi tra cento metri gira a
+      destra".
 
 Nel log (nessun nome di via: al loro posto `<via>`):
 - `Voice: <frase> | turn <tipo> idx <n> at <m> m, <km/h> km/h` per ogni frase detta
 - `Voice: silent GoStraight idx <n>, reason same road` (o `main carriageway past a ramp`, `same phrase on the same
   road`) per le manovre rese mute
 - in autostrada, per un'uscita: 3 righe `Voice:` con la stessa `idx` (circa 2000, 500 e meno di 150 m); in città 2
-- `Voice: Continua per X chilometri. | turn …` una volta dopo una manovra, se la successiva è a più di 2 km
+- `Voice: Continua per X chilometri. | turn …` una volta dopo una manovra, se la successiva è a più di 2 km e il
+  suo primo avviso non è vicino
+- `Voice: notice skipped for … idx <n>, N s and M m after the last one` quando un avviso troppo vicino al
+  precedente viene saltato
+- tipo, `idx` e distanza della riga `Voice:` sono quelli della manovra detta, mai di una resa muta
+- all'avvio della navigazione: `Voice: volume N%, stream navigation guidance (media M%), output car|phone|bluetooth,
+  music ducked yes|no` (se la voce è bassa con volume TTS 100%, il volume da alzare è quello dell'auto o del
+  telefono)
 
 ---
 
