@@ -1299,4 +1299,20 @@ UNIT_TEST(PiMapsNoticesNotTooClose)
   auto const said = DriveTo(exit, 25.0, 700.0);
   TEST_EQUAL(said, (vector<string>{"In 700 meters. Exit.", "Exit."}), ());
 }
+
+// PiMaps (dev-43: "Continue for 3 km", then "In 2 km" 34 s later): only if the next notice is not close.
+UNIT_TEST(PiMapsContinueForOnlyIfUseful)
+{
+  using routing::turns::sound::IsContinueForWorthSaying;
+  // Motorway at 100 km/h: the next maneuver 3 km away, its first notice at 2 km: not said.
+  TEST(!IsContinueForWorthSaying(3000.0, 2000.0, 27.8), ());
+  // 4 km away: 2 km before the notice, about 69 s: said.
+  TEST(IsContinueForWorthSaying(4000.0, 2000.0, 27.8), ());
+  // 3.6 km at 130 km/h: 1.6 km before the notice but only about 41 s: not said.
+  TEST(!IsContinueForWorthSaying(3600.0, 2000.0, 36.1), ());
+  // City: next turn 2.5 km away, notice at 200 m, 50 km/h: said.
+  TEST(IsContinueForWorthSaying(2500.0, 200.0, 13.9), ());
+  // Under 2 km: never.
+  TEST(!IsContinueForWorthSaying(1900.0, 200.0, 13.9), ());
+}
 }  // namespace turns_sound_test

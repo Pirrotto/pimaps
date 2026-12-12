@@ -76,6 +76,13 @@ std::string DebugPrint(VoiceRoadType type);
 
 /// PiMaps: after a maneuver said, "Continue for X km" if the next one said is further than this.
 double constexpr kContinueForMinDistM = 2000.0;
+/// PiMaps: "Continue for X km" only if the next maneuver's first notice (|firstNoticeM| before it) is not close:
+/// at least kContinueForNoticeGapM beyond it and kContinueForNoticeGapSec away at |speedMps| (dev-43: "Continue for
+/// 3 km", then "In 2 km" 34 s later).
+double constexpr kContinueForNoticeGapM = 1500.0;
+double constexpr kContinueForNoticeGapSec = 60.0;
+bool IsContinueForWorthSaying(double distanceToTurnM, double firstNoticeM, double speedMps);
+
 /// PiMaps: the X of "Continue for X km": 2, 3, 5, 10, then by 10 km up to 100.
 uint32_t RoundContinueForKm(double distanceM);
 

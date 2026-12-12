@@ -91,6 +91,16 @@ std::string DebugPrint(VoiceRoadType type)
   return "unknown";
 }
 
+bool IsContinueForWorthSaying(double distanceToTurnM, double firstNoticeM, double speedMps)
+{
+  if (distanceToTurnM <= kContinueForMinDistM || distanceToTurnM < firstNoticeM + kContinueForNoticeGapM)
+    return false;
+  if (speedMps < 1.0)
+    return true;
+  double const toNoticeM = distanceToTurnM - firstNoticeM - speedMps * kVoiceLeadSeconds;
+  return toNoticeM / speedMps >= kContinueForNoticeGapSec;
+}
+
 uint32_t RoundContinueForKm(double distanceM)
 {
   double const km = distanceM / 1000.0;
