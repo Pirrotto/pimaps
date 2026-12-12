@@ -370,5 +370,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "다음 로터리에서 %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "오른쪽 램프입니다."
+    },
+    "ramp_left": {
+        "defaultMessage": "왼쪽 램프입니다."
     }
 }

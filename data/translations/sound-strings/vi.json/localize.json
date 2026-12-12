@@ -430,5 +430,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "Tại vòng xuyến tiếp theo, %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "Đi vào đường nhánh bên phải."
+    },
+    "ramp_left": {
+        "defaultMessage": "Đi vào đường nhánh bên trái."
     }
 }

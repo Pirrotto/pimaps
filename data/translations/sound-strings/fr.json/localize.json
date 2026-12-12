@@ -505,5 +505,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "Au rond-point suivant, %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "Prenez la bretelle à droite."
+    },
+    "ramp_left": {
+        "defaultMessage": "Prenez la bretelle à gauche."
     }
 }

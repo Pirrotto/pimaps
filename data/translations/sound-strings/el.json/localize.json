@@ -505,5 +505,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "Στον επόμενο κυκλικό κόμβο, %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "Πάρτε τη ράμπα δεξιά."
+    },
+    "ramp_left": {
+        "defaultMessage": "Πάρτε τη ράμπα αριστερά."
     }
 }

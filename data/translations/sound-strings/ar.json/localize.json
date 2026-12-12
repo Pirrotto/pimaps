@@ -370,5 +370,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "عند الدوار التالي، %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "اسلك المنحدر على اليمين."
+    },
+    "ramp_left": {
+        "defaultMessage": "اسلك المنحدر على اليسار."
     }
 }

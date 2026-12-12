@@ -388,5 +388,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "Nākamajā apļveida krustojumā %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "Brauciet uz uzbrauktuvi pa labi."
+    },
+    "ramp_left": {
+        "defaultMessage": "Brauciet uz uzbrauktuvi pa kreisi."
     }
 }

@@ -188,6 +188,8 @@ struct TurnItem
   bool m_voiceKeepSide = false;
   /// PiMaps: a slight turn from a ramp (or a road with no name and no ref) to another: only the phrase at the turn.
   bool m_betweenRamps = false;
+  /// PiMaps: an exit that leads onto a motorway (or a trunk from a smaller road): said "take the ramp".
+  bool m_voiceRamp = false;
 };
 
 std::string DebugPrint(TurnItem const & turnItem);

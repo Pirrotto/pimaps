@@ -129,6 +129,7 @@ std::string NotificationManager::GenerateTurnText(uint32_t distanceUnits, uint8_
     sayAs = CarDirection::TurnSlightLeft;
   Notification notif{distanceUnits, exitNum, useThenInsteadOfDistance, sayAs, lengthUnits};
   notif.m_useAtRoundaboutPrefix = useAtRoundaboutPrefix;
+  notif.m_ramp = turn.m_voiceRamp;
   if (turn.m_turn == CarDirection::None)
     notif.m_turnDirPedestrian = turn.m_pedestrianTurn;
 

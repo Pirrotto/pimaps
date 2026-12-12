@@ -505,5 +505,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "Im nächsten Kreisverkehr %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "Nimm die Auffahrt rechts."
+    },
+    "ramp_left": {
+        "defaultMessage": "Nimm die Auffahrt links."
     }
 }

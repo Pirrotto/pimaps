@@ -145,7 +145,12 @@ std::string GetTtsText::GetTurnNotification(Notification const & notification) c
   std::string const localeKey = GetLocale();
   std::string dirKey = GetDirectionTextId(notification);
   std::string dirStr = GetTextByIdTrimmed(dirKey);
-  // PiMaps: a locale without the exit side says the plain exit.
+  // PiMaps: a locale without the ramp says the exit with its side; without the side, the plain exit.
+  if (dirStr.empty() && (dirKey == "ramp_right" || dirKey == "ramp_left"))
+  {
+    dirKey = dirKey == "ramp_right" ? "exit_right" : "exit_left";
+    dirStr = GetTextByIdTrimmed(dirKey);
+  }
   if (dirStr.empty() && (dirKey == "exit_right" || dirKey == "exit_left"))
   {
     dirKey = "exit";
@@ -271,7 +276,7 @@ std::string GetTtsText::GetTurnNotification(Notification const & notification) c
       ontoStr.clear();
 
     // If the nextStreetInfo has an exit number, we'll announce it
-    if (!notification.m_nextStreetInfo.m_junction_ref.empty())
+    if (!notification.m_nextStreetInfo.m_junction_ref.empty() && dirKey.rfind("ramp_", 0) != 0)
     {
       // Try to get a specific "take exit #" phrase and its associated "onto" phrase (if any)
       std::string dirExitStr = GetTextByIdTrimmed("take_exit_number");
@@ -545,8 +550,8 @@ std::string GetDirectionTextId(Notification const & notification)
   case CarDirection::LeaveRoundAbout: return GetRoundaboutTextId(notification);
   case CarDirection::ReachedYourDestination: return GetYouArriveTextId(notification);
   // PiMaps: the exit with its side ("Take the exit on the right"), "exit" if the locale lacks it.
-  case CarDirection::ExitHighwayToLeft: return "exit_left";
-  case CarDirection::ExitHighwayToRight: return "exit_right";
+  case CarDirection::ExitHighwayToLeft: return notification.m_ramp ? "ramp_left" : "exit_left";
+  case CarDirection::ExitHighwayToRight: return notification.m_ramp ? "ramp_right" : "exit_right";
   case CarDirection::StayOnRoundAbout:
   case CarDirection::StartAtEndOfStreet:
   case CarDirection::None:

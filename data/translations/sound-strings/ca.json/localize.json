@@ -493,5 +493,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "A la rotonda següent, %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "Agafa la rampa de la dreta."
+    },
+    "ramp_left": {
+        "defaultMessage": "Agafa la rampa de l'esquerra."
     }
 }

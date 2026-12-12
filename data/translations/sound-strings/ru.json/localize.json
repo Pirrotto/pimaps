@@ -370,5 +370,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "На следующем кольце %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "Сверните на въезд справа."
+    },
+    "ramp_left": {
+        "defaultMessage": "Сверните на въезд слева."
     }
 }

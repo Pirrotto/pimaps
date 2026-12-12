@@ -370,5 +370,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "Kitame žiede %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "Važiuokite į įvažiavimą dešinėje."
+    },
+    "ramp_left": {
+        "defaultMessage": "Važiuokite į įvažiavimą kairėje."
     }
 }

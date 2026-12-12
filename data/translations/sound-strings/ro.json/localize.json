@@ -424,5 +424,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "La următorul sens giratoriu, %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "Urmați rampa din dreapta."
+    },
+    "ramp_left": {
+        "defaultMessage": "Urmați rampa din stânga."
     }
 }

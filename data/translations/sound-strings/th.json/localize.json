@@ -370,5 +370,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "ที่วงเวียนถัดไป %1$s"
+    },
+    "ramp_right": {
+        "defaultMessage": "ขึ้นทางลาดด้านขวา"
+    },
+    "ramp_left": {
+        "defaultMessage": "ขึ้นทางลาดด้านซ้าย"
     }
 }

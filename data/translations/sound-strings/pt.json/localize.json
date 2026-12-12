@@ -505,5 +505,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "Na próxima rotunda, %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "Tome a rampa à direita."
+    },
+    "ramp_left": {
+        "defaultMessage": "Tome a rampa à esquerda."
     }
 }

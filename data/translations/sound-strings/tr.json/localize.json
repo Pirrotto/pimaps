@@ -505,5 +505,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "Sonraki kavşakta %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "Sağdaki bağlantı yoluna girin."
+    },
+    "ramp_left": {
+        "defaultMessage": "Soldaki bağlantı yoluna girin."
     }
 }

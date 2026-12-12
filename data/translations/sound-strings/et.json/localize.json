@@ -505,5 +505,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "Järgmisel ringteel %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "Sõida pealesõiduteele paremal."
+    },
+    "ramp_left": {
+        "defaultMessage": "Sõida pealesõiduteele vasakul."
     }
 }

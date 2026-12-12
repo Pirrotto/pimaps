@@ -370,5 +370,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "در میدان بعدی، %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "وارد رمپ سمت راست شوید."
+    },
+    "ramp_left": {
+        "defaultMessage": "وارد رمپ سمت چپ شوید."
     }
 }

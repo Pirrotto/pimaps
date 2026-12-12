@@ -505,5 +505,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "A következő körforgalomban %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "Hajtson fel a jobb oldali felhajtóra."
+    },
+    "ramp_left": {
+        "defaultMessage": "Hajtson fel a bal oldali felhajtóra."
     }
 }

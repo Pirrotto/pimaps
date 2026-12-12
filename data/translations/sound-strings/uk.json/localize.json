@@ -370,5 +370,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "На наступному кільці %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "Заїжджайте на в'їзд праворуч."
+    },
+    "ramp_left": {
+        "defaultMessage": "Заїжджайте на в'їзд ліворуч."
     }
 }

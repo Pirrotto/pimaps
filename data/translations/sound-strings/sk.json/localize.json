@@ -373,5 +373,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "Na ďalšom kruhovom objazde %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "Vojdite na nájazd vpravo."
+    },
+    "ramp_left": {
+        "defaultMessage": "Vojdite na nájazd vľavo."
     }
 }

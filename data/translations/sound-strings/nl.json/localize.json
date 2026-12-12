@@ -505,5 +505,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "Op de volgende rotonde, %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "Neem de oprit rechts."
+    },
+    "ramp_left": {
+        "defaultMessage": "Neem de oprit links."
     }
 }

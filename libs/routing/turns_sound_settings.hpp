@@ -43,6 +43,11 @@ bool IsJunctionStraightSilent(CarDirection dir, VoiceRoad const & out, bool comp
 /// PiMaps: a ramp, or a road with neither name nor ref (as the ramps of a junction often are).
 bool IsRampLike(VoiceRoad const & road);
 
+/// PiMaps (dev-44: "Prendi l'uscita" onto the motorway): whether an exit from a road of class |fromClass| is an
+/// entrance: the first road after the ramps in |after| (the roads after the maneuver, in order) is a motorway, or a
+/// trunk when |fromClass| is smaller. From a motorway or trunk it is always an exit.
+bool IsMainRoadEntrance(ftypes::HighwayClass fromClass, std::vector<VoiceRoad> const & after);
+
 /// PiMaps: a maneuver that is never muted or skipped and may follow "then": turns, sharp turns, U-turns,
 /// roundabouts, exits (not said as "keep right/left") and the destination. Straight and slight turns are fillers.
 bool IsRealManeuver(TurnItem const & turn);
@@ -259,6 +264,8 @@ struct Notification
   bool m_useAtRoundaboutPrefix = false;
   bool m_alwaysUseRoundaboutExitNumbers = false;
   bool m_removeLastDot = false;
+  /// PiMaps: an exit said "take the ramp" (see TurnItem::m_voiceRamp).
+  bool m_ramp = false;
   CarDirection m_turnDir = CarDirection::None;
   PedestrianDirection m_turnDirPedestrian = PedestrianDirection::None;
   measurement_utils::Units m_lengthUnits;

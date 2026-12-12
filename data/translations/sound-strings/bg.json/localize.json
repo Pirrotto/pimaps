@@ -370,5 +370,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "На следващото кръгово движение %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "Вземете рампата вдясно."
+    },
+    "ramp_left": {
+        "defaultMessage": "Вземете рампата вляво."
     }
 }

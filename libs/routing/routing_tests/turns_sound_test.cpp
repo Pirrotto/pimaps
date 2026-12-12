@@ -1293,6 +1293,8 @@ UNIT_TEST(PiMapsNewPhrasesInEveryLanguage)
     TEST_NOT_EQUAL((*text)("continue_for").find("%1$s"), std::string::npos, (locale));
     TEST_NOT_EQUAL((*text)("at_roundabout_take_exit").find("%1$s"), std::string::npos, (locale));
     TEST_NOT_EQUAL((*text)("at_next_roundabout_take_exit").find("%1$s"), std::string::npos, (locale));
+    TEST(!(*text)("ramp_right").empty(), (locale));
+    TEST(!(*text)("ramp_left").empty(), (locale));
     for (auto const & km : distances)
       TEST(!(*text)("dist_" + km + "_kilometers").empty(), (locale, km));
   }
@@ -1608,5 +1610,58 @@ UNIT_TEST(PiMapsTurnAfterExit)
     left += t.find("gira a sinistra") != string::npos || t == "Gira a sinistra." ? 1 : 0;
   TEST_EQUAL(left, 3, (texts));
   TEST_EQUAL(texts.back(), "Gira a sinistra.", (texts));
+}
+
+// PiMaps (dev-44: "Prendi l'uscita" onto the motorway from a primary road): an entrance is "take the ramp".
+UNIT_TEST(PiMapsMotorwayEntranceIsRamp)
+{
+  using routing::turns::sound::IsMainRoadEntrance;
+  using routing::turns::sound::VoiceRoad;
+  using ftypes::HighwayClass;
+  VoiceRoad const link{"", "", HighwayClass::Motorway, true};
+  VoiceRoad const a1{"", "A1", HighwayClass::Motorway, false};
+  VoiceRoad const trunk{"", "8", HighwayClass::Trunk, false};
+  VoiceRoad const primary{"Zürcherstrasse", "", HighwayClass::Primary, false};
+  // Primary -> two ramps -> motorway: an entrance; to a trunk from a primary road too.
+  TEST(IsMainRoadEntrance(HighwayClass::Primary, {link, link, a1}), ());
+  TEST(IsMainRoadEntrance(HighwayClass::Secondary, {link, trunk}), ());
+  // From a motorway or a trunk onto a ramp: an exit, wherever the ramp goes.
+  TEST(!IsMainRoadEntrance(HighwayClass::Motorway, {link, a1}), ());
+  TEST(!IsMainRoadEntrance(HighwayClass::Trunk, {link, a1}), ());
+  // Ramp to a primary road, or the route ends on the ramp: not an entrance.
+  TEST(!IsMainRoadEntrance(HighwayClass::Primary, {link, primary}), ());
+  TEST(!IsMainRoadEntrance(HighwayClass::Primary, {link, link}), ());
+
+  string itJson;
+  TEST(GetJsonBuffer(platform::TextSource::TtsSound, "it", itJson), ());
+  auto manager = NotificationManager::CreateNotificationManagerForTesting(
+      8 /* startBeforeSeconds */, 35 /* minStartBeforeMeters */, 150 /* maxStartBeforeMeters */,
+      170 /* minDistToSayNotificationMeters */, measurement_utils::Units::Metric, itJson,
+      30 /* notificationTimeSecond */, 13.6 /* speedMeterPerSecond */);
+  manager.SetLocaleWithJsonForTesting(itJson, "it");
+  manager.EnablePiMapsVoiceForTesting();
+  manager.SetNowForTesting(1000.0);
+  routing::turns::TurnItem ramp(7 /* idx */, CarDirection::ExitHighwayToRight);
+  ramp.m_voiceRamp = true;
+  vector<TurnItemDist> turns = {{ramp, 100.}};
+  vector<string> said;
+  manager.GenerateTurnNotifications(turns, said);
+  TEST_EQUAL(said, vector<string>{"Prendi la rampa a destra."}, ());
+
+  manager.SetNowForTesting(1030.0);
+  routing::turns::TurnItem rampLeft(9 /* idx */, CarDirection::ExitHighwayToLeft);
+  rampLeft.m_voiceRamp = true;
+  turns = {{rampLeft, 100.}};
+  manager.GenerateTurnNotifications(turns, said);
+  TEST_EQUAL(said, vector<string>{"Prendi la rampa a sinistra."}, ());
+
+  // A locale without the ramp: the exit with its side.
+  manager.SetLocaleWithJsonForTesting("{\"exit_right\":\"Take the exit on the right.\",\"exit\":\"Exit.\"}", "xx");
+  manager.SetNowForTesting(1060.0);
+  routing::turns::TurnItem ramp2(11 /* idx */, CarDirection::ExitHighwayToRight);
+  ramp2.m_voiceRamp = true;
+  turns = {{ramp2, 100.}};
+  manager.GenerateTurnNotifications(turns, said);
+  TEST_EQUAL(said, vector<string>{"Take the exit on the right."}, ());
 }
 }  // namespace turns_sound_test

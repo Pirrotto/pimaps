@@ -373,5 +373,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "அடுத்த ரவுண்டபௌட்டில் %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "வலதுபுற சாய்வுப் பாதையை எடுங்கள்."
+    },
+    "ramp_left": {
+        "defaultMessage": "இடதுபுற சாய்வுப் பாதையை எடுங்கள்."
     }
 }

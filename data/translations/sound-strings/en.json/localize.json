@@ -587,5 +587,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "At the next roundabout, %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "Take the ramp on the right."
+    },
+    "ramp_left": {
+        "defaultMessage": "Take the ramp on the left."
     }
 }

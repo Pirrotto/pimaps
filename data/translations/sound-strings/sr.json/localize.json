@@ -505,5 +505,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "На следећем кружном току %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "Уђите на прилаз десно."
+    },
+    "ramp_left": {
+        "defaultMessage": "Уђите на прилаз лево."
     }
 }

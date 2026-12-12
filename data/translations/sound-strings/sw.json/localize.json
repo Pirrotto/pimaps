@@ -370,5 +370,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "Kwenye mzunguko unaofuata, %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "Ingia njia panda ya kulia."
+    },
+    "ramp_left": {
+        "defaultMessage": "Ingia njia panda ya kushoto."
     }
 }

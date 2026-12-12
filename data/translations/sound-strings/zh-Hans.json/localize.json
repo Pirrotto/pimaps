@@ -505,5 +505,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "在下一个环岛处%1$s。"
+    },
+    "ramp_right": {
+        "defaultMessage": "走右侧匝道。"
+    },
+    "ramp_left": {
+        "defaultMessage": "走左侧匝道。"
     }
 }

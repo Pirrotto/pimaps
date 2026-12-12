@@ -683,6 +683,21 @@ void GetTurnDirectionBasic(IRoutingResult const & result, size_t const outgoingS
   turn.m_turn = TryToGetExitDirection(nodes, turnInfo, firstOutgoingSeg, intermediateDirection);
   if (turn.m_turn != CarDirection::None)
   {
+    // PiMaps: from a primary road (in Switzerland often the road to the motorway) onto ramps that lead onto a motorway
+    // or a trunk: an entrance, "take the ramp", not "take the exit".
+    {
+      auto const & segments = result.GetSegments();
+      vector<turns::sound::VoiceRoad> after;
+      for (size_t i = outgoingSegmentIndex; i < segments.size() && after.size() < 30; ++i)
+      {
+        after.push_back(VoiceRoadOf(segments[i]));
+        if (!segments[i].m_isLink)
+          break;
+      }
+      turn.m_voiceRamp = turns::sound::IsMainRoadEntrance(turnInfo.m_ingoing->m_highwayClass, after);
+    }
+    if (turn.m_voiceRamp)
+      return;
     // PiMaps: a slight exit from a road that is not a motorway or trunk is said "keep right/left".
     turn.m_voiceKeepSide = turnInfo.m_ingoing->m_highwayClass != HighwayClass::Motorway &&
                            turnInfo.m_ingoing->m_highwayClass != HighwayClass::Trunk &&

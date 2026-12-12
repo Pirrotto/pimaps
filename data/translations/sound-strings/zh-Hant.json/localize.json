@@ -505,5 +505,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "在下一個環狀交叉路口%1$s。"
+    },
+    "ramp_right": {
+        "defaultMessage": "走右側匝道。"
+    },
+    "ramp_left": {
+        "defaultMessage": "走左側匝道。"
     }
 }

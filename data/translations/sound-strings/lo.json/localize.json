@@ -505,5 +505,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "ຢູ່ທີ່ວົງວຽນຕໍ່ໄປ, %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "ຂຶ້ນທາງຂຶ້ນເບື້ອງຂວາ."
+    },
+    "ramp_left": {
+        "defaultMessage": "ຂຶ້ນທາງຂຶ້ນເບື້ອງຊ້າຍ."
     }
 }

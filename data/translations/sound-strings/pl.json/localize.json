@@ -505,5 +505,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "Na następnym rondzie %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "Wjedź na wjazd po prawej."
+    },
+    "ramp_left": {
+        "defaultMessage": "Wjedź na wjazd po lewej."
     }
 }

@@ -38,6 +38,20 @@ bool IsJunctionStraightSilent(CarDirection dir, VoiceRoad const & out, bool comp
   return dir == CarDirection::GoStraight && !competingWay && IsRampLike(out);
 }
 
+bool IsMainRoadEntrance(ftypes::HighwayClass fromClass, std::vector<VoiceRoad> const & after)
+{
+  using ftypes::HighwayClass;
+  if (fromClass == HighwayClass::Motorway || fromClass == HighwayClass::Trunk)
+    return false;
+  for (auto const & road : after)
+  {
+    if (road.m_isLink)
+      continue;
+    return road.m_class == HighwayClass::Motorway || road.m_class == HighwayClass::Trunk;
+  }
+  return false;
+}
+
 bool IsRealManeuver(TurnItem const & turn)
 {
   switch (turn.m_turn)

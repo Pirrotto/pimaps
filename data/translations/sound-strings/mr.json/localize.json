@@ -370,5 +370,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "पुढच्या चौकात %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "उजवीकडील रॅम्प घ्या."
+    },
+    "ramp_left": {
+        "defaultMessage": "डावीकडील रॅम्प घ्या."
     }
 }

@@ -370,5 +370,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "अगले गोल चक्कर पर %1$s।"
+    },
+    "ramp_right": {
+        "defaultMessage": "दाईं ओर रैंप लें।"
+    },
+    "ramp_left": {
+        "defaultMessage": "बाईं ओर रैंप लें।"
     }
 }

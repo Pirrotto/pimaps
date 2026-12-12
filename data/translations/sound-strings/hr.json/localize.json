@@ -373,5 +373,11 @@
     },
     "at_next_roundabout_take_exit": {
         "defaultMessage": "Na sljedećem kružnom toku %1$s."
+    },
+    "ramp_right": {
+        "defaultMessage": "Uđite na prilaz desno."
+    },
+    "ramp_left": {
+        "defaultMessage": "Uđite na prilaz lijevo."
     }
 }
