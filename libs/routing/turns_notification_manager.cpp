@@ -281,6 +281,7 @@ void NotificationManager::GenerateTurnNotifications(std::vector<TurnItemDist> co
   m_secondTurnNotification = GenerateSecondTurnNotification(allTurns);
 
   turnNotifications.clear();
+  m_hasVoicedTurn = false;
   if (!m_enabled || allTurns.empty())
     return;
 
@@ -303,6 +304,9 @@ void NotificationManager::GenerateTurnNotifications(std::vector<TurnItemDist> co
   }
   if (turns.empty())
     return;
+  // The phrases below are about this turn (the "Voice:" log line).
+  m_voicedTurn = turns.front();
+  m_hasVoicedTurn = true;
 
   // PiMaps: right after a maneuver said at the turn, if the next one is far, once "Continue for X km"; then nothing
   // until the next maneuver's notice.

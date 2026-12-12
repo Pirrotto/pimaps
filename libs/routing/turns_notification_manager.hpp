@@ -93,6 +93,9 @@ public:
   /// PiMaps: the clock of the voice (seconds), for tests; negative for the real one.
   void SetNowForTesting(double nowSec) { m_nowForTestingSec = nowSec; }
 
+  /// PiMaps: the turn the last phrases were about (silent turns skipped), or null.
+  TurnItemDist const * GetVoicedTurn() const { return m_hasVoicedTurn ? &m_voicedTurn : nullptr; }
+
   /// PiMaps: |text| with the names in |streetInfo| replaced by "<via>".
   static std::string VoiceLogText(std::string text, RouteSegment::RoadNameInfo const & streetInfo);
 
@@ -209,6 +212,9 @@ private:
   double m_lastNoticeAtSec = -1.0;
   double m_lastNoticeDistM = 0.0;
   double m_nowForTestingSec = -1.0;
+  /// PiMaps: see GetVoicedTurn.
+  TurnItemDist m_voicedTurn;
+  bool m_hasVoicedTurn = false;
   double NowSec() const;
 
   uint32_t m_nextTurnIndex;

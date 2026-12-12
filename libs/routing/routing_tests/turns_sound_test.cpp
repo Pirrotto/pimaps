@@ -1331,4 +1331,32 @@ UNIT_TEST(PiMapsGoStraightTwoPhrases)
   exit.m_fromMainRoad = true;
   TEST_EQUAL(DriveTo(exit, 120.0 / 3.6, 4000.0).size(), 3, ());
 }
+
+// PiMaps (dev-43: "Voice: Tra quattrocento metri Gira a destra. | turn GoStraight idx 96" with idx 96 silent): the
+// log line names the turn that was said.
+UNIT_TEST(PiMapsVoicedTurnIsTheSaidOne)
+{
+  string const engShortJson =
+      "\
+      {\
+      \"in_600_meters\":\"In 600 meters.\",\
+      \"make_a_right_turn\":\"Make a right turn.\"\
+      }";
+  auto notificationManager = NotificationManager::CreateNotificationManagerForTesting(
+      5 /* startBeforeSeconds */, 10 /* minStartBeforeMeters */, 100 /* maxStartBeforeMeters */,
+      100 /* minDistToSayNotificationMeters */, measurement_utils::Units::Metric, engShortJson,
+      20 /* notificationTimeSecond */, 30.0 /* speedMeterPerSecond */);
+
+  routing::turns::TurnItem straight(96 /* idx */, CarDirection::GoStraight);
+  straight.m_voiceSilence = routing::turns::VoiceSilence::SameRoad;
+  vector<TurnItemDist> turns = {{straight, 50.}, {{98 /* idx */, CarDirection::TurnRight}, 699.}};
+  vector<string> said;
+  notificationManager.GenerateTurnNotifications(turns, said);
+  TEST_EQUAL(said, vector<string>{"In 600 meters. Make a right turn."}, ());
+  auto const * voiced = notificationManager.GetVoicedTurn();
+  TEST(voiced, ());
+  TEST_EQUAL(voiced->m_turnItem.m_turn, CarDirection::TurnRight, ());
+  TEST_EQUAL(voiced->m_turnItem.m_index, 98, ());
+  TEST_ALMOST_EQUAL_ABS(voiced->m_distMeters, 699., 1e-6, ());
+}
 }  // namespace turns_sound_test

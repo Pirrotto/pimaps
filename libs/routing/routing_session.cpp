@@ -1450,7 +1450,7 @@ void RoutingSession::GenerateNotifications(std::vector<std::string> & notificati
   // PiMaps: what the voice says, without street names (see NotificationManager::LogSpoken).
   if (turnPhrases > 0)
     m_turnNotificationsMgr.LogSpoken({notifications.begin(), notifications.begin() + turnPhrases},
-                                     turns.empty() ? nullptr : &turns.front(), nextStreetInfo);
+                                     m_turnNotificationsMgr.GetVoicedTurn(), nextStreetInfo);
   if (notifications.size() > turnPhrases)
     m_turnNotificationsMgr.LogSpoken({notifications.begin() + turnPhrases, notifications.end()}, nullptr, {});
 }
