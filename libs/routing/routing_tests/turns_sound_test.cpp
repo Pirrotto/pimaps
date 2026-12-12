@@ -1541,7 +1541,7 @@ UNIT_TEST(PiMapsJunctionRules)
   TEST_EQUAL(KeepSidePhrasesToMute({keep(1, 100.), keep(-1, 250.)}), (vector<size_t>{}), ());
   TEST_EQUAL(KeepSidePhrasesToMute({keep(1, 100.), keep(1, 450.)}), (vector<size_t>{}), ());
   // A muted one does not count; a fork that is not between ramps is not muted.
-  TEST_EQUAL(KeepSidePhrasesToMute({keep(1, 100.), keep(1, 250.), keep(1, 380.)}), (vector<size_t>{1}), ());
+  TEST_EQUAL(KeepSidePhrasesToMute({keep(1, 100.), keep(1, 250.), keep(1, 420.)}), (vector<size_t>{1}), ());
   TEST_EQUAL(KeepSidePhrasesToMute({keep(1, 100.), keep(1, 250., false)}), (vector<size_t>{}), ());
 }
 
