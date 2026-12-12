@@ -1097,6 +1097,7 @@ vector<string> DriveTo(routing::turns::TurnItem const & turn, double speedMps, d
       \"in_300_meters\":\"In 300 meters.\",\
       \"in_500_meters\":\"In 500 meters.\",\
       \"in_600_meters\":\"In 600 meters.\",\
+      \"in_700_meters\":\"In 700 meters.\",\
       \"in_2_kilometers\":\"In 2 kilometers.\",\
       \"exit\":\"Exit.\",\
       \"make_a_right_turn\":\"Make a right turn.\"\
@@ -1109,8 +1110,10 @@ vector<string> DriveTo(routing::turns::TurnItem const & turn, double speedMps, d
   manager.EnablePiMapsVoiceForTesting();
   vector<string> said;
   vector<TurnItemDist> turns = {{turn, fromM}};
-  for (double d = fromM; d > 0.0; d -= speedMps)
+  double t = 1000.0;
+  for (double d = fromM; d > 0.0; d -= speedMps, t += 1.0)
   {
+    manager.SetNowForTesting(t);
     turns.front().m_distMeters = d;
     vector<string> out;
     manager.GenerateTurnNotifications(turns, out);
@@ -1284,5 +1287,16 @@ UNIT_TEST(PiMapsNewPhrasesInEveryLanguage)
       TEST(!(*text)("dist_" + km + "_kilometers").empty(), (locale, km));
   }
   TEST_GREATER(languages, 40, ());
+}
+
+// PiMaps (dev-43: "in 700 m" after a re-plan, "in 500 m" 7 s later): two notices with a distance of the same
+// maneuver at least 20 s and 300 m apart; the phrase at the turn always comes.
+UNIT_TEST(PiMapsNoticesNotTooClose)
+{
+  routing::turns::TurnItem exit(7 /* idx */, CarDirection::ExitHighwayToRight);
+  exit.m_fromMainRoad = true;
+  // A re-plan puts the exit 700 m ahead at 90 km/h.
+  auto const said = DriveTo(exit, 25.0, 700.0);
+  TEST_EQUAL(said, (vector<string>{"In 700 meters. Exit.", "Exit."}), ());
 }
 }  // namespace turns_sound_test

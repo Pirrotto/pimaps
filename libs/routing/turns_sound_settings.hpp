@@ -62,6 +62,10 @@ uint32_t constexpr kHighwayMaxPhrases = 3;
 uint32_t constexpr kOtherMaxPhrases = 2;
 /// Two maneuvers closer than this are said in one phrase with "then".
 double constexpr kThenMaxGapM = 150.0;
+/// Two notices with a distance of the same maneuver: at least this long and this far apart, or the later one is
+/// skipped (dev-43: "in 700 m" after a re-plan, then "in 500 m" 7 s later). The phrase at the turn always comes.
+double constexpr kNoticeMinGapSec = 20.0;
+double constexpr kNoticeMinGapM = 300.0;
 /// A notice starts this many seconds before its distance (the time to say it).
 double constexpr kVoiceLeadSeconds = 3.0;
 

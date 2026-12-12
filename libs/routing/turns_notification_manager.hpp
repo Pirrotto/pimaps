@@ -90,6 +90,8 @@ public:
                  RouteSegment::RoadNameInfo const & streetInfo) const;
   /// PiMaps: the voice of PiMaps (Continue for X km, distances by road type). On in the app; tests turn it on.
   void EnablePiMapsVoiceForTesting() { m_piMapsVoice = true; }
+  /// PiMaps: the clock of the voice (seconds), for tests; negative for the real one.
+  void SetNowForTesting(double nowSec) { m_nowForTestingSec = nowSec; }
 
   /// PiMaps: |text| with the names in |streetInfo| replaced by "<via>".
   static std::string VoiceLogText(std::string text, RouteSegment::RoadNameInfo const & streetInfo);
@@ -202,6 +204,12 @@ private:
   /// PiMaps: the road type of the nearest turn (decided when it becomes the nearest) and its notices said.
   VoiceRoadType m_turnRoadType = VoiceRoadType::City;
   size_t m_noticesSaid = 0;
+  /// PiMaps: the last notice with a distance (see kNoticeMinGapSec): its turn, when and how far from the turn.
+  uint32_t m_lastNoticeIndex = 0;
+  double m_lastNoticeAtSec = -1.0;
+  double m_lastNoticeDistM = 0.0;
+  double m_nowForTestingSec = -1.0;
+  double NowSec() const;
 
   uint32_t m_nextTurnIndex;
 

@@ -6,6 +6,7 @@
 #include "base/logging.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <vector>
 
@@ -569,12 +570,33 @@ std::string NotificationManager::GenerateScheduledTurnSound(TurnItem const & tur
   if (distanceToTurnMeters < atTurnM + 2.0 * leadM + 50.0)
     return {};
 
+  // Not right after another notice of the same maneuver: the next one only 20 s and 300 m later.
+  double const now = NowSec();
+  if (m_lastNoticeAtSec >= 0.0 && m_lastNoticeIndex == turn.m_index &&
+      (now - m_lastNoticeAtSec < kNoticeMinGapSec || m_lastNoticeDistM - distanceToTurnMeters < kNoticeMinGapM))
+  {
+    LOG(LDEBUG, ("Voice: notice skipped for", DebugPrint(turn.m_turn), "idx", turn.m_index, ",",
+                 std::lround(now - m_lastNoticeAtSec), "s and", std::lround(m_lastNoticeDistM - distanceToTurnMeters),
+                 "m after the last one"));
+    return {};
+  }
+  m_lastNoticeIndex = turn.m_index;
+  m_lastNoticeAtSec = now;
+  m_lastNoticeDistM = distanceToTurnMeters;
+
   double sayM = std::max(0.0, distanceToTurnMeters - leadM);
   if (m_settings.GetLengthUnits() == measurement_utils::Units::Imperial)
     sayM = std::min(sayM, 1500.0);  // the longest sounded distance in feet is 5000
   uint32_t const units = m_settings.RoundByPresetSoundedDistancesUnits(
       static_cast<uint32_t>(m_settings.ConvertMetersToUnits(sayM)));
   return GenerateTurnText(units, turn.m_exitNum, false /* useThenInsteadOfDistance */, turn, nextStreetInfo);
+}
+
+double NotificationManager::NowSec() const
+{
+  if (m_nowForTestingSec >= 0.0)
+    return m_nowForTestingSec;
+  return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 
 void NotificationManager::Enable(bool enable)
@@ -614,6 +636,7 @@ void NotificationManager::Reset()
 {
   m_lastSilentLoggedIndex = 0;
   m_noticesSaid = 0;
+  m_lastNoticeAtSec = -1.0;
   m_nextTurnNotificationProgress = PronouncedNotification::Nothing;
   m_nextTurnIndex = 0;
   m_turnNotificationWithThen = false;
