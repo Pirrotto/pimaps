@@ -71,6 +71,8 @@
     <string name="road_no_delay">Nessun ritardo segnalato</string>
     <string name="route_none">Nessun percorso auto disponibile</string>
     <string name="route_failed">Percorso non disponibile. Controlla la rete</string>
+    <string name="route_retry">Percorso non aggiornato. Riprovo tra %1$d s</string>
+    <string name="route_waiting_network">Percorso non aggiornato, riprovo quando torna la rete</string>
     <string name="online_busy">Servizio occupato. Riprova più tardi</string>
     <string name="online_unreachable">Punto non raggiungibile. Scegli una strada vicina</string>
     <string name="online_too_long">Percorso troppo lungo</string>

@@ -270,6 +270,23 @@ private val roundaboutExits = listOf(R.string.roundabout_exit_1, R.string.rounda
     R.string.roundabout_exit_4, R.string.roundabout_exit_5, R.string.roundabout_exit_6, R.string.roundabout_exit_7,
     R.string.roundabout_exit_8)
 
+/** A reply other than 200. Server errors (5xx) are temporary; the other codes are not. */
+internal class HttpStatus(val code: Int) : java.io.IOException("HTTP $code")
+
+/** An automatic reroute may try again after a network failure, a timeout or a server error. */
+internal fun retryable(e: Throwable): Boolean = when (e) {
+    is HttpStatus -> e.code in 500..599
+    is java.io.IOException -> true
+    else -> false
+}
+
+/** Waits before each new attempt: 5 s, 15 s, 30 s, then nothing until the network returns. */
+internal class Retry(private val delays: List<Long> = listOf(5_000L, 15_000L, 30_000L)) {
+    private var used = 0
+    fun next(): Long? = delays.getOrNull(used)?.also { used++ }
+    fun reset() { used = 0 }
+}
+
 internal object Online {
     // The services identify the app and its version, as their usage policies ask.
     private val userAgent = "PiMapsNext/${BuildConfig.VERSION_NAME} (github.com/Pirrotto/pimaps)"
@@ -294,7 +311,7 @@ internal object Online {
             val code = connection.responseCode
             if (code == 429) throw IllegalStateException(res(R.string.online_busy))
             if (code == 400) throw IllegalStateException(res(R.string.online_unreachable))
-            if (code != 200) throw java.io.IOException()
+            if (code != 200) throw HttpStatus(code)
             return connection.inputStream.bufferedReader().use { reader ->
                 val buf = CharArray(8192)
                 buildString {

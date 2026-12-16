@@ -71,6 +71,8 @@
     <string name="road_no_delay">No delay reported</string>
     <string name="route_none">No car route available</string>
     <string name="route_failed">Route not available. Check the network</string>
+    <string name="route_retry">Route not updated. Trying again in %1$d s</string>
+    <string name="route_waiting_network">Route not updated, trying again when the network is back</string>
     <string name="online_busy">Service busy. Try again later</string>
     <string name="online_unreachable">Point not reachable. Choose a nearby road</string>
     <string name="online_too_long">Route too long</string>

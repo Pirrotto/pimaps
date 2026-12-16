@@ -1,6 +1,10 @@
 package app.pimaps.next
 
 import android.app.Application
+import android.net.ConnectivityManager
+import android.net.Network
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import androidx.compose.runtime.*
 import androidx.core.content.edit
@@ -65,6 +69,55 @@ internal class Journey(app: Application) : AndroidViewModel(app) {
     var paused by mutableStateOf(false)
         private set
     private var gate = ReplanGate()
+    // Automatic reroute after a network failure: 5 s, 15 s, 30 s, then when the network returns.
+    private val retry = Retry()
+    private var retryJob: Job? = null
+    private var waitingNetwork = false
+    private var lastPlace: Place? = null
+    private val main = Handler(Looper.getMainLooper())
+    init {
+        runCatching {
+            app.getSystemService(ConnectivityManager::class.java)?.registerDefaultNetworkCallback(
+                object : ConnectivityManager.NetworkCallback() {
+                    override fun onAvailable(network: Network) { main.post { networkBack() } }
+                })
+        }
+    }
+    private fun networkBack() {
+        if (!waitingNetwork) return
+        waitingNetwork = false
+        retry.reset()
+        retryNow()
+    }
+    private fun stopRetries() {
+        retryJob?.cancel()
+        retryJob = null
+        waitingNetwork = false
+        retry.reset()
+    }
+    private fun scheduleRetry() {
+        val expected = guide ?: return
+        val wait = retry.next()
+        if (wait == null) {
+            waitingNetwork = true
+            message = res(R.string.route_waiting_network)
+            return
+        }
+        message = res(R.string.route_retry, wait/1000)
+        retryJob?.cancel()
+        retryJob = viewModelScope.launch {
+            delay(wait)
+            if (guide === expected) retryNow()
+        }
+    }
+    // Only while still off route, guiding and not already asking: from the latest GPS fix.
+    private fun retryNow() {
+        val current = guide ?: return
+        if (!current.offRoad || current.arrived) { stopRetries(); return }
+        val p = lastPlace ?: return
+        if (paused || busy || !routingConsent) return
+        request(p,automatic = true)
+    }
     private var tunnel: Tunnel? = null
     private var ticker: Job? = null
     var estimate by mutableStateOf<Estimate?>(null)
@@ -191,6 +244,7 @@ internal class Journey(app: Application) : AndroidViewModel(app) {
     fun pick(p: Place?) {
         if (guide != null) Diagnostics.event(EventLog.Event.GUIDE_STOP)
         cancel()
+        stopRetries()
         paused = false
         resetTrack()
         destination = p
@@ -217,6 +271,7 @@ internal class Journey(app: Application) : AndroidViewModel(app) {
     }
 
     private fun begin(chosen: Route) {
+        stopRetries()
         paused = false
         lastFixTime = -1L
         resetTrack()
@@ -287,7 +342,8 @@ internal class Journey(app: Application) : AndroidViewModel(app) {
             catch (e: Exception) {
                 Diagnostics.event(EventLog.Event.ROUTE_FAILED)
                 Diagnostics.network()
-                message = if (e is IllegalStateException) e.message.orEmpty() else res(R.string.route_failed)
+                if (automatic && previous === guide && retryable(e)) scheduleRetry()
+                else message = if (e is IllegalStateException) e.message.orEmpty() else res(R.string.route_failed)
             } finally {
                 if (isActive) busy = false
             }
@@ -303,8 +359,10 @@ internal class Journey(app: Application) : AndroidViewModel(app) {
         if (recovering) current.recovered()
         endEstimate()
         lastFixTime = time
+        lastPlace = p
         val next = current.fix(p,time,accuracy,speed)
         update = next
+        if (!next.offRoad) stopRetries()
         if (next.matched && !next.arrived) tunnel?.observe(current.progress,time,accuracy,speed,next.cue.meters)
         else tunnel?.clear()
         if (!next.offRoad && !busy) message = ""

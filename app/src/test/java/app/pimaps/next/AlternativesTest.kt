@@ -58,3 +58,21 @@ class AlternativesTest : ItalianTexts() {
         assertEquals(0, closestAlternative(main, 1000.0, listOf(other)))
     }
 }
+
+class RetryTest {
+    @Test fun waitsFiveFifteenThirtySecondsThenStops() {
+        val retry = Retry()
+        assertEquals(listOf(5_000L, 15_000L, 30_000L, null), List(4) { retry.next() })
+        retry.reset()
+        assertEquals(5_000L, retry.next())
+    }
+
+    @Test fun retriesOnlyTemporaryFailures() {
+        assertTrue(retryable(java.net.SocketTimeoutException()))
+        assertTrue(retryable(java.net.UnknownHostException()))
+        assertTrue(retryable(HttpStatus(502)))
+        assertTrue(retryable(HttpStatus(503)))
+        assertFalse(retryable(HttpStatus(404)))
+        assertFalse(retryable(IllegalStateException("Servizio occupato")))
+    }
+}
