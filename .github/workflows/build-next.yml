@@ -1,24 +1,29 @@
-# PiMaps Next: signed ARM64 debug APK, delivered as one ZIP in a draft release.
-# Runs only on a push to pimaps-next (each push is authorised by the owner) or by hand.
+# PiMaps Next: signed ARM64 release APK, delivered as one ZIP in a draft release.
+# Runs on a push to pimaps-next (each push is authorised by the owner) or by hand.
+# A push to pimaps-next-verifica runs the same build and checks, without any release.
 # Without the signing secrets the run fails: an APK with another key cannot update the installed app.
 name: Build PiMaps Next
 
 on:
   push:
-    branches: [pimaps-next]
+    branches: [pimaps-next, pimaps-next-verifica]
   workflow_dispatch:
 
 concurrency:
-  group: build-next
+  group: build-next-${{ github.ref_name }}
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      zip: ${{ steps.verify.outputs.zip }}
+      name: ${{ steps.verify.outputs.name }}
+      code: ${{ steps.verify.outputs.code }}
     steps:
       - uses: actions/checkout@v4
 
@@ -67,12 +72,23 @@ jobs:
         env:
           PIMAPS_NEXT_KEYSTORE_PASSWORD: ${{ secrets.PIMAPS_NEXT_KEYSTORE_PASSWORD }}
           PIMAPS_NEXT_KEY_PASSWORD: ${{ secrets.PIMAPS_NEXT_KEY_PASSWORD }}
-        run: bash ./gradlew --no-daemon --max-workers=3 :app:assembleDebug :app:lintDebug
+        run: bash ./gradlew --no-daemon --max-workers=3 :app:assembleDebug :app:lintDebug :app:assembleRelease
+
+      - name: Lint summary
+        if: always()
+        run: |
+          XML=app/build/reports/lint-results-debug.xml
+          if [ -f "$XML" ]; then
+            E=$(grep -cE 'severity="(Error|Fatal)"' "$XML" || true)
+            W=$(grep -c 'severity="Warning"' "$XML" || true)
+            echo "Lint: $E errori, $W avvisi" | tee -a "$GITHUB_STEP_SUMMARY"
+            grep -o 'id="[A-Za-z]*"' "$XML" | sort | uniq -c | sed 's/^/Lint avviso: /' || true
+          fi
 
       - name: Verify APK
         id: verify
         run: |
-          APK=app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+          APK=app/build/outputs/apk/release/app-arm64-v8a-release.apk
           test -f "$APK"
           BADGING=$("$BUILD_TOOLS/aapt2" dump badging "$APK")
           PACKAGE=$(echo "$BADGING" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
@@ -82,6 +98,9 @@ jobs:
           echo "Package $PACKAGE · versione $NAME · build $CODE · ABI $ABI"
           [ "$PACKAGE" = "app.pimaps.next" ] || { echo "::error::Application ID errato: $PACKAGE"; exit 1; }
           [ "$ABI" = "'arm64-v8a'" ] || { echo "::error::ABI inattesa: $ABI"; exit 1; }
+          if echo "$BADGING" | grep -q "application-debuggable"; then
+            echo "::error::L'APK release risulta debuggable"; exit 1
+          fi
           "$BUILD_TOOLS/zipalign" -c 4 "$APK"
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" | tee signature.txt
           CERT=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' signature.txt)
@@ -99,15 +118,18 @@ jobs:
           mkdir -p check && unzip -q "out/$ZIP" -d check
           cmp "check/$FILE" "$APK"
           APK_SHA=$(sha256sum "$APK" | cut -d' ' -f1)
+          SIZE=$(du -m "$APK" | cut -f1)
           {
-            printf 'PiMaps Next %s · build %s · arm64-v8a\n\n' "$NAME" "$CODE"
+            printf 'PiMaps Next %s · build %s · arm64-v8a · release (R8)\n\n' "$NAME" "$CODE"
+            printf 'Si installa come aggiornamento sopra PiMaps Next 0.13.0 (build 14, debug): stesso Application ID `app.pimaps.next`, stesso certificato, versionCode più alto. Preferiti e impostazioni restano. Non disinstallare la versione precedente.\n\n'
             printf -- '- Commit: %s\n' "${GITHUB_SHA::8}"
             printf -- '- Certificato SHA-256: `%s`\n' "$CERT"
-            printf -- '- APK SHA-256: `%s`\n' "$APK_SHA"
-            printf -- '- Verifiche: Application ID, ABI arm64-v8a, zipalign, apksigner, integrità ZIP.\n'
-            printf -- '- Compilazione e lint riusciti. Prove su telefono e Android Auto da eseguire.\n'
+            printf -- '- APK SHA-256: `%s` (%s MB)\n' "$APK_SHA" "$SIZE"
+            printf -- '- Verifiche: lint, Application ID, ABI arm64-v8a, zipalign, apksigner, integrità ZIP, avvio su emulatore.\n'
+            printf -- '- Prove su telefono e Android Auto da eseguire.\n'
           } > out/notes.md
           cat out/notes.md >> "$GITHUB_STEP_SUMMARY"
+          cp app/build/outputs/apk/release/app-x86_64-release.apk out/smoke-x86_64.apk
           echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
@@ -116,26 +138,104 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lint-report
+          name: reports
           path: app/build/reports/lint-results-debug.*
           if-no-files-found: ignore
           retention-days: 7
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ steps.verify.outputs.zip }}
-          path: out/${{ steps.verify.outputs.zip }}
+          name: delivery
+          path: |
+            out/${{ steps.verify.outputs.zip }}
+            out/notes.md
           retention-days: 7
 
-      - name: Draft release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="next-${{ github.run_number }}"
-          gh release create "$TAG" "out/${{ steps.verify.outputs.zip }}" --draft --prerelease \
-            --target "$GITHUB_SHA" --title "PiMaps Next ${{ steps.verify.outputs.name }} (build ${{ steps.verify.outputs.code }}) · $TAG" \
-            --notes-file out/notes.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smoke-apk
+          path: out/smoke-x86_64.apk
+          retention-days: 1
 
       - name: Remove key
         if: always()
         run: rm -f "$RUNNER_TEMP/pimaps-next.p12"
+
+  # Same release code (R8) built for x86_64, started on an emulator before any release.
+  smoke:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: smoke-apk
+          path: out
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Start on the emulator (API 34, x86_64)
+        uses: reactivecircus/android-emulator-runner@v2.33.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          disable-animations: true
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash tools/smoke.sh out/smoke-x86_64.apk smoke
+
+      - name: Summary
+        if: always()
+        run: |
+          if [ ! -f smoke/.started ]; then
+            echo "::error::L'emulatore non è partito (infrastruttura, non l'app). Rilancia il job."
+          fi
+          if [ -f smoke/steps.txt ]; then cat smoke/steps.txt >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -f smoke/logcat-raw.txt ]; then
+            grep -E "app.pimaps.next|AndroidRuntime|FATAL|MapLibre|Mbgl" smoke/logcat-raw.txt | tail -400 > smoke/logcat.txt || true
+          fi
+          rm -f smoke/logcat-raw.txt smoke/ui.xml
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-test
+          path: |
+            smoke/logcat.txt
+            smoke/map.png
+            smoke/last-screen.png
+            smoke/install.txt
+            smoke/steps.txt
+          if-no-files-found: ignore
+          retention-days: 7
+
+  release:
+    needs: [apk, smoke]
+    if: github.ref == 'refs/heads/pimaps-next'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: delivery
+          path: out
+
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          TAG="next-${{ github.run_number }}"
+          gh release create "$TAG" "out/${{ needs.apk.outputs.zip }}" --draft --prerelease \
+            --target "$GITHUB_SHA" --title "PiMaps Next ${{ needs.apk.outputs.name }} (build ${{ needs.apk.outputs.code }}) · $TAG" \
+            --notes-file out/notes.md

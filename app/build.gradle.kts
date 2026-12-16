@@ -32,6 +32,13 @@ android {
         getByName("debug") {
             if (keystore != null) signingConfig = signingConfigs.getByName("pimaps")
         }
+        // Distributed build. Without the key (local use) the release APK stays unsigned.
+        getByName("release") {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (keystore != null) signingConfig = signingConfigs.getByName("pimaps")
+        }
     }
     splits {
         abi {
