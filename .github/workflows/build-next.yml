@@ -68,6 +68,26 @@ jobs:
           echo "KEY_CERT=$KEY_CERT" >> "$GITHUB_ENV"
           echo "PIMAPS_NEXT_KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
 
+      - name: Unit tests
+        run: bash ./gradlew --no-daemon --max-workers=3 :app:testDebugUnitTest
+
+      - name: Test summary
+        if: always()
+        run: |
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob, xml.etree.ElementTree as ET
+          total = failed = 0
+          for f in glob.glob("app/build/test-results/testDebugUnitTest/*.xml"):
+              s = ET.parse(f).getroot()
+              total += int(s.get("tests", 0))
+              bad = int(s.get("failures", 0)) + int(s.get("errors", 0))
+              failed += bad
+              for case in s.iter("testcase"):
+                  for err in list(case.findall("failure")) + list(case.findall("error")):
+                      print(f"Test fallito: {case.get('classname')}.{case.get('name')}: {(err.get('message') or '')[:300]}")
+          print(f"Test JVM: {total} eseguiti, {failed} falliti")
+          PY
+
       - name: Build and lint
         env:
           PIMAPS_NEXT_KEYSTORE_PASSWORD: ${{ secrets.PIMAPS_NEXT_KEYSTORE_PASSWORD }}
@@ -139,7 +159,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: reports
-          path: app/build/reports/lint-results-debug.*
+          path: |
+            app/build/reports/lint-results-debug.*
+            app/build/reports/tests/
           if-no-files-found: ignore
           retention-days: 7
 

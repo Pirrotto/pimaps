@@ -62,4 +62,7 @@ dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.05.01"))
     implementation("androidx.compose.material3:material3")
     implementation("org.maplibre.gl:android-sdk:12.1.2")
+    testImplementation("junit:junit:4.13.2")
+    // Android's org.json is only a stub in JVM tests.
+    testImplementation("org.json:json:20240303")
 }

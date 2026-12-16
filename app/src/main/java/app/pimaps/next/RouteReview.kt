@@ -55,7 +55,7 @@ internal class RoadReviewEngine(private val sources: List<RoadSource> = emptyLis
 }
 
 // Bounded sampling, independent of the number of geometry vertices. Keep distinct stops.
-private fun Route.samePath(other: Route): Boolean {
+internal fun Route.samePath(other: Route): Boolean {
     if (via != other.via || abs(meters-other.meters) > meters*0.008) return false
     val n = ceil(meters/60).toInt().coerceIn(24,384)
     for (i in 0..n) {

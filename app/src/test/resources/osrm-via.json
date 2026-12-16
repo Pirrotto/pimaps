@@ -1,0 +1,925 @@
+{
+ "code": "Ok",
+ "routes": [
+  {
+   "legs": [
+    {
+     "steps": [
+      {
+       "geometry": {
+        "type": "LineString",
+        "coordinates": [
+         [
+          8.72,
+          47.34
+         ],
+         [
+          8.72,
+          47.3404497
+         ],
+         [
+          8.72,
+          47.3408993
+         ],
+         [
+          8.72,
+          47.341349
+         ],
+         [
+          8.72,
+          47.3417986
+         ],
+         [
+          8.72,
+          47.3422483
+         ],
+         [
+          8.72,
+          47.342698
+         ]
+        ]
+       },
+       "maneuver": {
+        "location": [
+         8.72,
+         47.34
+        ],
+        "bearing_before": 0,
+        "bearing_after": 0,
+        "type": "depart"
+       },
+       "mode": "driving",
+       "driving_side": "right",
+       "name": "Zentralstrasse",
+       "intersections": [
+        {
+         "location": [
+          8.72,
+          47.34
+         ],
+         "bearings": [
+          0,
+          180
+         ],
+         "entry": [
+          true,
+          false
+         ],
+         "out": 0
+        }
+       ],
+       "weight": 21.4,
+       "duration": 21.4,
+       "distance": 300
+      },
+      {
+       "geometry": {
+        "type": "LineString",
+        "coordinates": [
+         [
+          8.72,
+          47.342698
+         ],
+         [
+          8.72,
+          47.3431476
+         ],
+         [
+          8.72,
+          47.3435973
+         ],
+         [
+          8.72,
+          47.3440469
+         ],
+         [
+          8.72,
+          47.3444966
+         ],
+         [
+          8.72,
+          47.3449463
+         ],
+         [
+          8.72,
+          47.3453959
+         ],
+         [
+          8.72,
+          47.3458456
+         ],
+         [
+          8.72,
+          47.3462952
+         ]
+        ]
+       },
+       "maneuver": {
+        "location": [
+         8.72,
+         47.342698
+        ],
+        "bearing_before": 0,
+        "bearing_after": 0,
+        "type": "turn",
+        "modifier": "right"
+       },
+       "mode": "driving",
+       "driving_side": "right",
+       "name": "Bahnhofstrasse",
+       "intersections": [
+        {
+         "location": [
+          8.72,
+          47.342698
+         ],
+         "bearings": [
+          0,
+          180
+         ],
+         "entry": [
+          true,
+          false
+         ],
+         "out": 0,
+         "lanes": [
+          {
+           "indications": [
+            "left"
+           ],
+           "valid": false
+          },
+          {
+           "indications": [
+            "straight"
+           ],
+           "valid": false
+          },
+          {
+           "indications": [
+            "right"
+           ],
+           "valid": true
+          }
+         ]
+        }
+       ],
+       "weight": 28.6,
+       "duration": 28.6,
+       "distance": 400
+      },
+      {
+       "geometry": {
+        "type": "LineString",
+        "coordinates": [
+         [
+          8.72,
+          47.3462952
+         ],
+         [
+          8.72,
+          47.3467449
+         ],
+         [
+          8.72,
+          47.3471946
+         ]
+        ]
+       },
+       "maneuver": {
+        "location": [
+         8.72,
+         47.3462952
+        ],
+        "bearing_before": 0,
+        "bearing_after": 0,
+        "type": "roundabout",
+        "modifier": "right",
+        "exit": 2
+       },
+       "mode": "driving",
+       "driving_side": "right",
+       "name": "Bahnhofstrasse",
+       "intersections": [
+        {
+         "location": [
+          8.72,
+          47.3462952
+         ],
+         "bearings": [
+          0,
+          180
+         ],
+         "entry": [
+          true,
+          false
+         ],
+         "out": 0
+        }
+       ],
+       "weight": 7.1,
+       "duration": 7.1,
+       "distance": 100
+      },
+      {
+       "geometry": {
+        "type": "LineString",
+        "coordinates": [
+         [
+          8.72,
+          47.3471946
+         ],
+         [
+          8.72,
+          47.3476442
+         ],
+         [
+          8.72,
+          47.3480939
+         ],
+         [
+          8.72,
+          47.3485435
+         ],
+         [
+          8.72,
+          47.3489932
+         ]
+        ]
+       },
+       "maneuver": {
+        "location": [
+         8.72,
+         47.3471946
+        ],
+        "bearing_before": 0,
+        "bearing_after": 0,
+        "type": "exit roundabout",
+        "modifier": "right"
+       },
+       "mode": "driving",
+       "driving_side": "right",
+       "name": "Industriestrasse",
+       "intersections": [
+        {
+         "location": [
+          8.72,
+          47.3471946
+         ],
+         "bearings": [
+          0,
+          180
+         ],
+         "entry": [
+          true,
+          false
+         ],
+         "out": 0
+        }
+       ],
+       "weight": 14.3,
+       "duration": 14.3,
+       "distance": 200
+      },
+      {
+       "geometry": {
+        "type": "LineString",
+        "coordinates": [
+         [
+          8.72,
+          47.3489932
+         ],
+         [
+          8.72,
+          47.3489932
+         ]
+        ]
+       },
+       "maneuver": {
+        "location": [
+         8.72,
+         47.3489932
+        ],
+        "bearing_before": 0,
+        "bearing_after": 0,
+        "type": "arrive"
+       },
+       "mode": "driving",
+       "driving_side": "right",
+       "name": "Industriestrasse",
+       "intersections": [
+        {
+         "location": [
+          8.72,
+          47.3489932
+         ],
+         "bearings": [
+          0,
+          180
+         ],
+         "entry": [
+          true,
+          false
+         ],
+         "out": 0
+        }
+       ],
+       "weight": 0.0,
+       "duration": 0.0,
+       "distance": 0
+      }
+     ],
+     "summary": "Bahnhofstrasse, Industriestrasse",
+     "weight": 71.4,
+     "duration": 71.4,
+     "distance": 1000
+    },
+    {
+     "steps": [
+      {
+       "geometry": {
+        "type": "LineString",
+        "coordinates": [
+         [
+          8.72,
+          47.3489932
+         ],
+         [
+          8.72,
+          47.3494429
+         ],
+         [
+          8.72,
+          47.3498925
+         ],
+         [
+          8.72,
+          47.3503422
+         ],
+         [
+          8.72,
+          47.3507919
+         ]
+        ]
+       },
+       "maneuver": {
+        "location": [
+         8.72,
+         47.3489932
+        ],
+        "bearing_before": 0,
+        "bearing_after": 0,
+        "type": "depart"
+       },
+       "mode": "driving",
+       "driving_side": "right",
+       "name": "Industriestrasse",
+       "intersections": [
+        {
+         "location": [
+          8.72,
+          47.3489932
+         ],
+         "bearings": [
+          0,
+          180
+         ],
+         "entry": [
+          true,
+          false
+         ],
+         "out": 0
+        }
+       ],
+       "weight": 14.3,
+       "duration": 14.3,
+       "distance": 200
+      },
+      {
+       "geometry": {
+        "type": "LineString",
+        "coordinates": [
+         [
+          8.72,
+          47.3507919
+         ],
+         [
+          8.72,
+          47.3512415
+         ],
+         [
+          8.72,
+          47.3516912
+         ],
+         [
+          8.72,
+          47.3521408
+         ],
+         [
+          8.72,
+          47.3525905
+         ],
+         [
+          8.72,
+          47.3530402
+         ],
+         [
+          8.72,
+          47.3534898
+         ]
+        ]
+       },
+       "maneuver": {
+        "location": [
+         8.72,
+         47.3507919
+        ],
+        "bearing_before": 0,
+        "bearing_after": 0,
+        "type": "on ramp",
+        "modifier": "slight right"
+       },
+       "mode": "driving",
+       "driving_side": "right",
+       "name": "",
+       "intersections": [
+        {
+         "location": [
+          8.72,
+          47.3507919
+         ],
+         "bearings": [
+          0,
+          180
+         ],
+         "entry": [
+          true,
+          false
+         ],
+         "out": 0
+        }
+       ],
+       "weight": 21.4,
+       "duration": 21.4,
+       "distance": 300,
+       "destinations": "A53: Zürich, Rapperswil"
+      },
+      {
+       "geometry": {
+        "type": "LineString",
+        "coordinates": [
+         [
+          8.72,
+          47.3534898
+         ],
+         [
+          8.72,
+          47.3539395
+         ],
+         [
+          8.72,
+          47.3543891
+         ],
+         [
+          8.72,
+          47.3548388
+         ],
+         [
+          8.72,
+          47.3552885
+         ],
+         [
+          8.72,
+          47.3557381
+         ],
+         [
+          8.72,
+          47.3561878
+         ],
+         [
+          8.72,
+          47.3566374
+         ],
+         [
+          8.72,
+          47.3570871
+         ],
+         [
+          8.72,
+          47.3575368
+         ],
+         [
+          8.72,
+          47.3579864
+         ],
+         [
+          8.72,
+          47.3584361
+         ],
+         [
+          8.72,
+          47.3588857
+         ],
+         [
+          8.72,
+          47.3593354
+         ],
+         [
+          8.72,
+          47.3597851
+         ],
+         [
+          8.72,
+          47.3602347
+         ],
+         [
+          8.72,
+          47.3606844
+         ],
+         [
+          8.72,
+          47.361134
+         ],
+         [
+          8.72,
+          47.3615837
+         ],
+         [
+          8.72,
+          47.3620334
+         ],
+         [
+          8.72,
+          47.362483
+         ],
+         [
+          8.72,
+          47.3629327
+         ],
+         [
+          8.72,
+          47.3633823
+         ],
+         [
+          8.72,
+          47.363832
+         ],
+         [
+          8.72,
+          47.3642817
+         ],
+         [
+          8.72,
+          47.3647313
+         ],
+         [
+          8.72,
+          47.365181
+         ],
+         [
+          8.72,
+          47.3656306
+         ],
+         [
+          8.72,
+          47.3660803
+         ],
+         [
+          8.72,
+          47.36653
+         ],
+         [
+          8.72,
+          47.3669796
+         ],
+         [
+          8.72,
+          47.3674293
+         ],
+         [
+          8.72,
+          47.367879
+         ],
+         [
+          8.72,
+          47.3683286
+         ],
+         [
+          8.72,
+          47.3687783
+         ],
+         [
+          8.72,
+          47.3692279
+         ],
+         [
+          8.72,
+          47.3696776
+         ],
+         [
+          8.72,
+          47.3701273
+         ],
+         [
+          8.72,
+          47.3705769
+         ],
+         [
+          8.72,
+          47.3710266
+         ],
+         [
+          8.72,
+          47.3714762
+         ]
+        ]
+       },
+       "maneuver": {
+        "location": [
+         8.72,
+         47.3534898
+        ],
+        "bearing_before": 0,
+        "bearing_after": 0,
+        "type": "merge",
+        "modifier": "slight left"
+       },
+       "mode": "driving",
+       "driving_side": "right",
+       "name": "A53",
+       "intersections": [
+        {
+         "location": [
+          8.72,
+          47.3534898
+         ],
+         "bearings": [
+          0,
+          180
+         ],
+         "entry": [
+          true,
+          false
+         ],
+         "out": 0
+        }
+       ],
+       "weight": 66.7,
+       "duration": 66.7,
+       "distance": 2000
+      },
+      {
+       "geometry": {
+        "type": "LineString",
+        "coordinates": [
+         [
+          8.72,
+          47.3714762
+         ],
+         [
+          8.72,
+          47.3719259
+         ],
+         [
+          8.72,
+          47.3723756
+         ],
+         [
+          8.72,
+          47.3728252
+         ],
+         [
+          8.72,
+          47.3732749
+         ],
+         [
+          8.72,
+          47.3737245
+         ],
+         [
+          8.72,
+          47.3741742
+         ]
+        ]
+       },
+       "maneuver": {
+        "location": [
+         8.72,
+         47.3714762
+        ],
+        "bearing_before": 0,
+        "bearing_after": 0,
+        "type": "off ramp",
+        "modifier": "slight right"
+       },
+       "mode": "driving",
+       "driving_side": "right",
+       "name": "",
+       "intersections": [
+        {
+         "location": [
+          8.72,
+          47.3714762
+         ],
+         "bearings": [
+          0,
+          180
+         ],
+         "entry": [
+          true,
+          false
+         ],
+         "out": 0,
+         "lanes": [
+          {
+           "indications": [
+            "straight"
+           ],
+           "valid": false
+          },
+          {
+           "indications": [
+            "straight"
+           ],
+           "valid": false
+          },
+          {
+           "indications": [
+            "slight right"
+           ],
+           "valid": true
+          }
+         ]
+        }
+       ],
+       "weight": 21.4,
+       "duration": 21.4,
+       "distance": 300,
+       "destinations": "Zürich-Oerlikon"
+      },
+      {
+       "geometry": {
+        "type": "LineString",
+        "coordinates": [
+         [
+          8.72,
+          47.3741742
+         ],
+         [
+          8.72,
+          47.3746239
+         ],
+         [
+          8.72,
+          47.3750735
+         ],
+         [
+          8.72,
+          47.3755232
+         ],
+         [
+          8.72,
+          47.3759728
+         ],
+         [
+          8.72,
+          47.3764225
+         ],
+         [
+          8.72,
+          47.3768722
+         ],
+         [
+          8.72,
+          47.3773218
+         ],
+         [
+          8.72,
+          47.3777715
+         ]
+        ]
+       },
+       "maneuver": {
+        "location": [
+         8.72,
+         47.3741742
+        ],
+        "bearing_before": 0,
+        "bearing_after": 0,
+        "type": "turn",
+        "modifier": "left"
+       },
+       "mode": "driving",
+       "driving_side": "right",
+       "name": "Thurgauerstrasse",
+       "intersections": [
+        {
+         "location": [
+          8.72,
+          47.3741742
+         ],
+         "bearings": [
+          0,
+          180
+         ],
+         "entry": [
+          true,
+          false
+         ],
+         "out": 0
+        }
+       ],
+       "weight": 28.6,
+       "duration": 28.6,
+       "distance": 400
+      },
+      {
+       "geometry": {
+        "type": "LineString",
+        "coordinates": [
+         [
+          8.72,
+          47.3777715
+         ],
+         [
+          8.72,
+          47.3777715
+         ]
+        ]
+       },
+       "maneuver": {
+        "location": [
+         8.72,
+         47.3777715
+        ],
+        "bearing_before": 0,
+        "bearing_after": 0,
+        "type": "arrive"
+       },
+       "mode": "driving",
+       "driving_side": "right",
+       "name": "Thurgauerstrasse",
+       "intersections": [
+        {
+         "location": [
+          8.72,
+          47.3777715
+         ],
+         "bearings": [
+          0,
+          180
+         ],
+         "entry": [
+          true,
+          false
+         ],
+         "out": 0
+        }
+       ],
+       "weight": 0.0,
+       "duration": 0.0,
+       "distance": 0
+      }
+     ],
+     "summary": "A53, Thurgauerstrasse",
+     "weight": 152.4,
+     "duration": 152.4,
+     "distance": 3200
+    }
+   ],
+   "weight_name": "routability",
+   "weight": 223.8,
+   "duration": 223.8,
+   "distance": 4200
+  }
+ ],
+ "waypoints": [
+  {
+   "hint": "",
+   "distance": 1.2,
+   "name": "Zentralstrasse",
+   "location": [
+    8.72,
+    47.34
+   ]
+  },
+  {
+   "hint": "",
+   "distance": 1.2,
+   "name": "Industriestrasse",
+   "location": [
+    8.72,
+    47.3489932
+   ]
+  },
+  {
+   "hint": "",
+   "distance": 1.2,
+   "name": "Thurgauerstrasse",
+   "location": [
+    8.72,
+    47.3777715
+   ]
+  }
+ ]
+}
