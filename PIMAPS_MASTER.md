@@ -30,10 +30,10 @@ PiMaps Next è un navigatore Android e Android Auto indipendente. L'obiettivo è
 
 ## 4. Base tecnica locale di riferimento
 
-| Voce | Valore alla 0.15.0 |
+| Voce | Valore alla 0.16.0 |
 | --- | --- |
 | Identificativo Android | `app.pimaps.dev` (lo stesso della PiMaps precedente), nome "PiMaps", namespace `app.pimaps.next` |
-| Versione | `0.15.0`, build 17, versionCode 30 000 017 (30 000 000 + build; release con R8) |
+| Versione | `0.16.0`, build 18, versionCode 30 000 018 (30 000 000 + build; release con R8) |
 | Ambiente | Kotlin, Java 17, Jetpack Compose, Material 3 |
 | Android | minSdk 26, compileSdk e targetSdk 35 |
 | Mappa | MapLibre Native Android 12.1.2, OpenFreeMap, OpenMapTiles e dati OpenStreetMap |
@@ -57,6 +57,7 @@ I file citati sotto sono relativi a `app/src/main/java/app/pimaps/next/` nella c
 - 0.13.0 — Filtro della posizione visualizzata, nuovo pannello Livelli e impostazioni riorganizzate. Le prove su telefono e Android Auto di questa versione sono ancora da confermare.
 - 0.14.0 (Fase 1) — Build release firmata con R8 e prova di avvio su emulatore nella CI. Test JVM. Su Android Auto manovre con il tipo giusto (rampe, biforcazioni, immissioni, rotonde antiorarie con la guida a destra, con numero d'uscita) e corsie disegnate. Avvisi vocali anche durante la stima in galleria. Testi nelle risorse con inglese e italiano, voce di riserva e voce in uso nelle impostazioni. Ricalcolo automatico che riprova dopo 5, 15 e 30 s e al ritorno della rete. Scritta "senza traffico" accanto all'arrivo. Journey senza ViewModel. Compilata e provata solo in CI e su emulatore: prove reali su telefono e in auto da fare.
 - 0.15.0 (Fase M) — PiMaps Next diventa PiMaps: identificativo `app.pimaps.dev` e chiave della PiMaps precedente, così si installa come aggiornamento sopra di essa. Alla prima apertura importa i segnalibri KML/KMZ (Casa e Lavoro se riconoscibili, gli altri in Salvati) e chiede se eliminare le vecchie mappe offline, solo dopo conferma. Licenza Apache 2.0, NOTICE, README e SECURITY.md. Provata con test JVM e prova su emulatore nella CI: l'aggiornamento reale sopra la PiMaps vecchia, l'importazione e il dialogo sono ancora da provare sul telefono. La PiMaps vecchia era la variante `webBeta` di CoMaps, quindi `app.pimaps.dev`, non `app.pimaps`.
+- 0.16.0 — Prova sul telefono della 0.15.0: la domanda sulle mappe vecchie compariva, Casa e Lavoro no. Causa: la PiMaps vecchia li teneva nelle preferenze `pimaps_places`, non nei KML. Ora vengono importati da lì (nuova importazione automatica una volta), i KML si leggono anche con il nome in ExtendedData, Casa e Lavoro si riconoscono da più parole e si possono impostare da Salvati. Conteggi dell'importazione nella diagnostica. Il traffico Google sulla mappa, chiesto dall'utente il 16/12, non è stato realizzato: richiederebbe di aggirare le condizioni e i controlli di Google. Da valutare fonti ufficiali (DATEX II e open data delle autorità stradali).
 
 ## 6. Esperienza grafica da preservare
 

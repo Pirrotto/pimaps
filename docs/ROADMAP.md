@@ -63,7 +63,8 @@ Le fasi riguardano la nuova base indipendente. Le funzionalità del progetto pre
 - [x] Prima apertura: segnalibri KML/KMZ importati, vecchie mappe offline eliminate solo dopo conferma (solo le cartelle misurate, solo dentro la sandbox dell'app).
 - [x] Licenza Apache 2.0, NOTICE, README, SECURITY.md.
 - [ ] Riorganizzazione del repository: `main` → `classic`, `pimaps-next` → `main` (in attesa di conferma).
-- [ ] Prova reale dell'aggiornamento sopra la PiMaps precedente.
+- [x] Prova reale dell'aggiornamento sopra la PiMaps precedente (0.15.0): domanda sulle mappe comparsa, Casa e Lavoro mancanti, corretto nella 0.16.0.
+- [ ] Prova della 0.16.0: Casa e Lavoro dalle preferenze vecchie, nuova importazione, Imposta come Casa/Lavoro.
 
 ## Prossime fasi (da approvare)
 
