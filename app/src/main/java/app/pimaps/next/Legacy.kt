@@ -2,6 +2,7 @@ package app.pimaps.next
 
 import android.content.Context
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -14,12 +15,15 @@ import kotlinx.coroutines.withContext
 import org.w3c.dom.Element
 import java.io.File
 import java.io.InputStream
+import java.text.Normalizer
 import java.util.Locale
 import java.util.zip.ZipInputStream
 import javax.xml.parsers.DocumentBuilderFactory
 
 // Data left by the old PiMaps (CoMaps fork) in the same app sandbox. Only CoMaps paths are
 // recognised; PiMaps' own files (preferences, MapLibre cache, diagnostics) are never touched.
+//  - Home and Work: preferences "pimaps_places" (home_set, home_lat, home_lon as raw double bits,
+//    home_name; the same with work_). The old app kept them there, not among the bookmarks.
 //  - bookmarks: <files>/bookmarks/*.kml and *.kmz
 //  - offline maps: folders named after the data version (6 to 8 digits) that contain .mwm files,
 //    in the app's external folders, in <files> or in the StoragePath of <files>/settings.ini
@@ -72,9 +76,50 @@ internal fun parseKml(input: InputStream): List<Place> {
         val coords = point.getElementsByTagNameNS("*", "coordinates").item(0)?.textContent?.trim()
             ?.split(',')?.mapNotNull { it.trim().toDoubleOrNull() } ?: return@mapNotNull null
         if (coords.size < 2) return@mapNotNull null
-        val name = (0 until mark.childNodes.length).map { mark.childNodes.item(it) }
+        val plain = (0 until mark.childNodes.length).map { mark.childNodes.item(it) }
             .firstOrNull { it is Element && it.localName == "name" }?.textContent?.trim().orEmpty()
-        runCatching { Place(name.take(120), coords[1], coords[0]) }.getOrNull()
+        runCatching { Place(plain.ifEmpty { extendedName(mark) }.take(120), coords[1], coords[0]) }.getOrNull()
+    }
+}
+
+// The bookmark app also writes the name in ExtendedData: <mwm:name><mwm:lang code="default">…</mwm:lang></mwm:name>.
+private fun extendedName(mark: Element): String {
+    val extended = mark.getElementsByTagNameNS("*", "ExtendedData").item(0) as? Element ?: return ""
+    val names = extended.getElementsByTagNameNS("*", "name")
+    for (i in 0 until names.length) {
+        val langs = (names.item(i) as Element).getElementsByTagNameNS("*", "lang")
+        val all = (0 until langs.length).map { langs.item(it) as Element }
+        val chosen = all.firstOrNull { it.getAttribute("code") == "default" } ?: all.firstOrNull()
+        chosen?.textContent?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
+    }
+    return ""
+}
+
+/** Home and Work saved by the old app in its preferences, as read from SharedPreferences.getAll(). */
+internal fun legacyHomeWork(values: Map<String, *>): Map<String, Place> = buildMap {
+    for ((type, role) in listOf("home" to "Casa", "work" to "Lavoro")) {
+        if (values["${type}_set"] != true) continue
+        val lat = (values["${type}_lat"] as? Long)?.let(java.lang.Double::longBitsToDouble) ?: continue
+        val lon = (values["${type}_lon"] as? Long)?.let(java.lang.Double::longBitsToDouble) ?: continue
+        val name = (values["${type}_name"] as? String).orEmpty().trim()
+        runCatching { Place(name.ifEmpty { role }.take(120), lat, lon) }.getOrNull()?.let { put(role, it) }
+    }
+}
+
+private val homeWords = setOf("casa", "home", "maison")
+private val workWords = setOf("lavoro", "work", "ufficio", "office", "buro", "arbeit", "travail")
+
+/** "Casa" or "Lavoro" when the name holds one of the words as a whole word (case and accents
+ *  ignored), and not words of both kinds. */
+internal fun roleOf(name: String): String? {
+    val plain = Normalizer.normalize(name, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase(Locale.ROOT)
+    val words = plain.split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }.toSet()
+    val home = words.any { it in homeWords }
+    val work = words.any { it in workWords }
+    return when {
+        home && !work -> "Casa"
+        work && !home -> "Lavoro"
+        else -> null
     }
 }
 
@@ -100,20 +145,24 @@ private class NoClose(private val zip: ZipInputStream) : InputStream() {
 }
 
 /**
- * New saved places from the old bookmarks. "Casa"/"Home" and "Lavoro"/"Work"/"Ufficio" become Casa and
- * Lavoro when those are still free; the others go to Salvati. Places already saved are not repeated.
+ * New saved places. Home and Work of the old app ([fixed]) take Casa and Lavoro when still free. A
+ * bookmark becomes Casa or Lavoro only if it is the single candidate for that role (see roleOf) and
+ * the role is free; otherwise it goes to Salvati. Places already saved are not repeated.
  */
-internal fun importPlan(bookmarks: List<Place>, existing: Map<String, Place>): Map<String, Place> {
+internal fun importPlan(bookmarks: List<Place>, existing: Map<String, Place>,
+    fixed: Map<String, Place> = emptyMap()): Map<String, Place> {
     val plan = linkedMapOf<String, Place>()
     val known = existing.values.map { it.coords() }.toMutableSet()
-    for (p in bookmarks) {
-        if (!known.add(p.coords())) continue
-        val role = when (p.name.trim().lowercase(Locale.ROOT)) {
-            "casa", "home" -> "Casa"
-            "lavoro", "work", "ufficio", "office" -> "Lavoro"
-            else -> null
-        }
-        val key = if (role != null && role !in existing && role !in plan) role else "p:" + p.coords()
+    for ((role, p) in fixed) {
+        if (role in existing || !known.add(p.coords())) continue
+        plan[role] = p
+    }
+    val fresh = bookmarks.filter { known.add(it.coords()) }
+    val candidates = fresh.groupBy { roleOf(it.name) }
+    for (p in fresh) {
+        val role = roleOf(p.name)
+        val single = role != null && candidates[role]?.size == 1
+        val key = if (single && role !in existing && role !in plan) role!! else "p:" + p.coords()
         plan[key] = p.copy(name = p.name.ifBlank { res(R.string.place_point) })
     }
     return plan
@@ -126,6 +175,12 @@ internal fun sizeLabel(bytes: Long): String =
 internal class Legacy(private val context: Context, private val trip: Journey) {
     private val prefs = context.getSharedPreferences("migration", 0)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    /** Places of the old app (Home, Work and bookmark points), from the last reading. */
+    var foundPlaces by mutableIntStateOf(prefs.getInt("placemarks", 0) + prefs.getInt("homework", 0))
+        private set
+    var importing by mutableStateOf(false)
+        private set
 
     /** Bookmarks imported and not yet announced (kept until the phone screen shows it). */
     var imported by mutableStateOf(prefs.getInt("announce", 0).takeIf { it > 0 })
@@ -143,22 +198,65 @@ internal class Legacy(private val context: Context, private val trip: Journey) {
     private fun roots(): List<File> = legacyRoots(
         context.getExternalFilesDirs(null).filterNotNull() + context.filesDir, legacyStoragePath(context.filesDir))
 
+    // 2: also Home and Work from the old preferences (0.16.0). An older value imports again; places
+    // already saved are skipped, so nothing is duplicated.
+    private val importVersion = 2
+
     fun start() = scope.launch {
-        if (!prefs.getBoolean("imported", false)) {
+        if (prefs.getInt("version", if (prefs.getBoolean("imported", false)) 1 else 0) < importVersion) runImport()
+        logCounts()
+        refresh(ask = !prefs.getBoolean("asked", false))
+    }
+
+    /** Settings > Dati della versione precedente > Importa di nuovo i luoghi. */
+    fun reimport(done: (Int) -> Unit) {
+        if (importing) return
+        scope.launch { done(runImport()) }
+    }
+
+    private suspend fun runImport(): Int {
+        importing = true
+        try {
             val files = withContext(Dispatchers.IO) { legacyBookmarkFiles(context.filesDir) }
             val parsed = withContext(Dispatchers.IO) { files.map(::parseBookmarkFile) }
-            val plan = importPlan(parsed.filterNotNull().flatten(), trip.saved)
+            val points = parsed.filterNotNull().flatten()
+            val fixed = legacyHomeWork(context.getSharedPreferences("pimaps_places", 0).all)
+            val plan = importPlan(points, trip.saved, fixed)
             plan.forEach { (key, place) -> trip.save(key, place) }
-            // A file that could not be read is tried again at the next start; duplicates are skipped.
             val count = (imported ?: 0) + plan.size
+            val unreadable = parsed.count { it == null }
+            // A file that could not be read is tried again at the next start.
             prefs.edit {
-                putBoolean("imported", parsed.none { it == null })
+                putInt("version", if (unreadable == 0) importVersion else 1)
+                putBoolean("imported", unreadable == 0)
                 putInt("announce", count)
+                putInt("files", files.size)
+                putInt("placemarks", points.size)
+                putInt("homework", fixed.size)
+                putInt("bookmarks", plan.size)
+                putInt("roles", plan.keys.count { it == "Casa" || it == "Lavoro" })
+                putInt("unreadable", unreadable)
+                putBoolean("logged", false)
             }
-            Diagnostics.event(EventLog.Event.LEGACY_BOOKMARKS, plan.size.toLong())
+            foundPlaces = points.size + fixed.size
             if (count > 0) imported = count
+            logCounts()
+            return plan.size
+        } finally {
+            importing = false
         }
-        refresh(ask = !prefs.getBoolean("asked", false))
+    }
+
+    /** Counts only, never names or coordinates. Written once, as soon as diagnostics are on. */
+    fun logCounts() {
+        if (!Diagnostics.enabled || prefs.getBoolean("logged", false) || !prefs.contains("files")) return
+        Diagnostics.event(EventLog.Event.LEGACY_FILES, prefs.getInt("files", 0).toLong())
+        Diagnostics.event(EventLog.Event.LEGACY_PLACEMARKS, prefs.getInt("placemarks", 0).toLong())
+        Diagnostics.event(EventLog.Event.LEGACY_HOMEWORK, prefs.getInt("homework", 0).toLong())
+        Diagnostics.event(EventLog.Event.LEGACY_BOOKMARKS, prefs.getInt("bookmarks", 0).toLong())
+        Diagnostics.event(EventLog.Event.LEGACY_ROLES, prefs.getInt("roles", 0).toLong())
+        Diagnostics.event(EventLog.Event.LEGACY_UNREADABLE, prefs.getInt("unreadable", 0).toLong())
+        prefs.edit { putBoolean("logged", true) }
     }
 
     suspend fun refresh(ask: Boolean = false) {

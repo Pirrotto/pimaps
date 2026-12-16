@@ -32,6 +32,7 @@ class PiMapsApp : Application() {
         super.onCreate()
         Texts.init(this)
         Diagnostics.init(this)
+        Diagnostics.onEnabled = { legacy.logCounts() }
         legacy.start()
     }
 }
@@ -45,6 +46,8 @@ internal object Diagnostics {
     private val exports get() = File(app.cacheDir, "diagnostics")
     var enabled by mutableStateOf(false)
         private set
+    /** Called when the user turns diagnostics on, to write counts kept from earlier starts. */
+    var onEnabled: (() -> Unit)? = null
 
     fun init(context: Application) {
         app = context
@@ -67,6 +70,7 @@ internal object Diagnostics {
         if (on) {
             event(EventLog.Event.ENABLED)
             network()
+            onEnabled?.invoke()
         }
     }
 

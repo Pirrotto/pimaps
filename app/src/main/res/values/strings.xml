@@ -223,6 +223,26 @@
     <string name="legacy_incomplete">%1$s freed. Some files could not be deleted.</string>
     <string name="legacy_settings">Data of the previous version</string>
     <string name="legacy_settings_detail">%1$s of offline maps no longer used</string>
+    <plurals name="legacy_places_found">
+        <item quantity="one">%1$d place found in the previous PiMaps</item>
+        <item quantity="other">%1$d places found in the previous PiMaps</item>
+    </plurals>
+    <string name="legacy_reimport">Import the places again</string>
+    <plurals name="legacy_reimported">
+        <item quantity="one">%1$d new place imported</item>
+        <item quantity="other">%1$d new places imported</item>
+    </plurals>
+    <string name="legacy_nothing_new">No new places: they are all already saved</string>
+    <string name="legacy_maps_delete">Delete the old offline maps</string>
+    <string name="role_home">Home</string>
+    <string name="role_work">Work</string>
+    <string name="saved_set_home">Set as Home</string>
+    <string name="saved_set_work">Set as Work</string>
+    <string name="saved_more">More actions for %1$s</string>
+    <string name="saved_replace_title">Replace %1$s?</string>
+    <string name="saved_replace_text">Current %1$s: %2$s. It stays in Saved.</string>
+    <string name="saved_replace">Replace</string>
+    <string name="action_cancel">Cancel</string>
     <string name="size_gb">%1$.1f GB</string>
     <string name="size_mb">%1$d MB</string>
 

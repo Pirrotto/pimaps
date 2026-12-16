@@ -120,6 +120,59 @@ class LegacyTest : ItalianTexts() {
         assertEquals(listOf("p:8.716600,47.347300", "Lavoro", "p:8.600000,47.300000"), plan.keys.toList())
     }
 
+    @Test fun namesInExtendedDataAreRead() {
+        val points = parseKml(resource("legacy/Extended.kml").byteInputStream())
+        assertEquals(listOf("Ufficio", "Casa dei nonni", "Büro Uster"), points.map { it.name })
+    }
+
+    @Test fun roleWordsAreWholeWordsWithoutCaseOrAccents() {
+        for (name in listOf("Casa", "casa mia", "CASA", "Home", "Home sweet home", "Maison", "La maison de Paul"))
+            assertEquals(name, "Casa", roleOf(name))
+        for (name in listOf("Lavoro", "Ufficio Zurigo", "Work", "office", "Büro", "BURO Uster", "Arbeit", "Travail"))
+            assertEquals(name, "Lavoro", roleOf(name))
+        for (name in listOf("Casale Monferrato", "Homeland", "Workshop", "Officina", "Bürokratie", "Casa e lavoro", ""))
+            assertNull(name, roleOf(name))
+    }
+
+    @Test fun twoCandidatesForARoleStayInSaved() {
+        val points = listOf(Place("Casa", 47.0, 8.0), Place("Home Uster", 47.1, 8.1), Place("Büro", 47.2, 8.2))
+        val plan = importPlan(points, emptyMap())
+        assertEquals(listOf("p:8.000000,47.000000", "p:8.100000,47.100000", "Lavoro"), plan.keys.toList())
+    }
+
+    // The 0.15.0 bug: the old app kept Home and Work in its preferences, not among the bookmarks.
+    @Test fun homeAndWorkFromTheOldPreferences() {
+        val prefs = mapOf<String, Any?>(
+            "home_set" to true, "home_lat" to java.lang.Double.doubleToRawLongBits(47.3473),
+            "home_lon" to java.lang.Double.doubleToRawLongBits(8.7166), "home_name" to "Via Esempio 1",
+            "work_set" to true, "work_lat" to java.lang.Double.doubleToRawLongBits(47.4110),
+            "work_lon" to java.lang.Double.doubleToRawLongBits(8.5440), "work_name" to "",
+        )
+        val fixed = legacyHomeWork(prefs)
+        assertEquals("Via Esempio 1", fixed.getValue("Casa").name)
+        assertEquals(47.3473, fixed.getValue("Casa").lat, 1e-12)
+        assertEquals("Lavoro", fixed.getValue("Lavoro").name)
+        // No bookmark files at all, as on the phone: Casa and Lavoro must still arrive.
+        val plan = importPlan(emptyList(), emptyMap(), fixed)
+        assertEquals(listOf("Casa", "Lavoro"), plan.keys.toList())
+    }
+
+    @Test fun oldPreferencesNotSetOrBrokenAreIgnored() {
+        assertTrue(legacyHomeWork(emptyMap<String, Any?>()).isEmpty())
+        assertTrue(legacyHomeWork(mapOf("home_set" to false, "home_lat" to 1L, "home_lon" to 2L)).isEmpty())
+        assertTrue(legacyHomeWork(mapOf("work_set" to true, "work_lat" to "x")).isEmpty())
+        val outOfRange = java.lang.Double.doubleToRawLongBits(200.0)
+        assertTrue(legacyHomeWork(mapOf("home_set" to true, "home_lat" to outOfRange, "home_lon" to outOfRange)).isEmpty())
+    }
+
+    @Test fun oldHomeWinsOverABookmarkAndKeepsExistingRoles() {
+        val fixed = mapOf("Casa" to Place("Casa vecchia", 47.5, 8.5))
+        val plan = importPlan(listOf(Place("Casa", 47.0, 8.0)), emptyMap(), fixed)
+        assertEquals(listOf("Casa", "p:8.000000,47.000000"), plan.keys.toList())
+        val kept = importPlan(emptyList(), mapOf("Casa" to Place("Mia", 46.0, 7.0)), fixed)
+        assertTrue(kept.isEmpty())
+    }
+
     @Test fun sizes() {
         assertEquals("3,2 GB", sizeLabel(3_200_000_000))
         assertEquals("450 MB", sizeLabel(450_000_000))

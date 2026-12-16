@@ -210,9 +210,7 @@ internal fun SettingsScreen(trip: Journey, theme: ThemeChoice, choose: (ThemeCho
                             }
                             SectionPage.OFFLINE -> {
                                 Text("Il download di regioni non è disponibile in questa versione. La mappa può conservare temporaneamente zone già viste. Per nuove aree, ricerca online e ricalcolo serve una connessione. I luoghi salvati restano sul telefono.")
-                                val legacy = (ctx.applicationContext as PiMapsApp).legacy
-                                if (legacy.mapBytes > 0) Entry(res(R.string.legacy_settings),
-                                    detail = res(R.string.legacy_settings_detail,sizeLabel(legacy.mapBytes))) { legacy.asking = true }
+                                PreviousVersion((ctx.applicationContext as PiMapsApp).legacy)
                             }
                             SectionPage.ECO -> AccessOption("Modalità Eco","Limita la mappa a 30 fotogrammi al secondo e riduce i dati precaricati. In caso di memoria insufficiente PiMaps riduce automaticamente il precaricamento.",trip.eco,trip::setEconomy)
                             SectionPage.PRIVACY -> {
@@ -275,4 +273,25 @@ private fun SectionPage.keywords() = when(this) {
     SectionPage.LOG -> "log esporta errori"
     SectionPage.ABOUT -> "versione build aggiornamenti licenze crediti"
     SectionPage.OFFLINE -> "download regioni connessione"
+}
+
+// Settings > Mappe offline > Dati della versione precedente: places found, a new import (doubles are
+// skipped) and the old offline maps, deleted only through the confirmation dialog.
+@Composable
+private fun PreviousVersion(legacy: Legacy) {
+    val ctx = LocalContext.current
+    if (legacy.foundPlaces == 0 && legacy.mapBytes == 0L) return
+    Spacer(Modifier.height(14.dp))
+    Text(res(R.string.legacy_settings),fontWeight = FontWeight.Bold)
+    if (legacy.foundPlaces > 0) Text(ctx.resources.getQuantityString(R.plurals.legacy_places_found,
+        legacy.foundPlaces,legacy.foundPlaces),Modifier.padding(top = 4.dp))
+    Entry(res(R.string.legacy_reimport)) {
+        legacy.reimport { added ->
+            val text = if (added == 0) res(R.string.legacy_nothing_new)
+                else ctx.resources.getQuantityString(R.plurals.legacy_reimported,added,added)
+            android.widget.Toast.makeText(ctx,text,android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+    if (legacy.mapBytes > 0) Entry(res(R.string.legacy_maps_delete),
+        detail = res(R.string.legacy_settings_detail,sizeLabel(legacy.mapBytes))) { legacy.asking = true }
 }

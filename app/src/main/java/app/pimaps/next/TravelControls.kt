@@ -83,6 +83,8 @@ internal fun SearchPill(search: () -> Unit, mic: () -> Unit) {
 internal fun BoxScope.TravelControls(trip: Journey, explore: ExploreMap, point: Place?, precise: Boolean, guidanceHint: String, via: Place?,
     clearVia: () -> Unit, center: () -> Unit, speech: Speech, ready: Boolean, home: @Composable BoxScope.(androidx.compose.ui.unit.Dp) -> Unit, settings: () -> Unit) {
     var dialog by rememberSaveable { mutableStateOf("") }
+    // Role, saved key and place waiting for "Replace" when Casa or Lavoro is already set.
+    var roleChange by remember { mutableStateOf<Triple<String,String,Place>?>(null) }
     var dictated by rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
     val end = trip.destination
@@ -441,13 +443,42 @@ internal fun BoxScope.TravelControls(trip: Journey, explore: ExploreMap, point: 
                 trip.saved.forEach { (key,p) ->
                     HorizontalDivider()
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text((if (key.startsWith("p:")) "" else "$key · ")+p.name,
+                        Text((if (key.startsWith("p:")) "" else "${roleLabel(key)} · ")+p.name,
                             Modifier.weight(1f).clickable { trip.pick(p); close() }.padding(vertical = 12.dp))
+                        if (key.startsWith("p:")) {
+                            var menu by remember { mutableStateOf(false) }
+                            Box {
+                                TextButton(onClick = { menu = true },
+                                    modifier = Modifier.semantics { contentDescription = res(R.string.saved_more,p.name) }) { Text("⋮") }
+                                DropdownMenu(expanded = menu,onDismissRequest = { menu = false }) {
+                                    for ((role,label) in listOf("Casa" to R.string.saved_set_home,"Lavoro" to R.string.saved_set_work)) {
+                                        DropdownMenuItem(text = { Text(res(label)) },onClick = {
+                                            menu = false
+                                            if (role in trip.saved) roleChange = Triple(role,key,p) else trip.assignRole(role,key,p)
+                                        })
+                                    }
+                                }
+                            }
+                        }
                         TextButton(onClick = { trip.save(key,null) }) { Text("Rimuovi") }
                     }
                 }
             } },confirmButton = { TextButton(onClick = ::close) { Text("Chiudi") } })
     }
+    roleChange?.let { (role,key,place) ->
+        val current = trip.saved[role]
+        AlertDialog(onDismissRequest = { roleChange = null },
+            title = { Text(res(R.string.saved_replace_title,roleLabel(role))) },
+            text = { Text(res(R.string.saved_replace_text,roleLabel(role),current?.name.orEmpty())) },
+            confirmButton = { Button(onClick = { trip.assignRole(role,key,place); roleChange = null }) { Text(res(R.string.saved_replace)) } },
+            dismissButton = { TextButton(onClick = { roleChange = null }) { Text(res(R.string.action_cancel)) } })
+    }
+}
+
+internal fun roleLabel(key: String) = when (key) {
+    "Casa" -> res(R.string.role_home)
+    "Lavoro" -> res(R.string.role_work)
+    else -> key
 }
 
 @Composable

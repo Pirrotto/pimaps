@@ -14,7 +14,8 @@ final class EventLog {
         LOCATION_DENIED, LOCATION_DISABLED, STYLE_READY, MAP_READY, MAP_FAILED,
         MAP_TIMEOUT, ONLINE, OFFLINE, MEMORY_PRESSURE, ROUTE_READY, ROUTE_FAILED, REROUTE, ARRIVAL, SEARCH_FAILED, VOICE_FAILED, GPS_INTERVAL, SATELLITES, FIRST_FIX, FPS, PSS, NETWORK_KB,
         // Previous PiMaps: counts and sizes only, never names or coordinates.
-        LEGACY_BOOKMARKS, LEGACY_MAPS_MB, LEGACY_DELETED_MB
+        LEGACY_BOOKMARKS, LEGACY_MAPS_MB, LEGACY_DELETED_MB, LEGACY_FILES, LEGACY_PLACEMARKS, LEGACY_ROLES,
+        LEGACY_UNREADABLE, LEGACY_HOMEWORK
     }
 
     private final File active, previous;
@@ -32,7 +33,9 @@ final class EventLog {
             case AREA_MS: case SEARCH_MS: case ROUTE_MS: case GPS_INTERVAL: case FIRST_FIX: detail = " ms=" + value; break;
             case SATELLITES: detail = " visible=" + (value / 1000) + " used=" + (value % 1000); break;
             case AREA_COUNT: case ROUTE_COUNT: case FPS: case PSS: case NETWORK_KB:
-            case LEGACY_BOOKMARKS: case LEGACY_MAPS_MB: case LEGACY_DELETED_MB: detail = " value=" + value; break;
+            case LEGACY_BOOKMARKS: case LEGACY_MAPS_MB: case LEGACY_DELETED_MB: case LEGACY_FILES:
+            case LEGACY_PLACEMARKS: case LEGACY_ROLES: case LEGACY_UNREADABLE: case LEGACY_HOMEWORK:
+                detail = " value=" + value; break;
             case GPS: case NETWORK_LOCATION: detail = " accuratezza_m=" + value; break;
             case MAP_READY: case STYLE_READY: case MAP_TIMEOUT: case MAP_FAILED:
                 detail = " durata_ms=" + value; break;

@@ -236,6 +236,14 @@ internal class Journey(app: Application) {
         prefs.edit { putString("saved",obj.toString()) }
     }
 
+    /** A place of Salvati becomes Casa or Lavoro. The previous one goes back to Salvati, nothing is lost. */
+    fun assignRole(role: String, key: String, place: Place) {
+        require(role == "Casa" || role == "Lavoro")
+        saved[role]?.takeIf { it.coords() != place.coords() }?.let { old -> save("p:" + old.coords(), old) }
+        if (key != role) save(key, null)
+        save(role, place)
+    }
+
     fun cancel() {
         job?.cancel()
         job = null

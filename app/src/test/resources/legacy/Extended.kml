@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:mwm="https://omaps.app">
+<Document>
+  <name>Luoghi</name>
+  <Placemark>
+    <name>Ufficio</name>
+    <Point><coordinates>8.5440,47.4110</coordinates></Point>
+  </Placemark>
+  <Placemark>
+    <ExtendedData xmlns:mwm="https://omaps.app">
+      <mwm:name>
+        <mwm:lang code="it">Dai nonni</mwm:lang>
+        <mwm:lang code="default">Casa dei nonni</mwm:lang>
+      </mwm:name>
+      <mwm:icon>Home</mwm:icon>
+    </ExtendedData>
+    <Point><coordinates>8.7166,47.3473</coordinates></Point>
+  </Placemark>
+  <Placemark>
+    <name></name>
+    <ExtendedData xmlns:mwm="https://omaps.app">
+      <mwm:name><mwm:lang code="de">Büro Uster</mwm:lang></mwm:name>
+    </ExtendedData>
+    <Point><coordinates>8.7201,47.3502</coordinates></Point>
+  </Placemark>
+</Document>
+</kml>

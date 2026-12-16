@@ -224,6 +224,28 @@
     <string name="legacy_incomplete">Liberati %1$s. Alcuni file non sono stati eliminati.</string>
     <string name="legacy_settings">Dati della versione precedente</string>
     <string name="legacy_settings_detail">%1$s di mappe offline non più usate</string>
+    <plurals name="legacy_places_found">
+        <item quantity="one">%1$d luogo trovato nella PiMaps precedente</item>
+        <item quantity="many">%1$d luoghi trovati nella PiMaps precedente</item>
+        <item quantity="other">%1$d luoghi trovati nella PiMaps precedente</item>
+    </plurals>
+    <string name="legacy_reimport">Importa di nuovo i luoghi</string>
+    <plurals name="legacy_reimported">
+        <item quantity="one">%1$d luogo nuovo importato</item>
+        <item quantity="many">%1$d luoghi nuovi importati</item>
+        <item quantity="other">%1$d luoghi nuovi importati</item>
+    </plurals>
+    <string name="legacy_nothing_new">Nessun luogo nuovo: sono già tutti salvati</string>
+    <string name="legacy_maps_delete">Elimina le vecchie mappe offline</string>
+    <string name="role_home">Casa</string>
+    <string name="role_work">Lavoro</string>
+    <string name="saved_set_home">Imposta come Casa</string>
+    <string name="saved_set_work">Imposta come Lavoro</string>
+    <string name="saved_more">Altre azioni per %1$s</string>
+    <string name="saved_replace_title">Sostituire %1$s?</string>
+    <string name="saved_replace_text">%1$s attuale: %2$s. Resterà in Salvati.</string>
+    <string name="saved_replace">Sostituisci</string>
+    <string name="action_cancel">Annulla</string>
     <string name="size_gb">%1$.1f GB</string>
     <string name="size_mb">%1$d MB</string>
 
