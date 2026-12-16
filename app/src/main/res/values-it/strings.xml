@@ -69,6 +69,7 @@
     <string name="road_no_live">Senza traffico live</string>
     <string name="road_delay">Ritardo stimato +%1$s</string>
     <string name="road_no_delay">Nessun ritardo segnalato</string>
+    <string name="no_traffic">senza traffico</string>
     <string name="route_none">Nessun percorso auto disponibile</string>
     <string name="route_failed">Percorso non disponibile. Controlla la rete</string>
     <string name="route_retry">Percorso non aggiornato. Riprovo tra %1$d s</string>

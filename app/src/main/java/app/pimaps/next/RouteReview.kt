@@ -65,6 +65,9 @@ internal fun Route.samePath(other: Route): Boolean {
     return true
 }
 
+/** Short note beside duration and arrival when no live traffic was applied to this route. */
+internal fun Route.trafficNote(): String? = if (road.reports.isEmpty()) res(R.string.no_traffic) else null
+
 internal fun Route.comparison(fastest: Route): String {
     val delta = ceil(seconds/60).toInt() - ceil(fastest.seconds/60).toInt()
     val time = if (this === fastest) null else if (delta == 0) res(R.string.compare_same) else res(R.string.compare_more, delta)

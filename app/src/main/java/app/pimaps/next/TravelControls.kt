@@ -238,7 +238,8 @@ internal fun BoxScope.TravelControls(trip: Journey, explore: ExploreMap, point: 
                     Text(when { arrived -> res(R.string.eta_arrival); trip.paused -> res(R.string.eta_pause)
                         trip.estimate != null -> res(R.string.eta_no_gps); else -> res(R.string.eta_arrival_at, eta(sec)) },
                         fontSize = 23.sp,lineHeight = 28.sp,fontWeight = FontWeight.Bold)
-                    Text("${durationLabel(sec)} · ${distanceLabel(update?.remaining ?: route.meters)}",fontSize = 14.sp)
+                    Text(listOfNotNull(durationLabel(sec),distanceLabel(update?.remaining ?: route.meters),route.trafficNote())
+                        .joinToString(" · "),fontSize = 14.sp)
                     if (GuideService.failed && !arrived) Text(res(R.string.keep_open),fontSize = 12.sp)
                     if (speech.available == false) Text(res(R.string.voice_missing),fontSize = 12.sp)
                 }
@@ -332,7 +333,9 @@ internal fun BoxScope.TravelControls(trip: Journey, explore: ExploreMap, point: 
                             Text(distanceLabel(route.meters),Modifier.padding(start = 16.dp),fontSize = 17.sp)
                         }
                         Row(Modifier.fillMaxWidth(),verticalAlignment = Alignment.CenterVertically) {
-                            Text("Arrivo ${eta(route.seconds)}\n${route.road.label}",Modifier.weight(1f),fontSize = 13.sp,lineHeight = 17.sp)
+                            val arrival = res(R.string.eta_arrival_at,eta(route.seconds))
+                            Text(route.trafficNote()?.let { "$arrival · $it" } ?: "$arrival\n${route.road.label}",
+                                Modifier.weight(1f),fontSize = 13.sp,lineHeight = 17.sp)
                             if (trip.trafficLink) TextButton(onClick = { dialog = "traffic" }) { Text("Traffico Google ↗") }
                         }
                         val gap = route.points.last().distance(end)
@@ -365,7 +368,7 @@ internal fun BoxScope.TravelControls(trip: Journey, explore: ExploreMap, point: 
                                         }
                                         Column(horizontalAlignment = Alignment.End) {
                                             Text(durationLabel(option.seconds),fontWeight = FontWeight.Bold)
-                                            Text(eta(option.seconds),fontSize = 13.sp)
+                                            Text(listOfNotNull(eta(option.seconds),option.trafficNote()).joinToString(" · "),fontSize = 13.sp)
                                         }
                                     }
                                 }

@@ -87,7 +87,8 @@ class GuideService : Service(), LocationListener {
         val sec = u?.seconds ?: trip.route?.seconds
         val meters = u?.remaining ?: trip.route?.meters
         val detail = if (sec == null || meters == null || trip.paused || u?.matched != true) res(R.string.notice_tap)
-            else res(R.string.notice_detail, eta(sec), durationLabel(sec), distanceLabel(meters))
+            else listOfNotNull(res(R.string.notice_detail, eta(sec), durationLabel(sec), distanceLabel(meters)),
+                trip.route?.trafficNote()).joinToString(" · ")
         return Notice(title,detail,trip.paused,trip.voiceMode)
     }
 

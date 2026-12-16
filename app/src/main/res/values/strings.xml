@@ -69,6 +69,7 @@
     <string name="road_no_live">No live traffic</string>
     <string name="road_delay">Estimated delay +%1$s</string>
     <string name="road_no_delay">No delay reported</string>
+    <string name="no_traffic">no traffic</string>
     <string name="route_none">No car route available</string>
     <string name="route_failed">Route not available. Check the network</string>
     <string name="route_retry">Route not updated. Trying again in %1$d s</string>

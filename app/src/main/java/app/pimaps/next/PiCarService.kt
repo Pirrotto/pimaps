@@ -209,6 +209,10 @@ private class DriveScreen(ctx: CarContext, val trip: Journey) : Screen(ctx),
             else -> trip.request(origin,trip.route?.via)
         }
     }
+    // The arrival time on the car is honest: without live traffic the destination says so.
+    private fun destination(target: Place, route: Route) = Destination.Builder().setName(target.name)
+        .apply { route.trafficNote()?.let { setAddress(it) } }.build()
+
     // One lane image per cue: onGetTemplate runs often and the picture does not change.
     private var lanesCache: Pair<Cue,CarIcon>? = null
     private fun lanesIcon(cue: Cue): CarIcon? {
@@ -262,7 +266,7 @@ private class DriveScreen(ctx: CarContext, val trip: Journey) : Screen(ctx),
                     update?.following?.takeIf { it.meters-cue.meters in 5.0..350.0 }?.let { info.setNextStep(it.carStep()) }
                 }
                 template.setNavigationInfo(info.build())
-                if (active && !trip.paused) nav.updateTrip(Trip.Builder().addDestination(Destination.Builder().setName(target.name).build(),estimate).build())
+                if (active && !trip.paused) nav.updateTrip(Trip.Builder().addDestination(destination(target,route),estimate).build())
                 if (update?.arrived != true) button(if (trip.paused) R.string.car_resume else R.string.car_pause,
                     if (trip.paused) R.drawable.car_resume else R.drawable.car_pause) {
                     if (trip.paused) trip.resume() else trip.pause()
@@ -291,6 +295,8 @@ private class DriveScreen(ctx: CarContext, val trip: Journey) : Screen(ctx),
                 }
             }
             template.setDestinationTravelEstimate(estimate)
+            if (!driving) template.setNavigationInfo(MessageInfo.Builder(target.name.substringBefore(","))
+                .apply { route.trafficNote()?.let { setText(it) } }.build())
         } else if (target != null) button(if (trip.busy) R.string.car_calculating else R.string.car_calculate) { calculate() }
         if (target != null) button(if (driving) R.string.car_end else R.string.car_cancel,
             if (driving) R.drawable.car_close else null) { trip.pick(null) }
