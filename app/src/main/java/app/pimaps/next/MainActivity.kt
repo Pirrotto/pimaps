@@ -15,7 +15,6 @@ import android.os.Looper
 import android.os.SystemClock
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.viewModels
 import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.location.LocationComponentOptions
 import org.maplibre.android.location.modes.RenderMode

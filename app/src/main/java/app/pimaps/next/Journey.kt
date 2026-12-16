@@ -8,13 +8,15 @@ import android.os.Looper
 import android.os.SystemClock
 import androidx.compose.runtime.*
 import androidx.core.content.edit
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.*
 import org.json.JSONArray
 import org.json.JSONObject
 
-internal class Journey(app: Application) : AndroidViewModel(app) {
+// Shared navigation state for the phone, the background service and Android Auto. PiMapsApp keeps
+// the only instance for the whole process, so it has its own scope (the same dispatcher and
+// supervisor that viewModelScope used) and nothing tied to an Activity.
+internal class Journey(app: Application) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val reviews = RoadReviewEngine()
     private val prefs = app.getSharedPreferences("places", 0)
     var vehicle by mutableIntStateOf(prefs.getInt("vehicle",0).coerceIn(0,6))
@@ -105,7 +107,7 @@ internal class Journey(app: Application) : AndroidViewModel(app) {
         }
         message = res(R.string.route_retry, wait/1000)
         retryJob?.cancel()
-        retryJob = viewModelScope.launch {
+        retryJob = scope.launch {
             delay(wait)
             if (guide === expected) retryNow()
         }
@@ -277,7 +279,7 @@ internal class Journey(app: Application) : AndroidViewModel(app) {
         resetTrack()
         guide = Guide(chosen,gate)
         tunnel = Tunnel(chosen)
-        ticker = viewModelScope.launch {
+        ticker = scope.launch {
             while (isActive && guide?.arrived == false) {
                 delay(1000)
                 if (paused || busy) continue
@@ -308,7 +310,7 @@ internal class Journey(app: Application) : AndroidViewModel(app) {
         val keep = via ?: if (automatic) previous?.pendingVia else null
         message = ""
         busy = true
-        job = viewModelScope.launch {
+        job = scope.launch {
             try {
                 val began = SystemClock.elapsedRealtime()
                 val candidates = withContext(Dispatchers.IO) {
