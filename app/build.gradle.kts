@@ -14,6 +14,25 @@ android {
         versionCode = 14
         versionName = "0.13.0"
     }
+    // The key exists only in the CI secrets. Without it the build keeps the default debug signature.
+    val keystore = System.getenv("PIMAPS_NEXT_KEYSTORE")
+    signingConfigs {
+        create("pimaps") {
+            if (keystore != null) {
+                storeFile = file(keystore)
+                storeType = "pkcs12"
+                storePassword = System.getenv("PIMAPS_NEXT_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("PIMAPS_NEXT_KEY_ALIAS")
+                keyPassword = System.getenv("PIMAPS_NEXT_KEY_PASSWORD")?.takeIf { it.isNotEmpty() }
+                    ?: System.getenv("PIMAPS_NEXT_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        getByName("debug") {
+            if (keystore != null) signingConfig = signingConfigs.getByName("pimaps")
+        }
+    }
     splits {
         abi {
             isEnable = true
