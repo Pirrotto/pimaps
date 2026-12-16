@@ -41,12 +41,38 @@ class RoutingTest {
     @Test fun lanesKeepOnlyTheValidOnesAndBecomeAPrompt() {
         val cues = parseRoutes(resource("osrm-via.json"), via).single().cues
         val turn = cues[0]
-        assertEquals(listOf(Lane("←", false), Lane("↑", false), Lane("→", true)), turn.lanes)
+        assertEquals(listOf(Lane("←", false, listOf("left")), Lane("↑", false, listOf("straight")),
+            Lane("→", true, listOf("right"))), turn.lanes)
         assertEquals(". Usa la corsia di destra", turn.lanePrompt())
         val exit = cues[4]
-        assertEquals(listOf(Lane("↑", false), Lane("↑", false), Lane("↗", true)), exit.lanes)
+        assertEquals(listOf(Lane("↑", false, listOf("straight")), Lane("↑", false, listOf("straight")),
+            Lane("↗", true, listOf("slight right"))), exit.lanes)
         assertEquals(". Usa la corsia di destra", exit.lanePrompt())
         assertTrue(cues[1].lanes.isEmpty())
+    }
+
+    @Test fun keepsTheOsrmManeuverFields() {
+        val cues = parseRoutes(resource("osrm-via.json"), via).single().cues
+        assertEquals(listOf("turn", "roundabout", "on ramp", "merge", "off ramp", "turn", "arrive"), cues.map { it.type })
+        assertEquals(listOf("right", "right", "slight right", "slight left", "slight right", "left", "right"),
+            cues.map { it.modifier })
+        val roundabout = cues[1]
+        assertEquals(2, roundabout.exit)
+        assertEquals(90, roundabout.exitAngle)
+        assertFalse(roundabout.leftDriving)
+        assertEquals(0, cues[0].exit)
+    }
+
+    @Test fun roundaboutAngleFollowsTheDrivingSide() {
+        // Entering northbound: right exit, straight on, left exit, back.
+        assertEquals(90, roundaboutAngle(0, 90, leftDriving = false))
+        assertEquals(180, roundaboutAngle(0, 0, leftDriving = false))
+        assertEquals(270, roundaboutAngle(0, 270, leftDriving = false))
+        assertEquals(0, roundaboutAngle(0, 180, leftDriving = false))
+        // Clockwise roundabouts: the left exit comes first.
+        assertEquals(90, roundaboutAngle(0, 270, leftDriving = true))
+        assertEquals(270, roundaboutAngle(0, 90, leftDriving = true))
+        assertEquals(90, roundaboutAngle(350, 80, leftDriving = false))
     }
 
     @Test fun durationIsTheSumOfTheSteps() {

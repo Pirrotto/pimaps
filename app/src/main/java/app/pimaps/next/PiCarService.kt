@@ -209,6 +209,16 @@ private class DriveScreen(ctx: CarContext, val trip: Journey) : Screen(ctx),
             else -> trip.request(origin,trip.route?.via)
         }
     }
+    // One lane image per cue: onGetTemplate runs often and the picture does not change.
+    private var lanesCache: Pair<Cue,CarIcon>? = null
+    private fun lanesIcon(cue: Cue): CarIcon? {
+        lanesCache?.let { (c,icon) -> if (c == cue) return icon }
+        val icon = runCatching {
+            CarIcon.Builder(androidx.core.graphics.drawable.IconCompat.createWithBitmap(cue.lanesBitmap())).build()
+        }.getOrNull() ?: return null
+        lanesCache = cue to icon
+        return icon
+    }
     private fun distance(m: Double) = if (m >= 1000) Distance.create(m/1000,Distance.UNIT_KILOMETERS_P1)
         else Distance.create(m.coerceAtLeast(0.0),Distance.UNIT_METERS)
     override fun onGetTemplate(): Template {
@@ -255,7 +265,7 @@ private class DriveScreen(ctx: CarContext, val trip: Journey) : Screen(ctx),
                     update?.offRoad == true -> "Fuori percorso"
                     else -> null
                 }
-                val step = if (message == null) cue.carStep(update?.distance ?: cue.meters) else Step.Builder(message).build()
+                val step = if (message == null) cue.carStep(update?.distance ?: cue.meters,::lanesIcon) else Step.Builder(message).build()
                 val meters = if (message == null) update?.distance ?: cue.meters else 0.0
                 val info = RoutingInfo.Builder().setCurrentStep(step,distance(meters))
                 if (message == null && meters <= 600) {
@@ -294,21 +304,15 @@ private class DriveScreen(ctx: CarContext, val trip: Journey) : Screen(ctx),
 }
 internal fun Location.place() = Place("Posizione",latitude,longitude)
 
-private fun Cue.carStep(distance: Double = Double.MAX_VALUE): Step {
-    val type = when (symbol) {
-        "←" -> Maneuver.TYPE_TURN_NORMAL_LEFT
-        "→" -> Maneuver.TYPE_TURN_NORMAL_RIGHT
-        "↖" -> Maneuver.TYPE_TURN_SLIGHT_LEFT
-        "↗" -> Maneuver.TYPE_TURN_SLIGHT_RIGHT
-        "↑" -> Maneuver.TYPE_STRAIGHT
-        "⚑" -> Maneuver.TYPE_DESTINATION
-        else -> null
+// Lanes are drawn, never written: within 600 m of the maneuver the host shows the lane image.
+private fun Cue.carStep(distance: Double = Double.MAX_VALUE, lanesImage: (Cue) -> CarIcon? = { null }): Step {
+    val step = Step.Builder(text).setManeuver(carManeuver())
+    if (distance <= 600 && lanes.any { it.valid }) {
+        val image = lanesImage(this)
+        if (image != null) {
+            for (lane in carLanes()) step.addLane(lane)
+            step.setLanesImage(image)
+        }
     }
-    val laneHint = if (distance <= 600 && lanes.any { it.valid }) {
-        val ids = lanes.indices.filter { lanes[it].valid }.joinToString(", ") { (it+1).toString() }
-        if (lanePrompt().isNotBlank()) lanePrompt() else " · Corsie $ids da sinistra"
-    } else ""
-    val step = Step.Builder(text + laneHint)
-    if (type != null) step.setManeuver(Maneuver.Builder(type).build())
     return step.build()
 }

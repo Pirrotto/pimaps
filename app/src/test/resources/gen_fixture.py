@@ -29,8 +29,9 @@ def lanes(*spec):
     return [{"indications": ind, "valid": ok} for ind, ok in spec]
 
 
-def step(a, b, mtype, modifier=None, name="", destinations=None, exit=None, lane=None, speed=14.0, lon=LON):
-    maneuver = {"location": pt(a, lon), "bearing_before": 0, "bearing_after": 0, "type": mtype}
+def step(a, b, mtype, modifier=None, name="", destinations=None, exit=None, lane=None, speed=14.0, lon=LON,
+         before=0, after=0):
+    maneuver = {"location": pt(a, lon), "bearing_before": before, "bearing_after": after, "type": mtype}
     if modifier:
         maneuver["modifier"] = modifier
     if exit is not None:
@@ -68,14 +69,15 @@ def waypoint(m, name):
     return {"hint": "", "distance": 1.2, "name": name, "location": pt(m)}
 
 
-# Uster -> via -> Zurich: right turn with lanes, roundabout (2nd exit), stop, on ramp,
+# Uster -> via -> Zurich: right turn with lanes, roundabout (2nd exit, leaving at 90 degrees: a
+# quarter turn counter-clockwise), stop, on ramp,
 # motorway, off ramp with lanes, left turn, arrival.
 leg1 = leg([
     step(0, 300, "depart", name="Zentralstrasse"),
     step(300, 700, "turn", "right", name="Bahnhofstrasse",
          lane=lanes((["left"], False), (["straight"], False), (["right"], True))),
-    step(700, 800, "roundabout", "right", name="Bahnhofstrasse", exit=2),
-    step(800, 1000, "exit roundabout", "right", name="Industriestrasse"),
+    step(700, 800, "roundabout", "right", name="Bahnhofstrasse", exit=2, before=0, after=60),
+    step(800, 1000, "exit roundabout", "right", name="Industriestrasse", before=30, after=90),
     step(1000, 1000, "arrive", name="Industriestrasse"),
 ], "Bahnhofstrasse, Industriestrasse")
 leg2 = leg([
@@ -85,7 +87,7 @@ leg2 = leg([
     step(3500, 3800, "off ramp", "slight right", destinations="Zürich-Oerlikon",
          lane=lanes((["straight"], False), (["straight"], False), (["slight right"], True))),
     step(3800, 4200, "turn", "left", name="Thurgauerstrasse"),
-    step(4200, 4200, "arrive", name="Thurgauerstrasse"),
+    step(4200, 4200, "arrive", "right", name="Thurgauerstrasse"),
 ], "A53, Thurgauerstrasse")
 via = {"code": "Ok", "routes": [route([leg1, leg2])],
        "waypoints": [waypoint(0, "Zentralstrasse"), waypoint(1000, "Industriestrasse"), waypoint(4200, "Thurgauerstrasse")]}

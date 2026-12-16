@@ -14,7 +14,11 @@ internal data class Place(val name: String, val lat: Double, val lon: Double, va
     fun distance(p: Place) = hypot((lat-p.lat)*111195, (lon-p.lon)*111195*cos(Math.toRadians(lat)))
 }
 
-internal data class Cue(val meters: Double, val text: String, val symbol: String, val arrival: Boolean = false, val lanes: List<Lane> = emptyList())
+// type, modifier and exit are OSRM's own maneuver fields; exitAngle is the travel angle around a
+// roundabout (1..360) when the exit bearing is known, otherwise 0.
+internal data class Cue(val meters: Double, val text: String, val symbol: String, val arrival: Boolean = false,
+    val lanes: List<Lane> = emptyList(), val type: String = "", val modifier: String = "", val exit: Int = 0,
+    val leftDriving: Boolean = false, val exitAngle: Int = 0)
 internal data class Section(val meters: Double, val seconds: Double)
 internal data class Match(val meters: Double, val error: Double)
 internal class Route(
@@ -110,7 +114,7 @@ internal fun parsePlaces(text: String): List<Place> {
     }.distinct()
 }
 
-internal data class Lane(val symbol: String, val valid: Boolean)
+internal data class Lane(val symbol: String, val valid: Boolean, val indications: List<String> = emptyList())
 
 private fun maneuverLanes(step: JSONObject): List<Lane> {
     val lanes = step.optJSONArray("intersections")?.optJSONObject(0)?.optJSONArray("lanes") ?: return emptyList()
@@ -119,8 +123,9 @@ private fun maneuverLanes(step: JSONObject): List<Lane> {
         val lane = lanes.optJSONObject(i) ?: return emptyList()
         val dirs = lane.optJSONArray("indications") ?: return emptyList()
         if (!lane.has("valid") || dirs.length() == 0) return emptyList()
-        val symbol = (0 until dirs.length()).map { j ->
-            when (dirs.optString(j)) {
+        val indications = (0 until dirs.length()).map { dirs.optString(it) }
+        val symbol = indications.map { indication ->
+            when (indication) {
                 "straight" -> "↑"
                 "slight left" -> "↖"
                 "slight right" -> "↗"
@@ -130,7 +135,7 @@ private fun maneuverLanes(step: JSONObject): List<Lane> {
                 else -> "·"
             }
         }.distinct().joinToString("")
-        Lane(symbol,lane.optBoolean("valid"))
+        Lane(symbol,lane.optBoolean("valid"),indications)
     }
     return result.takeIf { list -> list.any { it.valid } && list.any { !it.valid } } ?: emptyList()
 }
@@ -144,10 +149,18 @@ internal fun Route.trafficUrl(): String {
         center.lat,center.lon,zoom)
 }
 
-private fun instruction(step: JSONObject, at: Double): Cue? {
+// Travel angle around the roundabout, from the entry bearing to the bearing after the exit.
+// Counter-clockwise when driving on the right, clockwise when driving on the left.
+internal fun roundaboutAngle(entry: Int, exit: Int, leftDriving: Boolean): Int {
+    val turn = if (leftDriving) exit - entry + 180 else entry - exit + 180
+    return ((turn % 360) + 360) % 360
+}
+
+private fun instruction(step: JSONObject, at: Double, next: JSONObject? = null): Cue? {
     val maneuver = step.getJSONObject("maneuver")
     val type = maneuver.getString("type")
     val modifier = maneuver.optString("modifier")
+    val leftDriving = step.optString("driving_side") == "left"
     val side = when {
         "right" in modifier -> " a destra"
         "left" in modifier -> " a sinistra"
@@ -188,7 +201,16 @@ private fun instruction(step: JSONObject, at: Double): Cue? {
         street.isNotBlank() && icon != "↻" -> " su $street"
         else -> ""
     }
-    return Cue(at, text + extra, icon, lanes = maneuverLanes(step))
+    val exit = if (icon == "↻") maneuver.optInt("exit").coerceAtLeast(0) else 0
+    // The exit bearing is known only from an explicit exit step that follows the roundabout.
+    val out = next?.optJSONObject("maneuver")?.takeIf {
+        it.optString("type") in listOf("exit roundabout","exit rotary") && it.has("bearing_after")
+    }
+    val angle = if (exit > 0 && out != null && maneuver.has("bearing_before"))
+        roundaboutAngle(maneuver.getInt("bearing_before"),out.getInt("bearing_after"),leftDriving).takeIf { it > 0 } ?: 360
+        else 0
+    return Cue(at, text + extra, icon, lanes = maneuverLanes(step), type = type, modifier = modifier,
+        exit = exit, leftDriving = leftDriving, exitAngle = angle)
 }
 
 internal fun parseRoutes(text: String, via: Place? = null): List<Route> {
@@ -204,6 +226,7 @@ internal fun parseRoutes(text: String, via: Place? = null): List<Route> {
             var distance = 0.0
             var time = 0.0
             var viaAt = 0.0
+            var arrive: JSONObject? = null
             for (j in 0 until legs.length()) {
                 if (j == 1) viaAt = distance
                 val leg = legs.getJSONObject(j)
@@ -211,7 +234,8 @@ internal fun parseRoutes(text: String, via: Place? = null): List<Route> {
                 val steps = leg.getJSONArray("steps")
                 for (k in 0 until steps.length()) {
                     val step = steps.getJSONObject(k)
-                    instruction(step, distance)?.let { cues += it }
+                    if (step.optJSONObject("maneuver")?.optString("type") == "arrive") arrive = step
+                    instruction(step, distance, steps.optJSONObject(k+1))?.let { cues += it }
                     val coords = step.getJSONObject("geometry").getJSONArray("coordinates")
                     for (n in 0 until coords.length()) {
                         val p = coords.getJSONArray(n).place()
@@ -226,7 +250,9 @@ internal fun parseRoutes(text: String, via: Place? = null): List<Route> {
                 }
             }
             if (distance < 5 || path.size < 2) continue
-            cues += Cue(distance,"Destinazione nelle vicinanze","⚑",true)
+            cues += Cue(distance,"Destinazione nelle vicinanze","⚑",true,type = "arrive",
+                modifier = arrive?.optJSONObject("maneuver")?.optString("modifier").orEmpty(),
+                leftDriving = arrive?.optString("driving_side") == "left")
             val title = if (via != null) "Via punto scelto" else labels.joinToString(" · ").ifBlank { "Itinerario ${r+1}" }
             add(Route(title,path,offsets,cues,sections,via,viaAt))
         }
