@@ -153,7 +153,7 @@ jobs:
           SIZE=$(du -m "$APK" | cut -f1)
           {
             printf 'PiMaps %s · versionCode %s · arm64-v8a · release (R8)\n\n' "$NAME" "$CODE"
-            printf 'Si installa come aggiornamento sopra la PiMaps vecchia (`app.pimaps.dev`, stessa chiave). Disinstalla poi PiMaps Next (`app.pimaps.next`).\n\n'
+            printf 'Si installa come aggiornamento sopra la PiMaps vecchia (`app.pimaps.dev`, stessa chiave). Se hai anche PiMaps Next (`app.pimaps.next`), annota prima Casa, Lavoro e Salvati (non vengono trasferiti), poi disinstallala.\n\n'
             printf -- '- Commit: %s\n' "${GITHUB_SHA::8}"
             printf -- '- Certificato SHA-256: `%s`\n' "$CERT"
             printf -- '- APK SHA-256: `%s` (%s MB)\n' "$APK_SHA" "$SIZE"

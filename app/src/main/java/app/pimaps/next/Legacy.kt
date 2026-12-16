@@ -42,6 +42,14 @@ internal fun legacyStoragePath(filesDir: File): File? = runCatching {
         ?.let(::File)?.takeIf { it.isDirectory }
 }.getOrNull()
 
+/** Folders to search: the app's own folders, plus StoragePath only when it lies inside one of them
+ *  (CoMaps could also store maps elsewhere; PiMaps never deletes outside its sandbox). */
+internal fun legacyRoots(sandbox: List<File>, storagePath: File?): List<File> {
+    val own = sandbox.map { it.canonicalFile }
+    val extra = storagePath?.canonicalFile?.takeIf { path -> own.any { path.path.startsWith(it.path + File.separator) || path == it } }
+    return (own + listOfNotNull(extra)).distinct()
+}
+
 internal fun legacyBookmarkFiles(filesDir: File): List<File> =
     File(filesDir, "bookmarks").listFiles().orEmpty()
         .filter { it.isFile && it.extension.lowercase(Locale.ROOT) in setOf("kml", "kmz") && it.length() < 20_000_000 }
@@ -70,8 +78,8 @@ internal fun parseKml(input: InputStream): List<Place> {
     }
 }
 
-/** KML, or KMZ (a zip with one or more .kml inside). */
-internal fun parseBookmarkFile(file: File): List<Place> = runCatching {
+/** KML, or KMZ (a zip with one or more .kml inside). Null when the file cannot be read. */
+internal fun parseBookmarkFile(file: File): List<Place>? = runCatching {
     if (file.extension.equals("kmz", ignoreCase = true)) {
         ZipInputStream(file.inputStream().buffered()).use { zip ->
             buildList {
@@ -82,7 +90,7 @@ internal fun parseBookmarkFile(file: File): List<Place> = runCatching {
             }
         }
     } else file.inputStream().buffered().use(::parseKml)
-}.getOrDefault(emptyList())
+}.getOrNull()
 
 // The XML parser closes its stream: keep the zip open for the next entry.
 private class NoClose(private val zip: ZipInputStream) : InputStream() {
@@ -119,9 +127,11 @@ internal class Legacy(private val context: Context, private val trip: Journey) {
     private val prefs = context.getSharedPreferences("migration", 0)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
-    /** Bookmarks imported at this start, to tell the user once. */
-    var imported by mutableStateOf<Int?>(null)
+    /** Bookmarks imported and not yet announced (kept until the phone screen shows it). */
+    var imported by mutableStateOf(prefs.getInt("announce", 0).takeIf { it > 0 })
         private set
+    // The folders measured for the question: Elimina deletes these and only these.
+    private var found: List<File> = emptyList()
     /** Old maps still on the phone, in bytes (0 when none). */
     var mapBytes by mutableLongStateOf(0L)
         private set
@@ -130,32 +140,39 @@ internal class Legacy(private val context: Context, private val trip: Journey) {
     var deleting by mutableStateOf(false)
         private set
 
-    private fun roots(): List<File> = buildList {
-        addAll(context.getExternalFilesDirs(null).filterNotNull())
-        add(context.filesDir)
-        legacyStoragePath(context.filesDir)?.let(::add)
-    }
+    private fun roots(): List<File> = legacyRoots(
+        context.getExternalFilesDirs(null).filterNotNull() + context.filesDir, legacyStoragePath(context.filesDir))
 
     fun start() = scope.launch {
         if (!prefs.getBoolean("imported", false)) {
             val files = withContext(Dispatchers.IO) { legacyBookmarkFiles(context.filesDir) }
-            val points = withContext(Dispatchers.IO) { files.flatMap(::parseBookmarkFile) }
-            val plan = importPlan(points, trip.saved)
+            val parsed = withContext(Dispatchers.IO) { files.map(::parseBookmarkFile) }
+            val plan = importPlan(parsed.filterNotNull().flatten(), trip.saved)
             plan.forEach { (key, place) -> trip.save(key, place) }
-            prefs.edit { putBoolean("imported", true) }
+            // A file that could not be read is tried again at the next start; duplicates are skipped.
+            val count = (imported ?: 0) + plan.size
+            prefs.edit {
+                putBoolean("imported", parsed.none { it == null })
+                putInt("announce", count)
+            }
             Diagnostics.event(EventLog.Event.LEGACY_BOOKMARKS, plan.size.toLong())
-            if (plan.isNotEmpty()) imported = plan.size
+            if (count > 0) imported = count
         }
         refresh(ask = !prefs.getBoolean("asked", false))
     }
 
     suspend fun refresh(ask: Boolean = false) {
-        mapBytes = withContext(Dispatchers.IO) { folderBytes(legacyMapFolders(roots())) }
+        val folders = withContext(Dispatchers.IO) { legacyMapFolders(roots()) }
+        found = folders
+        mapBytes = withContext(Dispatchers.IO) { folderBytes(folders) }
         if (mapBytes > 0) Diagnostics.event(EventLog.Event.LEGACY_MAPS_MB, mapBytes / 1_000_000)
         if (ask && mapBytes > 0) asking = true
     }
 
-    fun shown() { imported = null }
+    fun shown() {
+        imported = null
+        prefs.edit { putInt("announce", 0) }
+    }
 
     fun later() {
         asking = false
@@ -170,8 +187,11 @@ internal class Legacy(private val context: Context, private val trip: Journey) {
         prefs.edit { putBoolean("asked", true) }
         scope.launch {
             val before = mapBytes
+            val measured = found
             val complete = withContext(Dispatchers.IO) {
-                legacyMapFolders(roots()).map { it.deleteRecursively() }.all { it }
+                // Delete the folders shown in the question, if they are still CoMaps map folders.
+                val still = legacyMapFolders(roots()).map { it.canonicalFile }.toSet()
+                measured.filter { it.canonicalFile in still }.map { it.deleteRecursively() }.all { it }
             }
             refresh()
             deleting = false

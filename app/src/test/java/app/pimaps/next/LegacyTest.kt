@@ -60,6 +60,16 @@ class LegacyTest : ItalianTexts() {
         assertNull(legacyStoragePath(files))
     }
 
+    @Test fun storagePathCountsOnlyInsideTheSandbox() {
+        val (files, external) = sandbox()
+        val inside = File(external, "maps").apply { mkdirs() }
+        val outside = tmp.newFolder("shared")
+        assertEquals(listOf(external, files, inside).map { it.canonicalFile },
+            legacyRoots(listOf(external, files), inside))
+        assertEquals(listOf(external, files).map { it.canonicalFile }, legacyRoots(listOf(external, files), outside))
+        assertEquals(listOf(external.canonicalFile), legacyRoots(listOf(external, external), null))
+    }
+
     @Test fun bookmarkFilesAreKmlAndKmz() {
         val (files, _) = sandbox()
         File(files, "bookmarks/Trip.kmz").writeBytes(ByteArray(10))
@@ -81,17 +91,17 @@ class LegacyTest : ItalianTexts() {
             zip.putNextEntry(ZipEntry("doc.kml")); zip.write(sample().toByteArray()); zip.closeEntry()
             zip.putNextEntry(ZipEntry("more.kml")); zip.write(sample().toByteArray()); zip.closeEntry()
         }
-        assertEquals(8, parseBookmarkFile(kmz).size)
+        assertEquals(8, parseBookmarkFile(kmz)?.size)
     }
 
     @Test fun brokenOrHostileFilesGiveNoPoints() {
         val broken = tmp.newFile("broken.kml").apply { writeText("<kml><Placemark><name>x</name>") }
-        assertTrue(parseBookmarkFile(broken).isEmpty())
+        assertNull(parseBookmarkFile(broken))
         val entity = tmp.newFile("entity.kml").apply {
             writeText("""<?xml version="1.0"?><!DOCTYPE kml [<!ENTITY x SYSTEM "file:///etc/passwd">]>
                 <kml><Placemark><name>&x;</name><Point><coordinates>8,47</coordinates></Point></Placemark></kml>""")
         }
-        assertTrue(parseBookmarkFile(entity).none { it.name.contains("root") })
+        assertTrue(parseBookmarkFile(entity).orEmpty().none { it.name.contains("root") })
     }
 
     @Test fun importPutsHomeAndWorkInPlaceAndTheRestInSaved() {

@@ -57,8 +57,8 @@ telefoni ARM64. Ogni release è firmata con il certificato in [SECURITY.md](SECU
 
 PiMaps sostituisce la PiMaps precedente (fork di CoMaps, identificativo `app.pimaps.dev`) e si installa
 come aggiornamento sopra di essa: i segnalibri vengono importati alla prima apertura, e le vecchie
-mappe offline si eliminano solo dopo conferma. Chi aveva anche PiMaps Next (`app.pimaps.next`) può
-disinstallarla dopo l'aggiornamento.
+mappe offline si eliminano solo dopo conferma. Chi aveva anche PiMaps Next (`app.pimaps.next`) annoti prima
+Casa, Lavoro e Salvati, che non vengono trasferiti, e poi la disinstalli.
 
 ## Compilare
 

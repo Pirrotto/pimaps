@@ -7,7 +7,7 @@ plugins {
 // PiMaps replaces the old PiMaps (CoMaps fork), installed as app.pimaps.dev: same package and same
 // key, so it installs as an update and keeps the old data, permissions and Android Auto entry.
 // The old app numbered its builds yyMMddCC (about 26 million): new builds start at 30 million.
-val buildNumber = 16
+val buildNumber = 17
 
 android {
     namespace = "app.pimaps.next"

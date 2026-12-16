@@ -14,7 +14,7 @@ class IdentityTest {
     @Test fun versionCodeIsAboveTheOldScheme() {
         // The old builds used yyMMddCC (26 121 2xx in December 2026); the new ones start at 30 000 000.
         assertEquals(30_000_000 + BuildConfig.BUILD_NUMBER, BuildConfig.VERSION_CODE)
-        assertEquals(16, BuildConfig.BUILD_NUMBER)
+        assertEquals(17, BuildConfig.BUILD_NUMBER)
         assertTrue(BuildConfig.VERSION_CODE >= 30_000_000)
         assertTrue(BuildConfig.VERSION_CODE > 26_123_199)
     }

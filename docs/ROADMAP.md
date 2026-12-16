@@ -60,7 +60,7 @@ Le fasi riguardano la nuova base indipendente. Le funzionalità del progetto pre
 ## Fase M · PiMaps Next diventa PiMaps (0.15.0)
 
 - [x] Identificativo `app.pimaps.dev` e chiave della PiMaps precedente: si installa come aggiornamento. versionCode 30 000 000 + build.
-- [x] Prima apertura: segnalibri KML/KMZ importati, vecchie mappe offline eliminate solo dopo conferma.
+- [x] Prima apertura: segnalibri KML/KMZ importati, vecchie mappe offline eliminate solo dopo conferma (solo le cartelle misurate, solo dentro la sandbox dell'app).
 - [x] Licenza Apache 2.0, NOTICE, README, SECURITY.md.
 - [ ] Riorganizzazione del repository: `main` → `classic`, `pimaps-next` → `main` (in attesa di conferma).
 - [ ] Prova reale dell'aggiornamento sopra la PiMaps precedente.
