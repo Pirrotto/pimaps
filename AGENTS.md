@@ -20,7 +20,7 @@ Mantieni intatto il progetto precedente durante la transizione. Non eliminare fu
 
 ## Vincoli tecnici
 
-- Nessuna dipendenza operativa da CoMaps, Organic Maps, MAPS.ME, Vela Maps o TomTom.
+- Nessuna dipendenza operativa da altre app di navigazione, dai loro repository o dai loro servizi proprietari. Restano esclusi CoMaps, Organic Maps, MAPS.ME e TomTom.
 - Codice applicativo originale. Rispetta licenze, attribuzioni e condizioni di distribuzione di librerie e dati.
 - Nessun server proprietario, account, registrazione, chiave richiesta, abbonamento, pubblicità o telemetria commerciale.
 - Dai priorità a leggerezza, fluidità, stabilità, precisione, uso offline e protezione dei dati.

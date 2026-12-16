@@ -12,7 +12,7 @@ Chi installa PiMaps deve poter aprire l'app, accordare i permessi necessari, cer
 
 - Nessun account PiMaps o di terzi, registrazione, chiave API, abbonamento, pubblicità o server PiMaps.
 - Elaborazione locale prioritaria, controllo dell'utente sui dati e funzionamento offline nelle aree scaricate.
-- Codice applicativo originale. Nessuna dipendenza operativa da CoMaps, Organic Maps, MAPS.ME, Vela Maps o TomTom. Usare i prodotti di riferimento solo per studiare comportamenti e requisiti. Rispettare licenze e attribuzioni di librerie e dati.
+- Codice applicativo originale. Nessuna dipendenza operativa da altre app di navigazione, dai loro repository o dai loro servizi proprietari. Restano esclusi CoMaps, Organic Maps, MAPS.ME e TomTom. Usare i prodotti di riferimento solo per studiare comportamenti e requisiti. Rispettare licenze e attribuzioni di librerie e dati.
 - Copertura mondiale come obiettivo. Distinguere per territorio disponibilità di mappe, ricerca, percorsi ed eventi in tempo reale. Comunicare apertamente le lacune.
 - Privilegiare stabilità, fluidità, precisione e basso consumo di memoria, rete e batteria.
 
