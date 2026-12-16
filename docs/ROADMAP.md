@@ -57,6 +57,19 @@ Le fasi riguardano la nuova base indipendente. Le funzionalità del progetto pre
 - [ ] Completare almeno sette giorni di uso normale senza crash sulla candidata.
 - [ ] Presentare risultati e limiti prima di chiedere l'autorizzazione alla prima release stabile.
 
+## Fase M · PiMaps Next diventa PiMaps (0.15.0)
+
+- [x] Identificativo `app.pimaps.dev` e chiave della PiMaps precedente: si installa come aggiornamento. versionCode 30 000 000 + build.
+- [x] Prima apertura: segnalibri KML/KMZ importati, vecchie mappe offline eliminate solo dopo conferma.
+- [x] Licenza Apache 2.0, NOTICE, README, SECURITY.md.
+- [ ] Riorganizzazione del repository: `main` → `classic`, `pimaps-next` → `main` (in attesa di conferma).
+- [ ] Prova reale dell'aggiornamento sopra la PiMaps precedente.
+
+## Prossime fasi (da approvare)
+
+- **Fase 2**: GPS dell'auto su Android Auto (posizione dell'auto quando fresca e precisa); servizi di riserva Valhalla per i percorsi e Nominatim per la ricerca esplicita; testi delle schermate del telefono (impostazioni e pannelli) nelle risorse.
+- **Fase 3**: mappa Android Auto fluida con disegno continuo; studio di BRouter, Valhalla e GraphHopper per i percorsi offline, senza implementare.
+
 ## Stato della versione di prova 0.14.0 (Fase 1)
 
 - Build release firmata con R8 e riduzione delle risorse, installabile sopra la 0.13.0 (stesso identificativo e certificato). La CI prova l'APK release su emulatore: avvio, mappa, ricerca, percorso e guida.

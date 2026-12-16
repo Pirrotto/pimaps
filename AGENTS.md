@@ -16,7 +16,14 @@ Senza autorizzazione esegui solo analisi e verifiche in sola lettura. Non avviar
 
 L'approvazione vale solo per le operazioni presentate e accettate. Chiedi nuovamente prima di ampliare l'intervento. Sono soggetti ad approvazione anche creazione, modifica o eliminazione di file, installazioni, configurazioni, operazioni sui branch, compilazioni, generazione APK, commit, push, pubblicazioni e attivazione di servizi esterni.
 
-Mantieni intatto il progetto precedente durante la transizione. Non eliminare funzionalità senza autorizzazione. Un permesso di modifica non include automaticamente il commit o il push.
+La PiMaps precedente (fork di CoMaps) resta intatta nel ramo `classic`. Non eliminare funzionalità senza autorizzazione. Un permesso di modifica non include automaticamente il commit o il push.
+
+## Identità dell'app
+
+- PiMaps (ex PiMaps Next) sostituisce la PiMaps precedente: applicationId `app.pimaps.dev`, nome "PiMaps", namespace Kotlin `app.pimaps.next`.
+- Firma solo con la chiave della PiMaps precedente (Secrets `PIMAPS_KEYSTORE_B64` e `PIMAPS_KEYSTORE_PASSWORD`); certificato in `SECURITY.md`. Non cambiare chiave né applicationId: l'app installata non si aggiornerebbe più.
+- versionCode = 30 000 000 + numero di build, sempre crescente.
+- Non cancellare dati dell'utente senza conferma esplicita nell'app.
 
 ## Vincoli tecnici
 
