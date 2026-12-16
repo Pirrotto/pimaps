@@ -16,7 +16,7 @@
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
         <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent>
     </queries>
-    <application android:name=".PiMapsApp" android:label="PiMaps Next" android:icon="@drawable/ic_pimaps"
+    <application android:name=".PiMapsApp" android:label="PiMaps" android:icon="@drawable/ic_pimaps"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:allowBackup="false" android:usesCleartextTraffic="false"
         android:theme="@style/Theme.PiMaps">

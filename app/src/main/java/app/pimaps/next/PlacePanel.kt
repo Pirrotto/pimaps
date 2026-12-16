@@ -31,7 +31,7 @@ private fun commons(url: String): ByteArray {
     c.instanceFollowRedirects = false
     c.connectTimeout = 6000
     c.readTimeout = 8000
-    c.setRequestProperty("User-Agent","PiMapsNext/0.13.0 (https://github.com/Pirrotto/pimaps)")
+    c.setRequestProperty("User-Agent","PiMaps/${BuildConfig.VERSION_NAME} (https://github.com/Pirrotto/pimaps)")
     try {
         require(c.responseCode == 200)
         return c.inputStream.use { stream ->

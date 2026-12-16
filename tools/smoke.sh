@@ -7,7 +7,7 @@
 set -u
 APK=$1
 OUT=$2
-PKG=app.pimaps.next
+PKG=app.pimaps.dev
 mkdir -p "$OUT"
 touch "$OUT/.started"
 STEPS=""
@@ -108,7 +108,7 @@ adb install -r -g "$APK" > "$OUT/install.txt" 2>&1 || { cat "$OUT/install.txt"; 
 adb shell cmd location set-location-enabled true 2>/dev/null
 adb emu geo fix 8.7205 47.3473 450 > /dev/null 2>&1
 adb logcat -c
-adb shell am start -W -n $PKG/.MainActivity > /dev/null || fail "avvio"
+adb shell am start -W -n $PKG/app.pimaps.next.MainActivity > /dev/null || fail "avvio"
 for _ in 1 2 3; do adb emu geo fix 8.7205 47.3473 450 > /dev/null 2>&1; sleep 2; done
 wait_text "Dove andiamo?" 60 || fail "la schermata principale non compare"
 check "avvio"

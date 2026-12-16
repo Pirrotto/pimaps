@@ -80,7 +80,7 @@ private fun Choice(label: String, selected: Boolean, choose: () -> Unit) {
 }
 
 private const val projectUrl = "https://github.com/Pirrotto/pimaps"
-private val versionLabel get() = "Versione ${BuildConfig.VERSION_NAME} · Build ${BuildConfig.VERSION_CODE}"
+private val versionLabel get() = "Versione ${BuildConfig.VERSION_NAME} · Build ${BuildConfig.BUILD_NUMBER}"
 
 @Composable
 internal fun SettingsScreen(trip: Journey, theme: ThemeChoice, choose: (ThemeChoice) -> Unit,
@@ -222,17 +222,17 @@ internal fun SettingsScreen(trip: Journey, theme: ThemeChoice, choose: (ThemeCho
                             SectionPage.LOG -> Entry("Apri diagnostica",action = diagnostics)
                             SectionPage.ABOUT -> {
                                 Image(painterResource(R.drawable.ic_pimaps),null,Modifier.size(74.dp).align(Alignment.CenterHorizontally))
-                                Text("PiMaps Next",Modifier.align(Alignment.CenterHorizontally),fontSize = 25.sp,fontWeight = FontWeight.Bold)
+                                Text("PiMaps",Modifier.align(Alignment.CenterHorizontally),fontSize = 25.sp,fontWeight = FontWeight.Bold)
                                 Text(versionLabel,Modifier.align(Alignment.CenterHorizontally).padding(vertical = 6.dp))
                                 HorizontalDivider(Modifier.padding(vertical = 12.dp))
                                 Text("Novità",fontWeight = FontWeight.Bold)
                                 Text("Nuovo pannello Livelli, ricerca nelle impostazioni e indicatore più stabile da fermo.")
-                                Entry("Controlla aggiornamenti ↗",detail = "Apri le release su GitHub. Verifica che siano per PiMaps Next.") { open(Intent(Intent.ACTION_VIEW,"$projectUrl/releases".toUri())) }
+                                Entry("Controlla aggiornamenti ↗",detail = "Apri le release su GitHub.") { open(Intent(Intent.ACTION_VIEW,"$projectUrl/releases".toUri())) }
                                 Entry("Privacy") { fromAbout = true; page = SectionPage.PRIVACY }
                                 Entry("Licenze e crediti",action = credits)
-                                Entry("Condividi PiMaps",detail = "Condividi il link al progetto") { share("PiMaps Next · $projectUrl") }
+                                Entry("Condividi PiMaps",detail = "Condividi il link al progetto") { share("PiMaps · $projectUrl") }
                                 Entry("Segnala un problema",detail = "Scegli l’app con cui inviare il messaggio. Nessun log allegato.") {
-                                    share("PiMaps Next · $versionLabel\nProblema riscontrato\n")
+                                    share("PiMaps · $versionLabel\nProblema riscontrato\n")
                                 }
                             }
                         }

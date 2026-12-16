@@ -4,27 +4,33 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// PiMaps replaces the old PiMaps (CoMaps fork), installed as app.pimaps.dev: same package and same
+// key, so it installs as an update and keeps the old data, permissions and Android Auto entry.
+// The old app numbered its builds yyMMddCC (about 26 million): new builds start at 30 million.
+val buildNumber = 16
+
 android {
     namespace = "app.pimaps.next"
     compileSdk = 35
     defaultConfig {
-        applicationId = "app.pimaps.next"
+        applicationId = "app.pimaps.dev"
         minSdk = 26
         targetSdk = 35
-        versionCode = 15
-        versionName = "0.14.0"
+        versionCode = 30_000_000 + buildNumber
+        versionName = "0.15.0"
+        buildConfigField("int", "BUILD_NUMBER", buildNumber.toString())
     }
-    // The key exists only in the CI secrets. Without it the build keeps the default debug signature.
-    val keystore = System.getenv("PIMAPS_NEXT_KEYSTORE")
+    // The key of the old PiMaps exists only in the CI secrets. Without it the build keeps the default
+    // debug signature and cannot update the installed app.
+    val keystore = System.getenv("PIMAPS_KEYSTORE")
     signingConfigs {
         create("pimaps") {
             if (keystore != null) {
                 storeFile = file(keystore)
-                storeType = "pkcs12"
-                storePassword = System.getenv("PIMAPS_NEXT_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("PIMAPS_NEXT_KEY_ALIAS")
-                keyPassword = System.getenv("PIMAPS_NEXT_KEY_PASSWORD")?.takeIf { it.isNotEmpty() }
-                    ?: System.getenv("PIMAPS_NEXT_KEYSTORE_PASSWORD")
+                storeType = System.getenv("PIMAPS_KEYSTORE_TYPE") ?: "pkcs12"
+                storePassword = System.getenv("PIMAPS_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("PIMAPS_KEY_ALIAS")
+                keyPassword = System.getenv("PIMAPS_KEYSTORE_PASSWORD")
             }
         }
     }

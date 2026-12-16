@@ -289,7 +289,7 @@ internal class Retry(private val delays: List<Long> = listOf(5_000L, 15_000L, 30
 
 internal object Online {
     // The services identify the app and its version, as their usage policies ask.
-    private val userAgent = "PiMapsNext/${BuildConfig.VERSION_NAME} (github.com/Pirrotto/pimaps)"
+    private val userAgent = "PiMaps/${BuildConfig.VERSION_NAME} (github.com/Pirrotto/pimaps)"
     private val times = mutableMapOf<String,Long>()
     @Synchronized private fun reserve(host: String): Long {
         val now = System.nanoTime()/1_000_000

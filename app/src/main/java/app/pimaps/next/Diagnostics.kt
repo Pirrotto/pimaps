@@ -96,7 +96,7 @@ internal object Diagnostics {
     }
 
     private fun write(output: OutputStream) = output.buffered().use {
-        it.write("PiMaps Next ${BuildConfig.VERSION_NAME} | Android API ${Build.VERSION.SDK_INT}\n".toByteArray())
+        it.write("PiMaps ${BuildConfig.VERSION_NAME} build ${BuildConfig.BUILD_NUMBER} | Android API ${Build.VERSION.SDK_INT}\n".toByteArray())
         log.exportTo(it)
     }
 

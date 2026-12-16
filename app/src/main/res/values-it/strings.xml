@@ -161,7 +161,7 @@
     <string name="hint_enable_gps">Attiva il GPS nelle impostazioni Android</string>
     <string name="hint_searching_gps">Ricerca del GPS…</string>
     <string name="toast_notifications_off">Notifiche disattivate. Puoi abilitarle nelle impostazioni di PiMaps.</string>
-    <string name="toast_location_settings">Puoi abilitare la posizione nelle impostazioni di PiMaps Next</string>
+    <string name="toast_location_settings">Puoi abilitare la posizione nelle impostazioni di PiMaps</string>
     <string name="toast_dictation">Dettatura non disponibile</string>
     <string name="toast_wait_gps">Attendi il GPS e riprova</string>
     <string name="toast_browser">Installa un browser per aprire la mappa</string>

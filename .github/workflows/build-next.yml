@@ -1,8 +1,9 @@
-# PiMaps Next: signed ARM64 release APK, delivered as one ZIP in a draft release.
+# PiMaps: signed ARM64 release APK (package app.pimaps.dev, key of the old PiMaps), one ZIP in a draft release.
 # Runs on a push to pimaps-next (each push is authorised by the owner) or by hand.
 # A push to pimaps-next-verifica runs the same build and checks, without any release.
-# Without the signing secrets the run fails: an APK with another key cannot update the installed app.
-name: Build PiMaps Next
+# Without the signing secrets, or with a certificate other than the one in SECURITY.md, the run fails:
+# an APK with another key cannot update the installed app.
+name: Build PiMaps
 
 on:
   push:
@@ -46,27 +47,38 @@ jobs:
 
       - name: Signing key
         env:
-          KEY_B64: ${{ secrets.PIMAPS_NEXT_KEYSTORE_B64 }}
-          KEY_PASSWORD: ${{ secrets.PIMAPS_NEXT_KEYSTORE_PASSWORD }}
+          KEY_B64: ${{ secrets.PIMAPS_KEYSTORE_B64 }}
+          KEY_PASSWORD: ${{ secrets.PIMAPS_KEYSTORE_PASSWORD }}
         run: |
           if [ -z "$KEY_B64" ] || [ -z "$KEY_PASSWORD" ]; then
-            echo "::error::Secrets PIMAPS_NEXT_KEYSTORE_B64 e PIMAPS_NEXT_KEYSTORE_PASSWORD mancanti."
+            echo "::error::Secrets PIMAPS_KEYSTORE_B64 e PIMAPS_KEYSTORE_PASSWORD mancanti."
             exit 1
           fi
-          STORE="$RUNNER_TEMP/pimaps-next.p12"
+          EXPECTED=$(sed -n 's/^SHA-256: *\([0-9a-f]\{64\}\).*/\1/p' SECURITY.md | head -1)
+          [ -n "$EXPECTED" ] || { echo "::error::Impronta SHA-256 non trovata in SECURITY.md"; exit 1; }
+          STORE="$RUNNER_TEMP/pimaps.keystore"
           printf '%s' "$KEY_B64" | tr -d ' \r\n' | base64 -d > "$STORE"
           chmod 600 "$STORE"
-          ALIAS=$(keytool -list -storetype PKCS12 -keystore "$STORE" -storepass "$KEY_PASSWORD" \
+          # The old key may be PKCS12 or JKS: use the format keytool can open.
+          TYPE=""
+          for T in PKCS12 JKS; do
+            if keytool -list -storetype "$T" -keystore "$STORE" -storepass "$KEY_PASSWORD" > /dev/null 2>&1; then TYPE=$T; break; fi
+          done
+          [ -n "$TYPE" ] || { echo "::error::Keystore non leggibile: controlla la password."; exit 1; }
+          ALIAS=$(keytool -list -storetype "$TYPE" -keystore "$STORE" -storepass "$KEY_PASSWORD" \
             | awk -F', ' '/PrivateKeyEntry/ { print $1; exit }')
-          if [ -z "$ALIAS" ]; then
-            echo "::error::Nessuna chiave privata leggibile: controlla la password."
+          [ -n "$ALIAS" ] || { echo "::error::Nessuna chiave privata nel keystore."; exit 1; }
+          KEY_CERT=$(keytool -exportcert -rfc -storetype "$TYPE" -keystore "$STORE" -storepass "$KEY_PASSWORD" -alias "$ALIAS" \
+            | openssl x509 -outform der | sha256sum | cut -d' ' -f1)
+          if [ "$KEY_CERT" != "$EXPECTED" ]; then
+            echo "::error::La chiave dei secrets non è quella della PiMaps precedente (SECURITY.md)."
             exit 1
           fi
-          KEY_CERT=$(keytool -exportcert -rfc -storetype PKCS12 -keystore "$STORE" -storepass "$KEY_PASSWORD" -alias "$ALIAS" \
-            | openssl x509 -outform der | sha256sum | cut -d' ' -f1)
-          echo "PIMAPS_NEXT_KEYSTORE=$STORE" >> "$GITHUB_ENV"
+          echo "Chiave $TYPE, certificato uguale a SECURITY.md"
+          echo "PIMAPS_KEYSTORE=$STORE" >> "$GITHUB_ENV"
+          echo "PIMAPS_KEYSTORE_TYPE=$(echo $TYPE | tr A-Z a-z)" >> "$GITHUB_ENV"
+          echo "PIMAPS_KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
           echo "KEY_CERT=$KEY_CERT" >> "$GITHUB_ENV"
-          echo "PIMAPS_NEXT_KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
 
       - name: Unit tests
         run: bash ./gradlew --no-daemon --max-workers=3 :app:testDebugUnitTest
@@ -90,8 +102,7 @@ jobs:
 
       - name: Build and lint
         env:
-          PIMAPS_NEXT_KEYSTORE_PASSWORD: ${{ secrets.PIMAPS_NEXT_KEYSTORE_PASSWORD }}
-          PIMAPS_NEXT_KEY_PASSWORD: ${{ secrets.PIMAPS_NEXT_KEY_PASSWORD }}
+          PIMAPS_KEYSTORE_PASSWORD: ${{ secrets.PIMAPS_KEYSTORE_PASSWORD }}
         run: bash ./gradlew --no-daemon --max-workers=3 :app:assembleDebug :app:lintDebug :app:assembleRelease
 
       - name: Lint summary
@@ -116,7 +127,8 @@ jobs:
           NAME=$(echo "$BADGING" | sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p")
           ABI=$(echo "$BADGING" | sed -n "s/^native-code: //p")
           echo "Package $PACKAGE · versione $NAME · build $CODE · ABI $ABI"
-          [ "$PACKAGE" = "app.pimaps.next" ] || { echo "::error::Application ID errato: $PACKAGE"; exit 1; }
+          [ "$PACKAGE" = "app.pimaps.dev" ] || { echo "::error::Application ID errato: $PACKAGE"; exit 1; }
+          [ "$CODE" -ge 30000000 ] || { echo "::error::versionCode $CODE sotto 30000000: non aggiorna la PiMaps precedente"; exit 1; }
           [ "$ABI" = "'arm64-v8a'" ] || { echo "::error::ABI inattesa: $ABI"; exit 1; }
           if echo "$BADGING" | grep -q "application-debuggable"; then
             echo "::error::L'APK release risulta debuggable"; exit 1
@@ -126,7 +138,7 @@ jobs:
           CERT=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' signature.txt)
           [ -n "$CERT" ] || { echo "::error::Firma non verificata"; exit 1; }
           if [ "$CERT" != "$KEY_CERT" ]; then
-            echo "::error::L'APK non è firmato con la chiave di PiMaps Next."
+            echo "::error::L'APK non è firmato con la chiave della PiMaps precedente (SECURITY.md)."
             exit 1
           fi
           mkdir -p out
@@ -140,8 +152,8 @@ jobs:
           APK_SHA=$(sha256sum "$APK" | cut -d' ' -f1)
           SIZE=$(du -m "$APK" | cut -f1)
           {
-            printf 'PiMaps Next %s · build %s · arm64-v8a · release (R8)\n\n' "$NAME" "$CODE"
-            printf 'Si installa come aggiornamento sopra PiMaps Next 0.13.0 (build 14, debug): stesso Application ID `app.pimaps.next`, stesso certificato, versionCode più alto. Preferiti e impostazioni restano. Non disinstallare la versione precedente.\n\n'
+            printf 'PiMaps %s · versionCode %s · arm64-v8a · release (R8)\n\n' "$NAME" "$CODE"
+            printf 'Si installa come aggiornamento sopra la PiMaps vecchia (`app.pimaps.dev`, stessa chiave). Disinstalla poi PiMaps Next (`app.pimaps.next`).\n\n'
             printf -- '- Commit: %s\n' "${GITHUB_SHA::8}"
             printf -- '- Certificato SHA-256: `%s`\n' "$CERT"
             printf -- '- APK SHA-256: `%s` (%s MB)\n' "$APK_SHA" "$SIZE"
@@ -181,7 +193,7 @@ jobs:
 
       - name: Remove key
         if: always()
-        run: rm -f "$RUNNER_TEMP/pimaps-next.p12"
+        run: rm -f "$RUNNER_TEMP/pimaps.keystore"
 
   # Same release code (R8) built for x86_64, started on an emulator before any release.
   smoke:
@@ -223,7 +235,7 @@ jobs:
           fi
           if [ -f smoke/steps.txt ]; then cat smoke/steps.txt >> "$GITHUB_STEP_SUMMARY"; fi
           if [ -f smoke/logcat-raw.txt ]; then
-            grep -E "app.pimaps.next|AndroidRuntime|FATAL|MapLibre|Mbgl" smoke/logcat-raw.txt | tail -400 > smoke/logcat.txt || true
+            grep -E "app.pimaps|AndroidRuntime|FATAL|MapLibre|Mbgl" smoke/logcat-raw.txt | tail -400 > smoke/logcat.txt || true
           fi
           rm -f smoke/logcat-raw.txt smoke/ui.xml
 
@@ -259,5 +271,5 @@ jobs:
         run: |
           TAG="next-${{ github.run_number }}"
           gh release create "$TAG" "out/${{ needs.apk.outputs.zip }}" --draft --prerelease \
-            --target "$GITHUB_SHA" --title "PiMaps Next ${{ needs.apk.outputs.name }} (build ${{ needs.apk.outputs.code }}) · $TAG" \
+            --target "$GITHUB_SHA" --title "PiMaps ${{ needs.apk.outputs.name }} · $TAG" \
             --notes-file out/notes.md
