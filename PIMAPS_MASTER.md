@@ -2,7 +2,7 @@
 
 Usa questo documento come istruzioni di progetto in Claude, Codex o in una nuova sessione di sviluppo. Rispondi al proprietario in italiano. Distingui sempre ciò che hai verificato nel codice, ciò che è stato riferito nelle prove, le decisioni di prodotto e le proposte ancora da approvare.
 
-> **Prima di iniziare controlla i sorgenti.** Alla stesura di questo documento la versione 0.13.0 (versionCode 14) era nella copia di lavoro locale `/workspace/pimaps-next`. Nel ramo GitHub `pimaps-next` mancava `app/build.gradle.kts`. Questo documento conserva le decisioni e lo stato di sviluppo. Per proseguire dalla 0.13.0 servono anche i file locali, inclusi quelli non tracciati. Se mancano, segnala il problema prima di ricostruire o sostituire qualsiasi cosa.
+> **Prima di iniziare controlla i sorgenti.** Dal 16 dicembre 2026 i sorgenti completi sono sul ramo GitHub `pimaps-next`: la 0.13.0 (versionCode 14) e poi la 0.14.0 (versionCode 15). Le copie locali di Codex non servono più. Verifica comunque ramo, ultimo commit e versione in `app/build.gradle.kts` prima di intervenire.
 
 ## 1. Prima risposta in una nuova sessione
 
@@ -30,10 +30,10 @@ PiMaps Next è un navigatore Android e Android Auto indipendente. L'obiettivo è
 
 ## 4. Base tecnica locale di riferimento
 
-| Voce | Valore alla 0.13.0 |
+| Voce | Valore alla 0.14.0 |
 | --- | --- |
 | Identificativo Android | `app.pimaps.next` |
-| Versione | `0.13.0`, codice 14 |
+| Versione | `0.14.0`, codice 15 (build release con R8) |
 | Ambiente | Kotlin, Java 17, Jetpack Compose, Material 3 |
 | Android | minSdk 26, compileSdk e targetSdk 35 |
 | Mappa | MapLibre Native Android 12.1.2, OpenFreeMap, OpenMapTiles e dati OpenStreetMap |
@@ -41,6 +41,8 @@ PiMaps Next è un navigatore Android e Android Auto indipendente. L'obiettivo è
 | Ricerca online | Photon |
 | Percorsi online | OSRM di FOSSGIS |
 | Voce | Sintesi vocale Android e ricerca vocale tramite Android |
+| Testi | `res/values` (inglese, predefinito) e `res/values-it` (italiano), letti tramite `Texts.kt` |
+| Test | JUnit4 in `app/src/test` con risposte OSRM di prova (`gen_fixture.py`) |
 
 I file citati sotto sono relativi a `app/src/main/java/app/pimaps/next/` nella copia completa. Verifica le versioni prima di proporre aggiornamenti. Evita di sostituire l'architettura senza una ragione misurabile.
 
@@ -53,6 +55,7 @@ I file citati sotto sono relativi a `app/src/main/java/app/pimaps/next/` nella c
 - 0.10.0 — Cartografia semplificata, gerarchia dei dettagli e icone dei luoghi. L'utente ha chiesto più personalità e ha segnalato categorie vuote con la mappa molto allargata.
 - Fino alla 0.12 — Scelta grafica B + C, ricerca in basso, meno verde, impostazioni e informazioni sull'app. Restavano oscillazioni della posizione al chiuso e menu da semplificare.
 - 0.13.0 — Filtro della posizione visualizzata, nuovo pannello Livelli e impostazioni riorganizzate. Le prove su telefono e Android Auto di questa versione sono ancora da confermare.
+- 0.14.0 (Fase 1) — Build release firmata con R8 e prova di avvio su emulatore nella CI. Test JVM. Su Android Auto manovre con il tipo giusto (rampe, biforcazioni, immissioni, rotonde antiorarie con la guida a destra, con numero d'uscita) e corsie disegnate. Avvisi vocali anche durante la stima in galleria. Testi nelle risorse con inglese e italiano, voce di riserva e voce in uso nelle impostazioni. Ricalcolo automatico che riprova dopo 5, 15 e 30 s e al ritorno della rete. Scritta "senza traffico" accanto all'arrivo. Journey senza ViewModel. Compilata e provata solo in CI e su emulatore: prove reali su telefono e in auto da fare.
 
 ## 6. Esperienza grafica da preservare
 
@@ -115,16 +118,16 @@ I file citati sotto sono relativi a `app/src/main/java/app/pimaps/next/` nella c
 
 ## 14. Compilazione e consegna
 
-- Dopo autorizzazione controlla JDK 17, SDK Android, Gradle e dipendenze. Nella sessione precedente erano disponibili Gradle 8.11.1 e strumenti locali in `/workspace/scratch/pi`. Verifica gli script prima di usarli. Questi percorsi potrebbero mancare altrove.
-- Esegui build debug e lint, preferibilmente offline se le dipendenze sono presenti. Comando di riferimento con Gradle configurato: `gradle --offline --max-workers=3 :app:assembleDebug :app:lintDebug --continue`. Controlla le differenze con `git diff --check`.
-- Nella sessione precedente la build 0.13.0 è riuscita, lint ha segnalato zero errori e sei avvisi e sono passate simulazioni su quattro percorsi. Gli script locali comprendevano `test13` e `session12`. Controlla se sono disponibili prima di dichiarare ripetibili le prove.
-- Verifica identificativo, ABI, versionCode crescente, firma tramite apksigner, allineamento tramite zipalign e integrità dell'archivio. Per aggiornare l'installazione esistente serve la stessa firma. La 0.13 era una build debug ARM64 con certificato confrontato con la 0.12. Non pubblicare keystore, password, credenziali o configurazioni private.
+- La compilazione avviene su GitHub Actions (`.github/workflows/build-next.yml`). Un push su `pimaps-next` esegue test JVM, `assembleDebug`, `lintDebug`, `assembleRelease`, le verifiche dell'APK e la prova su emulatore, poi crea una release in bozza `next-N` con lo ZIP. Un push su `pimaps-next-verifica` fa le stesse verifiche senza release. Ogni push richiede l'autorizzazione del proprietario.
+- La chiave di firma è solo nei Secrets di GitHub: `PIMAPS_NEXT_KEYSTORE_B64`, `PIMAPS_NEXT_KEYSTORE_PASSWORD` ed eventualmente `PIMAPS_NEXT_KEY_PASSWORD`. Certificato SHA-256 `a00ce3dabab0018ac80c6e8906bb53a1b9f646219cdb98ff1435d07291217797`. Il workflow si ferma se l'APK non è firmato con quel certificato.
+- La CI verifica Application ID, ABI arm64-v8a, release non debuggable, zipalign, apksigner, integrità dello ZIP e APK estratto identico. `tools/smoke.sh` avvia sull'emulatore lo stesso codice R8 (x86_64): mappa, consensi, ricerca, percorso e guida, e fallisce su crash, ANR o classi mancanti.
+- Alla 0.14.0 lint segnala zero errori e nove avvisi (aggiornamenti di librerie, target SDK e altri già presenti nella 0.13). Non pubblicare keystore, password, credenziali o configurazioni private.
 - L'utente preferisce un solo ZIP dal nome breve con dentro l'APK arm64-v8a, scaricabile direttamente dalla chat. Il precedente archivio si chiamava `PiMaps-0130.zip`. I link temporanei possono scadere. Controlla l'esistenza e il contenuto prima di offrire un link. Evita di suggerire la disinstallazione senza prima verificare firma, versione e rischio di perdita dei dati.
 
 ## 15. Da dove ripartire
 
-1. Assicurati di avere i sorgenti completi della 0.13.0. Proponi separatamente un salvataggio sicuro dei sorgenti, dei test e delle istruzioni di compilazione. Proteggi la chiave di firma separatamente. Non pubblicare file privati.
-2. Raccogli il riscontro dell'utente sulla 0.13.0. Dai precedenza a stabilità GPS, partenza da fermo, gallerie, livelli cartografici, notifica a schermo bloccato e Android Auto.
+1. Raccogli il riscontro dell'utente sulla 0.14.0, installata sopra la 0.13.0. Dai precedenza a stabilità GPS, partenza da fermo, gallerie (voce durante la stima), manovre e corsie su Android Auto, notifica a schermo bloccato e ricalcolo senza rete.
+2. Fase 2 (da approvare): GPS dell'auto su Android Auto e servizi di riserva Valhalla e Nominatim. Fase 3 (da approvare): mappa Android Auto continua e studio dei percorsi offline. Il passaggio a `app.pimaps` è descritto nel documento delle decisioni del progetto.
 3. Misura affidabilità del ricalcolo e della voce su percorsi reali. Migliora ricerca e luoghi a zoom basso senza appesantire la mappa.
 4. Valuta fonti autorizzate per il traffico e pianifica mappe regionali scaricabili, ricerca e calcolo locale. La navigazione completamente offline resta da realizzare.
-5. Presenta un piano delimitato con verifiche e anteprime. La possibile 0.14.0 con codice 15 è una proposta da rivalutare in base alla versione effettiva. Attendi l'approvazione prima di sviluppare.
+5. Presenta un piano delimitato con verifiche e anteprime. Attendi l'approvazione prima di sviluppare.

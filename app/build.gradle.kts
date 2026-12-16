@@ -11,8 +11,8 @@ android {
         applicationId = "app.pimaps.next"
         minSdk = 26
         targetSdk = 35
-        versionCode = 14
-        versionName = "0.13.0"
+        versionCode = 15
+        versionName = "0.14.0"
     }
     // The key exists only in the CI secrets. Without it the build keeps the default debug signature.
     val keystore = System.getenv("PIMAPS_NEXT_KEYSTORE")

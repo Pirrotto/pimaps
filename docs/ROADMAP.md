@@ -51,11 +51,21 @@ Le fasi riguardano la nuova base indipendente. Le funzionalità del progetto pre
 
 ## 7 · Collaudo e pubblicazione
 
-- [ ] Eseguire test automatici e verificare che la navigazione parta davvero.
+- [x] Eseguire test automatici e verificare che la navigazione parta davvero (test JVM e prova su emulatore nella CI, 0.14.0).
 - [ ] Provare dispositivi reali, Android Auto, confini e perdita di connettività.
 - [ ] Misurare prestazioni, consumi, privacy e tempi rispetto ad altri navigatori.
 - [ ] Completare almeno sette giorni di uso normale senza crash sulla candidata.
 - [ ] Presentare risultati e limiti prima di chiedere l'autorizzazione alla prima release stabile.
+
+## Stato della versione di prova 0.14.0 (Fase 1)
+
+- Build release firmata con R8 e riduzione delle risorse, installabile sopra la 0.13.0 (stesso identificativo e certificato). La CI prova l'APK release su emulatore: avvio, mappa, ricerca, percorso e guida.
+- Test JVM su parseRoutes, Route, Guide, Tunnel, ReplanGate, alternative, tabella delle manovre, corsie, testi e voce di riserva.
+- Android Auto: tipo di manovra completo dai dati OSRM e corsie disegnate con l'immagine delle frecce entro 600 m, senza testo sulle corsie.
+- Galleria: durante la stima la voce dice gli avvisi in anticipo; la frase alla manovra e l'arrivo aspettano un GPS vero, senza ripetizioni al rientro. Le posizioni di rete non fermano più voce e ricalcolo.
+- Testi di guida, auto e messaggi in `strings.xml` (inglese e italiano). Le etichette delle impostazioni e dei pannelli sono ancora nel codice, in italiano.
+- Ricalcolo automatico con nuovi tentativi dopo 5, 15 e 30 s e al ritorno della rete. Scritta "senza traffico" accanto all'arrivo su telefono, notifica e Android Auto.
+- Da provare su strada: tutto quanto sopra, in particolare Android Auto, gallerie e rete assente.
 
 ## Stato della versione di prova 0.8.0
 
