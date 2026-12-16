@@ -78,7 +78,8 @@ class MainActivity : ComponentActivity(), LocationListener {
     private val stale = Runnable {
         Diagnostics.event(Event.LOST_FIX)
         speed = null
-        speech.stop()
+        // In a tunnel the journey keeps announcing from the estimate: do not cut it.
+        if (trip.estimate == null) speech.stop()
         displayFix.reset()
         lastFix = null
         if (!trip.carActive) trip.interruptFix()
@@ -208,8 +209,8 @@ class MainActivity : ComponentActivity(), LocationListener {
             }
             val gpsOk = trip.estimate == null && (trip.carActive || fix?.trusted() == true)
             LaunchedEffect(trip.estimate,loading,startedScreen) {
+                // The journey silences the old phrase when the estimate starts, then may announce.
                 if (trip.estimate != null) {
-                    speech.stop()
                     trip.estimate?.let { showPosition(it.displayLocation()) }
                 } else if (fix == null) hidePosition()
             }

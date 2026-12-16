@@ -131,8 +131,8 @@ private class DriveScreen(ctx: CarContext, val trip: Journey) : Screen(ctx),
         }
         listener = owner.lifecycleScope.launch {
             launch {
+                // The journey speaks tunnel warnings through the voice that receives the GPS.
                 snapshotFlow { trip.estimate }.collect {
-                    if (it != null) voice.stop()
                     maps.update(displayed(),false)
                     invalidate()
                 }
@@ -157,7 +157,7 @@ private class DriveScreen(ctx: CarContext, val trip: Journey) : Screen(ctx),
                     if (trip.carActive) trip.interruptFix()
                     fix = null
                     trip.carActive = false
-                    voice.stop()
+                    if (trip.estimate == null) voice.stop()
                     maps.update(trip.estimate?.displayLocation(),false)
                     invalidate()
                 }

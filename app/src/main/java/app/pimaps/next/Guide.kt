@@ -29,6 +29,53 @@ internal class Guide(val route: Route, private val gate: ReplanGate = ReplanGate
         val seconds: Double, val reroute: Boolean, val voice: String?, val offRoad: Boolean,
         val arrived: Boolean, val matched: Boolean, val following: Cue? = null)
 
+    private fun cueIndex(at: Double) = route.cues.indexOfFirst { it.arrival || it.meters >= at-5 }
+
+    // Stage 1 and 2 are advance warnings, stage 3 is the phrase at the maneuver.
+    // Each stage is said once per cue, whichever position source reached it first.
+    private fun announce(index: Int, dist: Double, v: Double, now: Long, maxStage: Int): String? {
+        val cue = route.cues[index]
+        val after = route.cues.getOrNull(index+1)
+        val reached = when {
+            dist <= max(22.0, v*4) -> 3
+            dist <= when { v >= 26 -> 500; v >= 16 -> 350; else -> 200 } -> 2
+            v >= 26 && dist <= 2000 -> 1
+            v >= 16 && dist <= 1000 -> 1
+            else -> 0
+        }
+        val next = min(reached,maxStage)
+        if (next <= stage || (next != 3 && now-lastVoice < 4500)) return null
+        stage = next
+        lastVoice = now
+        val meters = if (dist > 300) (dist/100).roundToInt()*100 else (dist/10).roundToInt()*10
+        val range = when (meters) {
+            1000 -> "un chilometro"
+            1500 -> "un chilometro e mezzo"
+            2000 -> "due chilometri"
+            else -> "$meters metri"
+        }
+        val lane = if (stage == 2 && dist >= 150) cue.lanePrompt() else ""
+        return when {
+            stage < 3 -> "Tra $range, " + cue.text.replaceFirstChar { it.lowercase() } + lane
+            after != null && after.meters-cue.meters in 5.0..55.0 &&
+                after.symbol in listOf("→","←") && cue.symbol in listOf("→","←") ->
+                cue.text + if (after.symbol == "→") ", poi subito a destra" else ", poi subito a sinistra"
+            else -> cue.text
+        }
+    }
+
+    /** Advance warnings from the visual estimate while the GPS is lost (tunnel). Only stage 1 and 2:
+     *  the phrase at the maneuver and the arrival wait for a real fix. Progress, deviation and
+     *  arrival state are not touched, so the estimate never reaches routing decisions. */
+    fun estimate(at: Double, now: Long, speed: Double): String? {
+        if (arrived || !speed.isFinite() || speed < 0) return null
+        val index = cueIndex(max(progress,at))
+        val cue = route.cues[index]
+        if (cue.arrival) return null
+        if (index != lastCue) { lastCue = index; stage = 0 }
+        return announce(index,max(0.0,cue.meters-max(progress,at)),speed,now,2)
+    }
+
     fun interrupted() {
         nearSince = null
         stationary = null
@@ -63,7 +110,7 @@ internal class Guide(val route: Route, private val gate: ReplanGate = ReplanGate
             stationary = point
             nearSince = now
         }
-        val index = route.cues.indexOfFirst { it.arrival || it.meters >= progress-5 }
+        val index = cueIndex(progress)
         val cue = route.cues[index]
         val dist = max(0.0, cue.meters-progress)
         val after = route.cues.getOrNull(index+1)
@@ -74,33 +121,7 @@ internal class Guide(val route: Route, private val gate: ReplanGate = ReplanGate
             arrived = true
             speech = "Sei arrivato a destinazione"
         } else if (!arrived && !far && !cue.arrival) {
-            val v = velocity ?: 0.0
-            val next = when {
-                dist <= max(22.0, v*4) -> 3
-                dist <= when { v >= 26 -> 500; v >= 16 -> 350; else -> 200 } -> 2
-                v >= 26 && dist <= 2000 -> 1
-                v >= 16 && dist <= 1000 -> 1
-                else -> 0
-            }
-            if (next > stage && (next == 3 || now-lastVoice >= 4500)) {
-                stage = next
-                val meters = if (dist > 300) (dist/100).roundToInt()*100 else (dist/10).roundToInt()*10
-                val range = when (meters) {
-                    1000 -> "un chilometro"
-                    1500 -> "un chilometro e mezzo"
-                    2000 -> "due chilometri"
-                    else -> "$meters metri"
-                }
-                val lane = if (stage == 2 && dist >= 150) cue.lanePrompt() else ""
-                speech = when {
-                    stage < 3 -> "Tra $range, " + cue.text.replaceFirstChar { it.lowercase() } + lane
-                    after != null && after.meters-cue.meters in 5.0..55.0 &&
-                        after.symbol in listOf("→","←") && cue.symbol in listOf("→","←") ->
-                        cue.text + if (after.symbol == "→") ", poi subito a destra" else ", poi subito a sinistra"
-                    else -> cue.text
-                }
-                lastVoice = now
-            }
+            speech = announce(index,dist,velocity ?: 0.0,now,3)
         }
         return Update(cue,dist,remaining,route.timeLeft(progress),reroute,speech,offRoad,arrived,!far,after)
     }

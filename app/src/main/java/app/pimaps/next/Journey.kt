@@ -69,6 +69,9 @@ internal class Journey(app: Application) : AndroidViewModel(app) {
     private var ticker: Job? = null
     var estimate by mutableStateOf<Estimate?>(null)
         private set
+    // The voice of the screen that receives the GPS (phone, car or background service). Tunnel
+    // warnings go there, so the phone and the car never both speak.
+    var voiceOwner: Speech? = null
     private var wheelTime = -1L
     private var wheel = 0.0
     fun carSpeed(value: Double?, time: Long) {
@@ -229,8 +232,11 @@ internal class Journey(app: Application) : AndroidViewModel(app) {
                 if (estimate == null) {
                     Diagnostics.event(EventLog.Event.ESTIMATE_START)
                     interruptFix()
+                    voiceOwner?.stop()
                 }
                 estimate = next
+                val line = guide?.estimate(next.meters,now,next.velocity)
+                if (line != null && speak) voiceOwner?.say(line)
             }
         }
         update = null

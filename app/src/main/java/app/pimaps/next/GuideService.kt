@@ -56,9 +56,6 @@ class GuideService : Service(), LocationListener {
             }
         }
         scope.launch {
-            snapshotFlow { trip.estimate != null }.collect { if (it && engine.isInitialized()) voice.stop() }
-        }
-        scope.launch {
             snapshotFlow { Triple(trip.guide != null,trip.update?.arrived == true,
                 !visible && !trip.carActive && !trip.paused) }.collect { (active,arrived,background) ->
                 if (!active || arrived) {
@@ -152,7 +149,7 @@ class GuideService : Service(), LocationListener {
             delay(ms)
             if (watching && !visible && !trip.carActive) {
                 trip.interruptFix()
-                voice.stop()
+                if (trip.estimate == null) voice.stop()
             }
         }
     }

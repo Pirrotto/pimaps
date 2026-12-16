@@ -16,11 +16,16 @@ internal fun Location.velocity(): Double? = speed.toDouble().takeIf {
 internal fun Journey.receive(location: Location, voice: Speech) {
     if (guide == null || paused) return
     if (!location.trusted()) {
-        if (update?.matched == true) Diagnostics.event(EventLog.Event.GPS_WEAK)
-        interruptFix()
-        voice.stop()
+        // Act once, when a matched GPS becomes unusable. Later weak or network fixes change nothing:
+        // they must not silence tunnel warnings or cancel a reroute already under way.
+        if (update?.matched == true && estimate == null) {
+            Diagnostics.event(EventLog.Event.GPS_WEAK)
+            interruptFix()
+            voice.stop()
+        }
         return
     }
+    voiceOwner = voice
     val old = update
     val line = locate(location.place(),location.accuracy,location.velocity(),location.elapsedRealtimeNanos/1_000_000L)
     if (old === update) return

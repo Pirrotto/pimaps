@@ -99,6 +99,60 @@ class GuideTest {
         assertEquals(before, guide.progress, 0.001)
     }
 
+    /** 2 km tunnel from 1000 m to 3000 m, turn 300 m after the exit. Car speed 25 m/s. */
+    private fun tunnelTrip(): Triple<Guide, List<String>, Long> {
+        val route = straightRoute(5000.0, listOf(Cue(3300.0, "Gira a destra", "→")))
+        val guide = Guide(route)
+        val tunnel = Tunnel(route)
+        var time = 10_000L
+        var meters = 3.0
+        while (meters <= 1000.0) {
+            guide.fix(along(meters), time, 5f, 25.0)
+            meters += 25.0
+            time += 1000
+        }
+        tunnel.observe(guide.progress, time - 1000, 5f, 25.0, 3300.0)
+        val said = mutableListOf<String>()
+        val start = time - 1000
+        while (time - start <= 100_000) {
+            tunnel.tick(time, 25.0)?.let { e -> guide.estimate(e.meters, time, e.velocity)?.let { said += it } }
+            time += 1000
+        }
+        return Triple(guide, said, time)
+    }
+
+    @Test fun tunnelEstimateAnnouncesTheTurnAfterTheExit() {
+        val (_, said, _) = tunnelTrip()
+        assertEquals(2, said.size)
+        assertEquals("Tra un chilometro, gira a destra", said[0])
+        assertTrue(said[1], said[1].startsWith("Tra ") && said[1].endsWith("metri, gira a destra"))
+    }
+
+    @Test fun afterTheTunnelOnlyThePhraseAtTheTurnIsSaid() {
+        val (guide, _, end) = tunnelTrip()
+        var time = end
+        var meters = 3010.0
+        val said = mutableListOf<String>()
+        while (meters <= 3295.0) {
+            guide.fix(along(meters), time, 5f, 25.0).voice?.let { said += it }
+            meters += 25.0
+            time += 1000
+        }
+        assertEquals(listOf("Gira a destra"), said)
+    }
+
+    @Test fun estimateNeverSaysTheManoeuvreNorTheArrival() {
+        val route = straightRoute(1000.0, listOf(Cue(500.0, "Gira a sinistra", "←")))
+        val guide = Guide(route)
+        guide.fix(along(3.0), 10_000L, 5f, 10.0)
+        val near = guide.estimate(495.0, 20_000L, 10.0)
+        assertEquals("Tra 10 metri, gira a sinistra", near)
+        assertNull(guide.estimate(497.0, 30_000L, 10.0))
+        assertNull(guide.estimate(990.0, 40_000L, 0.0))
+        assertFalse(guide.arrived)
+        assertEquals(3.0, guide.progress, 0.5)
+    }
+
     @Test fun reliableGpsNeedsSatellitesAccuracyAndAFreshFix() {
         assertTrue(reliableGps(true, 10f, 500))
         assertFalse(reliableGps(false, 10f, 500))
