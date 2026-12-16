@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Testi italiani: identici a quelli della 0.13.0. Le chiavi sono le stesse di values/strings.xml. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="phrase_language">it</string>
+
+    <!-- Manovre (dette dalla voce e mostrate) -->
+    <string name="turn_left">Gira a sinistra</string>
+    <string name="turn_right">Gira a destra</string>
+    <string name="keep_left">Tieni la sinistra</string>
+    <string name="keep_right">Tieni la destra</string>
+    <string name="uturn">Fai inversione dove consentito</string>
+    <string name="ramp">Prendi la rampa</string>
+    <string name="ramp_left">Prendi la rampa a sinistra</string>
+    <string name="ramp_right">Prendi la rampa a destra</string>
+    <string name="exit">Prendi l’uscita</string>
+    <string name="exit_left">Prendi l’uscita a sinistra</string>
+    <string name="exit_right">Prendi l’uscita a destra</string>
+    <string name="merge">Immettiti</string>
+    <string name="merge_left">Immettiti a sinistra</string>
+    <string name="merge_right">Immettiti a destra</string>
+    <string name="fork_straight">Prosegui dritto</string>
+    <string name="fork_left">Mantieniti a sinistra</string>
+    <string name="fork_right">Mantieniti a destra</string>
+    <string name="roundabout_enter">Entra nella rotonda</string>
+    <string name="roundabout_exit_1">Alla rotonda prendi la prima uscita</string>
+    <string name="roundabout_exit_2">Alla rotonda prendi la seconda uscita</string>
+    <string name="roundabout_exit_3">Alla rotonda prendi la terza uscita</string>
+    <string name="roundabout_exit_4">Alla rotonda prendi la quarta uscita</string>
+    <string name="roundabout_exit_5">Alla rotonda prendi la quinta uscita</string>
+    <string name="roundabout_exit_6">Alla rotonda prendi la sesta uscita</string>
+    <string name="roundabout_exit_7">Alla rotonda prendi la settima uscita</string>
+    <string name="roundabout_exit_8">Alla rotonda prendi l’ottava uscita</string>
+    <string name="roundabout_exit_n">Alla rotonda prendi l’uscita numero %1$d</string>
+    <string name="cue_towards">%1$s verso %2$s</string>
+    <string name="cue_onto">%1$s su %2$s</string>
+    <string name="cue_destination">Destinazione nelle vicinanze</string>
+
+    <!-- Voce -->
+    <string name="guide_in">Tra %1$s, %2$s</string>
+    <string name="guide_then_right">%1$s, poi subito a destra</string>
+    <string name="guide_then_left">%1$s, poi subito a sinistra</string>
+    <string name="guide_arrived">Sei arrivato a destinazione</string>
+    <string name="spoken_km_1">un chilometro</string>
+    <string name="spoken_km_1_5">un chilometro e mezzo</string>
+    <string name="spoken_km_2">due chilometri</string>
+    <!-- Always a multiple of ten, never one: no plural form needed. -->
+    <string name="spoken_metres" tools:ignore="PluralsCandidate">%1$d metri</string>
+    <string name="lane_left">. Usa la corsia di sinistra</string>
+    <string name="lane_right">. Usa la corsia di destra</string>
+    <string name="lane_centre">. Usa la corsia centrale</string>
+    <string name="voice_rerouting">Ricalcolo</string>
+
+    <!-- Percorsi -->
+    <string name="route_via">Via punto scelto</string>
+    <string name="route_number">Itinerario %1$d</string>
+    <string name="route_title_stop">Con tappa</string>
+    <string name="route_title_car">Percorso in auto</string>
+    <string name="route_fastest">Più veloce</string>
+    <string name="route_shortest">Più breve</string>
+    <string name="route_alternative">Alternativo</string>
+    <string name="distance_km">%1$.1f km</string>
+    <string name="distance_m">%1$d m</string>
+    <string name="duration_min">%1$d min</string>
+    <string name="duration_h_min">%1$d h %2$d min</string>
+    <string name="compare_same">Pari tempo</string>
+    <string name="compare_more">+%1$d min</string>
+    <string name="compare_saving">%1$s in meno</string>
+    <string name="road_closed">Chiusura segnalata</string>
+    <string name="road_no_live">Senza traffico live</string>
+    <string name="road_delay">Ritardo stimato +%1$s</string>
+    <string name="road_no_delay">Nessun ritardo segnalato</string>
+    <string name="route_none">Nessun percorso auto disponibile</string>
+    <string name="route_failed">Percorso non disponibile. Controlla la rete</string>
+    <string name="online_busy">Servizio occupato. Riprova più tardi</string>
+    <string name="online_unreachable">Punto non raggiungibile. Scegli una strada vicina</string>
+    <string name="online_too_long">Percorso troppo lungo</string>
+    <string name="online_disabled">Servizio disattivato</string>
+
+    <!-- Luoghi -->
+    <string name="place_point">Punto sulla mappa</string>
+    <string name="place_coordinates">Coordinate scelte</string>
+    <string name="place_mine">La mia posizione</string>
+    <string name="kind_map">Luogo sulla mappa</string>
+    <string name="kind_restaurant">Ristorante</string>
+    <string name="kind_pharmacy">Farmacia</string>
+    <string name="kind_supermarket">Supermercato</string>
+    <string name="kind_cafe">Caffè</string>
+    <string name="kind_fuel">Distributore</string>
+    <string name="kind_hotel">Hotel</string>
+    <string name="kind_parking">Parcheggio</string>
+    <string name="kind_charging">Ricarica elettrica</string>
+    <string name="kind_hospital">Ospedale</string>
+    <string name="kind_bar">Bar</string>
+    <string name="kind_shop">Negozio</string>
+    <string name="kind_poi">Luogo di interesse</string>
+
+    <!-- Audio -->
+    <string name="audio_voice">Voce attiva</string>
+    <string name="audio_alerts">Solo avvisi</string>
+    <string name="audio_silent">Silenzioso</string>
+    <string name="audio_short_voice">Voce</string>
+    <string name="audio_short_alerts">Avvisi</string>
+    <string name="audio_short_silent">Muto</string>
+    <string name="voice_in_use">Voce in uso</string>
+    <string name="voice_offline">%1$s · sul telefono</string>
+    <string name="voice_online">%1$s · richiede internet</string>
+    <string name="voice_none">Nessuna voce disponibile</string>
+    <string name="voice_starting">Avvio della voce…</string>
+    <string name="voice_missing">Voce assente</string>
+
+    <!-- Android Auto -->
+    <string name="car_search_hint">Dove andiamo?</string>
+    <string name="car_search_start">Cerca una destinazione</string>
+    <string name="car_search_enable">Attiva la ricerca sul telefono</string>
+    <string name="car_search_confirm">Conferma per cercare</string>
+    <string name="car_searching">Ricerca…</string>
+    <string name="car_no_results">Nessun risultato</string>
+    <string name="car_service_down">Servizio non disponibile</string>
+    <string name="car_place">Luogo</string>
+    <string name="car_recent">Recente · %1$s</string>
+    <string name="car_gps_enable">Abilita il GPS preciso sul telefono</string>
+    <string name="car_arrived">Sei arrivato</string>
+    <string name="car_paused">In pausa</string>
+    <string name="car_estimated">Posizione stimata · GPS assente</string>
+    <string name="car_waiting_gps">In attesa del GPS</string>
+    <string name="car_rerouting">Ricalcolo…</string>
+    <string name="car_checking">Verifica posizione</string>
+    <string name="car_off_route">Fuori percorso</string>
+    <string name="car_pause">Pausa</string>
+    <string name="car_resume">Riprendi</string>
+    <string name="car_end">Fine</string>
+    <string name="car_follow">Segui</string>
+    <string name="car_overview">Percorso</string>
+    <string name="car_search">Cerca</string>
+    <string name="car_start">Avvia</string>
+    <string name="car_alternative">Alternativa</string>
+    <string name="car_calculate">Calcola</string>
+    <string name="car_calculating">Calcolo…</string>
+    <string name="car_cancel">Annulla</string>
+    <string name="car_routes_enable">Attiva i percorsi sul telefono</string>
+    <string name="car_no_position">Posizione assente. Controlla il GPS sul telefono</string>
+    <string name="car_route_toast">%1$s · %2$s · %3$s</string>
+
+    <!-- Stato della posizione e avvisi del telefono -->
+    <string name="status_tap_gps">Tocca il mirino per il GPS</string>
+    <string name="status_gps_lost">Segnale GPS perso</string>
+    <string name="status_not_allowed">Posizione non autorizzata</string>
+    <string name="status_check_permissions">Verifica i permessi di posizione</string>
+    <string name="status_unavailable">Posizione non disponibile</string>
+    <string name="status_enable_location">Attiva la posizione sul telefono</string>
+    <string name="status_approximate_search">Cerco posizione approssimativa</string>
+    <string name="status_waiting">In attesa della posizione</string>
+    <string name="status_approximate">Posizione approssimativa</string>
+    <string name="status_gps">GPS · ±%1$d m</string>
+    <string name="status_network">Rete · ±%1$d m</string>
+    <string name="hint_allow_location">Consenti la posizione dal mirino</string>
+    <string name="hint_allow_precise">Consenti la posizione precisa nelle impostazioni Android</string>
+    <string name="hint_enable_gps">Attiva il GPS nelle impostazioni Android</string>
+    <string name="hint_searching_gps">Ricerca del GPS…</string>
+    <string name="toast_notifications_off">Notifiche disattivate. Puoi abilitarle nelle impostazioni di PiMaps.</string>
+    <string name="toast_location_settings">Puoi abilitare la posizione nelle impostazioni di PiMaps Next</string>
+    <string name="toast_dictation">Dettatura non disponibile</string>
+    <string name="toast_wait_gps">Attendi il GPS e riprova</string>
+    <string name="toast_browser">Installa un browser per aprire la mappa</string>
+    <string name="toast_saved">Luogo salvato</string>
+    <string name="toast_app_missing">App non disponibile</string>
+
+    <!-- Guida sul telefono -->
+    <string name="guide_arrived_short">Sei arrivato</string>
+    <string name="guide_paused">Guida in pausa</string>
+    <string name="guide_estimated">Posizione stimata</string>
+    <string name="guide_checking">Verifica della posizione</string>
+    <string name="guide_rerouting">Ricalcolo in corso…</string>
+    <string name="guide_off_route">Fuori percorso</string>
+    <string name="eta_arrival">Arrivo</string>
+    <string name="eta_arrival_at">Arrivo %1$s</string>
+    <string name="eta_pause">Pausa</string>
+    <string name="eta_no_gps">GPS assente</string>
+    <string name="keep_open">Tieni PiMaps aperta</string>
+
+    <!-- Notifica di navigazione -->
+    <string name="notice_channel">Navigazione</string>
+    <string name="notice_paused">Guida in pausa</string>
+    <string name="notice_arrived">Sei arrivato</string>
+    <string name="notice_estimated">GPS assente · Posizione stimata</string>
+    <string name="notice_rerouting">Ricalcolo in corso</string>
+    <string name="notice_off_route">Fuori percorso</string>
+    <string name="notice_waiting">Guida attiva · Attendo il GPS</string>
+    <string name="notice_step">%1$s  %2$s · %3$s</string>
+    <string name="notice_tap">Tocca per tornare al percorso</string>
+    <string name="notice_detail">Arrivo %1$s · %2$s · %3$s</string>
+    <string name="notice_public_paused">PiMaps · Guida in pausa</string>
+    <string name="notice_public_active">PiMaps · Guida attiva</string>
+    <string name="notice_unlock">Sblocca per vedere il percorso</string>
+    <string name="notice_resume">Riprendi</string>
+    <string name="notice_pause">Pausa</string>
+    <string name="notice_end">Termina</string>
+
+    <!-- Ricerca ed Esplora -->
+    <string name="search_bad_coordinates">Coordinate non valide</string>
+    <string name="search_none_along">Nessun risultato vicino al percorso. Aggiungi la città.</string>
+    <string name="search_none">Nessun risultato. Aggiungi la città.</string>
+    <string name="search_unavailable">Ricerca online non disponibile. Riprova o scegli sulla mappa.</string>
+    <string name="explore_loading">Carico i luoghi della zona…</string>
+    <string name="explore_changed">Zona cambiata o non disponibile. Riprova qui.</string>
+    <string name="explore_partial">Dati parziali. Controlla la connessione e riprova.</string>
+    <string name="explore_empty">Nessun luogo di questa categoria nei dati caricati.</string>
+    <string name="explore_distances">Distanze dal centro della ricerca · in linea d’aria</string>
+
+    <!-- Diagnostica -->
+    <string name="log_stopped">Registrazione interrotta. Controlla lo spazio disponibile.</string>
+    <string name="log_failed">Operazione non riuscita. Controlla lo spazio e riprova.</string>
+    <string name="log_saved">Log salvato</string>
+    <string name="log_cleared">Log locali cancellati</string>
+</resources>

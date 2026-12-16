@@ -49,17 +49,17 @@ internal class Guide(val route: Route, private val gate: ReplanGate = ReplanGate
         lastVoice = now
         val meters = if (dist > 300) (dist/100).roundToInt()*100 else (dist/10).roundToInt()*10
         val range = when (meters) {
-            1000 -> "un chilometro"
-            1500 -> "un chilometro e mezzo"
-            2000 -> "due chilometri"
-            else -> "$meters metri"
+            1000 -> phrase(R.string.spoken_km_1)
+            1500 -> phrase(R.string.spoken_km_1_5)
+            2000 -> phrase(R.string.spoken_km_2)
+            else -> phrase(R.string.spoken_metres, meters)
         }
         val lane = if (stage == 2 && dist >= 150) cue.lanePrompt() else ""
         return when {
-            stage < 3 -> "Tra $range, " + cue.text.replaceFirstChar { it.lowercase() } + lane
+            stage < 3 -> phrase(R.string.guide_in, range, cue.text.replaceFirstChar { it.lowercase() }) + lane
             after != null && after.meters-cue.meters in 5.0..55.0 &&
                 after.symbol in listOf("→","←") && cue.symbol in listOf("→","←") ->
-                cue.text + if (after.symbol == "→") ", poi subito a destra" else ", poi subito a sinistra"
+                phrase(if (after.symbol == "→") R.string.guide_then_right else R.string.guide_then_left, cue.text)
             else -> cue.text
         }
     }
@@ -119,7 +119,7 @@ internal class Guide(val route: Route, private val gate: ReplanGate = ReplanGate
         val required = if (velocity == null) 15000L else 4000L
         if (!arrived && near && now-nearSince!! >= required) {
             arrived = true
-            speech = "Sei arrivato a destinazione"
+            speech = phrase(R.string.guide_arrived)
         } else if (!arrived && !far && !cue.arrival) {
             speech = announce(index,dist,velocity ?: 0.0,now,3)
         }
@@ -156,9 +156,9 @@ internal fun driveZoom(speed: Double, distance: Double): Double {
 internal fun Cue.lanePrompt(): String {
     if (lanes.size < 2 || lanes.count { it.valid } != 1) return ""
     return when {
-        lanes.first().valid -> ". Usa la corsia di sinistra"
-        lanes.last().valid -> ". Usa la corsia di destra"
-        lanes.size == 3 -> ". Usa la corsia centrale"
+        lanes.first().valid -> phrase(R.string.lane_left)
+        lanes.last().valid -> phrase(R.string.lane_right)
+        lanes.size == 3 -> phrase(R.string.lane_centre)
         else -> ""
     }
 }

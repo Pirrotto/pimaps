@@ -18,10 +18,10 @@ internal data class RoadReview(val reports: List<RoadReport>) {
     val closed get() = reports.any { it.closed }
     val delay get() = reports.sumOf { it.delaySeconds.toLong() }
     val label get() = when {
-        closed -> "Chiusura segnalata"
-        reports.isEmpty() -> "Senza traffico live"
-        delay > 0 -> "Ritardo stimato +${durationLabel(delay.toDouble())}"
-        else -> "Nessun ritardo segnalato"
+        closed -> res(R.string.road_closed)
+        reports.isEmpty() -> res(R.string.road_no_live)
+        delay > 0 -> res(R.string.road_delay, durationLabel(delay.toDouble()))
+        else -> res(R.string.road_no_delay)
     }
 }
 
@@ -67,8 +67,8 @@ internal fun Route.samePath(other: Route): Boolean {
 
 internal fun Route.comparison(fastest: Route): String {
     val delta = ceil(seconds/60).toInt() - ceil(fastest.seconds/60).toInt()
-    val time = if (this === fastest) "" else if (delta == 0) " · Pari tempo" else " · +$delta min"
+    val time = if (this === fastest) null else if (delta == 0) res(R.string.compare_same) else res(R.string.compare_more, delta)
     val shorter = fastest.meters - meters
-    val saving = if (shorter > 100) " · ${distanceLabel(shorter)} in meno" else ""
-    return distanceLabel(meters) + time + saving
+    val saving = if (shorter > 100) res(R.string.compare_saving, distanceLabel(shorter)) else null
+    return listOfNotNull(distanceLabel(meters), time, saving).joinToString(" · ")
 }

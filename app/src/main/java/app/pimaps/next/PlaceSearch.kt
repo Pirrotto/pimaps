@@ -57,8 +57,8 @@ internal fun InlineSearch(trip: Journey, initial: String, settings: () -> Unit, 
     fun submit() {
         val pair = q.split(',').map { it.trim().toDoubleOrNull() }
         if (pair.size == 2 && pair.all { it != null }) {
-            val point = runCatching { Place("Coordinate scelte",pair[0]!!,pair[1]!!) }.getOrNull()
-            if (point != null) select(point) else message = "Coordinate non valide"
+            val point = runCatching { Place(res(R.string.place_coordinates),pair[0]!!,pair[1]!!) }.getOrNull()
+            if (point != null) select(point) else message = res(R.string.search_bad_coordinates)
         } else if (!trip.searchConsent) settings()
         else if (q.length >= 2) { keyboard?.hide(); request++ }
     }
@@ -77,12 +77,11 @@ internal fun InlineSearch(trip: Journey, initial: String, settings: () -> Unit, 
             list = if (along == null) results else withContext(Dispatchers.Default) {
                 along.route.ahead(results,along.progress)
             }
-            if (list.isEmpty()) message = if (along != null) "Nessun risultato vicino al percorso. Aggiungi la città."
-                else "Nessun risultato. Aggiungi la città."
+            if (list.isEmpty()) message = res(if (along != null) R.string.search_none_along else R.string.search_none)
         } catch (e: CancellationException) { throw e }
         catch (_: Exception) {
             Diagnostics.event(EventLog.Event.SEARCH_FAILED)
-            message = "Ricerca online non disponibile. Riprova o scegli sulla mappa."
+            message = res(R.string.search_unavailable)
         } finally { if (isActive) busy = false }
     }
     Panel(lift = true) {

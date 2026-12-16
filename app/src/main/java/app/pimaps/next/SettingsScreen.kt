@@ -192,9 +192,11 @@ internal fun SettingsScreen(trip: Journey, theme: ThemeChoice, choose: (ThemeCho
                                 Text("La consultazione esterna non modifica il percorso o l’orario di arrivo. Incidenti e chiusure in tempo reale non sono integrati.")
                             }
                             SectionPage.SOUND -> {
-                                listOf("Voce attiva","Solo avvisi","Silenzioso").forEachIndexed { i,label ->
-                                    Choice(label,trip.voiceMode == i) { trip.selectAudio(i) }
+                                listOf(R.string.audio_voice,R.string.audio_alerts,R.string.audio_silent).forEachIndexed { i,label ->
+                                    Choice(res(label),trip.voiceMode == i) { trip.selectAudio(i) }
                                 }
+                                Text(res(R.string.voice_in_use) + ": " + (Speech.inUse ?: res(R.string.voice_starting)),
+                                    Modifier.padding(vertical = 6.dp))
                                 Text("In modalità Solo avvisi viene annunciato l’arrivo. La voce dipende dal sintetizzatore del telefono.")
                                 Entry("Volume e suoni di Android") { open(Intent(Settings.ACTION_SOUND_SETTINGS)) }
                             }

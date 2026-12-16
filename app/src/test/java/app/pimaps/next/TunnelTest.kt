@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class TunnelTest {
+class TunnelTest : ItalianTexts() {
     private val route = straightRoute(20_000.0, listOf(Cue(15_000.0, "Gira a destra", "→")))
 
     /** Ticks once per second from [from] to [to] ms after the last fix. */
@@ -102,7 +102,7 @@ class TunnelTest {
     }
 }
 
-class ReplanGateTest {
+class ReplanGateTest : ItalianTexts() {
     @Test fun spacesAutomaticReroutes() {
         val gate = ReplanGate()
         val here = along(0.0)

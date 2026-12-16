@@ -136,11 +136,11 @@ internal fun BoxScope.ExploreHome(trip: Journey, explore: ExploreMap, point: Pla
                         val result = area
                         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 10.dp)) {
                             Text(when {
-                                busy -> "Carico i luoghi della zona…"
-                                result == null -> "Zona cambiata o non disponibile. Riprova qui."
-                                !result.complete -> "Dati parziali. Controlla la connessione e riprova."
-                                result.rows.isEmpty() -> "Nessun luogo di questa categoria nei dati caricati."
-                                else -> "Distanze dal centro della ricerca · in linea d’aria"
+                                busy -> res(R.string.explore_loading)
+                                result == null -> res(R.string.explore_changed)
+                                !result.complete -> res(R.string.explore_partial)
+                                result.rows.isEmpty() -> res(R.string.explore_empty)
+                                else -> res(R.string.explore_distances)
                             },fontSize = 13.sp,lineHeight = 17.sp)
                             Row(Modifier.horizontalScroll(rememberScrollState())) {
                                 TextButton(onClick = { refresh++ },enabled = ready && !busy) { Text("Cerca in questa zona") }

@@ -29,6 +29,7 @@ class PiMapsApp : Application() {
     internal val journey by lazy { Journey(this) }
     override fun onCreate() {
         super.onCreate()
+        Texts.init(this)
         Diagnostics.init(this)
     }
 }
@@ -79,7 +80,7 @@ internal object Diagnostics {
                 withContext(Dispatchers.Main) {
                     if (enabled) {
                         toggle(false)
-                        Toast.makeText(app, "Registrazione interrotta. Controlla lo spazio disponibile.", Toast.LENGTH_LONG).show()
+                        Toast.makeText(app, res(R.string.log_stopped), Toast.LENGTH_LONG).show()
                     }
                 }
             }
@@ -136,12 +137,12 @@ internal fun DiagnosticsDialog(close: () -> Unit) {
         scope.launch {
             try { action() }
             catch (e: CancellationException) { throw e }
-            catch (_: Exception) { notify("Operazione non riuscita. Controlla lo spazio e riprova.") }
+            catch (_: Exception) { notify(res(R.string.log_failed)) }
             finally { busy = false }
         }
     }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
-        if (uri != null) perform { Diagnostics.save(uri); notify("Log salvato") }
+        if (uri != null) perform { Diagnostics.save(uri); notify(res(R.string.log_saved)) }
     }
     AlertDialog(onDismissRequest = close, title = { Text("Diagnostica") },
         text = {
@@ -162,7 +163,7 @@ internal fun DiagnosticsDialog(close: () -> Unit) {
                     TextButton(onClick = { perform {
                         Diagnostics.clear()
                         confirm = false
-                        notify("Log locali cancellati")
+                        notify(res(R.string.log_cleared))
                     } }, enabled = !busy) { Text("Conferma cancellazione") }
                     TextButton(onClick = { confirm = false }) { Text("Annulla") }
                 } else {

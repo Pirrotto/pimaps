@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class AlternativesTest {
+class AlternativesTest : ItalianTexts() {
     private val main = straightRoute(5000.0, summary = "A53")
     private val twin = straightRoute(5000.0 * 1.002, east = 6.0, summary = "A53 bis")
     private val other = straightRoute(5200.0, east = 400.0, summary = "Seestrasse")

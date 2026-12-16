@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class GuideTest {
+class GuideTest : ItalianTexts() {
     private val right = Cue(3000.0, "Gira a destra", "→")
 
     /** Drive at constant [speed] m/s with one fix per second. Returns (distance to cue, phrase).

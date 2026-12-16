@@ -71,12 +71,12 @@ internal class Route(
     }
 }
 
-internal fun distanceLabel(m: Double) = if (m >= 1000) String.format(Locale.ITALY, "%.1f km", m/1000)
-    else "${(m/5).roundToInt()*5} m"
+internal fun distanceLabel(m: Double) = if (m >= 1000) res(R.string.distance_km, m/1000)
+    else res(R.string.distance_m, (m/5).roundToInt()*5)
 
 internal fun durationLabel(seconds: Double): String {
     val mins = ceil(seconds/60).toInt().coerceAtLeast(1)
-    return if (mins < 60) "$mins min" else "${mins/60} h ${mins%60} min"
+    return if (mins < 60) res(R.string.duration_min, mins) else res(R.string.duration_h_min, mins/60, mins%60)
 }
 
 private fun JSONArray.place(name: String = "") = Place(name, getDouble(1), getDouble(0))
@@ -89,27 +89,27 @@ internal fun parsePlaces(text: String): List<Place> {
         val address = listOf("street","housenumber").joinToString(" ") { fields.optString(it) }.trim()
         val name = listOf(fields.optString("name"), address, fields.optString("city"),
             fields.optString("state"), fields.optString("countrycode").takeIf { it.length == 2 }
-                ?.let { Locale("",it).getDisplayCountry(Locale.ITALIAN) } ?: fields.optString("country").substringBefore("/")).filter { it.isNotBlank() }.distinct().joinToString(", ")
+                ?.let { Locale("",it).getDisplayCountry(Locale.getDefault()) } ?: fields.optString("country").substringBefore("/")).filter { it.isNotBlank() }.distinct().joinToString(", ")
         val type = when (fields.optString("osm_type")) { "N" -> "node"; "W" -> "way"; "R" -> "relation"; else -> "" }
         val id = fields.optLong("osm_id")
         val kind = when (fields.optString("osm_value")) {
-            "restaurant" -> "Ristorante"
-            "pharmacy" -> "Farmacia"
-            "supermarket" -> "Supermercato"
-            "cafe" -> "Caffè"
-            "fuel" -> "Distributore"
-            "hotel" -> "Hotel"
-            "parking" -> "Parcheggio"
-            "charging_station" -> "Ricarica elettrica"
-            "hospital" -> "Ospedale"
-            "bar" -> "Bar"
+            "restaurant" -> res(R.string.kind_restaurant)
+            "pharmacy" -> res(R.string.kind_pharmacy)
+            "supermarket" -> res(R.string.kind_supermarket)
+            "cafe" -> res(R.string.kind_cafe)
+            "fuel" -> res(R.string.kind_fuel)
+            "hotel" -> res(R.string.kind_hotel)
+            "parking" -> res(R.string.kind_parking)
+            "charging_station" -> res(R.string.kind_charging)
+            "hospital" -> res(R.string.kind_hospital)
+            "bar" -> res(R.string.kind_bar)
             else -> when (fields.optString("osm_key")) {
-                "shop" -> "Negozio"
-                "tourism","amenity","leisure" -> "Luogo di interesse"
+                "shop" -> res(R.string.kind_shop)
+                "tourism","amenity","leisure" -> res(R.string.kind_poi)
                 else -> ""
             }
         }
-        feature.getJSONObject("geometry").getJSONArray("coordinates").place(name.ifBlank { "Punto sulla mappa" })
+        feature.getJSONObject("geometry").getJSONArray("coordinates").place(name.ifBlank { res(R.string.place_point) })
             .copy(osm = if (type.isNotEmpty() && id>0) "$type/$id" else "", kind = kind)
     }.distinct()
 }
@@ -161,45 +161,41 @@ private fun instruction(step: JSONObject, at: Double, next: JSONObject? = null):
     val type = maneuver.getString("type")
     val modifier = maneuver.optString("modifier")
     val leftDriving = step.optString("driving_side") == "left"
-    val side = when {
-        "right" in modifier -> " a destra"
-        "left" in modifier -> " a sinistra"
-        else -> ""
-    }
+    val left = "left" in modifier
+    val right = "right" in modifier
+    fun sided(plain: Int, l: Int, r: Int) = phrase(if (right) r else if (left) l else plain)
     var icon = when {
         modifier == "uturn" -> "↶"
         "right" in modifier -> if ("slight" in modifier) "↗" else "→"
         "left" in modifier -> if ("slight" in modifier) "↖" else "←"
         else -> "↑"
     }
-    val text = when {
+    val base = when {
         type in listOf("depart","arrive","new name","exit rotary","exit roundabout") -> return null
         type in listOf("roundabout","rotary","roundabout turn") -> {
             icon = "↻"
-            val n = maneuver.optInt("exit")
-            val ordinal = listOf("", "prima","seconda","terza","quarta","quinta","sesta","settima","ottava")
-            when (n) {
-                in 1..8 -> "Alla rotonda prendi la ${ordinal[n]} uscita"
-                in 9..99 -> "Alla rotonda prendi l’uscita numero $n"
-                else -> "Entra nella rotonda"
+            when (val n = maneuver.optInt("exit")) {
+                in 1..8 -> phrase(roundaboutExits[n-1])
+                in 9..99 -> phrase(R.string.roundabout_exit_n, n)
+                else -> phrase(R.string.roundabout_enter)
             }
         }
-        modifier == "uturn" -> "Fai inversione dove consentito"
-        type == "on ramp" -> "Prendi la rampa$side"
-        type == "off ramp" -> "Prendi l’uscita$side"
-        type == "merge" -> "Immettiti$side"
-        type == "fork" -> if (side.isBlank()) "Prosegui dritto" else "Mantieniti$side"
+        modifier == "uturn" -> phrase(R.string.uturn)
+        type == "on ramp" -> sided(R.string.ramp, R.string.ramp_left, R.string.ramp_right)
+        type == "off ramp" -> sided(R.string.exit, R.string.exit_left, R.string.exit_right)
+        type == "merge" -> sided(R.string.merge, R.string.merge_left, R.string.merge_right)
+        type == "fork" -> sided(R.string.fork_straight, R.string.fork_left, R.string.fork_right)
         type == "continue" && modifier.startsWith("slight") -> return null
-        modifier.startsWith("slight") -> "Tieni la" + side.removePrefix(" a")
-        side.isNotEmpty() -> "Gira$side"
+        modifier.startsWith("slight") && (left || right) -> phrase(if (right) R.string.keep_right else R.string.keep_left)
+        left || right -> phrase(if (right) R.string.turn_right else R.string.turn_left)
         else -> return null
     }
     val dest = step.optString("destinations").substringBefore(";").take(55)
     val street = step.optString("name").take(55)
-    val extra = when {
-        dest.isNotBlank() -> " verso $dest"
-        street.isNotBlank() && icon != "↻" -> " su $street"
-        else -> ""
+    val text = when {
+        dest.isNotBlank() -> phrase(R.string.cue_towards, base, dest)
+        street.isNotBlank() && icon != "↻" -> phrase(R.string.cue_onto, base, street)
+        else -> base
     }
     val exit = if (icon == "↻") maneuver.optInt("exit").coerceAtLeast(0) else 0
     // The exit bearing is known only from an explicit exit step that follows the roundabout.
@@ -209,7 +205,7 @@ private fun instruction(step: JSONObject, at: Double, next: JSONObject? = null):
     val angle = if (exit > 0 && out != null && maneuver.has("bearing_before"))
         roundaboutAngle(maneuver.getInt("bearing_before"),out.getInt("bearing_after"),leftDriving).takeIf { it > 0 } ?: 360
         else 0
-    return Cue(at, text + extra, icon, lanes = maneuverLanes(step), type = type, modifier = modifier,
+    return Cue(at, text, icon, lanes = maneuverLanes(step), type = type, modifier = modifier,
         exit = exit, leftDriving = leftDriving, exitAngle = angle)
 }
 
@@ -250,10 +246,10 @@ internal fun parseRoutes(text: String, via: Place? = null): List<Route> {
                 }
             }
             if (distance < 5 || path.size < 2) continue
-            cues += Cue(distance,"Destinazione nelle vicinanze","⚑",true,type = "arrive",
+            cues += Cue(distance,phrase(R.string.cue_destination),"⚑",true,type = "arrive",
                 modifier = arrive?.optJSONObject("maneuver")?.optString("modifier").orEmpty(),
                 leftDriving = arrive?.optString("driving_side") == "left")
-            val title = if (via != null) "Via punto scelto" else labels.joinToString(" · ").ifBlank { "Itinerario ${r+1}" }
+            val title = if (via != null) res(R.string.route_via) else labels.joinToString(" · ").ifBlank { res(R.string.route_number, r+1) }
             add(Route(title,path,offsets,cues,sections,via,viaAt))
         }
     }.sortedBy { it.seconds }
@@ -262,15 +258,21 @@ internal fun parseRoutes(text: String, via: Place? = null): List<Route> {
 internal fun routeTitle(routes: List<Route>, index: Int): String {
     val r = routes[index]
     return when {
-        r.via != null -> "Con tappa"
-        routes.size == 1 -> "Percorso in auto"
-        r == routes.minByOrNull { it.seconds } -> "Più veloce"
-        r.meters < routes.minByOrNull { it.seconds }!!.meters && r == routes.minByOrNull { it.meters } -> "Più breve"
-        else -> "Alternativo"
+        r.via != null -> res(R.string.route_title_stop)
+        routes.size == 1 -> res(R.string.route_title_car)
+        r == routes.minByOrNull { it.seconds } -> res(R.string.route_fastest)
+        r.meters < routes.minByOrNull { it.seconds }!!.meters && r == routes.minByOrNull { it.meters } -> res(R.string.route_shortest)
+        else -> res(R.string.route_alternative)
     }
 }
 
+private val roundaboutExits = listOf(R.string.roundabout_exit_1, R.string.roundabout_exit_2, R.string.roundabout_exit_3,
+    R.string.roundabout_exit_4, R.string.roundabout_exit_5, R.string.roundabout_exit_6, R.string.roundabout_exit_7,
+    R.string.roundabout_exit_8)
+
 internal object Online {
+    // The services identify the app and its version, as their usage policies ask.
+    private val userAgent = "PiMapsNext/${BuildConfig.VERSION_NAME} (github.com/Pirrotto/pimaps)"
     private val times = mutableMapOf<String,Long>()
     @Synchronized private fun reserve(host: String): Long {
         val now = System.nanoTime()/1_000_000
@@ -282,16 +284,16 @@ internal object Online {
         val endpoint = URL(url)
         val wait = reserve(endpoint.host)
         if (wait > 0) Thread.sleep(wait)
-        check(allowed()) { "Servizio disattivato" }
+        check(allowed()) { res(R.string.online_disabled) }
         val connection = endpoint.openConnection() as HttpURLConnection
         try {
             connection.connectTimeout = 8000
             connection.readTimeout = 18000
             connection.instanceFollowRedirects = false
-            connection.setRequestProperty("User-Agent","PiMapsNext/0.13.0 (github.com/Pirrotto/pimaps)")
+            connection.setRequestProperty("User-Agent",userAgent)
             val code = connection.responseCode
-            if (code == 429) throw IllegalStateException("Servizio occupato. Riprova più tardi")
-            if (code == 400) throw IllegalStateException("Punto non raggiungibile. Scegli una strada vicina")
+            if (code == 429) throw IllegalStateException(res(R.string.online_busy))
+            if (code == 400) throw IllegalStateException(res(R.string.online_unreachable))
             if (code != 200) throw java.io.IOException()
             return connection.inputStream.bufferedReader().use { reader ->
                 val buf = CharArray(8192)
@@ -299,7 +301,7 @@ internal object Online {
                     while (true) {
                         val n = reader.read(buf)
                         if (n < 0) break
-                        if (length+n > 8_000_000) throw IllegalStateException("Percorso troppo lungo")
+                        if (length+n > 8_000_000) throw IllegalStateException(res(R.string.online_too_long))
                         append(buf,0,n)
                     }
                 }

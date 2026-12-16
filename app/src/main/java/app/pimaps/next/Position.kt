@@ -32,7 +32,7 @@ internal fun Journey.receive(location: Location, voice: Speech) {
     if (old?.matched != true && update?.matched == true) Diagnostics.event(EventLog.Event.GPS_READY)
     if (update?.matched != true) voice.stop()
     if (line != null && audible()) voice.say(line)
-    else if (voiceMode == 1 && update?.reroute == true && busy) voice.say("Ricalcolo")
+    else if (voiceMode == 1 && update?.reroute == true && busy) voice.say(phrase(R.string.voice_rerouting))
 }
 
 // Display only. Never use this provider in navigation or online requests.

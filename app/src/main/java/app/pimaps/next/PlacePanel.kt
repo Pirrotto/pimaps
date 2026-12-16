@@ -79,7 +79,7 @@ private suspend fun picture(tags: JSONObject,trip: Journey): Photo? {
 internal fun PlacePanel(place: Place,trip: Journey,settings: () -> Unit, save: () -> Unit) {
     val ctx = LocalContext.current
     fun launch(intent: Intent) {
-        runCatching { ctx.startActivity(intent) }.onFailure { Toast.makeText(ctx,"App non disponibile",Toast.LENGTH_SHORT).show() }
+        runCatching { ctx.startActivity(intent) }.onFailure { Toast.makeText(ctx,res(R.string.toast_app_missing),Toast.LENGTH_SHORT).show() }
     }
     fun open(url: String) = launch(Intent(Intent.ACTION_VIEW,url.toUri()))
     var tags by remember(place,trip.info) { mutableStateOf(JSONObject()) }

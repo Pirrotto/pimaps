@@ -5,7 +5,7 @@ import androidx.car.app.navigation.model.Maneuver
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class CarManeuverTest {
+class CarManeuverTest : ItalianTexts() {
     private fun cue(type: String, modifier: String = "", exit: Int = 0, left: Boolean = false, angle: Int = 0,
         arrival: Boolean = false, symbol: String = "↑") =
         Cue(0.0, "", symbol, arrival = arrival, type = type, modifier = modifier, exit = exit,

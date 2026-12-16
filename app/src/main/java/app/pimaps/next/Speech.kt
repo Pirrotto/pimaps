@@ -13,6 +13,22 @@ import androidx.compose.runtime.*
 import java.util.Locale
 
 internal class Speech(context: Context) {
+    companion object {
+        /** Voice chosen by the last engine that started, for the settings. */
+        var inUse by mutableStateOf<String?>(null)
+            private set
+
+        /** Order of preference: the phrase language offline, then online; then the phone language
+         *  if PiMaps has its phrases; then English. Returns the voice and its phrase language. */
+        internal fun <V> choose(voices: List<V>, language: (V) -> String, online: (V) -> Boolean,
+            phraseLanguage: String, phoneLanguage: String, available: Set<String>, rank: (V) -> Int = { 0 }): Pair<V,String>? {
+            val order = listOf(phraseLanguage, phoneLanguage.takeIf { it in available }, "en").filterNotNull().distinct()
+            for (lang in order) for (network in listOf(false,true)) {
+                voices.filter { language(it) == lang && online(it) == network }.maxByOrNull(rank)?.let { return it to lang }
+            }
+            return null
+        }
+    }
     private var engine: TextToSpeech? = null
     private val audio = context.applicationContext.getSystemService(AudioManager::class.java)
     private val main = Handler(Looper.getMainLooper())
@@ -44,11 +60,18 @@ internal class Speech(context: Context) {
         engine = TextToSpeech(context.applicationContext) { result ->
             val tts = engine ?: return@TextToSpeech
             if (result == TextToSpeech.SUCCESS) {
-                val italian = tts.voices.orEmpty().filter {
-                    it.locale.language == "it" && !it.isNetworkConnectionRequired &&
-                        KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty()
-                }.maxByOrNull { if (it.locale == Locale.ITALY) 1 else 0 }
-                if (italian != null && tts.setVoice(italian) == TextToSpeech.SUCCESS) {
+                val installed = runCatching { tts.voices.orEmpty() }.getOrDefault(emptySet())
+                    .filter { KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty() }
+                val phone = Locale.getDefault()
+                val choice = choose(installed,{ it.locale.language },{ it.isNetworkConnectionRequired },
+                    Texts.voiceLanguage,phone.language,Texts.phraseLanguages) { v ->
+                    (if (v.locale.country == phone.country) 1000 else 0) + v.quality
+                }
+                if (choice != null && tts.setVoice(choice.first) == TextToSpeech.SUCCESS) {
+                    val (voice,language) = choice
+                    Texts.speak(language)
+                    inUse = res(if (voice.isNetworkConnectionRequired) R.string.voice_online else R.string.voice_offline,
+                        voice.locale.getDisplayName(phone).replaceFirstChar { it.titlecase(phone) })
                     tts.setAudioAttributes(attributes)
                     tts.setOnUtteranceProgressListener(listener)
                     available = true
@@ -62,6 +85,7 @@ internal class Speech(context: Context) {
     }
     private fun fail() {
         available = false
+        if (inUse == null) inUse = res(R.string.voice_none)
         Diagnostics.event(EventLog.Event.VOICE_FAILED)
     }
     fun say(text: String) {

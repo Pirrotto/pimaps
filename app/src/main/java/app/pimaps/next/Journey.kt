@@ -119,7 +119,7 @@ internal class Journey(app: Application) : AndroidViewModel(app) {
     var voiceMode by mutableIntStateOf(prefs.getInt("audio",0))
         private set
     val speak get() = voiceMode == 0
-    val audioLabel get() = listOf("Voce attiva","Solo avvisi","Silenzioso")[voiceMode]
+    val audioLabel get() = res(listOf(R.string.audio_voice,R.string.audio_alerts,R.string.audio_silent)[voiceMode])
     fun cycleAudio() {
         selectAudio((voiceMode+1)%3)
     }
@@ -269,7 +269,7 @@ internal class Journey(app: Application) : AndroidViewModel(app) {
                 ensureActive()
                 if (automatic && (previous != guide || previous?.arrived == true || (via == null && previous?.offRoad != true))) return@launch
                 if (candidates.isEmpty()) {
-                    message = "Nessun percorso auto disponibile"
+                    message = res(R.string.route_none)
                     return@launch
                 }
                 if (!automatic && via != null && routes.isNotEmpty()) {
@@ -287,7 +287,7 @@ internal class Journey(app: Application) : AndroidViewModel(app) {
             catch (e: Exception) {
                 Diagnostics.event(EventLog.Event.ROUTE_FAILED)
                 Diagnostics.network()
-                message = if (e is IllegalStateException) e.message.orEmpty() else "Percorso non disponibile. Controlla la rete"
+                message = if (e is IllegalStateException) e.message.orEmpty() else res(R.string.route_failed)
             } finally {
                 if (isActive) busy = false
             }

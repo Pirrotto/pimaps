@@ -48,7 +48,7 @@ class MainActivity : ComponentActivity(), LocationListener {
     private val handler = Handler(Looper.getMainLooper())
     private var theme by mutableStateOf(ThemeChoice.SYSTEM)
     private var loading by mutableStateOf(Loading.WAIT)
-    private var status by mutableStateOf("Tocca il mirino per il GPS")
+    private var status by mutableStateOf(res(R.string.status_tap_gps))
     private var scaleMeters by mutableStateOf(0.0)
     private var speed by mutableStateOf<Int?>(null)
     private var reducePrefetch by mutableStateOf(false)
@@ -83,7 +83,7 @@ class MainActivity : ComponentActivity(), LocationListener {
         displayFix.reset()
         lastFix = null
         if (!trip.carActive) trip.interruptFix()
-        status = "Segnale GPS perso"
+        status = res(R.string.status_gps_lost)
         if (trip.estimate == null) hidePosition()
     }
     private val timeout = Runnable {
@@ -99,13 +99,13 @@ class MainActivity : ComponentActivity(), LocationListener {
 
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         GuideService.permissionRevision++
-        if (!granted) Toast.makeText(this,"Notifiche disattivate. Puoi abilitarle nelle impostazioni di PiMaps.",Toast.LENGTH_LONG).show()
+        if (!granted) Toast.makeText(this,res(R.string.toast_notifications_off),Toast.LENGTH_LONG).show()
     }
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (allowed()) startTracking() else {
             Diagnostics.event(Event.LOCATION_DENIED)
-            status = "Posizione non autorizzata"
-            Toast.makeText(this, "Puoi abilitare la posizione nelle impostazioni di PiMaps Next", Toast.LENGTH_LONG).show()
+            status = res(R.string.status_not_allowed)
+            Toast.makeText(this, res(R.string.toast_location_settings), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -162,12 +162,12 @@ class MainActivity : ComponentActivity(), LocationListener {
                 val xy = hit.geometry() as org.maplibre.geojson.Point
                 val name = hit.getStringProperty("name")
                 if (name.isNullOrBlank()) return@addOnMapClickListener false
-                trip.pick(Place(name,xy.latitude(),xy.longitude(),kind = "Luogo sulla mappa"))
+                trip.pick(Place(name,xy.latitude(),xy.longitude(),kind = res(R.string.kind_map)))
                 true
             }
             controller.addOnMapLongClickListener { point ->
                 if (trip.guide == null && !trip.busy) {
-                    val p = Place("Punto sulla mappa",point.latitude,point.longitude)
+                    val p = Place(res(R.string.place_point),point.latitude,point.longitude)
                     if (trip.route != null) via = p else trip.pick(p)
                 }
                 true
@@ -199,13 +199,13 @@ class MainActivity : ComponentActivity(), LocationListener {
         }
         setContent {
             val fix = lastFix
-            val point = fix?.let { Place("La mia posizione",it.latitude,it.longitude) }
+            val point = fix?.let { Place(res(R.string.place_mine),it.latitude,it.longitude) }
             val guidanceHint = when {
-                !allowed() -> "Consenti la posizione dal mirino"
-                !precise() -> "Consenti la posizione precisa nelle impostazioni Android"
-                trip.guide != null && !manager.isProviderEnabled(LocationManager.GPS_PROVIDER) -> "Attiva il GPS nelle impostazioni Android"
-                fix != null -> "Posizione approssimativa"
-                else -> "Ricerca del GPS…"
+                !allowed() -> res(R.string.hint_allow_location)
+                !precise() -> res(R.string.hint_allow_precise)
+                trip.guide != null && !manager.isProviderEnabled(LocationManager.GPS_PROVIDER) -> res(R.string.hint_enable_gps)
+                fix != null -> res(R.string.status_approximate)
+                else -> res(R.string.hint_searching_gps)
             }
             val gpsOk = trip.estimate == null && (trip.carActive || fix?.trusted() == true)
             LaunchedEffect(trip.estimate,loading,startedScreen) {
@@ -381,18 +381,18 @@ class MainActivity : ComponentActivity(), LocationListener {
             updateSignal()
         } catch (_: SecurityException) {
             Diagnostics.event(Event.LOCATION_DENIED)
-            status = "Verifica i permessi di posizione"
+            status = res(R.string.status_check_permissions)
         }
     }
 
     private fun updateSignal() {
         status = when {
-            !watching -> "Posizione non disponibile"
+            !watching -> res(R.string.status_unavailable)
             manager.getProviders(true).none {
                 it == LocationManager.NETWORK_PROVIDER || (precise() && it == LocationManager.GPS_PROVIDER)
-            } -> "Attiva la posizione sul telefono"
-            !precise() -> "Cerco posizione approssimativa"
-            else -> "In attesa della posizione"
+            } -> res(R.string.status_enable_location)
+            !precise() -> res(R.string.status_approximate_search)
+            else -> res(R.string.status_waiting)
         }
     }
 
@@ -426,9 +426,9 @@ class MainActivity : ComponentActivity(), LocationListener {
             (!location.hasSpeedAccuracy() || location.speedAccuracyMetersPerSecond <= 3f))
             (location.speed * 3.6).roundToInt() else null
         status = when {
-            !precise() -> "Posizione approssimativa"
-            gps -> "GPS · ±${location.accuracy.roundToInt()} m"
-            else -> "Rete · ±${location.accuracy.roundToInt()} m"
+            !precise() -> res(R.string.status_approximate)
+            gps -> res(R.string.status_gps, location.accuracy.roundToInt())
+            else -> res(R.string.status_network, location.accuracy.roundToInt())
         }
         handler.removeCallbacks(stale)
         handler.postDelayed(stale, (if (gps) 12_000L else 35_000L) - age)

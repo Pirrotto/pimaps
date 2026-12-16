@@ -61,7 +61,7 @@ internal fun MapScreen(
             val planning = trip.destination != null
             val driving = trip.guide != null
             val bottom = 148.dp
-            if (!planning && status == "Segnale GPS perso") {
+            if (!planning && status == res(R.string.status_gps_lost)) {
                 Surface(Modifier.align(Alignment.TopCenter).padding(top = 76.dp),
                     shape = RoundedCornerShape(16.dp),shadowElevation = 0.dp) {
                     Text(status,Modifier.padding(12.dp))

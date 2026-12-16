@@ -46,21 +46,21 @@ private class CarSearch(ctx: CarContext, val trip: Journey, val choose: (Place) 
     private var query = ""
     private var job: Job? = null
     private var results = emptyList<Place>()
-    private var status = "Cerca una destinazione"
+    private var status = res(R.string.car_search_start)
     private fun search(text: String,auto: Boolean) {
         query = text.trim().take(160)
         job?.cancel()
         results = emptyList()
-        status = if (!trip.searchConsent) "Attiva la ricerca sul telefono" else "Conferma per cercare"
+        status = res(if (!trip.searchConsent) R.string.car_search_enable else R.string.car_search_confirm)
         invalidate()
         if (!trip.searchConsent || query.length < 2 || (auto && (query.length < 3 || !trip.suggest))) return
         job = lifecycleScope.launch {
-            status = "Ricerca…"
+            status = res(R.string.car_searching)
             try {
                 results = trip.lookup(query,auto)
-                status = "Nessun risultato"
+                status = res(R.string.car_no_results)
             } catch (e: CancellationException) { throw e }
-            catch (_: Exception) { status = "Servizio non disponibile" }
+            catch (_: Exception) { status = res(R.string.car_service_down) }
             invalidate()
         }
     }
@@ -71,18 +71,18 @@ private class CarSearch(ctx: CarContext, val trip: Journey, val choose: (Place) 
         val local = trip.saved.filter { (k,p) -> "$k ${p.name}".matchesSearch(query) }
         val online = if (trip.searchConsent) results else emptyList()
         val options = local.map { (k,p) -> (if(k.startsWith("p:")) p.name else "$k · "+p.name) to p } +
-            trip.recent.filter { it.name.matchesSearch(query) }.take(if (online.isEmpty()) 3 else 1).map { "Recente · " + it.name to it } +
+            trip.recent.filter { it.name.matchesSearch(query) }.take(if (online.isEmpty()) 3 else 1).map { res(R.string.car_recent, it.name) to it } +
             online.ranked(query,null).map { it.name to it }
         for ((label,p) in options.distinctBy { it.second.coords() }.take(6)) {
             list.addItem(Row.Builder().setTitle(label.substringBefore(","))
-                .addText(label.substringAfter(", ","Luogo")).setOnClickListener {
+                .addText(label.substringAfter(", ",res(R.string.car_place))).setOnClickListener {
                     job?.cancel()
                     screenManager.pop()
                     choose(p)
                 }.build())
         }
         return SearchTemplate.Builder(this).setHeaderAction(Action.BACK)
-            .setShowKeyboardByDefault(false).setSearchHint("Dove andiamo?").setItemList(list.build()).build()
+            .setShowKeyboardByDefault(false).setSearchHint(res(R.string.car_search_hint)).setItemList(list.build()).build()
     }
 }
 
@@ -120,7 +120,7 @@ private class DriveScreen(ctx: CarContext, val trip: Journey) : Screen(ctx),
                 manager.requestLocationUpdates(LocationManager.GPS_PROVIDER,1000L,0f,this,Looper.getMainLooper())
             }.isSuccess
         }
-        if (!registered) toast("Abilita il GPS preciso sul telefono")
+        if (!registered) toast(res(R.string.car_gps_enable))
         trip.carActive = false
         if (carContext.carAppApiLevel >= 3 && carContext.checkSelfPermission("com.google.android.gms.permission.CAR_SPEED") == PackageManager.PERMISSION_GRANTED) {
             carInfo = runCatching {
@@ -204,8 +204,8 @@ private class DriveScreen(ctx: CarContext, val trip: Journey) : Screen(ctx),
     private fun calculate() {
         val origin = previewFix()?.place()
         when {
-            !trip.routingConsent -> toast("Attiva i percorsi sul telefono")
-            origin == null -> toast("Posizione assente. Controlla il GPS sul telefono")
+            !trip.routingConsent -> toast(res(R.string.car_routes_enable))
+            origin == null -> toast(res(R.string.car_no_position))
             else -> trip.request(origin,trip.route?.via)
         }
     }
@@ -224,20 +224,10 @@ private class DriveScreen(ctx: CarContext, val trip: Journey) : Screen(ctx),
     override fun onGetTemplate(): Template {
         val template = NavigationTemplate.Builder()
         val strip = ActionStrip.Builder()
-        fun button(name: String, click: () -> Unit) {
-            val icon = when (name) {
-                "Pausa" -> R.drawable.car_pause
-                "Riprendi" -> R.drawable.car_resume
-                "Fine" -> R.drawable.car_close
-                "Silenzioso" -> R.drawable.car_muted
-                "Voce attiva" -> R.drawable.car_sound
-                "Solo avvisi" -> R.drawable.car_alerts
-                "Segui" -> R.drawable.car_follow
-                "Percorso" -> R.drawable.car_route
-                else -> null
-            }
+        // A button with an icon shows only the icon; the others show their title.
+        fun button(title: Int, icon: Int? = null, click: () -> Unit) {
             val action = Action.Builder().setOnClickListener { click() }
-            if (icon == null) action.setTitle(name)
+            if (icon == null) action.setTitle(res(title))
             else action.setIcon(CarIcon.Builder(androidx.core.graphics.drawable.IconCompat.createWithResource(carContext,icon)).build())
             strip.addAction(action.build())
         }
@@ -245,7 +235,7 @@ private class DriveScreen(ctx: CarContext, val trip: Journey) : Screen(ctx),
         val target = trip.destination
         val update = trip.update
         val driving = trip.guide != null
-        if (!driving) button("Cerca") {
+        if (!driving) button(R.string.car_search) {
             screenManager.push(CarSearch(carContext,trip) { p -> trip.pick(p); calculate() })
         }
         if (route != null && target != null) {
@@ -256,13 +246,13 @@ private class DriveScreen(ctx: CarContext, val trip: Journey) : Screen(ctx),
             if (driving) {
                 val cue = update?.cue ?: route.cues.first()
                 val message = when {
-                    update?.arrived == true -> "Sei arrivato"
-                    trip.paused -> "In pausa"
-                    trip.estimate != null -> "Posizione stimata · GPS assente"
-                    gps() == null || update == null -> "In attesa del GPS"
-                    trip.busy -> "Ricalcolo…"
-                    !update.matched && !update.offRoad -> "Verifica posizione"
-                    update?.offRoad == true -> "Fuori percorso"
+                    update?.arrived == true -> res(R.string.car_arrived)
+                    trip.paused -> res(R.string.car_paused)
+                    trip.estimate != null -> res(R.string.car_estimated)
+                    gps() == null || update == null -> res(R.string.car_waiting_gps)
+                    trip.busy -> res(R.string.car_rerouting)
+                    !update.matched && !update.offRoad -> res(R.string.car_checking)
+                    update?.offRoad == true -> res(R.string.car_off_route)
                     else -> null
                 }
                 val step = if (message == null) cue.carStep(update?.distance ?: cue.meters,::lanesIcon) else Step.Builder(message).build()
@@ -273,32 +263,37 @@ private class DriveScreen(ctx: CarContext, val trip: Journey) : Screen(ctx),
                 }
                 template.setNavigationInfo(info.build())
                 if (active && !trip.paused) nav.updateTrip(Trip.Builder().addDestination(Destination.Builder().setName(target.name).build(),estimate).build())
-                if (update?.arrived != true) button(if (trip.paused) "Riprendi" else "Pausa") {
+                if (update?.arrived != true) button(if (trip.paused) R.string.car_resume else R.string.car_pause,
+                    if (trip.paused) R.drawable.car_resume else R.drawable.car_pause) {
                     if (trip.paused) trip.resume() else trip.pause()
                 }
-                button(trip.audioLabel) { trip.cycleAudio(); voice.stop(); toast(trip.audioLabel) }
-                button(if (maps.overviewMode) "Segui" else "Percorso") {
+                button(R.string.audio_voice,listOf(R.drawable.car_sound,R.drawable.car_alerts,R.drawable.car_muted)[trip.voiceMode]) {
+                    trip.cycleAudio(); voice.stop(); toast(trip.audioLabel)
+                }
+                button(if (maps.overviewMode) R.string.car_follow else R.string.car_overview,
+                    if (maps.overviewMode) R.drawable.car_follow else R.drawable.car_route) {
                     maps.overviewMode = !maps.overviewMode
                     maps.update(displayed(),true)
                     invalidate()
                 }
             } else {
-                button("Avvia") {
+                button(R.string.car_start) {
                     if (!trip.busy && trip.route === route && trip.guide == null) {
                         trip.start()
                         invalidate()
                     }
                 }
-                if (trip.routes.size > 1) button("Alternativa") {
+                if (trip.routes.size > 1) button(R.string.car_alternative) {
                     if (trip.routes.isNotEmpty()) {
                         trip.select((trip.selected+1)%trip.routes.size)
-                        trip.route?.let { toast("${routeTitle(trip.routes,trip.selected)} · ${durationLabel(it.seconds)} · ${distanceLabel(it.meters)}") }
+                        trip.route?.let { toast(res(R.string.car_route_toast,routeTitle(trip.routes,trip.selected),durationLabel(it.seconds),distanceLabel(it.meters))) }
                     }
                 }
             }
             template.setDestinationTravelEstimate(estimate)
-        } else if (target != null) button(if (trip.busy) "Calcolo…" else "Calcola") { calculate() }
-        if (target != null) button(if (driving) "Fine" else "Annulla") { trip.pick(null) }
+        } else if (target != null) button(if (trip.busy) R.string.car_calculating else R.string.car_calculate) { calculate() }
+        if (target != null) button(if (driving) R.string.car_end else R.string.car_cancel,
+            if (driving) R.drawable.car_close else null) { trip.pick(null) }
         return template.setActionStrip(strip.build()).build()
     }
 }

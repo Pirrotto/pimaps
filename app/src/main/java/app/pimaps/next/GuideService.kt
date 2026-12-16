@@ -31,7 +31,7 @@ class GuideService : Service(), LocationListener {
         super.onCreate()
         try {
             getSystemService(NotificationManager::class.java).createNotificationChannel(
-                NotificationChannel(CHANNEL,"Navigazione",NotificationManager.IMPORTANCE_LOW))
+                NotificationChannel(CHANNEL,res(R.string.notice_channel),NotificationManager.IMPORTANCE_LOW))
             startForeground(60,notification(notice()))
         } catch (_: RuntimeException) {
             unavailable()
@@ -76,18 +76,18 @@ class GuideService : Service(), LocationListener {
     private fun notice(): Notice {
         val u = trip.update
         val title = when {
-            trip.paused -> "Guida in pausa"
-            u?.arrived == true -> "Sei arrivato"
-            trip.estimate != null -> "GPS assente · Posizione stimata"
-            trip.busy -> "Ricalcolo in corso"
-            u?.offRoad == true -> "Fuori percorso"
-            u?.matched != true -> "Guida attiva · Attendo il GPS"
-            else -> "${u.cue.symbol}  ${distanceLabel(u.distance)} · ${u.cue.text}"
+            trip.paused -> res(R.string.notice_paused)
+            u?.arrived == true -> res(R.string.notice_arrived)
+            trip.estimate != null -> res(R.string.notice_estimated)
+            trip.busy -> res(R.string.notice_rerouting)
+            u?.offRoad == true -> res(R.string.notice_off_route)
+            u?.matched != true -> res(R.string.notice_waiting)
+            else -> res(R.string.notice_step, u.cue.symbol, distanceLabel(u.distance), u.cue.text)
         }
         val sec = u?.seconds ?: trip.route?.seconds
         val meters = u?.remaining ?: trip.route?.meters
-        val detail = if (sec == null || meters == null || trip.paused || u?.matched != true) "Tocca per tornare al percorso"
-            else "Arrivo ${eta(sec)} · ${durationLabel(sec)} · ${distanceLabel(meters)}"
+        val detail = if (sec == null || meters == null || trip.paused || u?.matched != true) res(R.string.notice_tap)
+            else res(R.string.notice_detail, eta(sec), durationLabel(sec), distanceLabel(meters))
         return Notice(title,detail,trip.paused,trip.voiceMode)
     }
 
@@ -105,14 +105,14 @@ class GuideService : Service(), LocationListener {
                 PendingIntent.FLAG_IMMUTABLE)).apply {
                     if (Build.VERSION.SDK_INT >= 31) setAuthenticationRequired(true)
                 }.build()
-        val public = base().setContentTitle(if (state.paused) "PiMaps · Guida in pausa" else "PiMaps · Guida attiva")
-            .setContentText("Sblocca per vedere il percorso").build()
+        val public = base().setContentTitle(res(if (state.paused) R.string.notice_public_paused else R.string.notice_public_active))
+            .setContentText(res(R.string.notice_unlock)).build()
         return base().setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(public)
             .setContentTitle(state.title).setContentText(state.detail)
             .setStyle(Notification.BigTextStyle().bigText(state.detail))
-            .addAction(action("audio",listOf("Voce","Avvisi","Muto")[state.audio]))
-            .addAction(if (state.paused) action("resume","Riprendi") else action("pause","Pausa"))
-            .addAction(action("end","Termina")).build()
+            .addAction(action("audio",res(listOf(R.string.audio_short_voice,R.string.audio_short_alerts,R.string.audio_short_silent)[state.audio])))
+            .addAction(if (state.paused) action("resume",res(R.string.notice_resume)) else action("pause",res(R.string.notice_pause)))
+            .addAction(action("end",res(R.string.notice_end))).build()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

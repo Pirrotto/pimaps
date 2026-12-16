@@ -7,7 +7,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class RoutingTest {
+class RoutingTest : ItalianTexts() {
     private val via = Place("Tappa", LAT0 + 1000 / METRE, LON0)
 
     @Test fun parsesStopRampsRoundaboutAndLanes() {

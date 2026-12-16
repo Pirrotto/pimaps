@@ -117,7 +117,7 @@ internal fun BoxScope.TravelControls(trip: Journey, explore: ExploreMap, point: 
                     .putExtra(RecognizerIntent.EXTRA_LANGUAGE,"it-IT")
                     .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,true))
             } catch (_: Exception) {
-                Toast.makeText(context,"Dettatura non disponibile",Toast.LENGTH_SHORT).show()
+                Toast.makeText(context,res(R.string.toast_dictation),Toast.LENGTH_SHORT).show()
                 dictated = ""
                 dialog = "search"
             }
@@ -172,14 +172,14 @@ internal fun BoxScope.TravelControls(trip: Journey, explore: ExploreMap, point: 
         val cue = update?.cue ?: route.cues.first()
         val arrived = update?.arrived == true
         val title = when {
-            arrived -> "Sei arrivato"
-            trip.paused -> "Guida in pausa"
-            trip.estimate != null -> "Posizione stimata"
+            arrived -> res(R.string.guide_arrived_short)
+            trip.paused -> res(R.string.guide_paused)
+            trip.estimate != null -> res(R.string.guide_estimated)
             !precise -> guidanceHint
-            update == null -> "Verifica della posizione"
-            trip.busy -> "Ricalcolo in corso…"
-            update.offRoad -> trip.message.ifBlank { "Fuori percorso" }
-            !update.matched -> "Verifica della posizione"
+            update == null -> res(R.string.guide_checking)
+            trip.busy -> res(R.string.guide_rerouting)
+            update.offRoad -> trip.message.ifBlank { res(R.string.guide_off_route) }
+            !update.matched -> res(R.string.guide_checking)
             else -> cue.text
         }
         Panel(Modifier.align(Alignment.TopCenter).padding(12.dp).fillMaxWidth(),lift = true) {
@@ -235,11 +235,12 @@ internal fun BoxScope.TravelControls(trip: Journey, explore: ExploreMap, point: 
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp,vertical = 6.dp),verticalAlignment = Alignment.CenterVertically) {
                 val sec = update?.seconds ?: route.seconds
                 Column(Modifier.weight(1f)) {
-                    Text(when { arrived -> "Arrivo"; trip.paused -> "Pausa"; trip.estimate != null -> "GPS assente"; else -> "Arrivo " + eta(sec) },
+                    Text(when { arrived -> res(R.string.eta_arrival); trip.paused -> res(R.string.eta_pause)
+                        trip.estimate != null -> res(R.string.eta_no_gps); else -> res(R.string.eta_arrival_at, eta(sec)) },
                         fontSize = 23.sp,lineHeight = 28.sp,fontWeight = FontWeight.Bold)
                     Text("${durationLabel(sec)} · ${distanceLabel(update?.remaining ?: route.meters)}",fontSize = 14.sp)
-                    if (GuideService.failed && !arrived) Text("Tieni PiMaps aperta",fontSize = 12.sp)
-                    if (speech.available == false) Text("Voce assente",fontSize = 12.sp)
+                    if (GuideService.failed && !arrived) Text(res(R.string.keep_open),fontSize = 12.sp)
+                    if (speech.available == false) Text(res(R.string.voice_missing),fontSize = 12.sp)
                 }
                 if (!arrived) TextButton(onClick = {
                     if (trip.paused) trip.resume() else { speech.stop(); trip.pause() }
@@ -274,7 +275,7 @@ internal fun BoxScope.TravelControls(trip: Journey, explore: ExploreMap, point: 
                 if (precise && point != null && !trip.paused && !trip.busy && trip.routingConsent && trip.update?.arrived != true) {
                     trip.request(point,place,automatic = true)
                     expanded = false
-                } else Toast.makeText(context,"Attendi il GPS e riprova",Toast.LENGTH_SHORT).show()
+                } else Toast.makeText(context,res(R.string.toast_wait_gps),Toast.LENGTH_SHORT).show()
                 stop = null
             }
         }
@@ -398,7 +399,7 @@ internal fun BoxScope.TravelControls(trip: Journey, explore: ExploreMap, point: 
                 try {
                     context.startActivity(Intent(Intent.ACTION_VIEW,it.trafficUrl().toUri()))
                 } catch (_: android.content.ActivityNotFoundException) {
-                    Toast.makeText(context,"Installa un browser per aprire la mappa",Toast.LENGTH_LONG).show()
+                    Toast.makeText(context,res(R.string.toast_browser),Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -410,7 +411,7 @@ internal fun BoxScope.TravelControls(trip: Journey, explore: ExploreMap, point: 
                         val id = if (k == "Preferiti") "p:" + end.coords() else k
                         trip.save(id,end)
                         close()
-                        Toast.makeText(context,"Luogo salvato",Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context,res(R.string.toast_saved),Toast.LENGTH_SHORT).show()
                     }) { Text(if (k in trip.saved) "Sostituisci $k" else k) }
                 }
             } },confirmButton = { TextButton(onClick = ::close) { Text("Chiudi") } })
