@@ -208,7 +208,12 @@ internal fun SettingsScreen(trip: Journey, theme: ThemeChoice, choose: (ThemeCho
                                 AccessOption("Dettagli e foto","OpenStreetMap riceve l’identificativo del luogo. Wikidata e Wikimedia Commons possono ricevere identificativo e nome della foto. Cercando dettagli per nome lo invii a Photon.",trip.info,trip::allowInfo)
                                 if (trip.recent.isNotEmpty()) TextButton(onClick = trip::clearRecent) { Text("Cancella viaggi recenti") }
                             }
-                            SectionPage.OFFLINE -> Text("Il download di regioni non è disponibile in questa versione. La mappa può conservare temporaneamente zone già viste. Per nuove aree, ricerca online e ricalcolo serve una connessione. I luoghi salvati restano sul telefono.")
+                            SectionPage.OFFLINE -> {
+                                Text("Il download di regioni non è disponibile in questa versione. La mappa può conservare temporaneamente zone già viste. Per nuove aree, ricerca online e ricalcolo serve una connessione. I luoghi salvati restano sul telefono.")
+                                val legacy = (ctx.applicationContext as PiMapsApp).legacy
+                                if (legacy.mapBytes > 0) Entry(res(R.string.legacy_settings),
+                                    detail = res(R.string.legacy_settings_detail,sizeLabel(legacy.mapBytes))) { legacy.asking = true }
+                            }
                             SectionPage.ECO -> AccessOption("Modalità Eco","Limita la mappa a 30 fotogrammi al secondo e riduce i dati precaricati. In caso di memoria insufficiente PiMaps riduce automaticamente il precaricamento.",trip.eco,trip::setEconomy)
                             SectionPage.PRIVACY -> {
                                 Text("PiMaps funziona senza account. Preferiti, impostazioni e log restano sul telefono. Puoi esportare i log dalla Diagnostica. I recenti durano per la sessione.")

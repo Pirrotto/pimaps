@@ -27,10 +27,12 @@ import java.util.concurrent.Executors
 
 class PiMapsApp : Application() {
     internal val journey by lazy { Journey(this) }
+    internal val legacy by lazy { Legacy(this, journey) }
     override fun onCreate() {
         super.onCreate()
         Texts.init(this)
         Diagnostics.init(this)
+        legacy.start()
     }
 }
 

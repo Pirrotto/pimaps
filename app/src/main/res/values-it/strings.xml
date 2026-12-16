@@ -210,6 +210,23 @@
     <string name="explore_empty">Nessun luogo di questa categoria nei dati caricati.</string>
     <string name="explore_distances">Distanze dal centro della ricerca · in linea d’aria</string>
 
+    <!-- Dati della PiMaps precedente -->
+    <plurals name="legacy_imported">
+        <item quantity="one">%1$d segnalibro importato dalla PiMaps precedente</item>
+        <item quantity="many">%1$d segnalibri importati dalla PiMaps precedente</item>
+        <item quantity="other">%1$d segnalibri importati dalla PiMaps precedente</item>
+    </plurals>
+    <string name="legacy_title">PiMaps precedente</string>
+    <string name="legacy_question">Trovati %1$s della PiMaps precedente (mappe offline non più usate). Vuoi eliminarli?</string>
+    <string name="legacy_delete">Elimina</string>
+    <string name="legacy_later">Più tardi</string>
+    <string name="legacy_deleted">Liberati %1$s</string>
+    <string name="legacy_incomplete">Liberati %1$s. Alcuni file non sono stati eliminati.</string>
+    <string name="legacy_settings">Dati della versione precedente</string>
+    <string name="legacy_settings_detail">%1$s di mappe offline non più usate</string>
+    <string name="size_gb">%1$.1f GB</string>
+    <string name="size_mb">%1$d MB</string>
+
     <!-- Diagnostica -->
     <string name="log_stopped">Registrazione interrotta. Controlla lo spazio disponibile.</string>
     <string name="log_failed">Operazione non riuscita. Controlla lo spazio e riprova.</string>

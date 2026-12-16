@@ -210,6 +210,22 @@
     <string name="explore_empty">No places of this category in the loaded data.</string>
     <string name="explore_distances">Distances from the search centre · in a straight line</string>
 
+    <!-- Data of the previous PiMaps -->
+    <plurals name="legacy_imported">
+        <item quantity="one">%1$d bookmark imported from the previous PiMaps</item>
+        <item quantity="other">%1$d bookmarks imported from the previous PiMaps</item>
+    </plurals>
+    <string name="legacy_title">Previous PiMaps</string>
+    <string name="legacy_question">Found %1$s of the previous PiMaps (offline maps no longer used). Do you want to delete them?</string>
+    <string name="legacy_delete">Delete</string>
+    <string name="legacy_later">Later</string>
+    <string name="legacy_deleted">%1$s freed</string>
+    <string name="legacy_incomplete">%1$s freed. Some files could not be deleted.</string>
+    <string name="legacy_settings">Data of the previous version</string>
+    <string name="legacy_settings_detail">%1$s of offline maps no longer used</string>
+    <string name="size_gb">%1$.1f GB</string>
+    <string name="size_mb">%1$d MB</string>
+
     <!-- Diagnostics -->
     <string name="log_stopped">Logging stopped. Check the free space.</string>
     <string name="log_failed">Operation failed. Check the free space and try again.</string>

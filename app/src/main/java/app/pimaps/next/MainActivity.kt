@@ -327,6 +327,38 @@ class MainActivity : ComponentActivity(), LocationListener {
                     explainLocation = false
                     if (accepted) permissions.launch(arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION))
                 })
+            PreviousPiMaps()
+        }
+    }
+
+    // First start after the update over the old PiMaps: how many bookmarks were imported, then the
+    // question about the old offline maps. Nothing is deleted without the tap on Elimina.
+    @Composable
+    private fun PreviousPiMaps() {
+        val legacy = (application as PiMapsApp).legacy
+        LaunchedEffect(legacy.imported) {
+            legacy.imported?.let {
+                Toast.makeText(this@MainActivity,resources.getQuantityString(R.plurals.legacy_imported,it,it),Toast.LENGTH_LONG).show()
+                legacy.shown()
+            }
+        }
+        if (legacy.asking && legacy.mapBytes > 0 && trip.guide == null) {
+            androidx.compose.material3.AlertDialog(onDismissRequest = legacy::later,
+                title = { androidx.compose.material3.Text(res(R.string.legacy_title)) },
+                text = { androidx.compose.material3.Text(res(R.string.legacy_question,sizeLabel(legacy.mapBytes))) },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(onClick = {
+                        legacy.delete { freed,complete ->
+                            Toast.makeText(this@MainActivity,res(if (complete) R.string.legacy_deleted else R.string.legacy_incomplete,
+                                sizeLabel(freed)),Toast.LENGTH_LONG).show()
+                        }
+                    }) { androidx.compose.material3.Text(res(R.string.legacy_delete)) }
+                },
+                dismissButton = {
+                    androidx.compose.material3.TextButton(onClick = legacy::later) {
+                        androidx.compose.material3.Text(res(R.string.legacy_later))
+                    }
+                })
         }
     }
 
